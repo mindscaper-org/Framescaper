@@ -8,6 +8,7 @@ import {
 	VIDEO_BURN_IN_SIDE_MARGIN_FRACTION, videoBurnInFontSubsetIds,
 	type VideoBurnInStage,
 } from '../common/editor/video-caption-burn-in.ts';
+import { raceAbortableRead } from '../common/foundation/abort-race.ts';
 import { createCaptionTimeline } from './video-export-caption-timeline.ts';
 
 // Reuse the editor's Cyrillic subsets at the caption's semibold weight.
@@ -24,25 +25,25 @@ export interface FramescaperCaptionRaster {
 export async function createFramescaperCaptionRaster(
 	stage: VideoBurnInStage, width: number, height: number, signal: AbortSignal,
 ): Promise<FramescaperCaptionRaster> {
+	const fonts = await raceAbortableRead(() => Promise.all(videoBurnInFontSubsetIds(stage).map(async (subset) => {
+		const url = FONT_URLS[subset];
+		if (!url) throw new RangeError(`No caption font subset named ${subset}.`);
+		return new FontFace(fontFamily(subset), `url(${JSON.stringify(url)})`, { weight: '600' }).load();
+	})), signal);
+	signal.throwIfAborted();
 	const canvas = document.createElement('canvas');
 	const { fontSizePx, lineSpacingPx, bottomMarginPx, boxBorderPx } = stage;
 	const lineHeight = fontSizePx + lineSpacingPx;
 	const cues = stage.cues.map((cue) => {
 		const missing = new Set(cue.undrawable);
 		const lines = Array.from(cue.text, (character) => missing.has(character) ? ' ' : character).join('').split('\n');
-		return { ...cue, lines, height: lines.length * lineHeight + 2 * boxBorderPx };
+		return { ...cue, lines, height: lines.length * lineHeight + 2 * boxBorderPx, widest: undefined as number | undefined };
 	});
 	const timeline = createCaptionTimeline(cues);
 	canvas.width = width;
 	canvas.height = Math.min(height, bottomMarginPx + timeline.maximumHeight);
 	const context = canvas.getContext('2d', { willReadFrequently: true });
 	if (!context) throw new Error('Caption burn-in needs a 2D drawing surface.');
-	const fonts = await Promise.all(videoBurnInFontSubsetIds(stage).map(async (subset) => {
-		const url = FONT_URLS[subset];
-		if (!url) throw new RangeError(`No caption font subset named ${subset}.`);
-		return new FontFace(fontFamily(subset), `url(${JSON.stringify(url)})`, { weight: '600' }).load();
-	}));
-	signal.throwIfAborted();
 	const maxWidth = Math.max(1, width * (1 - 2 * VIDEO_BURN_IN_SIDE_MARGIN_FRACTION) - 2 * boxBorderPx);
 	const rowBytes = width * 4;
 	for (const font of fonts) document.fonts.add(font);
@@ -63,7 +64,7 @@ export async function createFramescaperCaptionRaster(
 				const cue = active[cueIndex]!;
 				const top = bottom - cue.height;
 				context.font = `600 ${fontSizePx}px ${fontFamily(cue.fontSubset)}`;
-				const widest = Math.min(maxWidth, Math.max(...cue.lines.map((line) => context.measureText(line).width)));
+				const widest = cue.widest ??= Math.min(maxWidth, Math.max(...cue.lines.map((line) => context.measureText(line).width)));
 				context.fillStyle = 'rgba(0, 0, 0, 0.55)';
 				context.fillRect((width - widest) / 2 - boxBorderPx, top, widest + 2 * boxBorderPx, cue.height);
 				context.fillStyle = 'white';
