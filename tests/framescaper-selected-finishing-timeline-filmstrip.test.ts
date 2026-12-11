@@ -218,6 +218,29 @@ test('long imported videos render thumbnails beyond the export output-count boun
 	assert.ok(rendered.every(({ pixels }) => pixels.length === WIDTH * HEIGHT * 4));
 });
 
+test('finishing filmstrip clips reuse validated timeline geometry across cells', async (t) => {
+	installDom(t);
+	const project = projectOf(pictureOptions());
+	const sort = Array.prototype.sort;
+	let clipSorts = 0;
+	t.after(() => { Array.prototype.sort = sort; });
+	Array.prototype.sort = function (this: unknown[], compare?: (a: unknown, b: unknown) => number) {
+		if (this.length === 1 && (this[0] as Data | undefined)?.id === 'video-clip') clipSorts++;
+		return sort.call(this, compare);
+	};
+	const render = (samples: number[]) => cells({
+		project,
+		frames: samples.map((timelineSample, index) => frame({ key: `cell-${String(index)}`, timelineSample })),
+		decodeSource: () => Promise.resolve(decoded([], WIDTH, HEIGHT)),
+	});
+	await render([0]);
+	const singleCellSorts = clipSorts;
+	assert.ok(singleCellSorts > 0, 'the observer captures preparation of the video track');
+	clipSorts = 0;
+	await render([0, 4000, 8000, 12_000]);
+	assert.equal(clipSorts, singleCellSorts, 'extra cells require no further track preparation');
+});
+
 test('the authored clip presentation is carried into the cell the strip composites', async (t) => {
 	installDom(t, { plateFill: 255 });
 	const brightness = async (opacity: number): Promise<readonly number[]> => {
