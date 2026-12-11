@@ -64,16 +64,21 @@ export async function decodeStill(
 	expectedSha256: string,
 	signal: AbortSignal,
 ): Promise<UnifiedExactRenderVisualRgbaV13> {
+	signal.throwIfAborted();
 	if (typeof globalThis.createImageBitmap !== 'function' || !globalThis.document?.createElement) {
 		throw new Error('Selected finishing still preview requires browser image decode.');
 	}
 	const blob = await store.loadMediaAsset(storageKey, { signal });
+	signal.throwIfAborted();
 	if (!(blob instanceof Blob)) throw new Error(`Selected finishing still ${storageKey} is unavailable.`);
-	if (await digestMediaContent(blob) !== expectedSha256) {
+	const digest = await digestMediaContent(blob, { signal, joinOnAbort: true });
+	signal.throwIfAborted();
+	if (digest !== expectedSha256) {
 		throw new RangeError(`Selected finishing still ${storageKey} failed content authentication.`);
 	}
 	const bitmap = await globalThis.createImageBitmap(blob);
 	try {
+		signal.throwIfAborted();
 		const canvas = globalThis.document.createElement('canvas');
 		canvas.width = bitmap.width;
 		canvas.height = bitmap.height;
