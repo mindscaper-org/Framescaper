@@ -10,6 +10,7 @@ import {
 	resolveVideoBurnInStage,
 	type VideoBurnInStage,
 } from '../common/editor/video-caption-burn-in.ts';
+import { reportFramescaperCaptionBurnInLosses } from './video-caption-burn-in-losses.ts';
 import type {
 	VideoCaptionExportResultV1,
 	VideoCaptionInterchangeLossV1,
@@ -131,14 +132,12 @@ export function createFramescaperCaptionDeliveryAdapter(
 		throw new RangeError(availability.burnInRefusal ?? 'This delivery refuses caption burn-in.');
 	}
 
-	const muxDocument = request.mux ? document(
-		track, availability.muxCodec === 'webvtt' ? 'webvtt' : 'srt', context.sampleRate,
-	) : null;
-	const sidecarDocument = request.sidecar === null ? null : document(
-		track, request.sidecar === 'vtt' ? 'webvtt'
-			: request.sidecar === 'imsc1' ? 'imsc1.1' : 'srt', context.sampleRate,
-	);
-	const burnInterchange = request.burnIn ? document(track, 'srt', context.sampleRate) : null;
+	const muxFormat = availability.muxCodec === 'webvtt' ? 'webvtt' : 'srt';
+	const muxDocument = request.mux ? document(track, muxFormat, context.sampleRate) : null;
+	const sidecarFormat = request.sidecar === 'vtt' ? 'webvtt'
+		: request.sidecar === 'imsc1' ? 'imsc1.1' : request.sidecar;
+	const sidecarDocument = sidecarFormat === null ? null : muxDocument?.format === sidecarFormat
+		? muxDocument : document(track, sidecarFormat, context.sampleRate);
 	const burnInStage = request.burnIn ? burnInTrack(track, context.canvas, context.sampleRate) : null;
 	if (request.burnIn && burnInStage === null) {
 		throw new RangeError('The selected Framescaper caption track has no drawable cues in the delivered range.');
@@ -146,13 +145,14 @@ export function createFramescaperCaptionDeliveryAdapter(
 	const cueSetSha256 = digest({
 		styles: track.styles, regions: track.regions, speakers: track.speakers, cues: track.cues,
 	});
+	const burnInLosses = burnInStage === null ? Object.freeze([]) : reportFramescaperCaptionBurnInLosses(track);
 	const burnInPlan = burnInStage === null ? null : Object.freeze({
 		schemaVersion: 1 as const,
 		renderingMode: 'legacy-fixed-style-v1' as const,
 		trackId: track.id,
 		sourceCaptionSha256: cueSetSha256,
 		stage: burnInStage,
-		interchangeOmissions: burnInterchange!.losses,
+		interchangeOmissions: burnInLosses,
 	});
 	const fontSubsetIds = Object.freeze([...videoBurnInFontSubsetIds(burnInStage)].sort());
 	const delivery = Object.freeze({
@@ -181,7 +181,7 @@ export function createFramescaperCaptionDeliveryAdapter(
 		interchangeOmissions: Object.freeze({
 			mux: muxDocument?.losses ?? Object.freeze([]),
 			sidecar: sidecarDocument?.losses ?? Object.freeze([]),
-			burnIn: burnInterchange?.losses ?? Object.freeze([]),
+			burnIn: burnInLosses,
 		}),
 	});
 }
