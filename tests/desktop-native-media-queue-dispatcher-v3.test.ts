@@ -52,8 +52,11 @@ test('a resume racing the aborted execution waits for it instead of colliding', 
 	queue.enqueue(record, lease, 1);
 	let now = 1;
 	let executions = 0;
+	const published: unknown[] = [];
 	let started!: () => void;
 	const executing = new Promise<void>((resolve) => { started = resolve; });
+	let finishFirst!: (result: string) => void;
+	const firstResult = new Promise<string>((resolve) => { finishFirst = resolve; });
 	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 		queue, roots, lease: () => lease, now: () => ++now,
 		available: () => true, nativeMediaEnabled: () => true,
@@ -63,19 +66,13 @@ test('a resume racing the aborted execution waits for it instead of colliding', 
 			reservedFreeBytes: 0,
 		}),
 		prepare: async () => ({
-			execute: ({ signal }) => {
+			execute: () => {
 				executions += 1;
-				if (executions > 1) return Promise.resolve({});
-				return new Promise((_resolve, reject) => {
-					started();
-					signal.addEventListener('abort', () => {
-						// The old execution settles only after a delay, modelling a
-						// helper still quiescing while the user already resumed.
-						setTimeout(() => reject(new Error('aborted')), 25);
-					}, { once: true });
-				});
+				if (executions > 1) return Promise.resolve('resumed result');
+				started();
+				return firstResult;
 			},
-			publish: async () => undefined,
+			publish: async (result) => { published.push(result); },
 			cleanup: async () => undefined,
 		}),
 		removeInactiveCarrier: async () => undefined,
@@ -84,14 +81,12 @@ test('a resume racing the aborted execution waits for it instead of colliding', 
 	await executing;
 	queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
 	await dispatcher.control(queue.read(record.jobId)!, 'pause');
-	// The user resumes before the aborted execution has settled. The writer
-	// -atomic claim must wait for the old execution rather than colliding with
-	// it, which stranded same-pass admissions as durably running with no
-	// executor and let the old settlement act on the freshly resumed row.
+	// The user resumes while a completed helper's reply is still in transit.
 	queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
 	await dispatcher.control(queue.read(record.jobId)!, 'resume');
-	await first.catch(() => undefined);
-	await new Promise((resolve) => setTimeout(resolve, 80));
+	finishFirst('stale result');
+	await first;
+	assert.deepEqual(published, ['resumed result']);
 	assert.equal(executions, 2, 'the resumed row must run again after the old execution settles');
 	assert.equal(queue.read(record.jobId)?.state, 'completed');
 	await dispatcher.dispose();

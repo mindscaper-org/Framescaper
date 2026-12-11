@@ -205,6 +205,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			} finally {
 				request?.signal?.removeEventListener('abort', relayAbort);
 			}
+			abort.signal.throwIfAborted();
 			await currentPrepared.publish(result);
 			this.#options.queue.control(record.jobId, { kind: 'complete' }, this.#options.lease(), this.#options.now());
 			outcome = 'succeeded';
