@@ -5,10 +5,7 @@
 import {
 	createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2,
 } from '../src/common/editor/native-media-plan-envelope-v2.ts';
-import {
-	canonicalizeNativeMediaPlan,
-	fingerprintNativeMediaPlan,
-} from '../src/common/editor/native-media-plan-canonical-form.ts';
+import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import type { OfxRenderBackendV1 } from '../src/common/editor/native-ofx-host-contract.ts';
 import type { FramescaperOpenFxPluginProjectionV1 } from '../src/common/editor/native-ofx-service-contract.ts';
 import type {
@@ -89,7 +86,9 @@ export function createFramescaperOpenFxFrameExecutionService(
 		async execute(value: FramescaperOpenFxFrameMainRequestV1) {
 			const request = admitRequest(value);
 			const effect = effectNode(request.plan, request.instanceId);
-			if (!await ports.currentProject(request.plan, effect.state)) {
+			const currentProject = await ports.currentProject(request.plan, effect.state);
+			request.signal?.throwIfAborted();
+			if (!currentProject) {
 				throw new Error('The pathless OpenFX frame plan is not the current baseline project revision.');
 			}
 			const resolvedPlugin = exactPlugin(ports.inventory(), effect);
@@ -114,6 +113,7 @@ export function createFramescaperOpenFxFrameExecutionService(
 			if (needsTiming && !await ports.currentProject(request.plan, effect.state)) {
 				throw new Error('The OpenFX project changed during timing authentication.');
 			}
+			request.signal?.throwIfAborted();
 			const retimerSourceTime = effect.state.context === 'retimer'
 				? createOpenFxMainRetimerSourceTimeV1({
 					plan: request.plan, instanceId: request.instanceId,
@@ -132,6 +132,7 @@ export function createFramescaperOpenFxFrameExecutionService(
 				retimerSourceTime,
 				...(request.signal ? { signal: request.signal } : {}),
 			}));
+			request.signal?.throwIfAborted();
 			return projectResult(result, request.plan, backend.reportsDegradation);
 		},
 	});
@@ -149,7 +150,7 @@ export function admitFramescaperOpenFxFrameControlV1(
 		'requestedBackend', 'transitionProgress',
 	], 'OpenFX frame control');
 	if (row.protocolVersion !== 1 || typeof row.planPayload !== 'string'
-		|| new TextEncoder().encode(row.planPayload).byteLength > FRAMESCAPER_OPENFX_FRAME_MAXIMUM_PLAN_BYTES
+		|| Buffer.byteLength(row.planPayload) > FRAMESCAPER_OPENFX_FRAME_MAXIMUM_PLAN_BYTES
 		|| typeof row.planFingerprint !== 'string' || !SHA256.test(row.planFingerprint)
 		|| typeof row.instanceId !== 'string' || !ID.test(row.instanceId)
 		|| typeof row.outputOrdinal !== 'number' || !Number.isSafeInteger(row.outputOrdinal)
@@ -166,8 +167,7 @@ export function admitFramescaperOpenFxFrameControlV1(
 	catch { throw new TypeError('The pathless OpenFX frame plan is malformed JSON.'); }
 	const envelope = createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(parsed);
 	if (envelope.planVersion !== 14 || envelope.fingerprint !== row.planFingerprint
-		|| canonicalizeNativeMediaPlan(envelope.plan) !== row.planPayload
-		|| fingerprintNativeMediaPlan(envelope.plan).sha256 !== row.planFingerprint) {
+		|| canonicalizeNativeMediaPlan(envelope.plan) !== row.planPayload) {
 		throw new Error('The pathless OpenFX frame plan is not exact canonical V14 authority.');
 	}
 	const plan = envelope.plan as UnifiedExactRenderPlanV14;
@@ -211,6 +211,11 @@ function admitRequest(value: unknown): FramescaperOpenFxFrameMainRequestV1 & Rea
 		'protocolVersion', 'schemaFamily', 'schemaVersion', 'planPayload', 'planFingerprint', 'instanceId', 'outputOrdinal',
 		'requestedBackend', 'transitionProgress', 'inputs',
 	], 'OpenFX frame execution request');
+	const signal = row.signal;
+	if (signal !== undefined && !(signal instanceof AbortSignal)) {
+		throw new TypeError('The pathless OpenFX frame request has invalid bounded authority.');
+	}
+	signal?.throwIfAborted();
 	const control = PREPARED_REQUESTS.get(value as object) ?? admitFramescaperOpenFxFrameControlV1({
 		protocolVersion: row.protocolVersion, schemaFamily: row.schemaFamily,
 		schemaVersion: row.schemaVersion, planPayload: row.planPayload,
@@ -218,9 +223,6 @@ function admitRequest(value: unknown): FramescaperOpenFxFrameMainRequestV1 & Rea
 		outputOrdinal: row.outputOrdinal, requestedBackend: row.requestedBackend,
 		transitionProgress: row.transitionProgress,
 	});
-	if (row.signal !== undefined && !(row.signal instanceof AbortSignal)) {
-		throw new TypeError('The pathless OpenFX frame request has invalid bounded authority.');
-	}
 	if (!Array.isArray(row.inputs) || row.inputs.length > 16) {
 		throw new RangeError('The OpenFX frame request exceeds its V14 domain.');
 	}
@@ -248,7 +250,7 @@ function admitRequest(value: unknown): FramescaperOpenFxFrameMainRequestV1 & Rea
 	return Object.freeze({
 		...control,
 		inputs: Object.freeze(inputs),
-		...(row.signal ? { signal: row.signal as AbortSignal } : {}),
+		...(signal ? { signal } : {}),
 	});
 }
 

@@ -75,6 +75,10 @@ test('the pathless OpenFX frame port carries only digest-bound RGBA with one-in-
 			assert.deepEqual(request.inputs.map(({ name, sourceRef }) => [name, sourceRef]), [
 				['SourceFrom', 'outgoing'], ['SourceTo', 'incoming'],
 			]);
+			const [from, to] = request.inputs;
+			assert.equal(from?.rgba.buffer, to?.rgba.buffer, 'the broker should reuse its received frame buffer');
+			assert.equal(to?.rgba.byteOffset, from?.rgba.byteLength);
+			assert.deepEqual(to?.rgba, frame(2).pixels);
 			const output = Uint8Array.from(request.inputs[0]!.rgba, (byte) => 255 - byte);
 			return { mode: 'render', rgba: { width: 2, height: 2, pixels: output },
 				backend: 'cpu', retriedOnCpu: true, reportsDegradation: true };

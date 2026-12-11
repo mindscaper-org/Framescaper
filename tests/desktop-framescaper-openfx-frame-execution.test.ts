@@ -92,6 +92,34 @@ test('main projects unavailable execution without mutating the exact authored pl
 	assert.equal(fixture.request.planPayload, before);
 });
 
+test('OpenFX cancellation during project validation prevents plug-in inventory and execution', async () => {
+	const fixture = requestFixture();
+	const abort = new AbortController();
+	let inventories = 0;
+	const service = createFramescaperOpenFxFrameExecutionService({
+		inventory: () => { inventories += 1; return []; },
+		supportedGpuBackends: () => [],
+		currentProject: async () => { abort.abort(); return true; },
+		timingAssets: async () => [],
+		execute: async () => bypass('missing'),
+	});
+	await assert.rejects(service.execute({ ...fixture.request, signal: abort.signal }), { name: 'AbortError' });
+	assert.equal(inventories, 0);
+});
+
+test('OpenFX frame execution refuses a result completed after cancellation', async () => {
+	const fixture = requestFixture();
+	const abort = new AbortController();
+	const service = createFramescaperOpenFxFrameExecutionService({
+		inventory: () => [plugin()] as never,
+		supportedGpuBackends: () => [],
+		currentProject: () => true,
+		timingAssets: async () => [],
+		execute: async () => { abort.abort(); return bypass('quarantined'); },
+	});
+	await assert.rejects(service.execute({ ...fixture.request, signal: abort.signal }), { name: 'AbortError' });
+});
+
 test('a canonical same-revision forged effect is refused before missing-plugin fallback', async () => {
 	const fixture = requestFixture();
 	const raw = JSON.parse(fixture.request.planPayload) as unknown as {
