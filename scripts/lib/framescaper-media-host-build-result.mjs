@@ -26,6 +26,8 @@ const REVISION = /^(?:[a-f\d]{40}|[a-f\d]{64})$/u;
 const MAXIMUM_FILE_BYTES = 512 * 1024 * 1024;
 const MAXIMUM_OUTPUT_BYTES = 1024 * 1024;
 const MAXIMUM_RUNTIME_FILES = 32;
+const FRAMESCAPER_SOURCE_REPOSITORY = 'https://github.com/mindscaper-org/Framescaper';
+const PRE_SPLIT_SOURCE_REPOSITORY = 'https://github.com/LeoWattenberg/Soundscaper';
 const PROFILE_PATHS = Object.freeze({
 	'linux-x64': Object.freeze(['profiles/linux-v1.json', 'profiles/linux-broker-v1.json']),
 	'linux-arm64': Object.freeze(['profiles/linux-v1.json', 'profiles/linux-broker-v1.json']),
@@ -166,7 +168,7 @@ export async function createFramescaperMediaHostBuildResult(options) {
 				thirdPartyNotices,
 				thirdPartyNoticesSha256: sha256(Buffer.from(thirdPartyNotices)),
 				correspondingSource: {
-					repositoryUrl: 'https://github.com/LeoWattenberg/Soundscaper',
+					repositoryUrl: FRAMESCAPER_SOURCE_REPOSITORY,
 					sourceRevision,
 					sourceIdentitySha256: sha256(canonicalJson(
 						FRAMESCAPER_MEDIA_HOST_SOURCE_IDENTITY,
@@ -502,8 +504,8 @@ function validateCompliance(value, sourceRevision) {
 	closedRecord(value.correspondingSource, [
 		'repositoryUrl', 'sourceRevision', 'sourceIdentitySha256',
 	], 'media-host corresponding-source receipt');
-	if (value.correspondingSource.repositoryUrl
-		!== 'https://github.com/LeoWattenberg/Soundscaper'
+	if (![FRAMESCAPER_SOURCE_REPOSITORY, PRE_SPLIT_SOURCE_REPOSITORY]
+		.includes(value.correspondingSource.repositoryUrl)
 		|| value.correspondingSource.sourceRevision !== sourceRevision
 		|| value.correspondingSource.sourceIdentitySha256
 		!== sha256(canonicalJson(FRAMESCAPER_MEDIA_HOST_SOURCE_IDENTITY))) {

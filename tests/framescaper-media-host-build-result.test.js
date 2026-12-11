@@ -73,6 +73,8 @@ test('a target-native result authenticates its exact files, tests, sources, and 
 	]);
 	assert.equal(verified.receipt.dependencyInspections.length, 2);
 	assert.equal(verified.receipt.compliance.thirdPartyNotices, NOTICES);
+	assert.equal(verified.receipt.compliance.correspondingSource.repositoryUrl,
+		'https://github.com/mindscaper-org/Framescaper');
 	assert.equal(Object.keys(verified.receipt.sourceIdentity).length, 8);
 	assert.equal(Object.isFrozen(fixture.result.receipt), true);
 
@@ -81,6 +83,18 @@ test('a target-native result authenticates its exact files, tests, sources, and 
 		verifyFramescaperMediaHostBuildResult({ buildResultRoot: fixture.result.buildResultRoot }),
 		/digest authentication/iu,
 	);
+});
+
+test('pre-split media-host build receipts still verify with their original repository', async (context) => {
+	const { result } = await buildFixture(context);
+	const path = join(result.buildResultRoot, 'build-result.json');
+	const receipt = JSON.parse(await readFile(path, 'utf8'));
+	receipt.compliance.correspondingSource.repositoryUrl = 'https://github.com/LeoWattenberg/Soundscaper';
+	await rm(path);
+	await writeJson(path, receipt);
+	const verified = await verifyFramescaperMediaHostBuildResult({ buildResultRoot: result.buildResultRoot });
+	assert.equal(verified.receipt.compliance.correspondingSource.repositoryUrl,
+		'https://github.com/LeoWattenberg/Soundscaper');
 });
 
 test('a verified result stages into its exact checkout and derives a built package manifest', async (context) => {
