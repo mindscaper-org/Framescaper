@@ -124,7 +124,7 @@ test('native producer audit rejects repeated pipeline inputs', async () => {
 test('package generation binds helper-backed targets and its platform environment', async () => {
 	const fixture = await producerFixture();
 	try {
-		const workflowPath = join(fixture, '.github/workflows/desktop-nightly-tests.yml');
+		const workflowPath = join(fixture, 'evidence/repository-split/workflows/desktop-nightly-tests.yml');
 		const workflow = await readFile(workflowPath, 'utf8');
 		await writeFile(workflowPath, workflow
 			.replaceAll('          SOUNDSCAPER_DESKTOP_TARGET_ARCH: ${{ matrix.target.arch }}',

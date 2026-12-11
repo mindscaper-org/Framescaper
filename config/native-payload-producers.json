@@ -14,8 +14,8 @@
 				"native/soundscaper-helper-addon/source-manifest.json",
 				"config/native-addon-payload-manifest.json"
 			],
-			"workflowPath": ".github/workflows/native-helper-addon-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/native-helper-addon-build.yml",
+			"workflowPath": "evidence/repository-split/workflows/native-helper-addon-build.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/native-helper-addon-build.yml",
 			"buildCommand": "scripts/build-native-helper-addon-result.mjs",
 			"stageCommand": "scripts/stage-native-helper-addon-build-result.mjs",
 			"sourceCommands": [
@@ -36,7 +36,7 @@
 				"config/soundscaper-professional-native-payload-manifest.json"
 			],
 			"workflowPath": ".github/workflows/soundscaper-professional-native-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/soundscaper-professional-native-build-run.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/soundscaper-professional-native-build-run.yml",
 			"buildCommand": "scripts/build-soundscaper-professional-native.mjs",
 			"stageCommand": "scripts/stage-soundscaper-professional-native-build-result.mjs",
 			"sourceCommands": [
@@ -102,8 +102,8 @@
 			"manifestPaths": [
 				"native/lightscaper-photo-native-current-v1/source-manifest.json"
 			],
-			"workflowPath": ".github/workflows/lightscaper-photo-native-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/lightscaper-photo-native-build.yml",
+			"workflowPath": "evidence/repository-split/workflows/lightscaper-photo-native-build.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/lightscaper-photo-native-build.yml",
 			"buildCommand": "scripts/build-lightscaper-photo-native-current-v1.mjs",
 			"stageCommand": "scripts/stage-lightscaper-photo-native-current-v1.mjs",
 			"sourceCommands": [
@@ -131,7 +131,7 @@
 				"win-x64",
 				"win-arm64"
 			],
-			"workflowPath": ".github/workflows/desktop-nightly-tests.yml",
+			"workflowPath": "evidence/repository-split/workflows/desktop-nightly-tests.yml",
 			"packageCommand": "scripts/desktop-nightly-tests-products.mjs",
 			"pipelinePaths": [
 				"scripts/desktop-nightly-tests-products.mjs",
@@ -162,7 +162,7 @@
 				"win-x64",
 				"win-arm64"
 			],
-			"workflowPath": ".github/workflows/desktop-nightly-tests.yml",
+			"workflowPath": "evidence/repository-split/workflows/desktop-nightly-tests.yml",
 			"packageCommand": "scripts/desktop-nightly-tests-products.mjs",
 			"pipelinePaths": [
 				"scripts/desktop-nightly-tests-products.mjs",
@@ -197,7 +197,7 @@
 				"win-x64",
 				"win-arm64"
 			],
-			"workflowPath": ".github/workflows/desktop-nightly-tests.yml",
+			"workflowPath": "evidence/repository-split/workflows/desktop-nightly-tests.yml",
 			"packageCommand": "scripts/desktop-nightly-tests-products.mjs",
 			"pipelinePaths": [
 				"scripts/desktop-nightly-tests-products.mjs",
@@ -225,7 +225,7 @@
 				"win-x64",
 				"win-arm64"
 			],
-			"workflowPath": ".github/workflows/desktop-nightly-tests.yml",
+			"workflowPath": "evidence/repository-split/workflows/desktop-nightly-tests.yml",
 			"packageCommand": "scripts/desktop-nightly-tests-products.mjs",
 			"pipelinePaths": [
 				"scripts/desktop-nightly-tests-products.mjs",
@@ -247,7 +247,7 @@
 			"manifestPath": "config/yabridge-native-payload.json",
 			"manifestTargetPath": "targets",
 			"targets": ["linux-x64"],
-			"workflowPath": ".github/workflows/desktop-nightly-tests.yml",
+			"workflowPath": "evidence/repository-split/workflows/desktop-nightly-tests.yml",
 			"packageCommand": "scripts/desktop-nightly-tests-products.mjs",
 			"pipelinePaths": [
 				"scripts/desktop-nightly-tests-products.mjs",
