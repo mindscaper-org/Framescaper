@@ -134,6 +134,25 @@ test('staging resolves and binds the checkout git HEAD itself', async (context) 
 	})).status, 'staged');
 });
 
+test('staging preserves a package manifest edited while it was preparing a target', async (context) => {
+	const created = await createFramescaperOpenFxHostBuildResult(buildFixture(context).options);
+	const checkout = checkoutFixture(context);
+	const configPath = join(checkout, 'config/framescaper-openfx-host-payload-manifest.json');
+	const sourcePath = join(checkout, 'native/framescaper-openfx-host/source-manifest.json');
+	const beforeSource = readFileSync(sourcePath);
+	const editedConfig = `${readFileSync(configPath, 'utf8')}\n`;
+	let checks = 0;
+	await assert.rejects(() => stageFramescaperOpenFxHostBuildResult({
+		buildResultRoot: created.buildResultRoot, repositoryRoot: checkout,
+	}, { resolveRevision() {
+		if (++checks === 2) writeFileSync(configPath, editedConfig);
+		return REVISION;
+	} }), /checkout changed/u);
+	assert.equal(readFileSync(configPath, 'utf8'), editedConfig);
+	assert.deepEqual(readFileSync(sourcePath), beforeSource);
+	assert.deepEqual(readdirSync(join(checkout, 'native/framescaper-openfx-host/prebuilt')), []);
+});
+
 function buildFixture(context, suffix = 'first') {
 	const root = temporary(context, `framescaper-openfx-result-${suffix}-`);
 	const hostInstallRoot = join(root, 'host-install');
