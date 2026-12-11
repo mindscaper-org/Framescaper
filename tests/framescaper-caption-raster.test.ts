@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { registerHooks } from 'node:module';
 import { resolveVideoBurnInStage } from '../src/common/editor/video-caption-burn-in.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 void test('caption raster measures a fitted line once across frames and seeks', async (context) => {
 	const assetHook = registerHooks({ load(url, options, nextLoad) {
@@ -46,7 +47,7 @@ void test('cancelling caption export settles while its font is still loading', a
 	const abort = new AbortController();
 	const failure = new DOMException('Caption export cancelled.', 'AbortError');
 	const loadedFonts = new Set<unknown>();
-	const fonts = Promise.withResolvers<never>();
+	const fonts = deferred<never>();
 	Reflect.set(globalThis, 'document', { fonts: loadedFonts, createElement: () => ({ getContext: () => ({}) }) });
 	Reflect.set(globalThis, 'FontFace', class { load() { return fonts.promise; } });
 	try {
