@@ -6,7 +6,7 @@ import { bindVideoSourceTimingView } from '../common/editor/video-source-timing-
 import { createVideoRetimeFrameBinding } from '../common/editor/video-retime-frame-binding.ts';
 import type { ProductVideoGeneratedSourceRuntime, ProductVideoTimelineFilmstripRequest, ProductVideoTimelineFilmstripFrame, ProductVideoVisualProjectBinThumbnailRequest, ProductVideoVisualProjectBinThumbnail } from '../common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { createFramescaperCompositionFrameSource } from './editor-composition-link-frame-source.ts';
-import { resolveFramescaperCompositionSource } from './editor-composition-link-source.ts';
+import { createFramescaperCompositionSourceResolver, resolveFramescaperCompositionSource } from './editor-composition-link-source.ts';
 import { framescaperCompositionPreviewProject } from './editor-composition-link-preview-project.ts';
 import { framescaperSuccessorBaselineProject } from './editor-project-successor-commands.ts';
 import { framescaperProjectTimelineImageFoundationShapeAssistance } from './editor-project-assistance-foundation.ts';
@@ -15,6 +15,7 @@ import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, FRAMESCAPER_TIMELINE_IMA
 import { createFramescaperSelectedProjectBinThumbnailTimelineImage } from './editor-selected-timeline-image-image-preview.ts';
 import { createFramescaperSelectedTimelineFilmstripTimelineImage } from './editor-selected-timeline-image-image-filmstrip.ts';
 import { createFramescaperSelectedTimelineFilmstripFinishing, type FramescaperSelectedTimelineFilmstripOptionsFinishing } from './editor-selected-finishing-timeline-filmstrip.ts';
+import { settleSelectedPreviewBorrower } from './selected-preview-borrower-settlement.ts';
 
 type Options = Readonly<{
 	store: AudioEditorProjectStore;
@@ -60,18 +61,36 @@ export async function createFramescaperSuccessorTimelineFilmstrip(options: Produ
 	const finishing = framescaperProjectFinishingFoundationShapeTimelineImage(baseline);
 	const leases: ReturnType<typeof acquireVideoTimingIndex>[] = [];
 	const frames = project.compositionLinks.length ? createFramescaperCompositionFrameSource({ ...options, project, purpose: 'preview' }) : null;
-	const output = new Array<ProductVideoTimelineFilmstripFrame>(options.frames.length);
-	try {
-		for (const source of baseline.sources) { const linked = resolveFramescaperCompositionSource(project, source); if (linked) leases.push(acquireVideoTimingIndex(source, linked.timing.index)); }
+	const batches: (readonly ProductVideoTimelineFilmstripFrame[])[] = [];
+	const abandon = () => { for (const batch of batches) for (const frame of batch) frame.pixels.fill(0); };
+	return settleSelectedPreviewBorrower(async () => {
+		const resolver = createFramescaperCompositionSourceResolver(project);
+		for (const source of baseline.sources) { const linked = resolver.picture(source); if (linked) leases.push(acquireVideoTimingIndex(source, linked.timing.index)); }
 		const generated = options.frames.filter(frame => frame.sourceAuthority === 'product-generated');
 		const ordinary = options.frames.filter(frame => frame.sourceAuthority !== 'product-generated');
 		const render = (request: ProductVideoTimelineFilmstripRequest) => createFramescaperSelectedTimelineFilmstripFinishing({ ...options, ...request, project: finishing, profile: FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, ...(frames ? { compositionFrames: frames } : {}) });
-		const results = [...(generated.length ? await render({ ...options, frames: generated }) ?? [] : []), ...(ordinary.length ? await createFramescaperSelectedTimelineFilmstripTimelineImage({ ...options, project: baseline, profile: FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE, frames: ordinary, createInheritedFilmstrip: render }) ?? [] : [])];
-		const resultsByKey = new Map(results.map(frame => [frame.key, frame]));
-		for (const [index, request] of options.frames.entries()) {
-			const result = resultsByKey.get(request.key); if (!result) throw new Error('Successor filmstrip did not produce every admitted cell.'); output[index] = result;
+		if (generated.length) {
+			const results = await render({ ...options, frames: generated });
+			if (results === null) return null;
+			batches.push(results);
 		}
-		options.signal?.throwIfAborted(); return Object.freeze(output);
-	} catch (error) { for (const frame of output) frame?.pixels.fill(0); throw error; }
-	finally { for (const lease of leases) lease.release(); await frames?.dispose(); }
+		if (ordinary.length) {
+			const results = await createFramescaperSelectedTimelineFilmstripTimelineImage({
+				...options, project: baseline, profile: FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,
+				frames: ordinary, createInheritedFilmstrip: render,
+			});
+			if (results === null) { abandon(); return null; }
+			batches.push(results);
+		}
+		const resultsByKey = new Map(batches.flatMap(batch => batch.map(frame => [frame.key, frame] as const)));
+		return Object.freeze(options.frames.map(request => {
+			const result = resultsByKey.get(request.key);
+			if (!result) throw new Error('Successor filmstrip did not produce every admitted cell.');
+			return result;
+		}));
+	}, async () => {
+		for (const lease of leases) lease.release();
+		await frames?.dispose();
+		options.signal?.throwIfAborted();
+	}, abandon);
 }

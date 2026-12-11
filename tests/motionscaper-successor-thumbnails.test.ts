@@ -7,7 +7,7 @@ import { createMotionscaperRevision } from '../src/common/editor/motion-project-
 import { createMotionCompositionOffer } from '../src/common/editor/motion-link-protocol.ts';
 import { createCanvasKitMotionRasterizer } from '../src/common/editor/motion-canvaskit-rasterizer.ts';
 import { motionColor, motionVector } from '../src/common/editor/motion-property.ts';
-import { createVideoTrack } from '../src/common/editor/project-media-factory.ts';
+import { createAudioSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { createFramescaperCompositionSource } from '../src/framescaper/editor-composition-link-source.ts';
 import { createFramescaperSuccessorRuntime } from '../src/framescaper/editor-project-successor-runtime.ts';
@@ -118,4 +118,73 @@ test('M10 generated thumbnails refuse borrowed URLs, excessive batches and cance
 	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...options, acquire, width: 4096, height: 4096, frames: [0, 1].map(key => ({ key: String(key), clipId: 'clip', sourceId: 'linked', timelineSample: key, sourceAuthority: 'product-generated' as const })) }), /budget/u);
 	const abort = new AbortController(); abort.abort(); await assert.rejects(createFramescaperSuccessorSourceFrame({ ...options, acquire, sourceId: 'linked', sourceFrame: 0, signal: abort.signal }), (error: unknown) => error instanceof Error && error.name === 'AbortError');
 	assert.equal(acquisitions, 0);
+});
+
+test('a successor project with no active picture session leaves the filmstrip fallback available', async () => {
+	const options = fixture();
+	const project = createFramescaperSuccessorRuntime({ line: 'successor' }).createProject({});
+	const result = await createFramescaperSuccessorTimelineFilmstrip({ ...options, project, frames: [{
+		key: 'old-cell', clipId: 'clip', sourceId: 'linked', timelineSample: 0, sourceUrl: 'blob:old-cell',
+	}] });
+	assert.equal(result, null);
+});
+
+test('a successor filmstrip erases earlier linked pixels when the next route fails', async (t) => {
+	const options = fixture();
+	const from = Uint8Array.from;
+	const linkedOutputs: Uint8Array[] = [];
+	t.after(() => { Uint8Array.from = from; });
+	Uint8Array.from = function (this: typeof Uint8Array, input: unknown, ...args: unknown[]) {
+		const bytes = Reflect.apply(from, this, [input, ...args]) as Uint8Array<ArrayBuffer>;
+		if (input instanceof Uint8ClampedArray && bytes.length === 32 && bytes[0]! > 100 && bytes[3] === 255) {
+			linkedOutputs.push(bytes);
+		}
+		return bytes;
+	} as typeof from;
+	let painted = new Uint8Array();
+	const createOutput = () => ({
+		drawable: { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(painted) }) }) },
+		write(value: Uint8Array) { painted = value.slice(); },
+		dispose() {},
+	});
+
+	await assert.rejects(() => createFramescaperSuccessorTimelineFilmstrip({ ...options, createOutput, frames: [
+		{ key: 'valid', clipId: 'clip', sourceId: 'linked', timelineSample: 0, sourceAuthority: 'product-generated' },
+		{ key: 'stale', clipId: 'missing', sourceId: 'ordinary', timelineSample: 0, sourceUrl: 'blob:stale' },
+	] }), /clip missing is not active/u);
+	assert.equal(linkedOutputs.length, 1);
+	assert.deepEqual(linkedOutputs[0], new Uint8Array(32));
+});
+
+test('unrelated media does not add whole-project lookups to a successor filmstrip', async (t) => {
+	const options = fixture();
+	const find = Array.prototype.find;
+	let sourceCatalogReads = 0;
+	t.after(() => { Array.prototype.find = find; });
+	Array.prototype.find = function (this: unknown[], predicate: (value: unknown, index: number, list: unknown[]) => unknown, thisArg?: unknown) {
+		if (this[0] && typeof this[0] === 'object' && Reflect.get(this[0], 'id') === 'linked'
+			&& (this.length === 1 || this.length === 17)) sourceCatalogReads++;
+		return Reflect.apply(find, this, [predicate, thisArg]);
+	};
+	const work = (sourceCount: number) => {
+		let painted = new Uint8Array();
+		return createFramescaperSuccessorTimelineFilmstrip({ ...options,
+			project: { ...options.project, sources: [...options.project.sources,
+				...Array.from({ length: sourceCount }, (_, index) => createAudioSource({
+					id: `audio-${String(index)}`, sampleRate: 48_000, frameCount: 48_000, channelCount: 1,
+				}))] },
+			frames: [{ key: 'scene', clipId: 'clip', sourceId: 'linked', timelineSample: 0, sourceAuthority: 'product-generated' }],
+			createOutput: () => ({
+				drawable: { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(painted) }) }) },
+				write(value: Uint8Array) { painted = value.slice(); },
+				dispose() {},
+			}),
+		});
+	};
+
+	await work(0);
+	const baseReads = sourceCatalogReads;
+	sourceCatalogReads = 0;
+	await work(16);
+	assert.equal(sourceCatalogReads, baseReads);
 });
