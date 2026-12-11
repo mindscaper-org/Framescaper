@@ -16,7 +16,8 @@ for (const cube of [undefined, false, true]) test(`real selected bin and filmstr
 	assert.deepEqual([...thumbnail.pixels], cube ? [137,0,0,255,137,0,0,255] : [0,255,0,255,255,255,255,255]);
 	const frames = await createFramescaperSelectedTimelineFilmstripTimelineImage({ profile: PROFILE, project: f.imageProject(), store: f.store as never,
 		width: 2, height: 2, signal, frames: [{ key: 'cell', clipId: f.clip.id, sourceId: f.source.id, timelineSample: 0, sourceUrl: 'owned-source' }] });
-	assert.ok(frames); assert.deepEqual([...frames[0]!.pixels], cube ? Array.from({ length: 4 }, () => [137,0,0,255]).flat() : [0,255,0,255,0,255,0,255,255,255,255,255,255,255,255,255]);
+	assert.ok(frames); assert.deepEqual([frames[0]!.width, frames[0]!.height], [1, 2]);
+	assert.deepEqual([...frames[0]!.pixels], cube ? [137,0,0,255,137,0,0,255] : [0,255,0,255,255,255,255,255]);
 	assert.deepEqual([...f.original], [...new TextEncoder().encode('exact orientation-canonical immutable photo original')]);
 });
 
@@ -32,6 +33,18 @@ test('selected timeline preview dispatches editable source pictures to the curre
 		assert.deepEqual(writes.at(-1), [0,0,0,255,137,0,0,255,0,0,0,255,137,0,0,255]);
 	}
 	finally { if (session.close) await session.close(); else session.dispose(); }
+});
+
+test('a project-bin thumbnail keeps the portrait crop in a landscape request box', async () => {
+	const f = editableImageFixture({});
+	const thumbnail = await createFramescaperSelectedProjectBinThumbnailTimelineImage({
+		profile: PROFILE, project: f.imageProject(true), store: f.store as never,
+		clipId: f.clip.id, width: 4, height: 2,
+	});
+
+	assert.ok(thumbnail);
+	assert.deepEqual([thumbnail.width, thumbnail.height], [1, 2]);
+	assert.deepEqual([...thumbnail.pixels], [0,255,0,255,255,255,255,255]);
 });
 
 function dom(t: TestContext) {
