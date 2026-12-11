@@ -64,6 +64,7 @@ const TRANSITIONS: Readonly<Record<WebVcrHostCaptureState, readonly WebVcrHostCa
 	finalizing: Object.freeze<WebVcrHostCaptureState[]>(['ready', 'recovery']),
 	recovery: Object.freeze<WebVcrHostCaptureState[]>(['ready']),
 });
+const commandLoadGenerations = new WeakMap<FramescaperWebVcrRuntimeSessionV1, number>();
 
 export function webVcrCaptureStateTransitionAllowed(
 	current: FramescaperWebVcrRuntimeSessionV1['captureState'],
@@ -214,6 +215,9 @@ export function framescaperWebVcrFailedLoadDisposition(
 ): 'ignored' | 'aborted' | 'failed' {
 	if (args[4] !== true) return 'ignored';
 	if (!webVcrNavigationWasAborted(args[1])) return 'failed';
+	// Abort events carry no command generation, so even a matching URL may
+	// belong to a superseded load. The current command's promise owns settlement.
+	if (commandLoadGenerations.get(state) === state.navigation.generation) return 'ignored';
 	const failedUrl = args[3];
 	if (isCurrent && typeof failedUrl === 'string' && state.navigation.url === failedUrl) {
 		state.navigation = framescaperWebVcrNavigationState(state, { isLoading: false });
@@ -228,25 +232,32 @@ export async function loadFramescaperWebVcrNavigation(
 	onFailure: () => void,
 ): Promise<void> {
 	const url = admitFramescaperWebVcrUrl(urlValue).url;
+	const generation = state.navigation.generation + 1;
+	const ownsNavigation = (): boolean => isCurrent() && state.navigation.generation === generation;
 	state.navigation = framescaperWebVcrNavigationState(state, {
-		generation: state.navigation.url === url && state.navigation.isLoading
-			? state.navigation.generation : state.navigation.generation + 1,
+		generation,
 		url,
 		isLoading: true,
 	});
 	state.target = null;
+	commandLoadGenerations.set(state, generation);
 	try { await state.window.loadURL(url); }
 	catch (error) {
+		if (!ownsNavigation()) return;
 		if (webVcrNavigationWasAborted(error)) {
-			if (isCurrent() && state.navigation.url === url) {
+			if (state.navigation.url === url) {
 				state.navigation = framescaperWebVcrNavigationState(state, { isLoading: false });
 			}
 			return;
 		}
 		onFailure();
 		throw error;
+	} finally {
+		if (commandLoadGenerations.get(state) === generation) commandLoadGenerations.delete(state);
 	}
-	state.navigation = framescaperWebVcrNavigationState(state, { isLoading: false });
+	if (ownsNavigation()) {
+		state.navigation = framescaperWebVcrNavigationState(state, { isLoading: false });
+	}
 }
 
 function webVcrNavigationWasAborted(value: unknown): boolean {
