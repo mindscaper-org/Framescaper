@@ -138,6 +138,9 @@ async function importCurrentSequence(
 		const current = options.owner.project as FramescaperProjectNativeMedia | null;
 		return sameActivation(options, activation) && current?.id === projectId && current.revision === project.revision;
 	};
+	const assertMirrorCurrent = () => {
+		if (!isCurrent()) throw new Error('The selected nativeMedia project changed during image-sequence admission.');
+	};
 	let cancelled = false;
 	await composeFramescaperImageSequenceImport({
 		profile: options.profile,
@@ -162,7 +165,7 @@ async function importCurrentSequence(
 		},
 		ports,
 		commit: (source, projectBinClip) => commitImportedSequence(
-			options, project, ports, source, projectBinClip, activation,
+			options, project, ports, source, projectBinClip, assertMirrorCurrent, activation,
 		),
 	});
 	if (cancelled) return Object.freeze({ cancelled: true });
@@ -174,6 +177,7 @@ async function commitImportedSequence(
 	ports: FramescaperImageSequenceProductionPortsProfessionalMedia,
 	sourceValue: Readonly<Record<string, unknown>>,
 	projectBinClip: Readonly<Record<string, unknown>>,
+	assertMirrorCurrent: () => void,
 	activation?: Readonly<{ generation: number; projectId: string }>,
 ): Promise<void> {
 	assertCurrentProject(options, project, activation);
@@ -183,6 +187,7 @@ async function commitImportedSequence(
 	}
 	const sequence = record(source.source.imageSequence, 'nativeMedia image-sequence descriptor');
 	const publications: OwnedMediaAssetPublication[] = [];
+	let attemptedCommit = false;
 	let committed = false;
 	let published: unknown;
 	try {
@@ -191,16 +196,19 @@ async function commitImportedSequence(
 				sequence[asset === 'inventory' ? 'inventory' : 'sourcePack'],
 				`nativeMedia image-sequence ${asset}`,
 			);
-			const publication = await mirrorBody(options.store, ports, asset, reference);
+			const publication = await mirrorBody(options.store, ports, asset, reference, assertMirrorCurrent);
 			if (publication) publications.push(publication);
 		}
 		assertCurrentProject(options, project, activation);
-		const committedResult = options.owner.actions.edit.commit({
-			type: 'batch', commands: [
-				source, { type: 'project-bin/add', clip: projectBinClip },
-			],
-		});
-		published = options.owner.project;
+		let committedResult: unknown;
+		attemptedCommit = true;
+		try {
+			committedResult = options.owner.actions.edit.commit({
+				type: 'batch', commands: [
+					source, { type: 'project-bin/add', clip: projectBinClip },
+				],
+			});
+		} finally { published = options.owner.project; }
 		await committedResult;
 		committed = true;
 		if (!sameActivation(options, activation) || record(options.owner.project, 'project').id !== project.id) {
@@ -209,6 +217,19 @@ async function commitImportedSequence(
 		await options.owner.actions.project.save();
 	} catch (error) {
 		const failures: unknown[] = [error];
+		// Document mutation installs history before notifying observers. A failing
+		// notification can leave the exact source owned by the document or history.
+		if (attemptedCommit && !committed && !project.sources.some(row => row.id === source.source.id)) {
+			const ownsSequence = (value: unknown) => {
+				const candidate = value as FramescaperProjectNativeMedia | null;
+				return candidate != null && candidate.id === project.id && candidate.revision !== project.revision
+					&& Array.isArray(candidate.sources)
+					&& candidate.sources.some(row => row.id === source.source.id && sameProjectSnapshot(row.imageSequence, sequence));
+			};
+			if (ownsSequence(published) || (sameActivation(options, activation) && ownsSequence(options.owner.project))) {
+				throw new FramescaperImageSequencePublishedError(error);
+			}
+		}
 		if (committed) {
 			// A later edit or activation owns the current Undo entry. Even after a
 			// successful rollback, Redo still owns the imported immutable bodies.
@@ -236,9 +257,12 @@ async function mirrorBody(
 	ports: FramescaperImageSequenceProductionPortsProfessionalMedia,
 	asset: 'pack' | 'inventory',
 	reference: Readonly<Record<string, unknown>>,
+	assertCurrent: () => void,
 ): Promise<OwnedMediaAssetPublication | null> {
 	const spec = bodySpec(asset, reference);
+	assertCurrent();
 	const existing = await store.getMediaAssetMetadata(spec.storageKey);
+	assertCurrent();
 	if (existing !== null && existing !== undefined) {
 		assertBodyMetadata(existing, spec);
 		return null;
@@ -248,15 +272,18 @@ async function mirrorBody(
 	}, { expectedBytes: spec.byteLength, expectedSha256: spec.sha256 });
 	assertWriter(writer);
 	try {
+		assertCurrent();
 		for (let offset = 0; offset < spec.byteLength;) {
 			const length = Math.min(writer.maximumChunkBytes, spec.byteLength - offset);
 			const bytes = await ports.readCommittedBody({
 				asset, reference: reference as never, offset, length,
 			});
+			assertCurrent();
 			if (!(bytes instanceof Uint8Array) || bytes.byteLength !== length) {
 				throw new Error('The nativeMedia image-sequence body mirror returned an inexact range.');
 			}
 			await writer.write(bytes.slice());
+			assertCurrent();
 			offset += length;
 		}
 		const publication = await writer.commitOwned();

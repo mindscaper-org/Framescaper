@@ -4,9 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-	createNativeMediaCapabilitySnapshotV1,
-} from '../src/common/editor/native-media-capability-snapshot.ts';
-import {
 	bindFramescaperNativeProjectActionRuntime,
 	createFramescaperNativeProjectActionSubsetRuntime,
 	framescaperNativeProjectActionRuntimeFor,
@@ -18,211 +15,11 @@ import {
 	bindFramescaperNativeImageSequenceActionNativeMedia as bindAction,
 	createFramescaperNativeImageSequenceActionRuntimeNativeMedia as createRuntime,
 } from '../src/framescaper/editor-native-image-sequence-action.ts';
-import {
-	createFramescaperProjectNativeMedia,
-} from '../src/framescaper/editor-project-native-media.ts';
-import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { applyFramescaperProjectCommandNativeMedia } from '../src/framescaper/editor-project-native-media-commands.ts';
 import { deferred } from './helpers/async-test-control.ts';
-
-type Data = Record<string, unknown>;
-
-interface ActionRuntime {
-	readonly surfaces: readonly string[];
-	run(surface: string, request?: unknown): Promise<void>;
-}
-
-interface WriteRecord {
-	readonly storageKey: string;
-	readonly metadata: Data;
-	readonly options: Readonly<{ expectedBytes: number; expectedSha256: string }>;
-	readonly chunks: number[];
-	readonly bytes: number[];
-	readonly publicationMetadata: Data;
-	aborted: boolean;
-}
-
-const RATE = Object.freeze({ num: 24, den: 1 });
-const TRANSACTION = 'f'.repeat(40);
-const INVENTORY_PREFIX = 'image-sequence-inventory-sha256:';
-const PACK_PREFIX = 'image-sequence-pack-sha256:';
-const FRAMES = Object.freeze([
-	Object.freeze({ name: 'Été A-roll.0001.png', bytes: Uint8Array.of(1, 2, 3) }),
-	Object.freeze({ name: 'Été A-roll.0002.png', bytes: Uint8Array.of(4, 5, 6, 7) }),
-]);
-const CHARACTERISTICS = Object.freeze({
-	backend: 'framescaper-media-host', codedWidth: 1_920, codedHeight: 1_080,
-	hasAlpha: false, videoCodec: 'png', bitDepth: 8, pixelFormat: 'rgb24',
-	chromaFormat: '4:4:4', alphaMode: null, alphaInterpretation: null,
-	colour: Object.freeze({
-		primaries: 'srgb', transfer: 'iec61966-2-1', matrix: 'rgb', range: 'full',
-	}),
-});
-
-function capabilities(): unknown {
-	return createNativeMediaCapabilitySnapshotV1({
-		masterEnabled: true,
-		entries: [{
-			domain: 'operation', id: 'image-sequence-import',
-			buildSupported: true, probeSucceeded: true, selfTestPassed: true, userEnabled: true,
-		}],
-	});
-}
-
-function project(id = 'framescaper-v20'): Data {
-	return createFramescaperProjectNativeMedia(
-		PROFILE, { ...framescaperV20Options(), id } as never,
-	) as unknown as Data;
-}
-
-/** One in-memory stand-in for the main-owned import authority and the local body store. */
-function harness() {
-	const control: Data[] = [];
-	const commands: unknown[] = [];
-	const writes: WriteRecord[] = [];
-	const discards: string[] = [];
-	const bodies = new Map<string, number[]>();
-	let minted = 0;
-
-	const state = {
-		selection: {
-			selectionId: 'a'.repeat(40),
-			files: FRAMES.map((frame, index) => ({
-				fileId: String(index).padStart(40, '0'),
-				name: frame.name,
-				byteLength: frame.bytes.byteLength,
-			})),
-		} as unknown,
-		mintId: (): string => `minted-${String(++minted)}`,
-		metadataFor: (_storageKey: string): unknown => null,
-		onCapabilities: async (): Promise<void> => undefined,
-		onSelect: async (): Promise<void> => undefined,
-		onMetadata: (_storageKey: string): void => undefined,
-		onAdmit: (): void => undefined,
-		maximumChunkBytes: 8,
-		ownedPublication: true,
-		bodySlice: (bytes: Uint8Array, offset: number, length: number): Uint8Array => (
-			bytes.slice(offset, offset + length)
-		),
-		abort: async (): Promise<void> => undefined,
-		commit: async (): Promise<void> => undefined,
-		save: async (): Promise<void> => undefined,
-		undo: async (): Promise<void> => undefined,
-		project: project(),
-		saves: 0,
-		undos: 0,
-		releases: 0,
-		selections: 0,
-		frameReads: 0,
-	};
-
-	const bridge: Data = {
-		capabilities: async () => { await state.onCapabilities(); return capabilities(); },
-		selectImageSequence: async () => { state.selections += 1; await state.onSelect(); return state.selection; },
-		readImageSequenceFile: async (request: Data) => {
-			state.frameReads += 1;
-			const frame = FRAMES[Number(String(request.fileId))]!;
-			const offset = Number(request.offset);
-			return frame.bytes.slice(offset, offset + Number(request.length));
-		},
-		releaseImageSequence: async () => { state.releases += 1; return true; },
-		imageSequenceImport: async (value: unknown) => {
-			const request = value as Data;
-			control.push(request);
-			if (request.operation === 'begin') return { operation: 'begun', transactionId: TRANSACTION };
-			if (request.operation === 'commit') return { operation: 'committed', transactionId: TRANSACTION };
-			if (request.operation === 'discard') return { operation: 'discarded', transactionId: TRANSACTION };
-			if (request.operation === 'complete') return { operation: 'completed', transactionId: TRANSACTION };
-			if (request.operation !== 'admit') throw new Error('unexpected control operation');
-			state.onAdmit();
-			const admission = request.admission as Data;
-			return {
-				operation: 'admitted', transactionId: TRANSACTION,
-				result: {
-					kind: admission.kind, admitted: true,
-					schemaFamily: admission.schemaFamily, schemaVersion: admission.schemaVersion,
-					projectId: admission.projectId, projectRevision: admission.projectRevision,
-					sourceId: admission.sourceId,
-					inventorySha256: (admission.inventory as Data).sha256,
-					sourcePackSha256: (admission.sourcePack as Data).sha256,
-					characteristics: CHARACTERISTICS,
-				},
-			};
-		},
-		writeImageSequenceImportChunk: async (request: Data) => {
-			const asset = String(request.asset);
-			const target = bodies.get(asset) ?? [];
-			bodies.set(asset, target);
-			const bytes = request.bytes as Uint8Array;
-			const offset = Number(request.offset);
-			for (let index = 0; index < bytes.byteLength; index += 1) target[offset + index] = bytes[index]!;
-			return { operation: 'written' };
-		},
-		readImageSequenceImportBody: async (request: Data) => state.bodySlice(
-			Uint8Array.from(bodies.get(String(request.asset)) ?? []),
-			Number(request.offset), Number(request.length),
-		),
-	};
-
-	const store: Data = {
-		getMediaAssetMetadata: async (storageKey: string) => {
-			state.onMetadata(storageKey);
-			return state.metadataFor(storageKey);
-		},
-		beginMediaAssetWrite: async (
-			storageKey: string,
-			metadata: Data,
-			options: Readonly<{ expectedBytes: number; expectedSha256: string }>,
-		) => {
-			const record: WriteRecord = {
-				storageKey, metadata, options, chunks: [], bytes: [], aborted: false,
-				publicationMetadata: {
-					sourceId: storageKey, kind: metadata.kind, encoding: metadata.encoding,
-					mimeType: metadata.mimeType, size: options.expectedBytes, sha256: options.expectedSha256,
-				},
-			};
-			writes.push(record);
-			return {
-				maximumChunkBytes: state.maximumChunkBytes,
-				write: async (bytes: Uint8Array) => {
-					record.chunks.push(bytes.byteLength);
-					record.bytes.push(...bytes);
-				},
-				commitOwned: async () => (state.ownedPublication
-					? {
-						metadata: record.publicationMetadata,
-						discardIfCurrent: async () => { discards.push(storageKey); return true; },
-					}
-					: { metadata: record.publicationMetadata }),
-				abort: async () => { record.aborted = true; await state.abort(); },
-			};
-		},
-	};
-
-	const owner = {
-		get project(): unknown { return state.project; },
-		actions: {
-			edit: {
-				commit: async (command: unknown) => { commands.push(command); await state.commit(); },
-				undo: async () => { state.undos += 1; await state.undo(); },
-			},
-			project: { save: async () => { state.saves += 1; await state.save(); } },
-		},
-	};
-
-	const options = {
-		profile: PROFILE, owner, store, bridge, mintId: () => state.mintId(),
-	};
-	const runtime = (): ActionRuntime => createRuntime(options as never) as unknown as ActionRuntime;
-	const run = (target: ActionRuntime): Promise<void> => target.run(
-		'image-sequence-import', { frameRate: RATE },
-	);
-	const operations = (): string[] => control.map((request) => String(request.operation));
-
-	return {
-		state, control, commands, writes, discards, bodies, owner, options,
-		runtime, run, operations,
-	};
-}
+import {
+	FRAMES, INVENTORY_PREFIX, PACK_PREFIX, RATE, harness, project, type Data, type WriteRecord,
+} from './helpers/framescaper-native-image-sequence-import-fixture.ts';
 
 test('an admitted image sequence commits its source and bin clip and settles the transaction', async () => {
 	const fixture = harness();
@@ -357,9 +154,9 @@ test('a project swapped before mirroring refuses admission without touching the 
 	assert.deepEqual(fixture.commands, []);
 });
 
-test('a project swapped while bodies are mirrored discards every publication it made', async () => {
+test('a project swapped before the pack publication acknowledges discards both publications in reverse', async () => {
 	const fixture = harness();
-	fixture.state.onMetadata = (storageKey) => {
+	fixture.state.onBodyPublished = (storageKey) => {
 		if (storageKey.startsWith(PACK_PREFIX)) fixture.state.project = project('framescaper-v20-other');
 	};
 
@@ -383,6 +180,50 @@ test('a refused edit commit discards the mirrored bodies and never undoes an unc
 	assert.equal(fixture.state.undos, 0, 'nothing was committed, so nothing is undone');
 	assert.equal(fixture.state.saves, 0);
 	assert.equal(fixture.discards.length, 2);
+});
+
+test('a document notification failure after image sequence edit publication retains the adopted bodies', async () => {
+	const fixture = harness();
+	const notificationError = new Error('document publication listener failed');
+	const owner = { get project() { return fixture.state.project; }, actions: { ...fixture.owner.actions, edit: {
+		...fixture.owner.actions.edit,
+		commit(command: unknown) {
+			fixture.state.project = applyFramescaperProjectCommandNativeMedia(PROFILE, fixture.state.project, command) as unknown as Data;
+			throw notificationError;
+		},
+	} } };
+	const runtime = createRuntime({ ...fixture.options, owner } as never);
+	await assert.rejects(runtime.run('image-sequence-import', { frameRate: RATE }), /document publication listener failed/u);
+	const source = (fixture.state.project.sources as readonly Data[]).find(candidate => candidate.id === 'minted-1');
+	assert.ok(source?.imageSequence);
+	assert.equal(((fixture.state.project.projectBin as Data).clips as readonly Data[]).some(candidate => candidate.sourceId === source.id), true);
+	assert.deepEqual(fixture.discards, [], 'the published project and Undo history may both reference the bodies');
+	assert.equal(fixture.operations().includes('discard'), false);
+	assert.equal(fixture.state.undos, 0, 'a failed acknowledgement cannot prove ownership of the latest Undo entry');
+});
+
+test('switching project during a held pack read retires mirroring before any further range or write', async () => {
+	const fixture = harness();
+	const readingPack = deferred<void>();
+	const allowRead = deferred<void>();
+	const packReads: number[] = [];
+	fixture.state.onBodyRead = async (asset, offset) => {
+		if (asset !== 'pack') return;
+		packReads.push(offset);
+		if (offset === 0) { readingPack.resolve(); await allowRead.promise; }
+	};
+	const running = assert.rejects(fixture.run(fixture.runtime()), /project changed during image-sequence admission/u);
+	await readingPack.promise;
+	fixture.state.project = project('replacement-project');
+	allowRead.resolve();
+	await running;
+	assert.deepEqual(packReads, [0]);
+	assert.equal(fixture.writes[1]?.bytes.length, 0);
+	assert.equal(fixture.writes[1]?.aborted, true);
+	assert.equal(fixture.discards.length, 1);
+	assert.equal(fixture.discards[0]!.startsWith(INVENTORY_PREFIX), true);
+	assert.equal(fixture.operations().at(-1), 'discard');
+	assert.equal(fixture.commands.length, 0);
 });
 
 test('a failed project save undoes the exact committed edit and retains bodies for Redo', async () => {
