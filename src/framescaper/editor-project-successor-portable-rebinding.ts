@@ -17,6 +17,15 @@ export interface FramescaperSuccessorPortableBinding {
 	readonly copy: Readonly<{ id: string; timestamp: string }> | null;
 	readonly storageSourceIds: readonly string[];
 }
+
+function indexPortableAssetDescriptors(closure: Closure) {
+	return new Map(closure.ordinaryManifest.assets.map(asset => [asset.sourceId, asset]));
+}
+
+function portableStorageAssetId(source: Closure['ordinary']['sources'][number]): string {
+	return source.kind === 'image' ? `framescaper:image:${source.id}` : source.id;
+}
+
 /** Rebinding changes local custody identities only; Motion identities and authored source references remain intact. */
 export function bindFramescaperSuccessorPortableProject(closure: Closure, value: unknown) {
 	const record = motionRecord(value, ['copy', 'storageSourceIds'], 'portable import binding');
@@ -30,15 +39,24 @@ export function bindFramescaperSuccessorPortableProject(closure: Closure, value:
 	const storageSourceIds = motionArray(record.storageSourceIds, 16384, 'portable storage bindings').map(value => motionId(value));
 	if (new Set(storageSourceIds).size !== storageSourceIds.length) throw new RangeError('Portable storage bindings are duplicated.');
 	const keys = new Map<string, string>();
-	for (const id of storageSourceIds) {
-		const source = closure.ordinary.sources.find(source => source.id === id);
-		const asset = closure.ordinaryManifest.assets.find(asset => asset.sourceId === (source?.kind === 'image' ? `framescaper:image:${id}` : id));
-		if (!source || !asset || !['audio', 'video', 'image'].includes(source.kind)) throw new RangeError('Portable storage binding requires an ordinary owned media body.');
-		const geometry = source.kind === 'audio' ? [source.sampleRate, source.channelCount, source.frameCount, source.chunkFrames] : null;
-		keys.set(id, `successor-import:${canonicalJsonSha256({ id, kind: source.kind, sha256: asset.sha256, geometry })}`);
+	if (storageSourceIds.length > 0) {
+		const sources = new Map(closure.ordinary.sources.map(source => [source.id, source]));
+		const assets = indexPortableAssetDescriptors(closure);
+		for (const id of storageSourceIds) {
+			const source = sources.get(id);
+			const asset = source && assets.get(portableStorageAssetId(source));
+			if (!source || !asset || !['audio', 'video', 'image'].includes(source.kind)) throw new RangeError('Portable storage binding requires an ordinary owned media body.');
+			const geometry = source.kind === 'audio' ? [source.sampleRate, source.channelCount, source.frameCount, source.chunkFrames] : null;
+			keys.set(id, `successor-import:${canonicalJsonSha256({ id, kind: source.kind, sha256: asset.sha256, geometry })}`);
+		}
 	}
-	const selected = copy ? createProjectCopyDocument(closure.project, copy) : closure.project;
-	const base = { ...structuredClone(selected), sources: closure.project.sources.map(source => keys.has(source.id) && source.kind !== 'image' ? { ...structuredClone(source), id: keys.get(source.id)!, storageKey: keys.get(source.id)! } : structuredClone(source)) };
+	const draft = structuredClone(closure.project);
+	const selected = copy ? createProjectCopyDocument(draft, copy) : draft;
+	const sources = keys.size === 0 ? draft.sources : draft.sources.map(source => {
+		const key = keys.get(source.id);
+		return key !== undefined && source.kind !== 'image' ? { ...source, id: key, storageKey: key } : source;
+	});
+	const base = { ...selected, sources };
 	rebindFramescaperSourceIdentities(base, keys); remapProjectSourceReferences(base, keys);
 	const project = normalizeFramescaperSuccessorProject(base);
 	return { project, binding: { copy, storageSourceIds } satisfies FramescaperSuccessorPortableBinding };
@@ -47,9 +65,10 @@ export function bindFramescaperSuccessorPortableProject(closure: Closure, value:
 /** Existing content is never overwritten, including when another owner uses the same source key. */
 export async function planFramescaperSuccessorPortableStorageBindings(closure: Closure, media: AudioEditorProjectStore, signal?: AbortSignal): Promise<readonly string[]> {
 	const ids: string[] = [];
+	const assets = indexPortableAssetDescriptors(closure);
 	for (const source of closure.ordinary.sources) {
 		signal?.throwIfAborted();
-		const asset = closure.ordinaryManifest.assets.find(asset => asset.sourceId === (source.kind === 'image' ? `framescaper:image:${source.id}` : source.id));
+		const asset = assets.get(portableStorageAssetId(source));
 		if (!asset) continue;
 		if (source.kind === 'audio') {
 			const existing = await media.getSourceMetadata(String(source.storageKey));
