@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createFramescaperWebVcrController } from
+import { createFramescaperWebVcrController, type FramescaperWebVcrBridgeV1 } from
 	'../src/common/editor/controller/capture/internal/web-vcr/framescaper-web-vcr-controller.ts';
+import { remainsPending, waitForEvent } from './helpers/async-test-control.ts';
+import { harness } from './helpers/web-vcr-controller-fixture.ts';
 
 test('disposing during the Web VCR handshake never installs a late subscription', async () => {
 	const handshake = deferred<Readonly<Record<string, unknown>>>();
@@ -37,6 +39,25 @@ test('disposing during the Web VCR handshake never installs a late subscription'
 
 	assert.equal(subscriptions, 0);
 	assert.equal(unsubscriptions, 0);
+});
+
+test('concurrent Web VCR initialization awaits the same guest capability handshake', async () => {
+	const handshake = deferred<Awaited<ReturnType<FramescaperWebVcrBridgeV1['handshake']>>>();
+	const fixture = harness({ handshake: () => handshake.promise });
+	const first = fixture.controller.initialize();
+	await waitForEvent(fixture.calls, 'handshake');
+	const second = fixture.controller.initialize();
+	const pending = await remainsPending(second);
+	handshake.resolve({
+		version: 1, capability: { status: 'available', resolutions: ['1080p'] },
+		captureGrantTtlMs: 10_000,
+	});
+
+	await Promise.all([first, second]);
+	assert.equal(pending, true);
+	assert.equal(fixture.calls.filter((call) => call === 'handshake').length, 1);
+	assert.equal(fixture.controller.snapshot.capability.status, 'available');
+	await fixture.controller.dispose();
 });
 
 function deferred<Value>() {

@@ -193,7 +193,7 @@ test('dispose joins permission opening and releases its late preview lease', asy
 
 test('dispose joins a live finalization without starting concurrent active recovery', async () => {
 	const finalized = deferred<void>();
-	const harness = serviceHarness({ finalizeGates: { live: finalized.promise } });
+	const harness = serviceHarness({ cameraTail: true, finalizeGates: { live: finalized.promise } });
 	await harness.service.initialize();
 	await harness.service.actions.requestPreview(['camera']);
 	harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
@@ -231,7 +231,7 @@ test('an active encoder failure seals recovery and exact discard releases its or
 });
 
 test('a late recorder failure after settlement cannot disable recovery for the next capture', async () => {
-	const harness = serviceHarness();
+	const harness = serviceHarness({ cameraTail: true });
 	await harness.service.initialize();
 	await harness.service.actions.requestPreview(['camera']);
 	harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });

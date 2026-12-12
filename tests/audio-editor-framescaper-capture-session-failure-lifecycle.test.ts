@@ -69,3 +69,18 @@ test('a synchronous recorder disposal failure does not skip the other capture tr
 	assert.equal(harness.events.filter((event) => event === 'recorder:dispose:camera').length, 1);
 	assert.equal(harness.events.filter((event) => event === 'recorder:dispose:microphone').length, 1);
 });
+
+for (const cameraTail of [false, true]) {
+	test(`quick Stop ${cameraTail ? 'publishes a late recorder tail' : 'retires an empty take'}`, async () => {
+		const harness = serviceHarness({ cameraTail });
+		await harness.service.initialize();
+		await harness.service.actions.requestPreview(['camera']);
+		harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
+		await harness.service.actions.start();
+		await harness.service.actions.stop();
+		assert.equal(harness.service.snapshot.phase, 'inactive');
+		assert.equal(harness.origin.snapshot('project-a').editBlocked, false);
+		assert.equal(harness.events.includes('durable:discard'), !cameraTail);
+		assert.equal(harness.events.includes('finalize:live'), cameraTail);
+	});
+}

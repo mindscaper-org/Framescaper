@@ -29,6 +29,7 @@ export function serviceHarness(options: Readonly<{
 	replacementFailure?: Error;
 	authorizationFailure?: Error;
 	stopFailure?: Error;
+	cameraTail?: boolean;
 	disposeFailure?: Error;
 	sealGate?: Promise<void>;
 	discardGate?: Promise<void>;
@@ -122,6 +123,14 @@ export function serviceHarness(options: Readonly<{
 				async stop() {
 					events.push(`recorder:stop:${role}`);
 					if (role === 'camera' && options.stopFailure) throw options.stopFailure;
+					if (role === 'camera' && options.cameraTail) {
+						await request.onPacket({
+							kind: 'encoded-video', sessionId: request.sessionId, streamId: request.streamId, role,
+							sequence: 0, presentationTimeUs: 0, durationUs: 1_000, receiptTimeMs: time,
+							droppedBefore: { value: null, confidence: 'unavailable' },
+							byteLength: 1, bytes: Uint8Array.of(1), mimeType: 'video/webm', keyFrame: true,
+						});
+					}
 				},
 				dispose() {
 					events.push(`recorder:dispose:${role}`);
