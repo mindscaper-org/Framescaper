@@ -85,7 +85,7 @@ async function openPicture(t: TestContext, project: FramescaperProjectFinishing)
 	const layersAt = (sample: number) => resolveActiveVideoLayers(runtime, sample, { renderCanvas: canvas });
 	return { session, written, layersAt, async render(sample: number) {
 		await session.renderExact!({ timelineSample: sample, mediaLayers: layersAt(sample).map(layer => ({
-			...layer, entries: layer.clips.map(entry => ({
+			...layer, entries: layer.clips.map((entry: Readonly<Record<string, unknown>>) => ({
 				...entry, effects: [], intervalProgress: 0, displayWidth: 16, displayHeight: 16,
 				video: { drawable: { sourceId: entry.sourceId }, videoWidth: 16, videoHeight: 16, readyState: 4, currentTime: 0 },
 			})),
