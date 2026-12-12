@@ -23,7 +23,7 @@ import {
 import {
 	framescaperProjectSequenceFoundationComposition,
 } from './editor-project-composition-validation.ts';
-import type { FramescaperNestedClipOriginsSequence } from './editor-project-sequence-nested-sequence.ts';
+import type { FramescaperNestedClipOriginsSequence, FramescaperNestedVisualPlaybackSequence } from './editor-project-sequence-nested-sequence.ts';
 import {
 	assertFramescaperProjectRetimeProfile,
 	type FramescaperProjectRetimeProfile,
@@ -40,8 +40,9 @@ export function framescaperProjectForRuntimeConsumersRetime(
 	profile: FramescaperProjectRetimeProfile | unknown,
 	project: FramescaperProjectRetime | unknown,
 	origins?: FramescaperNestedClipOriginsSequence,
+	visuals?: FramescaperNestedVisualPlaybackSequence,
 ): RuntimeProjectProjection<FramescaperProjectRuntimeFoundationV17> {
-	return resolveRuntimeProjectProjection(framescaperProjectForPlaybackFoundationRetime(profile, project, origins));
+	return resolveRuntimeProjectProjection(framescaperProjectForPlaybackFoundationRetime(profile, project, origins, visuals));
 }
 
 /** Retain and detach keyed state on every authored or materialized playback occurrence. */
@@ -49,12 +50,14 @@ export function framescaperProjectForPlaybackFoundationRetime(
 	profile: FramescaperProjectRetimeProfile | unknown,
 	project: FramescaperProjectRetime | unknown,
 	origins?: FramescaperNestedClipOriginsSequence,
+	visuals?: FramescaperNestedVisualPlaybackSequence,
 ): FramescaperProjectRuntimeFoundationV17 {
 	const foundation = privateFramescaperProjectSequenceFoundationRetime(profile, project);
 	const playback = framescaperProjectForPlaybackFoundationSequence(
 		FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE,
 		foundation as never,
 		origins,
+		visuals,
 	);
 	return detachVideoAuthoringOccurrences(playback);
 }

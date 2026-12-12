@@ -5,27 +5,23 @@ import { reconcileFramescaperProjectFeatureRequirementsFinishing } from './edito
 import { framescaperProjectRetimeFoundationFinishing } from './editor-project-finishing-runtime.ts';
 import { validateFramescaperProjectFinishing, type FramescaperProjectFinishing } from './editor-project-finishing.ts';
 import { framescaperProjectForPlaybackFoundationRetime } from './editor-project-retime-runtime.ts';
-import type { FramescaperNestedClipOriginsSequence } from './editor-project-sequence-nested-sequence.ts';
-import { projectNestedClipPresentations, projectNestedVideoTrackTransitions } from './nested-finishing-ownership.ts';
+import { createNestedFinishingVisualPlayback, projectNestedFinishingAdjustments, projectNestedFinishingPresentations, projectNestedFinishingTracks } from './nested-finishing-ownership.ts';
 
 /** Use the same transient picture identities and placement as the programme compositor. */
 export function selectedNestedPreviewProject(
 	profile: unknown, project: FramescaperProjectFinishing,
 ): FramescaperProjectFinishing {
 	if (!Array.isArray(project.subsequences) || project.subsequences.length === 0) return project;
-	const authoredClips = project.clips;
-	if (!Array.isArray(authoredClips) || authoredClips.some((clip: Readonly<Record<string, unknown>>) => (
-		clip.kind !== 'audio' && clip.kind !== 'video'
-	))) return project;
-	const origins: FramescaperNestedClipOriginsSequence = new Map();
+	const visuals = createNestedFinishingVisualPlayback(project);
 	const playback = framescaperProjectForPlaybackFoundationRetime(
-		profile, framescaperProjectRetimeFoundationFinishing(profile, project), origins,
+		profile, framescaperProjectRetimeFoundationFinishing(profile, project), visuals.origins, visuals,
 	);
-	const { clips, tracks: playbackTracks } = playback;
-	const authoredTracks: unknown = project.tracks;
-	if (!clips || !playbackTracks || !Array.isArray(authoredTracks)) throw new TypeError('Nested finishing preview requires playback clips and tracks.');
-	if (!clips.some(({ kind }) => kind === 'video')) return project;
-	const tracks = projectNestedVideoTrackTransitions(playbackTracks, authoredTracks, clips, origins);
+	const { clips: baseClips, tracks: playbackTracks } = playback;
+	if (!baseClips || !playbackTracks) throw new TypeError('Nested finishing preview requires playback clips and tracks.');
+	if (visuals.placedClips.length === 0 && !baseClips.some(({ kind }) => kind === 'video')) return project;
+	const clips = [...baseClips, ...visuals.placedClips];
+	const tracks = projectNestedFinishingTracks(playbackTracks, clips, visuals);
+	const adjustments = projectNestedFinishingAdjustments(String(project.primarySequenceId), tracks, visuals);
 	for (const track of tracks) delete track.envelope;
 	const draft: Record<string, unknown> = {
 		...project,
@@ -36,8 +32,9 @@ export function selectedNestedPreviewProject(
 		view: playback.view,
 		subsequences: [],
 		multicameraGroups: [],
-		videoVisualPresentations: projectNestedClipPresentations(
-			project.videoVisualPresentations, new Set(authoredClips.map((clip: Readonly<Record<string, unknown>>) => clip.id)), origins,
+		videoAdjustmentLayers: adjustments.layers,
+		videoVisualPresentations: projectNestedFinishingPresentations(
+			project.videoVisualPresentations, visuals, adjustments.occurrences,
 		),
 	};
 	// This picture session borrows the flattened track layout without taking over

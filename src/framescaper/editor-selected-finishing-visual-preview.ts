@@ -96,6 +96,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	const authored = options.project as FramescaperProjectFinishing;
 	if (!hasExecutableVisualState(authored)) return null;
 	const nested = selectedNestedPreviewProject(options.profile, authored);
+	if (!hasExecutableVisualState(nested, nested.primarySequenceId)) return null;
 	const project = options.createOpenFxExecution || options.createOpenFxExecutionV16 || options.compositionFrames
 		|| options.createSupplementalPictureExecution || options.createSupplementalPictureExecutionV16
 		? nested : scopeSelectedPreviewSources(options.profile, nested);
@@ -377,9 +378,10 @@ function sequencePosition(plan: UnifiedExactRenderPlanV13 | UnifiedExactRenderPl
 }
 
 
-function hasExecutableVisualState(project: Data): boolean {
-	return records(project.clips, 'Selected finishing clips').some(({ kind }) => (
-		kind === 'video' || kind === 'still' || kind === 'generator'
+function hasExecutableVisualState(project: Data, sequenceId?: unknown): boolean {
+	return records(project.clips, 'Selected finishing clips').some(clip => (
+		(sequenceId === undefined || clip.sequenceId === sequenceId)
+		&& (clip.kind === 'video' || clip.kind === 'still' || clip.kind === 'generator')
 	));
 }
 

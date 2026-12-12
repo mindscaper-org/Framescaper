@@ -57,13 +57,19 @@ test('a soloed child picture does not hide the programme picture before the plac
 
 async function openPicture(t: TestContext, project: FramescaperProjectFinishing) {
 	const runtime = framescaperProjectForRuntimeConsumersFinishing(PROFILE, project);
-	const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const canvasGlobals = ['document', 'ImageData'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: class {
+		constructor(readonly data: Uint8ClampedArray) {}
+	} });
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement() {
-		let sourceId: string;
-		return { getContext: () => ({
-			drawImage(image: { sourceId: string }) { sourceId = image.sourceId; },
+		let drawn: { sourceId?: string; pixels?: Uint8ClampedArray } | undefined;
+		const bitmap: { pixels?: Uint8ClampedArray; getContext(): object } = { getContext: () => ({
+			drawImage(image: NonNullable<typeof drawn>) { drawn = image; },
+			putImageData(image: ImageData) { bitmap.pixels = image.data; },
 			clearRect() {},
 			getImageData(_x: number, _y: number, width: number, height: number) {
+				if (drawn?.pixels) return { data: drawn.pixels };
+				const sourceId = drawn?.sourceId;
 				const data = new Uint8ClampedArray(width * height * 4);
 				for (let index = 0; index < data.length; index += 4) {
 					data[index + (sourceId === 'main-source' ? 1 : sourceId === 'incoming-source' ? 2 : 0)] = 255;
@@ -72,10 +78,13 @@ async function openPicture(t: TestContext, project: FramescaperProjectFinishing)
 				return { data };
 			},
 		}) };
+		return bitmap;
 	} } });
 	t.after(() => {
-		if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor);
-		else Reflect.deleteProperty(globalThis, 'document');
+		for (const [key, descriptor] of canvasGlobals) {
+			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+			else Reflect.deleteProperty(globalThis, key);
+		}
 	});
 	const written: number[][] = [];
 	const session = await createSession({ profile: PROFILE, project, store: {} as AudioEditorProjectStore,
@@ -125,4 +134,88 @@ test('a nested dissolve retains its exact complementary weights on the programme
 	assert.equal(session.resolveTransitionWeight(incoming.clipId, middle), 0.5);
 	await render(middle);
 	assert.deepEqual(written, [[188, 0, 188, 255]]);
+});
+
+const frameSamples = 1_920;
+const sourceWindow = { sequenceStartFrame: 5, sequenceFrameCount: 4, sourceInFrame: 3, sourceFrameCount: 4 };
+
+function croppedPicture({ childKind = 'generator', rootPicture = false, clipOpacity = false, nestedSourceIn = 6,
+	adjustment = false }: Readonly<{
+	childKind?: 'generator' | 'video'; rootPicture?: boolean; clipOpacity?: boolean; nestedSourceIn?: number; adjustment?: boolean;
+}> = {}) {
+	const nativePictures = [...(rootPicture ? ['main'] : []), ...(childKind === 'video' ? ['child'] : [])];
+	const videoSource = (id: string) => createVideoSource({
+		id: `${id}-source`, name: id, storageKey: id, mimeType: 'video/mp4', contentSha256: '12'.repeat(32),
+		sampleFrameCount: 16 * frameSamples, sourceFrameCount: 16, frameRate: rate, ...canvas,
+	});
+	return createFramescaperProjectFinishing(PROFILE, {
+		id: 'cropped-picture', title: 'Cropped picture', primarySequenceId: 'main',
+		sources: nativePictures.map(videoSource),
+		visualModel: { generatorSources: childKind === 'video' ? [] : [{
+			schemaVersion: 1, kind: 'generator', id: 'child-source', name: 'Solid', ...canvas,
+			frameRate: rate, frameCount: 16, generator: { kind: 'solid', color: '#ff0000ff' },
+		}], adjustmentLayers: adjustment ? [{ schemaVersion: 1, kind: 'adjustment-layer', id: 'child-adjustment',
+			sequenceId: 'child', sequenceStartFrame: 5, sequenceFrameCount: 3, targetTrackIds: ['child-track'], effectIds: [] }] : [] },
+		clips: [
+			...(rootPicture ? [{ id: 'main-clip', kind: 'video', sourceId: 'main-source', title: 'Main', sequenceId: 'main',
+				sequenceStartFrame: 104, sequenceFrameCount: 2, sourceInFrame: 0, sourceFrameCount: 2 }] : []),
+			{ id: 'child-clip', sourceId: 'child-source', sequenceId: 'child', ...sourceWindow,
+				...(childKind === 'generator' ? { schemaVersion: 1, kind: 'generator' } : { kind: 'video', title: 'Child' }) },
+		],
+		tracks: [...(rootPicture ? [{ id: 'main-track', name: 'Main', type: 'video', clipIds: ['main-clip'] }] : []),
+			{ id: 'child-track', name: 'Child', type: 'video', clipIds: ['child-clip'] }],
+		sequences: [{ id: 'main', rate, trackIds: rootPicture ? ['main-track'] : [] }, { id: 'child', rate, trackIds: ['child-track'] }],
+		subsequences: [{ id: 'crop', sequenceId: 'main', sourceSequenceId: 'child', sequenceStartFrame: 100,
+			sequenceFrameCount: 4, sourceInFrame: nestedSourceIn, sourceFrameCount: 4 }],
+		...(clipOpacity || adjustment ? { finishing: { visualPresentations: [{ schemaVersion: 1, id: 'child-opacity',
+			owner: adjustment ? { kind: 'adjustment-layer', id: 'child-adjustment' } : { kind: 'clip', id: 'child-clip' },
+			enabled: true, opacity: 0.25, blendMode: 'normal',
+			grade: null, processorStackId: null, maskMatteIds: [] }] } } : {}),
+	});
+}
+
+test('a cropped nested solid is the programme picture even without native video', async (t) => {
+	const { render, written } = await openPicture(t, croppedPicture());
+	for (const frame of [99, 100, 102, 103]) await render(frame * frameSamples);
+	assert.deepEqual(written, [[0, 0, 0, 255], [255, 0, 0, 255], [255, 0, 0, 255], [0, 0, 0, 255]]);
+});
+
+test('a cropped solid matches native video placement in a mixed programme', async (t) => {
+	const placed: unknown[] = [];
+	for (const childKind of ['generator', 'video'] as const) {
+		const runtime = framescaperProjectForRuntimeConsumersFinishing(PROFILE, croppedPicture({ childKind, rootPicture: true }));
+		assert.ok(Array.isArray(runtime.clips) && Array.isArray(runtime.tracks));
+		const clip = runtime.clips.find((candidate: Record<string, unknown>) => candidate.sourceId === 'child-source');
+		assert.ok(clip && clip.id !== 'child-clip');
+		assert.ok(runtime.tracks.some((track: Record<string, unknown>) => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id)));
+		placed.push([clip.sequenceId, clip.sequenceStartFrame, clip.sequenceFrameCount, clip.sourceInFrame, clip.sourceFrameCount]);
+	}
+	assert.deepEqual(placed, [['main', 100, 3, 4, 3], ['main', 100, 3, 4, 3]]);
+	const { render, written } = await openPicture(t, croppedPicture({ rootPicture: true }));
+	for (const frame of [100, 102, 103, 104]) await render(frame * frameSamples);
+	assert.deepEqual(written, [[255, 0, 0, 255], [255, 0, 0, 255], [0, 0, 0, 255], [0, 255, 0, 255]]);
+});
+
+test('an exact nested solid retains its clip-owned finishing presentation', async (t) => {
+	const project = croppedPicture({ rootPicture: true, clipOpacity: true });
+	const { render, written } = await openPicture(t, project);
+	await render(100 * frameSamples);
+	assert.deepEqual(written, [[137, 0, 0, 255]]);
+	assert.deepEqual(project.videoVisualPresentations[0]?.owner, { kind: 'clip', id: 'child-clip' });
+});
+
+test('a child picture entirely outside the selected nested crop opens no exact preview session', async () => {
+	for (const childKind of ['generator', 'video'] as const) {
+		const project = croppedPicture({ childKind, nestedSourceIn: 9 });
+		const session = await createSession({ profile: PROFILE, project, store: {} as AudioEditorProjectStore, ...canvas });
+		assert.equal(session, null);
+	}
+});
+
+test('a cropped adjustment layer retains its native-video target and its own presentation', async (t) => {
+	const { session, layersAt } = await openPicture(t, croppedPicture({ childKind: 'video', adjustment: true }));
+	const within = 100 * frameSamples;
+	assert.deepEqual(session.resolve(within).adjustments.map(({ targetTrackIds, opacity }) => ({ targetTrackIds, opacity })),
+		[{ targetTrackIds: [layersAt(within)[0]!.trackId], opacity: 0.25 }]);
+	assert.deepEqual(session.resolve(102 * frameSamples).adjustments, []);
 });

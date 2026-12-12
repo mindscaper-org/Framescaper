@@ -28,7 +28,7 @@ export interface FramescaperFlattenedSequenceClipSequence {
 	readonly clipId: string;
 	readonly trackId: string;
 	readonly sourceId: string;
-	readonly kind: 'audio' | 'video';
+	readonly kind: 'audio' | 'video' | 'still' | 'generator';
 	readonly leafSequenceId: string;
 	readonly sequencePath: readonly string[];
 	readonly subsequencePath: readonly string[];
@@ -39,6 +39,21 @@ export interface FramescaperFlattenedSequenceClipSequence {
 }
 
 export type FramescaperNestedClipOriginsSequence = Map<string, FramescaperFlattenedSequenceClipSequence>;
+
+type ClipRecord = Readonly<Record<string, unknown>>;
+
+/** Visual clips bypass V17 validation but follow the same nested traversal and track layout. */
+export interface FramescaperNestedVisualPlaybackSequence {
+	readonly clipsByTrackId: ReadonlyMap<string, readonly ClipRecord[]>;
+	readonly placedClips: ClipRecord[];
+	readonly clipIdsByTrackId: Map<string, readonly string[]>;
+	readonly sequencesWithAdjustments: ReadonlyMap<string, { readonly count: number; readonly windows: FramescaperNestedSequenceWindow[] }>;
+}
+
+export interface FramescaperNestedSequenceWindow {
+	readonly subsequencePath: readonly string[];
+	placeRange(start: number, end: number): Pick<FramescaperFlattenedSequenceClipSequence, 'startFrame' | 'endFrame'> | null;
+}
 
 interface Fraction {
 	readonly numerator: bigint;
@@ -117,12 +132,15 @@ export function flattenFramescaperSequenceSequence(
 export function admitFramescaperNestedSequence(profile: unknown, projectValue: unknown) {
 	validateFramescaperProjectSequence(profile, projectValue);
 	const project = projectValue as FramescaperProjectSequence;
-	return { project, flatten: (rootSequenceId?: string) => flattenAdmittedSequence(project, rootSequenceId) };
+	return { project, flatten: (rootSequenceId?: string, visuals?: FramescaperNestedVisualPlaybackSequence) => (
+		flattenAdmittedSequence(project, rootSequenceId, visuals)
+	) };
 }
 
 function flattenAdmittedSequence(
 	project: FramescaperProjectSequence,
 	rootSequenceIdValue?: string,
+	visuals?: FramescaperNestedVisualPlaybackSequence,
 ): readonly Readonly<FramescaperFlattenedSequenceClipSequence>[] {
 	const rootSequenceId = rootSequenceIdValue ?? String(project.primarySequenceId);
 	const sequences = sequenceBindings(project);
@@ -133,11 +151,13 @@ function flattenAdmittedSequence(
 		values.push(subsequence);
 		outgoing.set(subsequence.sequenceId, values);
 	}
-	const clips = clipBindings(project, sequences);
+	const clips = clipBindings(project, sequences, visuals?.clipsByTrackId);
 	assertFramescaperFlatteningBudgetSequence(
 		[rootSequenceId],
 		new Map([...outgoing].map(([id, values]) => [id, values.map((value) => value.sourceSequenceId)])),
-		new Map([...clips].map(([id, values]) => [id, values.length])),
+		new Map([...sequences.keys()].map(id => [id,
+			(clips.get(id)?.length ?? 0) + (visuals?.sequencesWithAdjustments.get(id)?.count ?? 0),
+		])),
 	);
 	const flattened: FramescaperFlattenedSequenceClipSequence[] = [];
 	walk(rootSequenceId, identityTransform(), null, null, [rootSequenceId], []);
@@ -153,16 +173,26 @@ function flattenAdmittedSequence(
 		subsequencePath: readonly string[],
 	): void {
 		const sequence = sequences.get(sequenceId)!;
+		visuals?.sequencesWithAdjustments.get(sequenceId)?.windows.push({
+			subsequencePath,
+			placeRange(start, end) {
+				const range = intersectFrameRange(integer(start), integer(end), visibleStart, visibleEnd);
+				return range && {
+					startFrame: exactFrame(applyTransform(transform, range.start)),
+					endFrame: exactFrame(applyTransform(transform, range.end)),
+				};
+			},
+		});
 		for (const binding of clips.get(sequenceId) ?? []) {
 			const range = binding.range ??= clipFrameRange(project, sequence, binding.clip);
-			const start = visibleStart === null || compare(range.start, visibleStart) >= 0 ? range.start : visibleStart;
-			const end = visibleEnd === null || compare(range.end, visibleEnd) <= 0 ? range.end : visibleEnd;
-			if (compare(start, end) >= 0) continue;
+			const visible = intersectFrameRange(range.start, range.end, visibleStart, visibleEnd);
+			if (!visible) continue;
+			const { start, end } = visible;
 			flattened.push({
 				clipId: String(binding.clip.id),
 				trackId: binding.trackId,
 				sourceId: String(binding.clip.sourceId),
-				kind: binding.clip.kind as 'audio' | 'video',
+				kind: binding.clip.kind as FramescaperFlattenedSequenceClipSequence['kind'],
 				leafSequenceId: sequenceId,
 				sequencePath: [...sequencePath],
 				subsequencePath: [...subsequencePath],
@@ -175,9 +205,9 @@ function flattenAdmittedSequence(
 		for (const subsequence of outgoing.get(sequenceId) ?? []) {
 			const parentStart = integer(subsequence.sequenceStartFrame);
 			const parentEnd = integer(subsequence.sequenceStartFrame + subsequence.sequenceFrameCount);
-			const start = visibleStart === null || compare(parentStart, visibleStart) >= 0 ? parentStart : visibleStart;
-			const end = visibleEnd === null || compare(parentEnd, visibleEnd) <= 0 ? parentEnd : visibleEnd;
-			if (compare(start, end) >= 0) continue;
+			const visible = intersectFrameRange(parentStart, parentEnd, visibleStart, visibleEnd);
+			if (!visible) continue;
+			const { start, end } = visible;
 			const child = sequences.get(subsequence.sourceSequenceId)!;
 			const scale = frameScale(sequence.rate, child.rate);
 			const sourceStart = integer(subsequence.sourceInFrame);
@@ -199,6 +229,12 @@ function flattenAdmittedSequence(
 	}
 }
 
+function intersectFrameRange(start: Fraction, end: Fraction, visibleStart: Fraction | null, visibleEnd: Fraction | null) {
+	const first = visibleStart === null || compare(start, visibleStart) >= 0 ? start : visibleStart;
+	const last = visibleEnd === null || compare(end, visibleEnd) <= 0 ? end : visibleEnd;
+	return compare(first, last) < 0 ? { start: first, end: last } : null;
+}
+
 function sequenceBindings(project: FramescaperProjectSequence): ReadonlyMap<string, SequenceBinding> {
 	return new Map(project.sequences.map((value) => [String(value.id), {
 		id: String(value.id),
@@ -214,6 +250,7 @@ function sequenceRates(project: FramescaperProjectSequence): ReadonlyMap<string,
 function clipBindings(
 	project: FramescaperProjectSequence,
 	sequences: ReadonlyMap<string, SequenceBinding>,
+	visuals?: FramescaperNestedVisualPlaybackSequence['clipsByTrackId'],
 ): ReadonlyMap<string, readonly ClipBinding[]> {
 	const tracks = new Map((project.tracks as readonly Readonly<Record<string, unknown>>[])
 		.map((track) => [String(track.id), track]));
@@ -224,11 +261,10 @@ function clipBindings(
 		const track = tracks.get(trackId)!;
 		const clipIds = Object.getOwnPropertyDescriptor(track, 'clipIds')?.value;
 		if (!Array.isArray(clipIds)) continue;
-		for (const clipId of clipIds as readonly string[]) {
-			const values = result.get(sequence.id) ?? [];
-			values.push({ clip: clips.get(clipId)!, trackId });
-			result.set(sequence.id, values);
-		}
+		const values = result.get(sequence.id) ?? [];
+		for (const clipId of clipIds as readonly string[]) values.push({ clip: clips.get(clipId)!, trackId });
+		for (const clip of visuals?.get(trackId) ?? []) values.push({ clip, trackId });
+		result.set(sequence.id, values);
 	}
 	return result;
 }
@@ -238,7 +274,7 @@ function clipFrameRange(
 	sequence: SequenceBinding,
 	clip: Readonly<Record<string, unknown>>,
 ): Readonly<{ readonly start: Fraction; readonly end: Fraction }> {
-	if (clip.kind === 'video') {
+	if (clip.kind !== 'audio') {
 		const start = integer(Number(clip.sequenceStartFrame));
 		return { start, end: add(start, integer(Number(clip.sequenceFrameCount))) };
 	}

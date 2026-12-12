@@ -2,8 +2,6 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import { FRAME_VIDEO_KEYFRAME_CARRIERS_V2 } from '../common/editor/commands/video-keyframe-carrier-v2.ts';
-import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
 import { createVisibleVideoTrackPredicate } from '../common/editor/video-track-visibility.js';
 
 import { reconcileProjectOwnedFeatureRequirements } from
@@ -19,8 +17,9 @@ import {
 	type FramescaperExactSequenceFrameSequence,
 	type FramescaperFlattenedSequenceClipSequence,
 	type FramescaperNestedClipOriginsSequence,
+	type FramescaperNestedVisualPlaybackSequence,
 } from './editor-project-sequence-nested-sequence.ts';
-import { materializeFramescaperNestedVideoRetimeSequence } from './editor-project-sequence-nested-retime.ts';
+import { materializeFramescaperNestedPictureClipSequence } from './editor-project-sequence-nested-picture.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 
 const TEXT_ENCODER = new TextEncoder();
@@ -46,7 +45,7 @@ interface MaterializedClipOccurrence {
 }
 
 interface MaterializedTrackOccurrence {
-	readonly track: Readonly<Record<string, unknown>>;
+	readonly track: Readonly<Record<string, unknown>> & { readonly id: string; readonly clipIds: readonly string[] };
 	readonly sourceTrackId: string;
 }
 
@@ -59,6 +58,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	projectValue: FramescaperProjectSequence | unknown,
 	origins?: FramescaperNestedClipOriginsSequence,
+	visuals?: FramescaperNestedVisualPlaybackSequence,
 ): FramescaperNestedPlaybackFoundationV17 {
 	const { project, flatten } = admitFramescaperNestedSequence(profile, projectValue);
 	assertEmptyCollection(project.trackFolders, 'Nested playback track folders');
@@ -68,13 +68,16 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 		delete result.proxyAttachment;
 		return result;
 	}));
-	const byClipId = uniqueRecordsById(project.clips, 'timeline clip');
+	const byClipId = uniqueRecordsById(
+		visuals ? [...project.clips, ...[...visuals.clipsByTrackId.values()].flat()] : project.clips,
+		'timeline clip',
+	);
 	const byTrackId = uniqueRecordsById(project.tracks, 'track');
 	const bySequenceId = uniqueRecordsById(project.sequences, 'sequence');
 	const primary = bySequenceId.get(project.primarySequenceId);
 	if (!primary) throw new ReferenceError('The nested playback primary sequence is missing.');
 	const trackIdentities = new Map<string, string>();
-	const flattened = flatten();
+	const flattened = flatten(undefined, visuals);
 	const materialized = flattened.map((occurrence) => materializeClipOccurrence(
 		project,
 		primary,
@@ -94,8 +97,12 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	if (clipIds.size !== materialized.length || trackIds.size !== materializedTracks.length) {
 		throw new RangeError('Nested playback materialization produced a transient identity collision.');
 	}
-	const clips = freezeRecords(materialized.map(({ clip }) => clip));
-	const tracks = freezeRecords(materializedTracks.map(({ track }) => track));
+	const visualClips = materialized.flatMap(({ clip }) => isFinishingVisual(clip) ? [clip] : []);
+	const visualIds = new Set(visualClips.map(({ id }) => id));
+	const clips = freezeRecords(materialized.flatMap(({ clip }) => isFinishingVisual(clip) ? [] : [clip]));
+	const tracks = freezeRecords(materializedTracks.map(({ track }) => visualIds.size === 0 ? track : {
+		...track, clipIds: Object.freeze(track.clipIds.filter(id => !visualIds.has(id))),
+	}));
 	const sequences = freezeRecords(project.sequences.map((sequence) => {
 		const root = String(sequence.id) === project.primarySequenceId;
 		return {
@@ -131,7 +138,17 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	const result = Object.freeze(foundation) as FramescaperNestedPlaybackFoundationV17;
 	validateAudioEditorProjectV17(result);
 	if (origins) for (const [index, { clip }] of materialized.entries()) origins.set(String(clip.id), flattened[index]!);
+	if (visuals) {
+		for (const clip of visualClips) visuals.placedClips.push(clip);
+		for (const { track } of materializedTracks) {
+			if (track.clipIds.some(id => visualIds.has(id))) visuals.clipIdsByTrackId.set(track.id, track.clipIds);
+		}
+	}
 	return result;
+}
+
+function isFinishingVisual(clip: Readonly<Record<string, unknown>>): boolean {
+	return clip.kind === 'still' || clip.kind === 'generator';
 }
 
 function materializeClipOccurrence(
@@ -150,15 +167,8 @@ function materializeClipOccurrence(
 	const clipId = `${ID_PREFIX}-clip-${identity}`;
 	const transientTrackId = trackOccurrenceIdentity(occurrence, trackIdentities);
 	let clip: Readonly<Record<string, unknown>>;
-	if (occurrence.kind === 'video') {
-		const sequenceStartFrame = exactSafeInteger(occurrence.startFrame, 'primary-sequence start');
-		const sequenceEndFrame = exactSafeInteger(occurrence.endFrame, 'primary-sequence end');
-		if (sequenceEndFrame <= sequenceStartFrame) {
-			throw new RangeError('A nested playback occurrence must have positive duration.');
-		}
-		clip = materializeVideoClip(
-			sourceClip, occurrence, project.primarySequenceId, clipId, sequenceStartFrame, sequenceEndFrame,
-		);
+	if (occurrence.kind !== 'audio') {
+		clip = materializeFramescaperNestedPictureClipSequence(sourceClip, occurrence, project.primarySequenceId, clipId);
 	} else {
 		clip = materializeAudioClip(
 			project,
@@ -220,50 +230,6 @@ function materializeTracks(
 			sourceTrackId: group.sourceTrackId,
 		});
 	}));
-}
-
-function materializeVideoClip(
-	source: Readonly<Record<string, unknown>>,
-	occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>,
-	primarySequenceId: string,
-	clipId: string,
-	sequenceStartFrame: number,
-	sequenceEndFrame: number,
-): Readonly<Record<string, unknown>> {
-	const leafStart = exactSafeInteger(occurrence.leafStartFrame, 'leaf-sequence start');
-	const leafEnd = exactSafeInteger(occurrence.leafEndFrame, 'leaf-sequence end');
-	const sourceStart = safeInteger(source.sourceInFrame, 'source clip in frame');
-	const sourceCount = positiveSafeInteger(source.sourceFrameCount, 'source clip frame count');
-	const clipStart = safeInteger(source.sequenceStartFrame, 'source clip sequence start');
-	const clipCount = positiveSafeInteger(source.sequenceFrameCount, 'source clip sequence frame count');
-	const clipEnd = safeAdd(clipStart, clipCount, 'source clip sequence range');
-	if (leafStart < clipStart || leafEnd > clipEnd) {
-		throw new RangeError('A flattened video occurrence lies outside its canonical leaf clip.');
-	}
-	const visible = leafStart === clipStart && leafEnd === clipEnd ? source
-		: FRAME_VIDEO_KEYFRAME_CARRIERS_V2.trimVideoKeyframeCarrierToSequenceRange({ ...source },
-			{ videoComposition: DEFAULT_VIDEO_CLIP_COMPOSITION, videoEffects: [], ...source }, leafStart, leafEnd);
-	const materializedFrameCount = sequenceEndFrame - sequenceStartFrame;
-	const retimeMap = materializeFramescaperNestedVideoRetimeSequence({
-		retimeMap: source.retimeMap,
-		sourceInFrame: sourceStart,
-		sourceFrameCount: sourceCount,
-		authoredOuterFrameCount: clipCount,
-		visibleStartOuterFrame: leafStart - clipStart,
-		visibleEndOuterFrame: leafEnd - clipStart,
-		materializedOuterFrameCount: materializedFrameCount,
-	});
-	const placed = { ...visible, id: clipId, sequenceId: primarySequenceId, sequenceStartFrame,
-		sequenceFrameCount: materializedFrameCount, retimeMap, avLinkId: null };
-	if (retimeMap !== null) return Object.freeze(placed);
-	const mappedStart = exactAffineInteger(sourceStart, leafStart - clipStart, sourceCount, clipCount);
-	const mappedEnd = exactAffineInteger(sourceStart, leafEnd - clipStart, sourceCount, clipCount);
-	if (mappedEnd <= mappedStart) throw new RangeError('Nested video source material must retain a positive frame range.');
-	return Object.freeze({
-		...placed,
-		sourceInFrame: mappedStart,
-		sourceFrameCount: mappedEnd - mappedStart,
-	});
 }
 
 function materializeAudioClip(
@@ -363,24 +329,6 @@ function assertAudioTrimStateIsRepresentable(
 	}
 }
 
-function exactAffineInteger(
-	base: number,
-	left: number,
-	right: number,
-	denominator: number,
-): number {
-	const numerator = BigInt(base) * BigInt(denominator) + BigInt(left) * BigInt(right);
-	const divisor = BigInt(denominator);
-	if (numerator % divisor !== 0n) {
-		throw new RangeError('Nested material does not align exactly to its source frame grid.');
-	}
-	const result = numerator / divisor;
-	if (result < 0n || result > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError('Nested materialized source coordinates exceed the safe-integer range.');
-	}
-	return Number(result);
-}
-
 function exactRatioInteger(
 	left: number,
 	right: number,
@@ -418,16 +366,6 @@ function sequenceFrameToSample(
 		throw new RangeError(`Nested ${name} exceeds the safe-integer range.`);
 	}
 	return Number(result);
-}
-
-function exactSafeInteger(value: FramescaperExactSequenceFrameSequence, name: string): number {
-	if (value.denominator !== 1n) {
-		throw new RangeError(`Nested ${name} does not align exactly to the primary frame grid.`);
-	}
-	if (value.numerator < 0n || value.numerator > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError(`Nested ${name} exceeds the safe-integer range.`);
-	}
-	return Number(value.numerator);
 }
 
 function occurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>): string {
@@ -528,11 +466,6 @@ function assertEmptyCollection(value: unknown, name: string): void {
 	if (!Array.isArray(value) || value.length !== 0) {
 		throw new RangeError(`${name} must be empty for exact nested playback materialization.`);
 	}
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
