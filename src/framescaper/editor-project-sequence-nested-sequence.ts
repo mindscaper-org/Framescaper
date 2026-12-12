@@ -163,9 +163,9 @@ function flattenAdmittedSequence(
 		])),
 	);
 	const flattened: FramescaperFlattenedSequenceClipSequence[] = [];
-	walk(rootSequenceId, identityTransform(), null, null, [rootSequenceId], []);
+	walk(rootSequenceId, identityTransform(), null, null, Object.freeze([rootSequenceId]), Object.freeze([]));
 	flattened.sort(compareFlattened);
-	return Object.freeze(flattened.map(freezeFlattened));
+	return Object.freeze(flattened);
 
 	function walk(
 		sequenceId: string,
@@ -191,19 +191,19 @@ function flattenAdmittedSequence(
 			const visible = intersectFrameRange(range.start, range.end, visibleStart, visibleEnd);
 			if (!visible) continue;
 			const { start, end } = visible;
-			flattened.push({
+			flattened.push(Object.freeze({
 				clipId: String(binding.clip.id),
 				trackId: binding.trackId,
 				sourceId: String(binding.clip.sourceId),
 				kind: binding.clip.kind as FramescaperFlattenedSequenceClipSequence['kind'],
 				leafSequenceId: sequenceId,
-				sequencePath: [...sequencePath],
-				subsequencePath: [...subsequencePath],
+				sequencePath,
+				subsequencePath,
 				leafStartFrame: exactFrame(start),
 				leafEndFrame: exactFrame(end),
 				startFrame: exactFrame(applyTransform(transform, start)),
 				endFrame: exactFrame(applyTransform(transform, end)),
-			});
+			}));
 		}
 		for (const subsequence of outgoing.get(sequenceId) ?? []) {
 			const parentStart = integer(subsequence.sequenceStartFrame);
@@ -225,8 +225,8 @@ function flattenAdmittedSequence(
 				compose(transform, childToParent),
 				childStart,
 				childEnd,
-				[...sequencePath, child.id],
-				[...subsequencePath, subsequence.id],
+				Object.freeze([...sequencePath, child.id]),
+				Object.freeze([...subsequencePath, subsequence.id]),
 			);
 		}
 	}
@@ -402,16 +402,4 @@ function compareStringArrays(left: readonly string[], right: readonly string[]):
 
 function compareStrings(left: string, right: string): number {
 	return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function freezeFlattened(value: FramescaperFlattenedSequenceClipSequence): Readonly<FramescaperFlattenedSequenceClipSequence> {
-	return Object.freeze({
-		...value,
-		sequencePath: Object.freeze([...value.sequencePath]),
-		subsequencePath: Object.freeze([...value.subsequencePath]),
-		leafStartFrame: exactFrame(value.leafStartFrame),
-		leafEndFrame: exactFrame(value.leafEndFrame),
-		startFrame: exactFrame(value.startFrame),
-		endFrame: exactFrame(value.endFrame),
-	});
 }
