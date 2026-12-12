@@ -28,15 +28,17 @@ export function createFramescaperCompositionLinkSession(options: Readonly<{
 		const ownerId = controller.project?.id; pending++;
 		const result = tail.then(() => {
 			if (controller.project?.id !== ownerId) throw new Error('The receiving project changed before publication. Try the action in the current project.');
-			return publishNow(build);
+			const generation = controller.captureProjectGeneration(ownerId);
+			return publishNow(build, () => controller.assertProjectGeneration(generation));
 		}).finally(() => { pending--; });
 		tail = result.then(() => undefined, () => undefined); return result;
 	}
-	async function publishNow(build: Build) {
+	async function publishNow(build: Build, assertCurrent: () => void) {
 		let prepared: PreparedPublication | undefined;
 		let fence: ReturnType<typeof env.runtime.beginPublication> | null = null;
 		try {
 			await controller.actions.project.flush();
+			assertCurrent();
 			const current = normalizeFramescaperSuccessorProject(controller.project);
 			if (controller.getSnapshot().readOnly) throw new Error('Claim write access before changing linked compositions.');
 			const capture = session.captureProjectHistory(current.id); const expectedOwnerDigest = env.controllerStore.captureOwnerDigest(current);
@@ -78,10 +80,15 @@ export function createFramescaperCompositionLinkSession(options: Readonly<{
 			});
 		},
 		async reviewConform(sourceId: string): Promise<FramescaperCompositionConformPlan> {
-			await controller.actions.project.flush(); const project = normalizeFramescaperSuccessorProject(controller.project);
+			const generation = controller.captureProjectGeneration(controller.project?.id);
+			const assertCurrent = () => controller.assertProjectGeneration(generation);
+			await controller.actions.project.flush(); assertCurrent();
+			const project = normalizeFramescaperSuccessorProject(controller.project);
 			const owner = await env.owners.loadOwner(project.id), pending = owner?.linkStates.find(entry => entry.sourceId === sourceId)?.state.pending;
+			assertCurrent();
 			if (!pending) throw new Error('No pending composition revision is available for review.');
 			const { createFramescaperCompositionConformPlan } = await import('./editor-composition-link-conform.ts');
+			assertCurrent();
 			return createFramescaperCompositionConformPlan({ project, sourceId, offer: pending });
 		},
 		async applyConform(plan: FramescaperCompositionConformPlan) {
