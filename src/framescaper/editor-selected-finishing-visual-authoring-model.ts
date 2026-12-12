@@ -187,6 +187,17 @@ export function createFramescaperSelectedVisualAuthoringModelFinishing(input: Re
 	});
 }
 
+/** Refresh the exact playhead fence on a retained immutable authoring model. */
+export function withFramescaperSelectedVisualAuthoringPlayhead(
+	model: FramescaperSelectedVisualAuthoringModelFinishing,
+	playhead: unknown,
+): FramescaperSelectedVisualAuthoringModelFinishing {
+	const playheadSample = nonNegativeInteger(playhead, 'authoring playhead sample');
+	return playheadSample === model.fence.playheadSample ? model : Object.freeze({
+		...model, fence: Object.freeze({ ...model.fence, playheadSample }),
+	});
+}
+
 export function createFramescaperSelectedVisualAuthoringFenceFinishing(input: Readonly<{
 	readonly project: unknown;
 	readonly selectedClipId: string | null;
