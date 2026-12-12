@@ -59,12 +59,16 @@ export function createFramescaperOpenFxAuthoringModelNativeMedia(
 	const masksById = new Map(masks.map((mask) => [stableId(mask.id, 'paint mask'), mask]));
 	const presentations = records(project.videoVisualPresentations,
 		'nativeMedia OpenFX visual presentations');
+	let presentationsByClip: ReturnType<typeof indexClipPresentations> | undefined;
 	const targets: FramescaperOpenFxAuthoringTargetNativeMedia[] = [];
+	const targetIds = new Set<string>();
 	const push = (target: FramescaperOpenFxAuthoringTargetNativeMedia): void => {
 		if (targets.length >= MAXIMUM_TARGETS) throw new RangeError('nativeMedia OpenFX authoring targets exceed their ceiling.');
-		if (targets.some(({ context, targetId }) => context === target.context && targetId === target.targetId)) {
+		const key = `${target.context}:${target.targetId}`;
+		if (targetIds.has(key)) {
 			throw new RangeError('nativeMedia OpenFX authoring targets are ambiguous.');
 		}
+		targetIds.add(key);
 		targets.push(deepFreeze(structuredClone(target)));
 	};
 	for (const source of sources) {
@@ -87,7 +91,8 @@ export function createFramescaperOpenFxAuthoringModelNativeMedia(
 			inputs: frozenInputs([{ name: 'Source', sourceRef }]), label: label(clip, targetId) });
 		if (clip.kind === 'video') push({ context: 'retimer', targetId, instanceId: null,
 			inputs: frozenInputs([{ name: 'Source', sourceRef }]), label: label(clip, targetId) });
-		const mask = paintMaskForClip(targetId, presentations, masksById);
+		presentationsByClip ??= indexClipPresentations(presentations);
+		const mask = paintMaskForClip(targetId, presentationsByClip, masksById);
 		if (mask) push({ context: 'paint', targetId, instanceId: null,
 			inputs: frozenInputs([
 				{ name: 'Source', sourceRef },
@@ -113,18 +118,25 @@ export function createFramescaperOpenFxAuthoringModelNativeMedia(
 	return deepFreeze({ plugins, targets });
 }
 
+function indexClipPresentations(presentations: readonly Record<string, unknown>[]) {
+	const byClipId = new Map<string, Record<string, unknown> | null>();
+	for (const presentation of presentations) {
+		const owner = record(presentation.owner, 'nativeMedia visual presentation owner');
+		if (owner.kind !== 'clip' || typeof owner.id !== 'string') continue;
+		byClipId.set(owner.id, byClipId.has(owner.id) ? null : presentation);
+	}
+	return byClipId;
+}
+
 function paintMaskForClip(
 	clipId: string,
-	presentations: readonly Record<string, unknown>[],
+	presentations: ReadonlyMap<string, Record<string, unknown> | null>,
 	masksById: ReadonlyMap<string, Record<string, unknown>>,
 ): Record<string, unknown> | null {
-	const matches = presentations.filter((presentation) => {
-		const owner = record(presentation.owner, 'nativeMedia visual presentation owner');
-		return owner.kind === 'clip' && owner.id === clipId;
-	});
-	if (matches.length > 1) throw new RangeError('A visual clip has ambiguous OpenFX mask presentations.');
-	if (matches.length === 0) return null;
-	const maskIds = dense(matches[0]!.maskMatteIds, MAXIMUM_TARGETS,
+	const presentation = presentations.get(clipId);
+	if (presentation === null) throw new RangeError('A visual clip has ambiguous OpenFX mask presentations.');
+	if (presentation === undefined) return null;
+	const maskIds = dense(presentation.maskMatteIds, MAXIMUM_TARGETS,
 		'nativeMedia visual presentation mask IDs');
 	if (maskIds.length === 0) return null;
 	const maskId = stableId(maskIds[0], 'paint mask');
