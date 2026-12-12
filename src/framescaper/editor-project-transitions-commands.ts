@@ -21,6 +21,7 @@ import {
 	type VideoTransitionAllocationV1,
 	type VideoTransitionV1,
 } from '../common/editor/video-transition-v1.ts';
+import { retimeFramescaperVideoTransition } from './editor-project-transition-duration.ts';
 import { reconcileFramescaperProjectFeatureRequirementsTransitions } from './editor-project-feature-requirements-transitions.ts';
 import { FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectTransitionsCandidateProfile } from './editor-domain-runtime-profile.ts';
@@ -183,7 +184,7 @@ function applyInherited(
 		const prior = oldByPair.get(key);
 		let transition: VideoTransitionV1;
 		if (prior) {
-			transition = retimeTransition(prior, overlap.end - overlap.start);
+			transition = retimeFramescaperVideoTransition(prior, overlap.end - overlap.start);
 		} else {
 			const allocation = allocationsByPair.get(key);
 			if (!allocation) throw new RangeError(`A new overlap ${key} requires videoTransitionAllocations.`);
@@ -267,44 +268,6 @@ function transitionMap(project: FramescaperProjectTransitions): Map<string, Vide
 		]), transition);
 	}
 	return output;
-}
-
-function retimeTransition(transition: VideoTransitionV1, durationFrames: number): VideoTransitionV1 {
-	if (transition.durationFrames === durationFrames) return normalizeVideoTransitionV1(transition);
-	const scalePosition = (position: Readonly<{ num: number; den: number }>) => scaleRational(
-		position.num, position.den, durationFrames, transition.durationFrames,
-	);
-	return normalizeVideoTransitionV1({
-		...transition,
-		durationFrames,
-		curve: {
-			anchors: transition.curve.anchors.map((anchor) => ({ ...anchor, position: scalePosition(anchor.position) })),
-			segments: transition.curve.segments.map((segment) => segment.kind !== 'bezier' ? segment : ({
-				...segment,
-				control1: { ...segment.control1, position: scalePosition(segment.control1.position) },
-				control2: { ...segment.control2, position: scalePosition(segment.control2.position) },
-			})),
-		},
-	});
-}
-
-function scaleRational(num: number, den: number, numerator: number, denominator: number) {
-	let scaledNum = BigInt(num) * BigInt(numerator);
-	let scaledDen = BigInt(den) * BigInt(denominator);
-	const divisor = gcd(scaledNum < 0n ? -scaledNum : scaledNum, scaledDen);
-	scaledNum /= divisor;
-	scaledDen /= divisor;
-	if (scaledNum > BigInt(Number.MAX_SAFE_INTEGER) || scaledDen > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError('Scaled transition curve position exceeds the exact rational domain.');
-	}
-	return Object.freeze({ num: Number(scaledNum), den: Number(scaledDen) });
-}
-
-function gcd(left: bigint, right: bigint): bigint {
-	let a = left;
-	let b = right;
-	while (b !== 0n) [a, b] = [b, a % b];
-	return a === 0n ? 1n : a;
 }
 
 function assertSetIdentity(command: FramescaperVideoTransitionSetCommandTransitions, current: VideoTransitionV1): void {

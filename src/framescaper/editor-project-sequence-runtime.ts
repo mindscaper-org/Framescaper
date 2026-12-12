@@ -17,6 +17,7 @@ import {
 import {
 	materializeFramescaperNestedPlaybackFoundationSequence,
 } from './editor-project-sequence-nested-playback.ts';
+import type { FramescaperNestedClipOriginsSequence } from './editor-project-sequence-nested-sequence.ts';
 import {
 	materializeFramescaperMulticameraPlaybackProjectSequence,
 } from './editor-project-sequence-multicam-playback.ts';
@@ -51,10 +52,11 @@ export function framescaperProjectForRuntimeConsumersSequence(
 export function framescaperProjectForPlaybackFoundationSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	project: FramescaperProjectSequence | unknown,
+	origins?: FramescaperNestedClipOriginsSequence,
 ): FramescaperProjectRuntimeFoundationV17 {
 	const playback = activeAngleProject(profile, project);
 	if (playback.subsequences.length > 0) {
-		return materializeFramescaperNestedPlaybackFoundationSequence(profile, playback);
+		return materializeFramescaperNestedPlaybackFoundationSequence(profile, playback, origins);
 	}
 	return v17Foundation(profile, playback);
 }

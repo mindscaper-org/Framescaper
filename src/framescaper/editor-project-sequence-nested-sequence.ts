@@ -38,6 +38,8 @@ export interface FramescaperFlattenedSequenceClipSequence {
 	readonly endFrame: FramescaperExactSequenceFrameSequence;
 }
 
+export type FramescaperNestedClipOriginsSequence = Map<string, FramescaperFlattenedSequenceClipSequence>;
+
 interface Fraction {
 	readonly numerator: bigint;
 	readonly denominator: bigint;

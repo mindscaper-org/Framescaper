@@ -18,6 +18,7 @@ import {
 	admitFramescaperNestedSequence,
 	type FramescaperExactSequenceFrameSequence,
 	type FramescaperFlattenedSequenceClipSequence,
+	type FramescaperNestedClipOriginsSequence,
 } from './editor-project-sequence-nested-sequence.ts';
 import { materializeFramescaperNestedVideoRetimeSequence } from './editor-project-sequence-nested-retime.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
@@ -57,6 +58,7 @@ interface MaterializedTrackOccurrence {
 export function materializeFramescaperNestedPlaybackFoundationSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	projectValue: FramescaperProjectSequence | unknown,
+	origins?: FramescaperNestedClipOriginsSequence,
 ): FramescaperNestedPlaybackFoundationV17 {
 	const { project, flatten } = admitFramescaperNestedSequence(profile, projectValue);
 	assertEmptyCollection(project.trackFolders, 'Nested playback track folders');
@@ -128,6 +130,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	);
 	const result = Object.freeze(foundation) as FramescaperNestedPlaybackFoundationV17;
 	validateAudioEditorProjectV17(result);
+	if (origins) for (const [index, { clip }] of materialized.entries()) origins.set(String(clip.id), flattened[index]!);
 	return result;
 }
 

@@ -21,6 +21,8 @@ import {
 	type FramescaperProjectFinishing,
 } from './editor-project-finishing-validation.ts';
 import { restoreFramescaperProjectFinishingEnvelopes } from './editor-project-feature-requirements-finishing.ts';
+import type { FramescaperNestedClipOriginsSequence } from './editor-project-sequence-nested-sequence.ts';
+import { projectNestedVideoTrackTransitions } from './nested-finishing-ownership.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -31,11 +33,14 @@ export function framescaperProjectForRuntimeConsumersFinishing(
 ): Readonly<DataRecord> {
 	validateFramescaperProjectFinishing(profile, projectValue);
 	const project = projectValue as FramescaperProjectFinishing;
+	const origins: FramescaperNestedClipOriginsSequence | undefined = Array.isArray(project.subsequences) && project.subsequences.length > 0
+		? new Map() : undefined;
 	const base = framescaperProjectForRuntimeConsumersRetime(
 		FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE,
 		framescaperProjectRetimeFoundationFinishing(profile, project),
+		origins,
 	) as unknown as DataRecord;
-	const result = mergeSelectedState(base, project, true);
+	const result = mergeSelectedState(base, project, true, origins);
 	return brandRuntimeProjectProjection(Object.freeze(result) as RuntimeClipProject) as Readonly<DataRecord>;
 }
 
@@ -110,7 +115,9 @@ export function framescaperProjectRetimeFoundationFinishing(profile: unknown, pr
 	return framescaperProjectRetimeFoundationTransitions(FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE, transitions);
 }
 
-function mergeSelectedState(baseValue: DataRecord, project: FramescaperProjectFinishing, runtime: boolean): DataRecord {
+function mergeSelectedState(
+	baseValue: DataRecord, project: FramescaperProjectFinishing, runtime: boolean, origins?: FramescaperNestedClipOriginsSequence,
+): DataRecord {
 	const base = structuredClone(baseValue) as DataRecord;
 	if (runtime) base.schemaVersion =  1;
 	const canonical = project as unknown as Readonly<DataRecord>;
@@ -128,7 +135,11 @@ function mergeSelectedState(baseValue: DataRecord, project: FramescaperProjectFi
 		...records(baseBin.clips, 'runtime project bin clips'),
 		...visualBin.map((clip) => runtimeClip(project, clip)),
 	];
-	base.tracks = mergeTracks(base.tracks, canonical.tracks, new Set(visualClips.map(stableId)));
+	const tracks = origins?.size ? projectNestedVideoTrackTransitions(
+		records(base.tracks, 'nested playback tracks'), records(canonical.tracks, 'finishing tracks'),
+		records(base.clips, 'nested playback clips'), origins,
+	) : base.tracks;
+	base.tracks = mergeTracks(tracks, canonical.tracks, new Set(visualClips.map(stableId)));
 	base.selection = structuredClone(canonical.selection);
 	for (const field of [
 		'videoAdjustmentLayers', 'videoVisualPresets', 'videoMaskMattes', 'videoFreezeFallbacks',

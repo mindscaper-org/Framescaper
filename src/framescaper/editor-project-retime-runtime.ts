@@ -23,6 +23,7 @@ import {
 import {
 	framescaperProjectSequenceFoundationComposition,
 } from './editor-project-composition-validation.ts';
+import type { FramescaperNestedClipOriginsSequence } from './editor-project-sequence-nested-sequence.ts';
 import {
 	assertFramescaperProjectRetimeProfile,
 	type FramescaperProjectRetimeProfile,
@@ -38,19 +39,22 @@ type DataRecord = Record<string, unknown>;
 export function framescaperProjectForRuntimeConsumersRetime(
 	profile: FramescaperProjectRetimeProfile | unknown,
 	project: FramescaperProjectRetime | unknown,
+	origins?: FramescaperNestedClipOriginsSequence,
 ): RuntimeProjectProjection<FramescaperProjectRuntimeFoundationV17> {
-	return resolveRuntimeProjectProjection(framescaperProjectForPlaybackFoundationRetime(profile, project));
+	return resolveRuntimeProjectProjection(framescaperProjectForPlaybackFoundationRetime(profile, project, origins));
 }
 
 /** Retain and detach keyed state on every authored or materialized playback occurrence. */
 export function framescaperProjectForPlaybackFoundationRetime(
 	profile: FramescaperProjectRetimeProfile | unknown,
 	project: FramescaperProjectRetime | unknown,
+	origins?: FramescaperNestedClipOriginsSequence,
 ): FramescaperProjectRuntimeFoundationV17 {
 	const foundation = privateFramescaperProjectSequenceFoundationRetime(profile, project);
 	const playback = framescaperProjectForPlaybackFoundationSequence(
 		FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE,
 		foundation as never,
+		origins,
 	);
 	return detachVideoAuthoringOccurrences(playback);
 }
