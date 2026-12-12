@@ -216,7 +216,9 @@ test('a concurrent live V14 trailer leaves the first completion usable', async (
 		} });
 		assert.equal(duplicate.status, 'rejected');
 		assert.match(String(duplicate.reason), /current lifecycle/iu);
-		assert.equal((await derived.materialize(root))[0]?.sha256, completion.sha256);
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
 		await staging.settle(record, 'succeeded');
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -241,7 +243,9 @@ test('a cancelled live V14 grant stops reading and allows a later replay', async
 		release.resolve();
 		await assert.rejects(attempt, { name: 'AbortError' });
 		assert.equal(reads, 1);
-		assert.equal((await derived.materialize(root))[0]?.sha256, completion.sha256);
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
 		await staging.settle(record, 'succeeded');
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -276,7 +280,9 @@ test('authenticating a live V14 replay reads the full carrier once', async (cont
 		});
 		await staging.completeLive(OWNER, completion);
 		assert.deepEqual(fullReads.splice(0), [completion.byteLength], 'one full read at completion');
-		assert.equal((await derived.materialize(root))[0]?.sha256, completion.sha256);
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
 		assert.deepEqual(fullReads, [completion.byteLength], 'one full read per native attempt');
 		await staging.settle(record, 'succeeded');
 	} finally { await rm(root, { recursive: true, force: true }); }
