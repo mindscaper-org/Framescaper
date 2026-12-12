@@ -136,3 +136,21 @@ test('dormant raster nodes retained beside a vector output add no video source r
 		masks: new Map([[graph.id, { ...graph, nodes: [...graph.nodes, vector], outputNodeId: vector.id }]]) });
 	assert.equal(captures.size, 0); assert.equal(count(), 0);
 });
+
+test('selected finishing traverses a shared explicit mask only once per frame', async context => {
+	const { options, entry, inputs, count } = maskOptions();
+	const graph = options.masks.get('plate-mask');
+	assert.ok(graph);
+	let reads = 0;
+	const shared = Object.freeze({ ...graph, get nodes() { reads++; return graph.nodes; } });
+	const entries = Array.from({ length: 48 }, () => ({ ...entry }));
+	const captures = await captureSelectedFinishingVideoMaskInputs({
+		...options, masks: new Map([[graph.id, shared]]), visualMasks: [shared], layers: [{ entries }],
+	});
+	context.diagnostic(`Shared graph walks for 48 exact frame occurrences: ${reads}`);
+	assert.equal(reads, 1);
+	assert.equal(captures.size, entries.length);
+	assert.equal(count(), 1);
+	assert.ok(entries.every(occurrence => captures.get(occurrence) === inputs.get('camera')));
+	assert.deepEqual(inputs.get('camera')?.pixels, Uint8Array.of(11, 22, 33, 255));
+});

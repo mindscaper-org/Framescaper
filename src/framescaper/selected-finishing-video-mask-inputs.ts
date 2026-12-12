@@ -38,7 +38,14 @@ export async function captureSelectedFinishingVideoMaskInputs(options: MediaInde
 	readonly retainFrame?: (frame: UnifiedExactRenderRgbaFrameV13) => void;
 	readonly signal: AbortSignal;
 }>): Promise<ReadonlyMap<Data, UnifiedExactRenderRgbaFrameV13>> {
-	const required = new Set(options.visualMasks.flatMap(requiredMaskSources));
+	const required = new Set<string>();
+	const inspected = new Set<VideoMaskMatteGraphV1>();
+	const includeGraph = (graph: VideoMaskMatteGraphV1) => {
+		if (inspected.has(graph)) return;
+		inspected.add(graph);
+		for (const sourceRef of requiredMaskSources(graph)) required.add(sourceRef);
+	};
+	for (const graph of options.visualMasks) includeGraph(graph);
 	const entries = options.layers.flatMap(value => {
 		const layer = record(value, 'Selected finishing media layer');
 		if (!Array.isArray(layer.entries)) throw new TypeError('Selected finishing media entries must be an array.');
@@ -48,7 +55,7 @@ export async function captureSelectedFinishingVideoMaskInputs(options: MediaInde
 			for (const id of mediaPresentation(options.finishing, resolved.clipId, resolved.sourceId).maskIds) {
 				const graph = options.masks.get(id);
 				if (!graph) throw new ReferenceError(`Selected finishing mask ${id} is unavailable.`);
-				for (const sourceRef of requiredMaskSources(graph)) required.add(sourceRef);
+				includeGraph(graph);
 			}
 			return { entry, ...resolved };
 		});
