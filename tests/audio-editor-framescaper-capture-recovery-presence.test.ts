@@ -7,6 +7,8 @@ import {
 	framescaperCaptureRecoveryPresent,
 	type FramescaperCaptureRecoveryPresencePort,
 } from '../src/common/editor/storage/framescaper-capture-recovery-presence.ts';
+import { findFramescaperCaptureRecovery } from
+	'../src/common/editor/controller/capture/internal/framescaper-capture-recovery-admission.ts';
 
 function repository(options: Readonly<{
 	readonly creations?: number;
@@ -52,4 +54,20 @@ test('an inventory the recovery scan would refuse is refused here too', async ()
 		RangeError,
 	);
 	await assert.rejects(framescaperCaptureRecoveryPresent(port, null, ['']), TypeError);
+});
+
+test('capture recovery deduplicates a large project inventory while preserving current-first order', async () => {
+	const ids = Array.from({ length: 2_048 }, (_, index) => `project-${index}`);
+	const current = ids.at(-1)!;
+	const projectInventory = [...ids, ...ids];
+	const { port, reads } = repository({});
+	assert.equal(await framescaperCaptureRecoveryPresent(port, current, projectInventory), false);
+	const scanned: string[] = [];
+	const recovery = await findFramescaperCaptureRecovery({
+		async findRecovery(id) { scanned.push(id); return null; },
+	}, current, () => projectInventory);
+	const expected = [current, ...ids.slice(0, -1)];
+	assert.equal(recovery, null);
+	assert.deepEqual(scanned, expected);
+	assert.deepEqual(reads, ['creations', ...expected.map(id => `project:${id}`)]);
 });

@@ -112,6 +112,21 @@ test('disposal invalidates an admission waiting on preparation without leaking i
 	interlock.beginAdminOperation({ kind: 'close', projectId: 'project-a' }).release();
 });
 
+test('releasing an admission before awaiting preparation observes its detached rejection', async () => {
+	const interlock = createFramescaperCaptureAdminInterlock();
+	const coordinator = createFramescaperCaptureStartAdmissionCoordinator({
+		captureOrigin: () => origin('project-a', 4, SHA_A, 'sequence-a', 500_000),
+		beginCaptureAdmission: (projectId) => interlock.beginCaptureAdmission(projectId),
+		async prepareCaptureStart() { throw new Error('Pending project save failed'); },
+	});
+
+	const lease = coordinator.begin();
+	assert.equal(lease.release(), true);
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	assert.equal(coordinator.snapshot, null);
+	assert.equal(interlock.beginAdminOperation({ kind: 'close', projectId: 'project-a' }).release(), true);
+});
+
 function origin(
 	projectId: string,
 	baseRevision: number,

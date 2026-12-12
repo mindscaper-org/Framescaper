@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import {
 	createFramescaperCaptureSetupDefaults,
+	normalizeFramescaperCaptureSetupDefaults,
 } from '../src/common/editor/controller/capture/internal/framescaper-capture-setup-defaults.ts';
 
 test('capture setup defaults preserve current selections and publish changes', () => {
@@ -16,4 +17,13 @@ test('capture setup defaults preserve current selections and publish changes', (
 	defaults.update({ countdownMs: 0 });
 	assert.deepEqual(defaults.snapshot, { destination: 'project-bin', countdownMs: 0 });
 	assert.equal(changes, 2);
+});
+
+test('malformed stored capture defaults do not disable the countdown', () => {
+	for (const countdownMs of [null, false, '', '0', []]) {
+		assert.throws(
+			() => normalizeFramescaperCaptureSetupDefaults({ destination: 'both', countdownMs }),
+			/countdown is unsupported/u,
+		);
+	}
 });
