@@ -176,7 +176,7 @@ export async function startFramescaperNativeServicesRegistration(value, dependen
 				: projectAuthority.revalidate(record, root, rootAuthorized),
 			...(projectAuthority === null || queueCapacity === null ? {} : { nativeQueueExecution: {
 					capacity: queueCapacity,
-					prepare: (record, root) => projectAuthority.prepare(record, root),
+					prepare: (record, root, signal) => projectAuthority.prepare(record, root, signal),
 					onError: options.onServiceError,
 			} }),
 			preferences: () => preferenceSnapshot(options.settings.snapshot()),
