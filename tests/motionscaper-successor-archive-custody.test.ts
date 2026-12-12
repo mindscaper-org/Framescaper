@@ -5,6 +5,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { createScapeArchiveByteSource, createBlobScapeArchiveByteSource } from '../src/common/scape/archive-byte-source.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { digestFramescaperMigrationArchive } from '../src/framescaper/editor-project-successor-archive.ts';
 import { openFramescaperSuccessorDatabase } from '../src/framescaper/editor-project-successor-database.ts';
 import { stageFramescaperArchiveCustody, readFramescaperArchiveCustody, reclaimFramescaperArchiveStaging } from '../src/framescaper/editor-project-successor-archive-custody.ts';
 import { FRAMESCAPER_ARCHIVE_STORES, FRAMESCAPER_ARCHIVE_CHUNK_BYTES } from '../src/framescaper/editor-project-successor-archive-record.ts';
@@ -78,5 +79,52 @@ test('M10 successor archive orphan recovery removes expired private chunks and l
 		await reclaimFramescaperArchiveStaging(f.database);
 		assert.equal(f.factory.recordCount(f.database.name, 'archiveChunks'), 1); assert.equal(f.factory.recordCount(f.database.name, 'archiveBodies'), 1);
 		await assert.rejects(transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => privateStage.publish(stores)), /missing|expired/u);
+	} finally { f.database.close(); }
+});
+
+void test('publishing a finished archive stage does not renew the lease it immediately retires', async () => {
+	const f = await fixture();
+	try {
+		const stage = await stageFramescaperArchiveCustody(f.database, new Blob(['private custody']));
+		f.factory.failNextPutForStore('archiveStages', new Error('publishing a ready archive should not renew its stage'));
+		await transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => stage.publish(stores));
+		assert.equal(f.factory.recordCount(f.database.name, 'archiveStages'), 0);
+		assert.equal(f.factory.recordCount(f.database.name, 'archiveBodies'), 1);
+	} finally { f.database.close(); }
+});
+
+void test('an authenticated range in one archive chunk only copies into the caller buffer', async (t) => {
+	const f = await fixture();
+	try {
+		const stage = await stageFramescaperArchiveCustody(f.database, new Blob([Uint8Array.of(0, 1, 2, 3, 4, 5)]));
+		await transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => stage.publish(stores));
+		const source = readFramescaperArchiveCustody(stage.reference, stage.reference.sha256, f.indexedDB);
+		assert.ok(!(source instanceof Blob));
+		const original = Uint8Array.prototype.set;
+		let rangeCopies = 0;
+		t.mock.method(Uint8Array.prototype, 'set', function (this: Uint8Array, from: ArrayLike<number>, offset?: number) {
+			if (this.length === 4 && from.length === 4) rangeCopies += 1;
+			original.call(this, from, offset);
+		});
+		const bytes = await source.read({ offset: 1, length: 4 });
+		assert.deepEqual(bytes, Uint8Array.of(1, 2, 3, 4));
+		bytes[0] = 9;
+		assert.deepEqual(await source.read({ offset: 1, length: 4 }), Uint8Array.of(1, 2, 3, 4));
+		assert.equal(rangeCopies, 0, 'the public source copy already detaches each range');
+	} finally { f.database.close(); }
+});
+
+void test('whole-archive digest reads and authenticates each persisted custody chunk once', async () => {
+	const f = await fixture();
+	const bytes = new Uint8Array(FRAMESCAPER_ARCHIVE_CHUNK_BYTES + 31);
+	bytes[FRAMESCAPER_ARCHIVE_CHUNK_BYTES - 1] = 8;
+	bytes[FRAMESCAPER_ARCHIVE_CHUNK_BYTES] = 9;
+	try {
+		const stage = await stageFramescaperArchiveCustody(f.database, new Blob([bytes]));
+		await transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => stage.publish(stores));
+		const source = readFramescaperArchiveCustody(stage.reference, stage.reference.sha256, f.indexedDB);
+		assert.equal(await digestFramescaperMigrationArchive(source), digestScapeBytes(bytes));
+		const keys = f.factory.stats.getRequests.filter(({ store }) => store === 'archiveChunks').map(({ key }) => key);
+		assert.deepEqual(keys, [`${stage.reference.token}:0`, `${stage.reference.token}:1`]);
 	} finally { f.database.close(); }
 });

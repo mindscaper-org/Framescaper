@@ -35,10 +35,13 @@ export async function stageFramescaperArchiveCustody(database: IDBDatabase, inpu
 		}
 		const sha256 = scapeHex(digest.digest()); if (expectedDigest !== undefined && sha256 !== expectedDigest) throw new RangeError('Successor archive custody digest differs from its verified input.');
 		const reference = normalizeFramescaperArchiveReference({ kind: 'framescaper-archive-chunks-v1', token, size, sha256, chunkCount: index, chunkBytes: FRAMESCAPER_ARCHIVE_CHUNK_BYTES });
-		await transact(database, ['archiveStages'], 'readwrite', async stores => { await renew(stores, token, size); signal?.throwIfAborted(); await request(stores.archiveStages!.put({ key: token, size, sha256, expiresAt: Date.now() + LEASE_MILLISECONDS })); });
+		await transact(database, ['archiveStages'], 'readwrite', async stores => {
+			await readLiveStage(stores, token, size); signal?.throwIfAborted();
+			await request(stores.archiveStages!.put({ key: token, size, sha256, expiresAt: Date.now() + LEASE_MILLISECONDS }));
+		});
 		return Object.freeze({ reference, source: archiveSource(reference, async action => action(database), true),
 			async publish(stores: Stores) {
-				signal?.throwIfAborted(); const stage = await renew(stores, token, size);
+				signal?.throwIfAborted(); const stage = await readLiveStage(stores, token, size);
 				if (stage.sha256 !== sha256) throw new RangeError('Successor archive staging digest changed.');
 				await request(stores.archiveBodies!.add(reference)); await request(stores.archiveStages!.delete(token)); signal?.throwIfAborted();
 			}, rollback });
@@ -64,7 +67,7 @@ function archiveSource(reference: FramescaperArchiveReference, use: <T>(action: 
 				if (value === undefined) throw new RangeError('Successor archive custody is unavailable.');
 				const stage = readStage(value); if (stage.key !== reference.token || stage.size !== reference.size || stage.sha256 !== reference.sha256 || stage.expiresAt <= Date.now()) throw new RangeError('Successor archive staging identity or lease changed.');
 			} else if (JSON.stringify(normalizeFramescaperArchiveReference(body, reference.sha256)) !== JSON.stringify(reference)) throw new RangeError('Successor archive custody size or identity changed.');
-			const result = new Uint8Array(length); let written = 0;
+			let result: Uint8Array | undefined; let written = 0;
 			while (written < length) {
 				signal?.throwIfAborted(); const position = offset + written; const index = Math.floor(position / FRAMESCAPER_ARCHIVE_CHUNK_BYTES); const key = `${reference.token}:${index}`;
 				const raw: unknown = await request(stores.archiveChunks!.get(key)); const row = motionRecord(raw, ['key', 'token', 'bytes', 'sha256'], 'successor archive chunk');
@@ -72,16 +75,24 @@ function archiveSource(reference: FramescaperArchiveReference, use: <T>(action: 
 				if (row.key !== key || row.token !== reference.token || !(bytes instanceof Uint8Array) || bytes.byteLength !== expected) throw new RangeError('Successor archive chunk length or identity changed.');
 				if (digestScapeBytes(bytes) !== motionDigest(row.sha256)) throw new RangeError('Successor archive chunk digest changed.');
 				const start = position % FRAMESCAPER_ARCHIVE_CHUNK_BYTES; const count = Math.min(length - written, bytes.length - start);
-				result.set(bytes.subarray(start, start + count), written); written += count;
+				const range = bytes.subarray(start, start + count);
+				// The public byte source already makes a private copy for its caller.
+				if (count === length) { signal?.throwIfAborted(); return range; }
+				result ??= new Uint8Array(length);
+				result.set(range, written); written += count;
 			}
-			signal?.throwIfAborted(); return result;
+			signal?.throwIfAborted(); return result ?? new Uint8Array();
 		}));
 	} });
 }
 async function renew(stores: Stores, key: string, size: number): Promise<ArchiveStageRecord> {
+	const stage = await readLiveStage(stores, key, size);
+	await request(stores.archiveStages!.put({ ...stage, expiresAt: Date.now() + LEASE_MILLISECONDS })); return stage;
+}
+async function readLiveStage(stores: Stores, key: string, size: number): Promise<ArchiveStageRecord> {
 	const value: unknown = await request(stores.archiveStages!.get(key)); if (value === undefined) throw new Error('Successor archive staging is missing; retry import.');
 	const stage = readStage(value); if (stage.key !== key || stage.size !== size || stage.expiresAt <= Date.now()) throw new RangeError('Successor archive staging identity changed or expired.');
-	await request(stores.archiveStages!.put({ ...stage, expiresAt: Date.now() + LEASE_MILLISECONDS })); return stage;
+	return stage;
 }
 async function discard(stores: Stores, key: string): Promise<void> {
 	const value: unknown = await request(stores.archiveStages!.get(key)); if (value === undefined) return;
