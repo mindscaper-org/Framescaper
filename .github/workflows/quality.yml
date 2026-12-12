@@ -35,6 +35,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
           node-version-file: .nvmrc
@@ -59,7 +60,7 @@ jobs:
   qualify:
     name: Test Framescaper and verify coverage
     needs: plan
-    uses: ./.github/workflows/quality-suites.yml
+    uses: mindscaper-org/common/.github/workflows/quality-suites.yml@e25b1ac0b1f67da9bb3e7e385656903a4d5b3861
     with:
       scope: framescaper
       plan_artifact: ${{ needs.plan.outputs.artifact }}
