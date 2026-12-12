@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { deferred } from './helpers/async-test-control.ts';
 
 import {
 	createFramescaperNativeImageSequenceSourceResolver,
@@ -130,6 +131,122 @@ test('resolver cancellation releases a late claim and never installs its canvas'
 	assert.equal(canvases, 0);
 });
 
+for (const retireOwner of ['occurrence', 'resolver'] as const) {
+	test(`native sequence ${retireOwner} retirement joins the held exact frame read before releasing its claim`, async () => {
+		const fixture = bridgeFixture(framePack([Uint8Array.of(1, 2, 3, 255), Uint8Array.of(4, 5, 6, 255)]));
+		const readingPixels = deferred<void>();
+		const allowRead = deferred<void>();
+		const read = fixture.bridge.readImageSequenceDecode;
+		fixture.bridge.readImageSequenceDecode = async (request) => {
+			if (request.offset === 91) { readingPixels.resolve(); await allowRead.promise; }
+			return read(request);
+		};
+		let writes = 0;
+		const resolver = resolverFor(fixture, () => { writes++; });
+		const signal = new AbortController().signal;
+		const presentation = await resolver.resolveSource(entry(0), { signal });
+		const presenting = assert.rejects(async () => { await presentation.present(entry(0), { signal }); }, { name: 'AbortError' });
+		await readingPixels.promise;
+		let retired = false;
+		const retirement = Promise.resolve(retireOwner === 'occurrence' ? presentation.dispose() : resolver.dispose())
+			.then(() => { retired = true; });
+		try {
+			await new Promise<void>(resolve => { setImmediate(resolve); });
+			assert.deepEqual(fixture.releases, [], 'an in-flight range still borrows the native claim');
+			assert.equal(retired, false);
+		} finally {
+			allowRead.resolve();
+			await presenting;
+			await retirement;
+			await resolver.dispose();
+		}
+		assert.deepEqual(fixture.releases, [CLAIM_ID]);
+		assert.equal(writes, 0);
+	});
+}
+
+test('a replaced native sequence occurrence waits for claim release before reopening', async () => {
+	const fixture = bridgeFixture(framePack([Uint8Array.of(1, 2, 3, 255), Uint8Array.of(4, 5, 6, 255)]));
+	const releasing = deferred<void>();
+	const allowRelease = deferred<void>();
+	const release = fixture.bridge.releaseImageSequenceDecode;
+	fixture.bridge.releaseImageSequenceDecode = async (request) => {
+		if (fixture.releases.length === 0) { releasing.resolve(); await allowRelease.promise; }
+		return release(request);
+	};
+	let canvases = 0;
+	let writes = 0;
+	const resolver = createFramescaperNativeImageSequenceSourceResolver({
+		projectId: 'project-1', projectRevision: 1, sources: [asset('png')], bridge: fixture.bridge,
+		createCanvas: () => { canvases++; return { width: 0, height: 0 } as HTMLCanvasElement; },
+		writeRgba: () => { writes++; }, mintRequestId: () => REQUEST_ID,
+	});
+	const signal = new AbortController().signal;
+	const prior = await resolver.resolveSource(entry(0), { signal });
+	const retirement = prior.dispose();
+	const replacement = resolver.resolveSource(entry(0), { signal });
+	await releasing.promise;
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		assert.equal(canvases, 1, 'a retiring native claim cannot acquire a replacement canvas');
+		allowRelease.resolve();
+		await retirement;
+		await (await replacement).present(entry(0), { signal });
+		assert.equal(fixture.decodes.length, 2);
+		assert.equal(writes, 1);
+	} finally {
+		allowRelease.resolve();
+		await retirement;
+		await replacement;
+		await resolver.dispose();
+	}
+});
+
+test('default native sequence presentation passes the assembled RGBA frame to the 2D compositor once', async context => {
+	const width = 1_920;
+	const height = 1_080;
+	const frameBytes = width * height * 4;
+	const first = new Uint8Array(frameBytes);
+	for (let offset = 0; offset < frameBytes; offset++) first[offset] = offset % 251;
+	const second = first.slice().reverse();
+	const fixture = bridgeFixture(framePack([first, second], width, height), false, width, height);
+	const hashes: string[] = [];
+	const readbacks: Uint8ClampedArray[] = [];
+	const prior = Object.getOwnPropertyDescriptor(globalThis, 'ImageData');
+	class TestImageData { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
+	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: TestImageData });
+	const canvas = { width: 0, height: 0, getContext: () => ({ putImageData: (picture: TestImageData) => {
+		assert.deepEqual([picture.width, picture.height], [width, height]);
+		hashes.push(createHash('sha256').update(picture.data).digest('hex'));
+		readbacks.push(picture.data);
+	} }) } as unknown as HTMLCanvasElement;
+	let copied = 0;
+	const set = Uint8ClampedArray.prototype.set;
+	context.mock.method(Uint8ClampedArray.prototype, 'set', function (this: Uint8ClampedArray, value: ArrayLike<number>, offset?: number) {
+		if (this.byteLength === frameBytes) copied += value.length;
+		Reflect.apply(set, this, [value, offset]);
+	});
+	const resolver = createFramescaperNativeImageSequenceSourceResolver({
+		projectId: 'project-1', projectRevision: 8, bridge: fixture.bridge,
+		sources: [{ ...asset('tiff'), decodedWidth: width, decodedHeight: height, displayWidth: width, displayHeight: height }],
+		createCanvas: () => canvas, mintRequestId: () => REQUEST_ID,
+	});
+	try {
+		const signal = new AbortController().signal;
+		const picture = await resolver.resolveSource(entry(0), { signal });
+		await picture.present(entry(0), { signal });
+		await picture.present(entry(1), { signal });
+		assert.deepEqual(hashes, [first, second].map(bytes => createHash('sha256').update(bytes).digest('hex')));
+		assert.notEqual(readbacks[0]?.buffer, readbacks[1]?.buffer);
+		context.diagnostic(`${copied} RGBA bytes copied across two decoded 1,920 × 1,080 frames`);
+		assert.equal(copied, 2 * frameBytes);
+	} finally {
+		await resolver.dispose();
+		if (prior) Object.defineProperty(globalThis, 'ImageData', prior);
+		else Reflect.deleteProperty(globalThis, 'ImageData');
+	}
+});
+
 function resolverFor(
 	fixture: ReturnType<typeof bridgeFixture>,
 	writeRgba: (
@@ -175,11 +292,11 @@ function descriptor(ordinal: number, rate: Readonly<{ num: number; den: number }
 
 function exact(numerator: bigint, denominator: bigint) { return Object.freeze({ numerator, denominator }); }
 
-function framePack(pixels: readonly Uint8Array[]): Uint8Array {
-	const bytes = new Uint8Array(59 + pixels.length * 36);
+function framePack(pixels: readonly Uint8Array[], width = 1, height = 1): Uint8Array {
+	const bytes = new Uint8Array(59 + pixels.length * (32 + width * height * 4));
 	bytes.set(new TextEncoder().encode('framescaper-rgba-frame-pack-v1\n'));
 	const header = new DataView(bytes.buffer);
-	header.setUint32(31, 1, true); header.setUint32(35, 1, true); header.setUint32(39, 1, true);
+	header.setUint32(31, 1, true); header.setUint32(35, width, true); header.setUint32(39, height, true);
 	header.setBigUint64(43, BigInt(pixels.length), true);
 	header.setUint32(51, RATE.den, true); header.setUint32(55, RATE.num, true);
 	let offset = 59;
@@ -194,22 +311,22 @@ function framePack(pixels: readonly Uint8Array[]): Uint8Array {
 	return bytes;
 }
 
-function claimFor(pack: Uint8Array) {
+function claimFor(pack: Uint8Array, width = 1, height = 1) {
 	return Object.freeze({
 		claimId: CLAIM_ID, sourceId: SOURCE_ID, byteLength: pack.byteLength,
 		sha256: createHash('sha256').update(pack).digest('hex'),
-		frameCount: 2, width: 1, height: 1, frameRate: RATE,
+		frameCount: 2, width, height, frameRate: RATE,
 	});
 }
 
-function bridgeFixture(pack: Uint8Array, shortPixels = false) {
+function bridgeFixture(pack: Uint8Array, shortPixels = false, width = 1, height = 1) {
 	const reads: Array<{ claimId: string; offset: number; length: number }> = [];
 	const releases: string[] = [];
 	const decodes: unknown[] = [];
 	return {
 		reads, releases, decodes,
 		bridge: {
-			decodeImageSequenceSource: async (request: unknown) => { decodes.push(request); return claimFor(pack); },
+			decodeImageSequenceSource: async (request: unknown) => { decodes.push(request); return claimFor(pack, width, height); },
 			cancelImageSequenceDecode: async () => true,
 			readImageSequenceDecode: async (request: { claimId: string; offset: number; length: number }) => {
 				reads.push(request);
