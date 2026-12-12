@@ -81,6 +81,7 @@ function mergeImageState(
 ): DataRecord {
 	const canonical = project as unknown as Readonly<DataRecord>;
 	const imageSources = records(canonical.sources, 'timelineImage sources').filter(isImage);
+	const imageSourceById = new Map(imageSources.map((source) => [stableId(source), source]));
 	const imageClips = records(canonical.clips, 'timelineImage clips').filter(isImage);
 	const canonicalBin = record(canonical.projectBin, 'timelineImage project bin');
 	const imageBinClips = records(canonicalBin.clips, 'timelineImage project bin clips').filter(isImage);
@@ -88,12 +89,12 @@ function mergeImageState(
 	base.sources = [...records(base.sources, 'timelineImage inherited sources'), ...structuredClone(imageSources)];
 	base.clips = [
 		...records(base.clips, 'timelineImage inherited clips'),
-		...imageClips.map((clip) => runtimeImageClip(project, clip)),
+		...imageClips.map((clip) => runtimeImageClip(project, clip, imageSourceById)),
 	];
 	const baseBin = record(base.projectBin, 'timelineImage inherited project bin');
 	baseBin.clips = [
 		...records(baseBin.clips, 'timelineImage inherited project bin clips'),
-		...imageBinClips.map((clip) => runtimeImageClip(project, clip)),
+		...imageBinClips.map((clip) => runtimeImageClip(project, clip, imageSourceById)),
 	];
 	base.tracks = mergeTracks(base.tracks, canonical.tracks, new Set(imageClips.map(stableId)));
 	base.selection = structuredClone(canonical.selection);
@@ -101,9 +102,13 @@ function mergeImageState(
 	return base;
 }
 
-function runtimeImageClip(project: FramescaperProjectTimelineImage, clip: DataRecord): DataRecord {
-	const source = records(project.sources, 'timelineImage canonical sources').find(({ id }) => id === clip.sourceId);
-	if (!source || source.kind !== 'image' || typeof source.name !== 'string' || !source.name) {
+function runtimeImageClip(
+	project: FramescaperProjectTimelineImage,
+	clip: DataRecord,
+	sources: ReadonlyMap<string, DataRecord>,
+): DataRecord {
+	const source = typeof clip.sourceId === 'string' ? sources.get(clip.sourceId) : undefined;
+	if (!source || typeof source.name !== 'string' || !source.name) {
 		throw new ReferenceError('A timelineImage runtime image clip requires its exact source.');
 	}
 	const projection = resolveRuntimeClipProjection(
@@ -160,9 +165,10 @@ function mergeTracks(
 		const baseIds = ids(track.clipIds);
 		const baseSet = new Set(baseIds);
 		const authored = ids(owner.clipIds).filter((id) => baseSet.has(id) || imageIds.has(id));
+		for (const id of authored) baseSet.delete(id);
 		return {
 			...track,
-			clipIds: [...authored, ...baseIds.filter((id) => !authored.includes(id))],
+			clipIds: [...authored, ...baseIds.filter((id) => baseSet.has(id))],
 		};
 	});
 }

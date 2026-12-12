@@ -168,7 +168,8 @@ function mergeTracks(baseValue: unknown, canonicalValue: unknown, visualIds: Rea
 		const baseIds = ids(track.clipIds);
 		const baseSet = new Set(baseIds);
 		const authored = ids(owner.clipIds).filter((id) => baseSet.has(id) || visualIds.has(id));
-		const clipIds = [...authored, ...baseIds.filter((id) => !authored.includes(id))];
+		for (const id of authored) baseSet.delete(id);
+		const clipIds = [...authored, ...baseIds.filter((id) => baseSet.has(id))];
 		return {
 			...track,
 			clipIds,
