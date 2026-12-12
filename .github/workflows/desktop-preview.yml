@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -113,7 +113,7 @@ jobs:
           persist-credentials: false
           # Audits read revision-bound source and notice inputs.
           fetch-depth: 0
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -152,7 +152,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -218,7 +218,7 @@ jobs:
           # tests/milestone-5-package-audit.test.js reads revision-bound Git inputs from the real
           # checkout, so a shard cannot run against a depth-1 clone.
           fetch-depth: 0
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -350,7 +350,7 @@ jobs:
             platform: linux
             arch: arm64
             node_arch: arm64
-    uses: ./.github/workflows/desktop-assistance-runtimes.yml
+    uses: mindscaper-org/common/.github/workflows/desktop-assistance-runtimes.yml@e25b1ac0b1f67da9bb3e7e385656903a4d5b3861
     with:
       target: ${{ toJSON(matrix.target) }}
 
@@ -379,7 +379,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -425,6 +425,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with: { persist-credentials: false }
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm install --global npm@12.0.1
@@ -453,7 +454,7 @@ jobs:
     needs: professional-native-source
     permissions:
       contents: read
-    uses: ./.github/workflows/soundscaper-professional-native-build.yml
+    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@906500103f02d9aea3099d0ed75d401fc189e05c
     with:
       source-cache-artifact: desktop-professional-native-source-cache
 
@@ -466,6 +467,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         if: contains(fromJSON(needs.quality.outputs.release-products), 'framescaper')
         with: { persist-credentials: false }
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
+        if: contains(fromJSON(needs.quality.outputs.release-products), 'framescaper')
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         if: contains(fromJSON(needs.quality.outputs.release-products), 'framescaper')
         with: { node-version-file: .nvmrc, cache: npm }
@@ -537,7 +540,7 @@ jobs:
           persist-credentials: false
           # Package audits bind their checked inputs to the exact source revision.
           fetch-depth: 0
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -836,7 +839,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -961,7 +964,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
