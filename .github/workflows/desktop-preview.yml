@@ -350,7 +350,7 @@ jobs:
             platform: linux
             arch: arm64
             node_arch: arm64
-    uses: ./.github/workflows/desktop-assistance-runtimes.yml
+    uses: mindscaper-org/common/.github/workflows/desktop-assistance-runtimes.yml@f6faaa3b71b1f17767a8e6b6ecdb10022ea4a558
     with:
       target: ${{ toJSON(matrix.target) }}
 
@@ -454,7 +454,7 @@ jobs:
     needs: professional-native-source
     permissions:
       contents: read
-    uses: ./.github/workflows/soundscaper-professional-native-build.yml
+    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@ab68c8a640cf3599058e2e9127f0ef9bd7357832
     with:
       source-cache-artifact: desktop-professional-native-source-cache
 
