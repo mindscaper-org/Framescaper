@@ -20,10 +20,17 @@ export function prepareTimelineVisualMoveCommand(project: FramescaperProjectTime
 	}
 	const owners = new Map(project.tracks.flatMap(track => (Array.isArray(track.clipIds)
 		? track.clipIds as readonly string[] : []).map(id => [id, track.id] as const)));
+	const sequences = new Map(project.sequences.map(sequence => [sequence.id, sequence]));
+	const trackSequences = new Map(project.sequences.flatMap(sequence => sequence.trackIds.map(id => [id, sequence.id] as const)));
 	return visit(command);
 
 	function visit(value: FramescaperProjectCommandTimelineImage): FramescaperProjectCommandTimelineImage {
 		if (value.type === 'batch') return { ...value, commands: (value as FramescaperProjectCommandBatchTimelineImage).commands.map(visit) };
+		if (value.type === 'track/add') {
+			const { track, sequenceId } = value as Extract<AudioEditorCommand, { type: 'track/add' }>;
+			if (typeof track.id === 'string') trackSequences.set(track.id, sequenceId ?? project.primarySequenceId);
+			return value;
+		}
 		if (value.type === 'video-visual-clip/set') {
 			const mutation = value as FramescaperVideoVisualClipSetCommandVisual;
 			if (mutation.clip && mutation.placement?.scope === 'timeline') {
@@ -56,10 +63,9 @@ export function prepareTimelineVisualMoveCommand(project: FramescaperProjectTime
 		const owner = owners.get(clipId);
 		if (!owner) throw new ReferenceError('A generated visual move requires its timeline owner.');
 		const trackId = targetId ?? owner;
-		const sequence = project.sequences.find(item => item.trackIds.includes(trackId))
-			?? project.sequences.find(item => item.id === expectedClip.sequenceId);
+		const sequence = sequences.get(trackSequences.get(trackId) ?? expectedClip.sequenceId);
 		if (!sequence) throw new ReferenceError('A generated visual move requires its sequence clock.');
-		const origin = project.sequences.find(item => item.id === expectedClip.sequenceId);
+		const origin = sequences.get(expectedClip.sequenceId);
 		if (!origin) throw new ReferenceError('A visual move requires its original sequence clock.');
 		const clip = { ...expectedClip, sequenceId: sequence.id,
 			sequenceFrameCount: Math.max(1, rebaseSequenceVisualFrame(expectedClip.sequenceFrameCount, origin.rate, sequence.rate)),

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { sampleFrameToVideoFrame, videoFrameToSampleFrame, type RationalRate } from '../common/editor/timeline-time.ts';
+import type { RationalRate } from '../common/editor/timeline-time.ts';
+import { rebaseSequenceVisualFrame } from '../common/editor/timeline-visual-placement-time.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -12,7 +13,6 @@ export function conformRestoredSequenceVisualClips(
 ): DataRecord[] {
 	const previousRates = sequenceRates(before.sequences);
 	const nextRates = sequenceRates(after.sequences);
-	const sampleRate = Number(before.sampleRate);
 	return clips.map((clip) => {
 		if (!['image', 'still', 'generator'].includes(String(clip.kind))) return clip;
 		const sequenceId = String(clip.sequenceId);
@@ -21,10 +21,8 @@ export function conformRestoredSequenceVisualClips(
 		if (!previous || !next || (previous.num === next.num && previous.den === next.den)) return clip;
 		const start = Number(clip.sequenceStartFrame);
 		const end = start + Number(clip.sequenceFrameCount);
-		const resolvedStart = videoFrameToSampleFrame(start, previous, sampleRate, 'point');
-		const resolvedEnd = videoFrameToSampleFrame(end, previous, sampleRate, 'point');
-		const sequenceStartFrame = sampleFrameToVideoFrame(resolvedStart, next, sampleRate, 'point');
-		const sequenceEndFrame = sampleFrameToVideoFrame(resolvedEnd, next, sampleRate, 'point');
+		const sequenceStartFrame = rebaseSequenceVisualFrame(start, previous, next);
+		const sequenceEndFrame = rebaseSequenceVisualFrame(end, previous, next);
 		return { ...clip, sequenceStartFrame, sequenceFrameCount: Math.max(1, sequenceEndFrame - sequenceStartFrame) };
 	});
 }
