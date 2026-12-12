@@ -194,6 +194,23 @@ test('dispose joins permission opening and releases its late preview lease', asy
 	assert.equal(harness.events.filter((event) => event === 'lease:dispose').length, 1);
 });
 
+test('closing a ready camera preview releases the lease while optional device enumeration is held', async () => {
+	const inventory = deferred<void>();
+	const harness = serviceHarness({ deviceInventoryGate: inventory.promise, devices: [{ id: 'camera-b', kind: 'camera', label: 'Camera B' }] });
+	await harness.service.initialize();
+	const preview = harness.service.actions.requestPreview(['camera']);
+	await waitForEvent(harness.events, 'device-inventory');
+	assert.equal(harness.service.snapshot.phase, 'previewing');
+	const disposal = harness.service.dispose();
+	const waitedForInventory = await remainsPending(disposal);
+	const releasesBeforeInventory = harness.events.filter(event => event === 'lease:dispose').length;
+	inventory.resolve();
+	await Promise.all([preview, disposal]);
+	assert.deepEqual({ waitedForInventory, releasesBeforeInventory }, { waitedForInventory: false, releasesBeforeInventory: 1 });
+	assert.deepEqual(harness.service.snapshot.devices, []);
+	assert.equal(harness.events.filter(event => event === 'lease:dispose').length, 1);
+});
+
 test('dispose joins a live finalization without starting concurrent active recovery', async () => {
 	const finalized = deferred<void>();
 	const harness = serviceHarness({ cameraTail: true, finalizeGates: { live: finalized.promise } });

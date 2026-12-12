@@ -25,6 +25,7 @@ export function serviceHarness(options: Readonly<{
 	appendDelayMs?: number;
 	prepareGate?: Promise<void>;
 	previewGate?: Promise<void>;
+	deviceInventoryGate?: Promise<void>;
 	leaseDisposeGate?: Promise<void>;
 	replacementFailure?: Error;
 	authorizationFailure?: Error;
@@ -73,7 +74,10 @@ export function serviceHarness(options: Readonly<{
 					status: 'available', sourceRoles: ['camera', 'microphone', 'display', 'system-audio'],
 				}) as never;
 			},
-			async enumerate() { return { devices: options.devices ?? [] }; },
+			async enumerate() {
+				if (options.deviceInventoryGate) { events.push('device-inventory'); await options.deviceInventoryGate; }
+				return { devices: options.devices ?? [] };
+			},
 			async openPreview(request) {
 				events.push(`preview:${String(request.userActionGeneration)}`);
 				if (request.userActionGeneration > 1 && options.replacementFailure) throw options.replacementFailure;
