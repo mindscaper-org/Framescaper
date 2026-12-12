@@ -132,17 +132,10 @@ export function resolveFramescaperVideoRetimeMapRetime(
 			outerEnd, command.sourceFrame, command.sourceFrame, { mode: 'freeze' },
 		), binding);
 	}
-	const magnitude = multiplyRational(
-		rational(outerEnd),
-		divideRational(addRational(command.startVelocity, command.endVelocity), rational(2)),
-	);
-	const sourceFinish = command.direction === 'forward'
-		? addRational(command.sourceStartFrame, magnitude)
-		: subtractRational(command.sourceStartFrame, magnitude);
 	return normalizeVideoRetimeCurveV16(curve(
 		outerEnd,
 		command.sourceStartFrame,
-		sourceFinish,
+		rampSourceEndpoint(command, outerEnd),
 		{
 			mode: command.direction === 'forward' ? 'ramp-forward' : 'ramp-reverse',
 			startVelocity: command.startVelocity,
@@ -298,34 +291,25 @@ function rational(value: number): VideoRetimeCurveRational {
 	return Object.freeze({ num: value, den: 1 });
 }
 
-function addRational(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational): VideoRetimeCurveRational {
-	return canonicalRational(
-		BigInt(left.num) * BigInt(right.den) + BigInt(right.num) * BigInt(left.den),
-		BigInt(left.den) * BigInt(right.den),
-		'video retime rational sum',
+function rampSourceEndpoint(
+	command: Extract<FramescaperVideoRetimeCommandRetime, { type: 'video-retime/ramp' }>,
+	outerFrameCount: number,
+): VideoRetimeCurveRational {
+	const { sourceStartFrame, startVelocity, endVelocity } = command;
+	const startVelocityDenominator = BigInt(startVelocity.den);
+	const endVelocityDenominator = BigInt(endVelocity.den);
+	const sourceDenominator = BigInt(sourceStartFrame.den);
+	const direction = command.direction === 'forward' ? 1n : -1n;
+	// Integrate the linear velocity over the span before narrowing the endpoint.
+	const displacementNumerator = direction * BigInt(outerFrameCount) * (
+		BigInt(startVelocity.num) * endVelocityDenominator
+		+ BigInt(endVelocity.num) * startVelocityDenominator
 	);
-}
-
-function subtractRational(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational): VideoRetimeCurveRational {
+	const displacementDenominator = 2n * startVelocityDenominator * endVelocityDenominator;
 	return canonicalRational(
-		BigInt(left.num) * BigInt(right.den) - BigInt(right.num) * BigInt(left.den),
-		BigInt(left.den) * BigInt(right.den),
-		'video retime rational difference',
-	);
-}
-
-function multiplyRational(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational): VideoRetimeCurveRational {
-	return canonicalRational(
-		BigInt(left.num) * BigInt(right.num), BigInt(left.den) * BigInt(right.den),
-		'video retime rational product',
-	);
-}
-
-function divideRational(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational): VideoRetimeCurveRational {
-	if (right.num === 0) throw new RangeError('A video retime rational divisor must be non-zero.');
-	return canonicalRational(
-		BigInt(left.num) * BigInt(right.den), BigInt(left.den) * BigInt(right.num),
-		'video retime rational quotient',
+		BigInt(sourceStartFrame.num) * displacementDenominator + displacementNumerator * sourceDenominator,
+		sourceDenominator * displacementDenominator,
+		'video retime ramp endpoint',
 	);
 }
 
