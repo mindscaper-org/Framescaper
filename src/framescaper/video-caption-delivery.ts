@@ -8,7 +8,6 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import {
 	videoBurnInFontSubsetIds,
 	resolveVideoBurnInStage,
-	type VideoBurnInLayoutOptions,
 	type VideoBurnInStage,
 } from '../common/editor/video-caption-burn-in.ts';
 import { reportFramescaperCaptionBurnInLosses } from './video-caption-burn-in-losses.ts';
@@ -193,16 +192,20 @@ export function resolveFramescaperCaptionBurnInStage(
 	canvas: FramescaperCaptionDeliveryContext['canvas'],
 	sampleRate: number,
 ): VideoBurnInStage {
-	const stage = burnInTrack(deliveredTrack(track, range), canvas, sampleRate, { stackOverlappingCues: true });
+	const cues = track.cues.flatMap(cue => {
+		const interval = deliveredInterval(cue, range);
+		return interval ? [{ ...interval, title: cue.text }] : [];
+	});
+	const stage = resolveVideoBurnInStage(cues, canvas, sampleRate, { stackOverlappingCues: true });
 	if (!stage) throw new RangeError('The selected Framescaper caption track has no drawable cues in the delivered range.');
 	return stage;
 }
 
 function burnInTrack(track: VideoCaptionTrackV1, canvas: FramescaperCaptionDeliveryContext['canvas'],
-	sampleRate: number, options?: VideoBurnInLayoutOptions): VideoBurnInStage | null {
+	sampleRate: number): VideoBurnInStage | null {
 	return resolveVideoBurnInStage(track.cues.map(({ startFrame, endFrame, text }) => ({
 		startFrame, endFrame, title: text,
-	})), canvas, sampleRate, options);
+	})), canvas, sampleRate);
 }
 
 function deliveredTrack(
@@ -212,15 +215,8 @@ function deliveredTrack(
 	return normalizeVideoCaptionTrackV1({
 		...track,
 		cues: track.cues.flatMap((cue) => {
-			const startFrame = Math.max(cue.startFrame, range.startFrame);
-			const endFrame = Math.min(cue.endFrame, range.endFrame);
-			if (endFrame <= startFrame) return [];
-			return [{
-				...cue,
-				startFrame: startFrame - range.startFrame,
-				endFrame: endFrame - range.startFrame,
-				words: deliveredWords(cue, range),
-			}];
+			const interval = deliveredInterval(cue, range);
+			return interval ? [{ ...cue, ...interval, words: deliveredWords(cue, range) }] : [];
 		}),
 	});
 }
@@ -230,14 +226,19 @@ function deliveredWords(
 	range: FramescaperCaptionDeliveryContext['range'],
 ): readonly VideoCaptionWordV1[] {
 	return cue.words.flatMap((word) => {
-		const startFrame = Math.max(word.startFrame, range.startFrame);
-		const endFrame = Math.min(word.endFrame, range.endFrame);
-		return endFrame <= startFrame ? [] : [Object.freeze({
-			startFrame: startFrame - range.startFrame,
-			endFrame: endFrame - range.startFrame,
-			text: word.text,
-		})];
+		const interval = deliveredInterval(word, range);
+		return interval ? [Object.freeze({ ...interval, text: word.text })] : [];
 	});
+}
+
+function deliveredInterval(
+	interval: FramescaperCaptionDeliveryContext['range'],
+	range: FramescaperCaptionDeliveryContext['range'],
+): FramescaperCaptionDeliveryContext['range'] | null {
+	const startFrame = Math.max(interval.startFrame, range.startFrame);
+	const endFrame = Math.min(interval.endFrame, range.endFrame);
+	return endFrame <= startFrame ? null
+		: { startFrame: startFrame - range.startFrame, endFrame: endFrame - range.startFrame };
 }
 
 function document(
