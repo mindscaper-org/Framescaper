@@ -27,7 +27,8 @@ export async function captureFramescaperSuccessorPortableReplacement(stores: Sto
 	return stored;
 }
 export async function retainFramescaperSuccessorPreviousPortableArchive(stores: Stores, id: string, stage?: FramescaperArchiveStage): Promise<void> {
-	const value: unknown = await request(stores.portableArchives!.get(id)); if (value === undefined) return;
+	const value: unknown = await request(stores.portableArchives!.get(id));
+	if (value === undefined) { await stage?.discard(stores); return; }
 	const prior = motionRecord(value, ['kind', 'id', 'archive', 'archiveDigest', 'project', 'binding'], 'previous portable custody', ['kind', 'id', 'archive', 'archiveDigest', 'project']);
 	const key = `retained-archive:${canonicalJsonSha256({ id, archiveDigest: prior.archiveDigest })}`;
 	const existing: unknown = await request(stores.portableArchives!.get(key));
@@ -35,12 +36,16 @@ export async function retainFramescaperSuccessorPreviousPortableArchive(stores: 
 		const retained = motionRecord(existing, ['kind', 'id', 'ownerProjectId', 'custody'], 'retained portable history');
 		const custody = motionRecord(retained.custody, ['kind', 'id', 'archive', 'archiveDigest', 'project', 'binding'], 'retained portable custody', ['kind', 'id', 'archive', 'archiveDigest', 'project']);
 		if (retained.kind !== 'framescaper-successor-portable-history-v1' || retained.ownerProjectId !== id || custody.archiveDigest !== prior.archiveDigest || canonicalJsonSha256(custody.project) !== canonicalJsonSha256(prior.project)) throw new RangeError('Portable archive history identity collides.');
+		await stage?.discard(stores);
 		return;
 	}
 	let archive = prior.archive; const digest = motionDigest(prior.archiveDigest);
 	if (archive instanceof Blob) {
 		if (!stage || stage.reference.sha256 !== digest) throw new RangeError('Previous portable archive requires verified chunk custody before replacement.');
 		await stage.publish(stores); archive = stage.reference;
-	} else assertFramescaperArchiveCustody(archive, digest);
+	} else {
+		assertFramescaperArchiveCustody(archive, digest);
+		await stage?.discard(stores);
+	}
 	await request(stores.portableArchives!.add({ kind: 'framescaper-successor-portable-history-v1', id: key, ownerProjectId: id, custody: { ...prior, archive } }));
 }

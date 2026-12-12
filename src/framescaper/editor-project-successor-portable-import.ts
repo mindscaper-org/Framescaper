@@ -103,16 +103,15 @@ export async function importFramescaperSuccessorPortableArchive(input: ScapeProj
 					await retainFramescaperSuccessorPreviousPortableArchive(stores, owner.id, previousArchiveStage);
 				} else await assertFramescaperSuccessorPortableIdentityAbsent(stores, owner.id);
 				await archiveStage.publish(stores);
+				// Each admitted digest has one staged body. Publishing checks existing custody before reusing it.
 				for (const stage of stages) await stage.publish(stores);
 				for (const link of owner.project.compositionLinks) {
-					for (const asset of link.snapshot.project.assets) await assets.assertAvailable(stores, asset);
 					const state = createMotionCompositionLinkState(createMotionCompositionOffer(link.compositionId, link.snapshot));
 					await request(stores.linkRevisions.put({ key: framescaperLinkRevisionKey(link.projectId, link.acceptedDigest), snapshot: link.snapshot }));
 					await putFramescaperLinkState(stores, owner.id, link.sourceId, state);
 				}
 				await request(stores.portableArchives.put(custody)); await request(stores.owners.put({ ...owner, ...(authority ? { writeFence: authority.writeFence } : {}) })); signal?.throwIfAborted(); options.assertCurrent?.(); authority?.assertCurrent();
 			});
-			for (const stage of archiveStages) await stage.rollback();
 			return { project: owner.project, manifest: envelope.manifest, readOnly: false as const, reason: null, collision, publicationCommitted: true as const };
 		});
 	} catch (error) {

@@ -12,7 +12,7 @@ interface ArchiveStageRecord { readonly key: string; readonly expiresAt: number;
 const LEASE_MILLISECONDS = 86_400_000;
 export interface FramescaperArchiveStage {
 	readonly reference: FramescaperArchiveReference; readonly source: ScapeArchiveByteSource;
-	publish(stores: Stores): Promise<void>; rollback(): Promise<void>;
+	publish(stores: Stores): Promise<void>; discard(stores: Stores): Promise<void>; rollback(): Promise<void>;
 }
 
 /** Stage exact bytes with bounded reads. Only the caller's owner transaction can publish them. */
@@ -22,7 +22,8 @@ export async function stageFramescaperArchiveCustody(database: IDBDatabase, inpu
 	await reclaimFramescaperArchiveStaging(database); signal?.throwIfAborted();
 	const token = crypto.randomUUID(); const digest = createScapeDigest();
 	await transact(database, ['archiveStages'], 'readwrite', stores => request(stores.archiveStages!.add({ key: token, size, sha256: null, expiresAt: Date.now() + LEASE_MILLISECONDS })));
-	const rollback = () => transact(database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => discard(stores, token));
+	const discardInTransaction = (stores: Stores) => discard(stores, token);
+	const rollback = () => transact(database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', discardInTransaction);
 	try {
 		let index = 0;
 		for (let offset = 0; offset < size; offset += FRAMESCAPER_ARCHIVE_CHUNK_BYTES) {
@@ -44,7 +45,7 @@ export async function stageFramescaperArchiveCustody(database: IDBDatabase, inpu
 				signal?.throwIfAborted(); const stage = await readLiveStage(stores, token, size);
 				if (stage.sha256 !== sha256) throw new RangeError('Successor archive staging digest changed.');
 				await request(stores.archiveBodies!.add(reference)); await request(stores.archiveStages!.delete(token)); signal?.throwIfAborted();
-			}, rollback });
+			}, discard: discardInTransaction, rollback });
 	} catch (error) {
 		const failures: unknown[] = []; try { await rollback(); } catch (cleanup) { failures.push(cleanup); }
 		if (failures.length) throw new AggregateError([error, ...failures], 'Successor archive staging and cleanup failed.', { cause: error });
