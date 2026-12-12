@@ -33,6 +33,15 @@ test('same-clock multicamera creation and switching remain available', async ({ 
 	const clip = editor.locator('[data-clip-kind="video"]').first();
 	await clip.focus(); await clip.press('Enter');
 	await chooseNestedCommandAction(page, editor, 'Tracks', ['Multicamera', 'Create from video sources']);
+	await editor.getByRole('menubar').getByRole('menuitem', { name: 'Tracks', exact: true }).click();
+	const multicamera = page.getByRole('menu', { name: 'Tracks', exact: true })
+		.getByRole('menuitem', { name: /^Multicamera(?:\s|$)/u });
+	await multicamera.focus();
+	await page.keyboard.press('ArrowRight');
+	const angleMenu = multicamera.getByRole('menu');
+	await expect(angleMenu.getByRole('menuitem', { name: /^Move active camera one frame earlier(?:\s|$)/u })).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Escape');
 	await chooseNestedCommandAction(page, editor, 'Tracks', ['Multicamera', 'Switch camera']);
 	await expect(page.getByRole('alert').filter({ hasText: 'The action failed' })).toHaveCount(0);
 	await chooseNestedCommandAction(page, editor, 'Tracks', ['Multicamera', 'Remove multicamera group']);

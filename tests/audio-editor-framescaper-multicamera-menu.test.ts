@@ -182,18 +182,22 @@ function project(
 	rate: Readonly<{ num: number; den: number }> = { num: 25, den: 1 },
 ): Record<string, unknown> & { multicameraGroups: unknown[] } {
 	const timingDecision = { mode: 'conform-cfr-at-ingest', rate };
+	const sourceFrameCount = 60;
+	const source = { kind: 'video', sampleFrameCount: Math.ceil(sourceFrameCount * 48_000 * rate.den / rate.num),
+		sourceFrameCount, frameRate: rate, timingDecision };
 	return {
 		id: 'project-a', revision: 7, schemaFamily: 'framescaper', schemaVersion: 1,
 		primarySequenceId: 'main', sampleRate: 48_000,
+		sequences: [{ id: 'main', rate }],
 		selection: { clipIds: ['output-clip'] },
 		sources: [
-			{ id: 'camera-b', kind: 'video', sampleFrameCount: 48_000, frameRate: rate, timingDecision },
+			{ ...source, id: 'camera-b' },
 			{ id: 'audio', kind: 'audio', sampleFrameCount: 48_000 },
-			{ id: 'camera-a', kind: 'video', sampleFrameCount: 48_000, frameRate: rate, timingDecision },
+			{ ...source, id: 'camera-a' },
 		],
 		clips: [{
 			id: 'output-clip', kind: 'video', sourceId: 'camera-a', sequenceId: 'main',
-			sequenceStartFrame: 0, sequenceFrameCount: 30, sourceInFrame: 0, sourceFrameCount: 30,
+			sequenceStartFrame: 0, sequenceFrameCount: 30, sourceInFrame: 1, sourceFrameCount: 30,
 		}],
 		multicameraGroups: [],
 	};

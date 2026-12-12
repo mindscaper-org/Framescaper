@@ -1,11 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import {
-	sourceTimeToVideoBoundary,
-	videoBoundaryTime,
-	videoSourceTimingView,
-	type VideoSourceTimingView,
-} from '../common/editor/video-source-timing-view.ts';
+import { multicameraSampleRange, resolveMulticameraMemberRange } from '../common/editor/video-multicamera-member-range.ts';
+import { videoSourceTimingView, type VideoSourceTimingView } from '../common/editor/video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from '../common/editor/video-source-timing-views.ts';
 import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime-profile.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
@@ -87,11 +83,6 @@ export interface FramescaperMulticameraRuntimeSelectionSequence {
 	readonly timelineEndSample: FramescaperExactSampleSequence;
 	readonly sourceStartSample: FramescaperExactSampleSequence;
 	readonly sourceEndSample: FramescaperExactSampleSequence;
-}
-
-interface ExactSample {
-	readonly numerator: bigint;
-	readonly denominator: bigint;
 }
 
 interface ProjectIndex {
@@ -370,59 +361,31 @@ function groupSampleRanges(
 	group: FramescaperMulticameraGroupSequence,
 	member: FramescaperMulticameraMemberSequence,
 ): Readonly<{
-	readonly timelineStart: ExactSample;
-	readonly timelineEnd: ExactSample;
-	readonly sourceStart: ExactSample;
-	readonly sourceEnd: ExactSample;
+	readonly timelineStart: FramescaperExactSampleSequence;
+	readonly timelineEnd: FramescaperExactSampleSequence;
+	readonly sourceStart: FramescaperExactSampleSequence;
+	readonly sourceEnd: FramescaperExactSampleSequence;
 }> {
 	const clip = index.clips.get(group.outputClipId)!;
 	const sequence = index.sequences.get(group.sequenceId)!;
 	const rate = sequence.rate as Readonly<{ readonly num: number; readonly den: number }>;
-	const timelineStart = frameToSample(Number(clip.sequenceStartFrame), index.project.sampleRate, rate);
-	const timelineEnd = frameToSample(
-		safeSum(Number(clip.sequenceStartFrame), Number(clip.sequenceFrameCount), 'multicamera output range'),
-		index.project.sampleRate,
-		rate,
-	);
-	const groupSourceStart = frameToSample(Number(clip.sourceInFrame), index.project.sampleRate, rate);
-	const groupSourceEnd = frameToSample(
-		safeSum(Number(clip.sourceInFrame), Number(clip.sourceFrameCount), 'multicamera group-source range'),
-		index.project.sampleRate,
-		rate,
-	);
-	const offset = integer(member.syncOffsetSamples);
-	const sourceStart = add(groupSourceStart, offset);
-	const sourceEnd = add(groupSourceEnd, offset);
+	const sampleRate = index.project.sampleRate;
+	const timeline = multicameraSampleRange(Number(clip.sequenceStartFrame), Number(clip.sequenceFrameCount),
+		sampleRate, rate, 'multicamera output range');
+	const groupSource = multicameraSampleRange(Number(clip.sourceInFrame), Number(clip.sourceFrameCount),
+		sampleRate, rate, 'multicamera group-source range');
 	const source = index.sources.get(member.sourceId)!;
-	const sourceLimit = integer(Number(source.sampleFrameCount));
-	if (compare(sourceStart, integer(0)) < 0 || compare(sourceEnd, sourceLimit) > 0) {
+	const timingViews = index.timingViews();
+	// An unverified exact source can be retained in an archive. Playback and interactive admission require its view.
+	const timing = timingViews.has(member.sourceId) ? videoSourceTimingView(timingViews, source) : undefined;
+	const result = resolveMulticameraMemberRange(groupSource, member.syncOffsetSamples, Number(source.sampleFrameCount), sampleRate, timing);
+	if (result.kind === 'outside-source') {
 		throw new RangeError(`Multicamera member ${member.id} lies outside canonical source bounds.`);
 	}
-	assertSourceBoundaries(index, member, sourceStart, sourceEnd);
-	return { timelineStart, timelineEnd, sourceStart, sourceEnd };
-}
-
-/**
- * The runtime projection replaces the output source only at an exact member boundary, so a
- * member time between two source frames can never be persisted. Exact timing that is not yet
- * verified is absent from the view map; those members refuse at the projection, not at rest.
- */
-function assertSourceBoundaries(
-	index: ProjectIndex,
-	member: FramescaperMulticameraMemberSequence,
-	sourceStart: ExactSample,
-	sourceEnd: ExactSample,
-): void {
-	const timingViews = index.timingViews();
-	if (!timingViews.has(member.sourceId)) return;
-	const view = videoSourceTimingView(timingViews, index.sources.get(member.sourceId)!);
-	const sampleRate = BigInt(Number(index.project.sampleRate));
-	for (const [edge, sample] of [['start', sourceStart], ['end', sourceEnd]] as const) {
-		const time = { numerator: sample.numerator, denominator: sample.denominator * sampleRate };
-		if (compare(videoBoundaryTime(view, sourceTimeToVideoBoundary(view, time)), time) !== 0) {
-			throw new RangeError(`Multicamera member ${member.id} ${edge} is not an exact canonical-source boundary.`);
-		}
+	if (result.kind === 'off-boundary') {
+		throw new RangeError(`Multicamera member ${member.id} ${result.edge} is not an exact canonical-source boundary.`);
 	}
+	return { timelineStart: timeline.start, timelineEnd: timeline.end, sourceStart: result.range.start, sourceEnd: result.range.end };
 }
 
 function indexProject(project: FramescaperProjectSequence): ProjectIndex {
@@ -541,49 +504,7 @@ function signedSafeInteger(value: unknown, name: string): number {
 	return Number(value);
 }
 
-function safeSum(left: number, right: number, name: string): number {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe-integer range.`);
-	return result;
-}
-
-function frameToSample(
-	frame: number,
-	sampleRate: number,
-	rate: Readonly<{ readonly num: number; readonly den: number }>,
-): ExactSample {
-	return fraction(BigInt(frame) * BigInt(sampleRate) * BigInt(rate.den), BigInt(rate.num));
-}
-
-function integer(value: number): ExactSample {
-	return fraction(BigInt(value), 1n);
-}
-
-function add(left: ExactSample, right: ExactSample): ExactSample {
-	return fraction(
-		left.numerator * right.denominator + right.numerator * left.denominator,
-		left.denominator * right.denominator,
-	);
-}
-
-function compare(left: ExactSample, right: ExactSample): number {
-	const difference = left.numerator * right.denominator - right.numerator * left.denominator;
-	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
-}
-
-function fraction(numerator: bigint, denominator: bigint): ExactSample {
-	if (denominator === 0n) throw new RangeError('An exact multicamera sample denominator cannot be zero.');
-	if (denominator < 0n) { numerator = -numerator; denominator = -denominator; }
-	const divisor = gcd(numerator < 0n ? -numerator : numerator, denominator);
-	return { numerator: numerator / divisor, denominator: denominator / divisor };
-}
-
-function gcd(left: bigint, right: bigint): bigint {
-	while (right !== 0n) [left, right] = [right, left % right];
-	return left === 0n ? 1n : left;
-}
-
-function exactSample(value: ExactSample): Readonly<FramescaperExactSampleSequence> {
+function exactSample(value: FramescaperExactSampleSequence): Readonly<FramescaperExactSampleSequence> {
 	return Object.freeze({ numerator: value.numerator, denominator: value.denominator });
 }
 
