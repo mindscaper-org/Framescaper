@@ -3,6 +3,7 @@
 import type { AudioEditorCommand } from '../common/editor/commands/protocol.ts';
 import { normalizeAudioEditorClipboardDescriptor } from '../common/editor/commands/clipboard-codec.ts';
 import { canonicalMediaContentBlob } from '../common/media/content-digest.ts';
+import { awaitScapeReadOperation } from '../common/scape/abort.ts';
 import {
 	MEDIA_ASSET_STREAM_CHUNK_BYTES,
 	type OwnedMediaAssetPublication,
@@ -209,13 +210,9 @@ export async function stageFramescaperSessionClipboardImageBodiesV13(
 	try {
 		for (const transfer of transfers) {
 			cancelled(options.signal);
+			if (transfer.mode === 'copy' && await reuseImageDestination(store, transfer, options.signal)) continue;
 			const origin = await requireImageBody(store, transfer.fromStorageKey, transfer.source, options.signal);
-			if (transfer.mode === 'reuse') continue;
-			const existing = await store.getMediaAssetMetadata(transfer.toStorageKey);
-			if (existing !== null && existing !== undefined) {
-				await requireImageBody(store, transfer.toStorageKey, transfer.source, options.signal);
-				continue;
-			}
+			if (transfer.mode === 'reuse' || await reuseImageDestination(store, transfer, options.signal)) continue;
 			activeWriter = await store.beginMediaAssetWrite(transfer.toStorageKey, {
 				name: transfer.source.name,
 				kind: 'timeline-image',
@@ -329,16 +326,30 @@ function placeImageClip(
 	});
 }
 
+async function reuseImageDestination(
+	store: FramescaperImageClipboardBodyStoreV13,
+	transfer: FramescaperImageClipboardBodyTransferV13,
+	signal?: AbortSignal,
+): Promise<boolean> {
+	const existing = await awaitScapeReadOperation(() => store.getMediaAssetMetadata(transfer.toStorageKey), signal);
+	if (existing == null) return false;
+	await requireImageBody(store, transfer.toStorageKey, transfer.source, signal, existing);
+	return true;
+}
+
 async function requireImageBody(
 	store: FramescaperImageClipboardBodyStoreV13,
 	storageKey: string,
 	source: FramescaperImageSourceV1,
 	signal?: AbortSignal,
+	knownMetadata?: unknown,
 ): Promise<Blob> {
 	cancelled(signal);
-	const metadata = await store.getMediaAssetMetadata(storageKey);
+	const metadata = knownMetadata ?? await awaitScapeReadOperation(() => store.getMediaAssetMetadata(storageKey), signal);
 	assertMetadata(metadata, source, storageKey);
-	const body = canonicalMediaContentBlob(await store.loadMediaAsset(storageKey, signalOptions(signal)));
+	const stored = await awaitScapeReadOperation(() => store.loadMediaAsset(storageKey, signalOptions(signal)), signal);
+	cancelled(signal);
+	const body = canonicalMediaContentBlob(stored);
 	if (body.size !== source.assetByteLength) throw new Error(`V13 image body ${storageKey} has a conflicting size.`);
 	const reader = await openFramescaperImageFramePackV1({
 		source,

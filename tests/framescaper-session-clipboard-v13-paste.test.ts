@@ -5,9 +5,6 @@ import test from 'node:test';
 
 import { preparePasteCommand } from '../src/common/editor/commands/clipboard-runtime.js';
 import {
-	MEDIA_ASSET_STREAM_CHUNK_BYTES, type OwnedMediaAssetPublication, type OwnedMediaAssetWriter,
-} from '../src/common/editor/storage/media-asset-write-repository.ts';
-import {
 	createFramescaperImageFramePackV1, type FramescaperImageFramePackPublicationV1,
 } from '../src/common/editor/timeline-image-frame-pack-v1.ts';
 import {
@@ -25,18 +22,10 @@ import {
 	type FramescaperImageClipboardBodyStoreV13,
 	type FramescaperImageClipboardBodyTransferV13,
 } from '../src/framescaper/editor-session-clipboard-v13-paste.ts';
+import { bodyMetadata, bodyStore, type FakeBodyStore, type StoredBody } from './helpers/framescaper-clipboard-image-body-store.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
-interface StoredBody { metadata: Data; bytes: Uint8Array }
-interface FakeBodyStore extends FramescaperImageClipboardBodyStoreV13 {
-	readonly bodies: Map<string, StoredBody>;
-	readonly calls: string[];
-	failCommitFor: string | null;
-	failDiscard: boolean;
-	chunkBytes: number;
-}
-
 const NOW = '2026-09-01T12:00:00.000Z';
 const IMAGE_KEY = 'image-clip:20:48000';
 const ENCODER = new TextEncoder();
@@ -255,60 +244,6 @@ test('a v13 paste strips image source admissions from the foundation command it 
 });
 
 
-function bodyMetadata(key: string, source: FramescaperImageSourceV1, overrides: Data = {}): Data {
-	return {
-		sourceId: key, size: source.assetByteLength, sha256: source.contentSha256,
-		mimeType: FRAMESCAPER_IMAGE_ASSET_MIME_TYPE, kind: 'timeline-image',
-		encoding: 'framescaper-image-asset-v1', ...overrides,
-	};
-}
-
-function bodyStore(seed: readonly (readonly [string, StoredBody])[] = []): FakeBodyStore {
-	const store: FakeBodyStore = {
-		bodies: new Map(seed),
-		calls: [],
-		failCommitFor: null,
-		failDiscard: false,
-		chunkBytes: MEDIA_ASSET_STREAM_CHUNK_BYTES,
-		getMediaAssetMetadata(key) {
-			store.calls.push(`metadata:${key}`);
-			return store.bodies.get(key)?.metadata ?? null;
-		},
-		loadMediaAsset(key) {
-			store.calls.push(`load:${key}`);
-			const body = store.bodies.get(key);
-			if (!body) throw new ReferenceError(`No stored body ${key}.`);
-			return new Blob([body.bytes as unknown as BlobPart]);
-		},
-		beginMediaAssetWrite(key, metadata, options) {
-			store.calls.push(`begin:${key}`);
-			const chunks: Uint8Array[] = [];
-			return {
-				maximumChunkBytes: store.chunkBytes,
-				bytesWritten: 0,
-				write: async (bytes: Uint8Array) => void chunks.push(bytes),
-				commit: async () => ({}),
-				commitOwned: async (): Promise<OwnedMediaAssetPublication> => {
-					store.calls.push(`commit:${key}`);
-					if (store.failCommitFor === key) throw new Error(`Commit refused for ${key}.`);
-					const published = { ...metadata, sourceId: key, size: options.expectedBytes, sha256: options.expectedSha256 };
-					store.bodies.set(key, { metadata: published, bytes: new Uint8Array(Buffer.concat(chunks)) });
-					return {
-						metadata: published,
-						discardIfCurrent: async () => {
-							store.calls.push(`discard:${key}`);
-							if (store.failDiscard) throw new Error(`Discard refused for ${key}.`);
-							return store.bodies.delete(key);
-						},
-					};
-				},
-				abort: async () => { store.calls.push(`abort:${key}`); },
-			} as unknown as OwnedMediaAssetWriter;
-		},
-	};
-	return store;
-}
-
 function originStore(...extra: readonly (readonly [string, StoredBody])[]): FakeBodyStore {
 	const origin = { metadata: bodyMetadata('image-source', ORIGIN), bytes: PUBLICATION.bytes };
 	return bodyStore([['image-source', origin], ...extra]);
@@ -500,4 +435,72 @@ test('a rollback whose discards fail reports them as one aggregate failure', asy
 		assert.match(error.message, /V13 image body rollback failed/u);
 		return true;
 	});
+});
+
+test('a clipboard copy can reuse the verified destination after its origin is gone', async () => {
+	const target = { ...ORIGIN, id: 'existing-destination', storageKey: 'existing-destination' };
+	const store = bodyStore([[target.storageKey, { metadata: bodyMetadata(target.storageKey, target), bytes: PUBLICATION.bytes }]]);
+	const stage = await stageFramescaperSessionClipboardImageBodiesV13(
+		[transferTo('copy', 'gone-origin', target)], store,
+	);
+	assert.equal(stage.publicationCount, 0);
+	assert.ok(store.calls.includes(`load:${target.storageKey}`));
+	assert.ok(!store.calls.some(call => call.endsWith(':gone-origin')));
+	stage.complete();
+});
+
+test('clipboard cancellation rolls back earlier copied bodies before a held immutable read returns', async () => {
+	const first = { ...ORIGIN, id: 'published-copy', storageKey: 'published-copy' };
+	const second = { ...ORIGIN, id: 'held-copy', storageKey: 'held-copy' };
+	const store = originStore(['held-origin', { metadata: bodyMetadata('held-origin', ORIGIN), bytes: PUBLICATION.bytes }]);
+	const read = store.loadMediaAsset;
+	let reached!: () => void;
+	const started = new Promise<void>(resolve => { reached = resolve; });
+	let resume!: (blob: Blob) => void;
+	const held = new Promise<Blob>(resolve => { resume = resolve; });
+	const controller = new AbortController();
+	const waitingStore: FramescaperImageClipboardBodyStoreV13 = {
+		...store,
+		loadMediaAsset(key) {
+			if (key !== 'held-origin') return read(key);
+			reached();
+			return held;
+		},
+	};
+	const pending = stageFramescaperSessionClipboardImageBodiesV13([
+		transferTo('copy', 'image-source', first), transferTo('copy', 'held-origin', second),
+	], waitingStore, { signal: controller.signal });
+	const rejected = assert.rejects(pending, { name: 'AbortError' });
+	await started;
+	controller.abort();
+	let releasedBeforeRead: boolean;
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		releasedBeforeRead = !store.bodies.has(first.storageKey) && store.calls.includes(`discard:${first.storageKey}`);
+	} finally { resume(new Blob([new Uint8Array(PUBLICATION.bytes)])); }
+	await rejected;
+	assert.ok(releasedBeforeRead, 'a retired clipboard must not hold its private destination while reading');
+	assert.ok(!store.bodies.has(second.storageKey));
+});
+
+test('a clipboard copy rechecks custody introduced while the origin was opening', async () => {
+	const target = { ...ORIGIN, id: 'concurrent-destination', storageKey: 'concurrent-destination' };
+	const store = originStore();
+	const read = store.loadMediaAsset;
+	const racingStore: FramescaperImageClipboardBodyStoreV13 = {
+		...store,
+		loadMediaAsset(key) {
+			if (key === 'image-source') {
+				store.bodies.set(target.storageKey, { metadata: bodyMetadata(target.storageKey, target), bytes: PUBLICATION.bytes });
+			}
+			return read(key);
+		},
+	};
+	const stage = await stageFramescaperSessionClipboardImageBodiesV13(
+		[transferTo('copy', 'image-source', target)], racingStore,
+	);
+	assert.equal(stage.publicationCount, 0);
+	assert.ok(store.calls.includes(`load:${target.storageKey}`));
+	assert.ok(!store.calls.includes(`begin:${target.storageKey}`));
+	stage.complete();
 });
