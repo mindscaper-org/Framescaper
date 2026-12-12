@@ -4,12 +4,8 @@
 // transcript bodies a project also owns; each test drives one entry point over all three families.
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import test from 'node:test';
 
-import { ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1 } from '../src/common/editor/assistance/assistance-asset-reference-v1.ts';
-import type { OwnedMediaAssetWriter } from '../src/common/editor/storage/media-asset-write-contract.ts';
-import { parseCubeLutV1 } from '../src/common/editor/video-color-management-v27.ts';
 import {
 	createVideoTimingAssetPublication,
 	VIDEO_TIMING_ASSET_ENCODING, VIDEO_TIMING_ASSET_MIME_TYPE,
@@ -19,185 +15,47 @@ import {
 	prepareFramescaperDesktopPublicationBodies as prepareBodies,
 	uploadFramescaperDesktopPublicationBodies as uploadBodies,
 	validateFramescaperDesktopBodies as validateBodies,
-	type FramescaperDesktopBodyDescriptor, type FramescaperDesktopBodyStore,
-	type FramescaperDesktopPreparedBody,
+	type FramescaperDesktopBodyStore, type FramescaperDesktopPreparedBody,
 } from '../src/framescaper/desktop-project-library-body-transfer.ts';
 import {
 	FRAMESCAPER_DESKTOP_CORE_MAXIMUM_BODY_CHUNK_BYTES as MAXIMUM_CHUNK_BYTES,
 } from '../src/framescaper/desktop-project-library-core-body-transfer.ts';
 import type { FramescaperProject } from '../src/framescaper/editor-project.ts';
 
-type Data = Record<string, unknown>;
-type Descriptor = Readonly<FramescaperDesktopBodyDescriptor>;
+import {
+	type Data,
+	type Descriptor,
+	type StoredAsset,
+	type StoreOptions,
+	UTF8,
+	PROJECT_SHA256,
+	ORIGINAL_BYTES,
+	ORIGINAL_KEY,
+	PROXY_SHA256,
+	SOURCE_TIMING,
+	SOURCE_TIMING_KEY,
+	STILL_BYTES,
+	STILL_KEY,
+	LUT,
+	LUT_KEY,
+	TRANSCRIPT_KEY,
+	BODY_KEYS,
+	BODY_LENGTHS,
+	digestOf,
+	timingInput,
+	videoSource,
+	stillSource,
+	conflictingLut,
+	projectOf,
+	assetOf,
+	retainedAssets,
+	identityOf,
+	emptyLog,
+	assetStore,
+	chunkBridge,
+} from './helpers/framescaper-desktop-library-bodies.ts';
+
 type Prepared = Readonly<FramescaperDesktopPreparedBody>;
-
-interface StoredAsset { readonly bytes: Uint8Array; readonly metadata: Data }
-
-interface StoreLog {
-	readonly loaded: string[]; readonly begun: Data[]; readonly written: number[];
-	readonly committed: string[]; readonly aborted: string[]; readonly discarded: string[];
-}
-
-interface StoreOptions {
-	readonly log?: StoreLog; readonly failAbort?: boolean;
-	readonly metadata?: (key: string) => Data | null | undefined;
-	readonly publicationMetadata?: (key: string, metadata: Data) => Data;
-}
-
-interface ProjectInput {
-	readonly sources?: readonly Data[]; readonly videoFreezeFallbacks?: readonly Data[];
-	readonly videoVisualPresentations?: readonly Data[]; readonly assistanceAssets?: readonly Data[];
-}
-
-const UTF8 = new TextEncoder();
-const PROJECT_SHA256 = 'ab'.repeat(32);
-const ORIGINAL_BYTES = UTF8.encode('framescaper managed original body');
-const ORIGINAL_SHA256 = digestOf(ORIGINAL_BYTES);
-const ORIGINAL_KEY = `media-sha256:${ORIGINAL_SHA256}`;
-const PROXY_BYTES = UTF8.encode('framescaper managed proxy body');
-const PROXY_SHA256 = digestOf(PROXY_BYTES);
-const PROXY_KEY = `video-proxy-sha256:${PROXY_SHA256}`;
-const SOURCE_TIMING = createVideoTimingAssetPublication(ORIGINAL_SHA256, timingInput(3));
-const PROXY_TIMING = createVideoTimingAssetPublication(PROXY_SHA256, timingInput(5));
-const SOURCE_TIMING_KEY = SOURCE_TIMING.reference.storageKey;
-const PROXY_TIMING_KEY = PROXY_TIMING.reference.storageKey;
-const STILL_BYTES = UTF8.encode('framescaper managed still body');
-const STILL_KEY = 'still-body';
-const LUT_TEXT = [
-	'TITLE "Fixture"', 'LUT_3D_SIZE 2', '0.0 0.0 0.0', '1.0 0.0 0.0', '0.0 1.0 0.0', '1.0 1.0 0.0',
-	'0.0 0.0 1.0', '1.0 0.0 1.0', '0.0 1.0 1.0', '1.0 1.0 1.0', '',
-].join('\n');
-const LUT_BYTES = UTF8.encode(LUT_TEXT);
-const LUT = parseCubeLutV1(LUT_TEXT);
-const LUT_KEY = 'cube-lut-body';
-const TRANSCRIPT_MIME = ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1;
-const TRANSCRIPT_BYTES = UTF8.encode('{"schemaVersion":1,"segments":[]}');
-const TRANSCRIPT_KEY = `assistance-transcript-sha256:${digestOf(TRANSCRIPT_BYTES)}`;
-const BODY_KEYS = [ORIGINAL_KEY, SOURCE_TIMING_KEY, PROXY_KEY, PROXY_TIMING_KEY, STILL_KEY,
-	LUT_KEY, TRANSCRIPT_KEY];
-const BODY_LENGTHS = [ORIGINAL_BYTES.byteLength, SOURCE_TIMING.bytes.byteLength,
-	PROXY_BYTES.byteLength, PROXY_TIMING.bytes.byteLength, STILL_BYTES.byteLength,
-	LUT_BYTES.byteLength, TRANSCRIPT_BYTES.byteLength];
-
-function digestOf(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
-
-function timingInput(frames: number) {
-	return { timescale: 1_000, finalFrameDurationTicks: 40n,
-		presentationTicks: Array.from({ length: frames }, (_, index) => BigInt(index * 40)) };
-}
-
-function attachment(): Data {
-	return {
-		kind: 'video-proxy-attachment', version: 1, storageKey: PROXY_KEY, mimeType: 'video/mp4',
-		rule: 'exact-original-generation-proxy-content-and-timing-v1', sha256: PROXY_SHA256,
-		byteLength: PROXY_BYTES.byteLength, originalSha256: ORIGINAL_SHA256, generatorVersion: 1,
-		originalAuthorityKind: 'owned', generatorId: 'ffmpeg', recipeId: 'proxy-h264-540-v1',
-		recipeVersion: 1, timingBackendId: 'ffprobe', timingRule: 'exact-presentation-boundaries-v1',
-		frameCount: 5, boundaryCount: 6, timingAsset: PROXY_TIMING.reference,
-		audioPolicy: 'ignore-proxy-container-audio-v1',
-	};
-}
-
-function videoSource(overrides: Data = {}): Data {
-	return { kind: 'video', id: 'video-1', name: 'take one', imageSequence: null,
-		storageKey: ORIGINAL_KEY, mimeType: 'video/mp4', contentSha256: ORIGINAL_SHA256,
-		timingAsset: SOURCE_TIMING.reference, proxyAttachment: attachment(), ...overrides };
-}
-
-function stillSource(overrides: Data = {}): Data {
-	return { kind: 'still', id: 'still-1', mimeType: 'image/png', storageKey: STILL_KEY,
-		contentSha256: digestOf(STILL_BYTES), ...overrides };
-}
-
-function lutReference(overrides: Data = {}): Data {
-	return { storageKey: LUT_KEY, sha256: LUT.sha256, byteLength: LUT.byteLength, size: LUT.size,
-		domainMin: LUT.domainMin, domainMax: LUT.domainMax, ...overrides };
-}
-
-function transcriptAsset(): Data {
-	return { id: 'transcript-1', body: { storageKey: TRANSCRIPT_KEY, mimeType: TRANSCRIPT_MIME,
-		byteLength: TRANSCRIPT_BYTES.byteLength, sha256: digestOf(TRANSCRIPT_BYTES) } };
-}
-
-function conflictingLut(): Data {
-	return { id: 'presentation-1', grade: { lut: lutReference({ size: 3 }) } };
-}
-
-function projectOf(input: ProjectInput = {}): FramescaperProject {
-	return {
-		sources: [videoSource(), stillSource()], videoFreezeFallbacks: [], videoFinishingPresets: [],
-		videoProcessorStacks: [], videoMotionAnalyses: [], assistanceAssets: [transcriptAsset()],
-		videoVisualPresentations: [{ id: 'presentation-1', grade: { lut: lutReference() } }],
-		...input,
-	} as unknown as FramescaperProject;
-}
-
-function assetOf(sourceId: string, mimeType: string, bytes: Uint8Array, kind?: string, encoding?: string): [string, StoredAsset] {
-	return [sourceId, { bytes, metadata: { sourceId, mimeType, size: bytes.byteLength,
-		sha256: digestOf(bytes), ...(kind === undefined ? {} : { kind }), ...(encoding === undefined ? {} : { encoding }) } }];
-}
-
-function retainedAssets(): Map<string, StoredAsset> {
-	return new Map<string, StoredAsset>([
-		assetOf(ORIGINAL_KEY, 'video/mp4', ORIGINAL_BYTES), assetOf(PROXY_KEY, 'video/mp4', PROXY_BYTES),
-		assetOf(SOURCE_TIMING_KEY, VIDEO_TIMING_ASSET_MIME_TYPE, SOURCE_TIMING.bytes),
-		assetOf(PROXY_TIMING_KEY, VIDEO_TIMING_ASSET_MIME_TYPE, PROXY_TIMING.bytes),
-		assetOf(STILL_KEY, 'image/png', STILL_BYTES, 'still'), assetOf(LUT_KEY, 'text/plain', LUT_BYTES),
-		assetOf(TRANSCRIPT_KEY, TRANSCRIPT_MIME, TRANSCRIPT_BYTES, 'assistance-transcript', 'canonical-json-v1'),
-	]);
-}
-
-/** The exact identity string the transfer derives from one trusted metadata record. */
-function identityOf(metadata: Data): string {
-	return JSON.stringify({ sourceId: metadata.sourceId, mimeType: metadata.mimeType,
-		size: metadata.size, sha256: metadata.sha256, kind: metadata.kind ?? null,
-		encoding: metadata.encoding ?? null });
-}
-
-function emptyLog(): StoreLog {
-	return { loaded: [], begun: [], written: [], committed: [], aborted: [], discarded: [] };
-}
-
-function assetStore(assets: Map<string, StoredAsset>, options: StoreOptions = {}): FramescaperDesktopBodyStore {
-	const log = options.log ?? emptyLog();
-	return {
-		getMediaAssetMetadata: (key) => options.metadata?.(key) ?? assets.get(key)?.metadata ?? null,
-		loadMediaAsset(key) {
-			log.loaded.push(key);
-			if (!assets.has(key)) throw new Error(`${key} is not retained.`);
-			return new Blob([assets.get(key)!.bytes as Uint8Array<ArrayBuffer>]);
-		},
-		async beginMediaAssetWrite(key, metadata, writeOptions) {
-			log.begun.push({ ...metadata });
-			const published = { sourceId: key, mimeType: metadata.mimeType as string,
-				size: writeOptions.expectedBytes, sha256: writeOptions.expectedSha256 };
-			return {
-				maximumChunkBytes: MAXIMUM_CHUNK_BYTES, bytesWritten: 0,
-				async write(bytes: Uint8Array) { log.written.push(bytes.byteLength); },
-				async commit() { throw new Error('An owned publication is required.'); },
-				async commitOwned() {
-					log.committed.push(key);
-					return { metadata: options.publicationMetadata?.(key, published) ?? published,
-						async discardIfCurrent() { log.discarded.push(key); return true; } };
-				},
-				async abort() { log.aborted.push(key);
-					if (options.failAbort) throw new Error(`${key} could not be abandoned.`); },
-			} satisfies OwnedMediaAssetWriter;
-		},
-	};
-}
-
-function chunkBridge(assets: Map<string, StoredAsset>, mutate?: (bytes: Uint8Array, key: string) => unknown) {
-	const reads: string[] = [];
-	return {
-		reads, async readBodyChunk({ body, offset, length }: Readonly<{ body: Descriptor;
-			offset: number; length: number }>) {
-			reads.push(`${body.storageKey}@${String(offset)}+${String(length)}`);
-			const bytes = assets.get(body.storageKey)?.bytes.slice(offset, offset + length) ?? new Uint8Array();
-			return mutate ? mutate(bytes, body.storageKey) : bytes;
-		},
-	};
-}
 
 function preparedFixture(project = projectOf(), assets = retainedAssets()): Promise<readonly Prepared[]> {
 	return prepareBodies(project, PROJECT_SHA256, assetStore(assets));
@@ -279,8 +137,8 @@ test('preflight refuses an extension body whose metadata identity changed betwee
 	const assets = retainedAssets();
 	const stored = assets.get(STILL_KEY)!.metadata;
 	let reads = 0;
-	// Only the third read of the still drops the storage kind, leaving every other field intact.
-	const store = assetStore(assets, { metadata: (key) => (key === STILL_KEY && ++reads === 3
+	// Only the second read of the still drops the storage kind, leaving every other field intact.
+	const store = assetStore(assets, { metadata: (key) => (key === STILL_KEY && ++reads === 2
 		? { sourceId: stored.sourceId, mimeType: stored.mimeType, size: stored.size, sha256: stored.sha256 }
 		: undefined) });
 	await assert.rejects(prepareBodies(projectOf(), PROJECT_SHA256, store),
@@ -539,4 +397,78 @@ test('preflight, upload and acquisition each stop at an aborted signal', async (
 	await assert.rejects(acquireBodies(projectOf(), PROJECT_SHA256, descriptors,
 		chunkBridge(retainedAssets()), assetStore(retainedAssets()), controller.signal),
 	{ name: 'AbortError' });
+});
+
+test('preflight reads each extension metadata row only before and after the body', async (context) => {
+	const reads = new Map<string, number>();
+	const store = assetStore(retainedAssets(), { metadata(key) {
+		reads.set(key, (reads.get(key) ?? 0) + 1);
+		return undefined;
+	} });
+	const items = await prepareBodies(projectOf(), PROJECT_SHA256, store);
+	const counts = [STILL_KEY, LUT_KEY, TRANSCRIPT_KEY].map(key => reads.get(key));
+	context.diagnostic(`Extension metadata reads before and after preflight: ${counts.join(', ')}`);
+	assert.deepEqual(counts, [2, 2, 2]);
+	assert.deepEqual(items.map(item => item.descriptor.storageKey), BODY_KEYS);
+});
+
+test('acquisition indexes timing ownership once for the whole library bundle', async (context) => {
+	const assets = new Map<string, StoredAsset>();
+	const count = 24;
+	let timingReads = 0;
+	const sources = Array.from({ length: count }, (_, index) => {
+		const original = UTF8.encode(`native take content ${index}`);
+		const digest = digestOf(original);
+		const key = `media-sha256:${digest}`;
+		const timing = createVideoTimingAssetPublication(digest, timingInput(index + 1));
+		const [originalKey, originalAsset] = assetOf(key, 'video/mp4', original);
+		assets.set(originalKey, originalAsset);
+		const [timingKey, timingAsset] = assetOf(timing.reference.storageKey, VIDEO_TIMING_ASSET_MIME_TYPE, timing.bytes);
+		assets.set(timingKey, timingAsset);
+		return {
+			...videoSource({ id: `timed-take-${index}`, storageKey: key, contentSha256: digest, proxyAttachment: null }),
+			get timingAsset() { timingReads++; return timing.reference; },
+		};
+	});
+	const project = projectOf({ sources, videoVisualPresentations: [], assistanceAssets: [] });
+	const log = emptyLog();
+	const store = assetStore(assets, { log });
+	const prepared = await prepareBodies(project, PROJECT_SHA256, store, undefined, () => false);
+	timingReads = 0;
+	const descriptors = prepared.map(item => item.descriptor);
+	await acquireBodies(project, PROJECT_SHA256, descriptors, chunkBridge(assets), store);
+	context.diagnostic(`Timing reference reads for ${count} retained clips: ${timingReads}`);
+	assert.ok(timingReads <= 5 * count, `timing references read ${timingReads} times`);
+	assert.deepEqual(log.loaded, descriptors.map(({ storageKey }) => storageKey));
+	assert.deepEqual(log.begun, []);
+});
+
+test('a retired library read rolls back while the native chunk is still held', async () => {
+	const setup = await acquisitionSetup();
+	const controller = new AbortController();
+	let signalRead!: () => void;
+	const started = new Promise<void>(resolve => { signalRead = resolve; });
+	let releaseRead!: (value: Uint8Array) => void;
+	const held = new Promise<Uint8Array>(resolve => { releaseRead = resolve; });
+	const bridge = {
+		async readBodyChunk(request: Parameters<typeof setup.bridge.readBodyChunk>[0]) {
+			if (request.body.storageKey !== SOURCE_TIMING_KEY) return setup.bridge.readBodyChunk(request);
+			signalRead();
+			return held;
+		},
+	};
+	const pending = acquireBodies(setup.project, PROJECT_SHA256, setup.descriptors, bridge, setup.store, controller.signal);
+	const rejected = assert.rejects(pending, { name: 'AbortError' });
+	await started;
+	controller.abort();
+	let cancelledBeforeRelease: boolean;
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		cancelledBeforeRelease = setup.log.aborted.length === 1 && setup.log.discarded.length === 1;
+	} finally { releaseRead(SOURCE_TIMING.bytes.slice()); }
+	await rejected;
+	assert.ok(cancelledBeforeRelease, 'the current writer and prior body must retire before the late IPC reply');
+	assert.deepEqual(setup.log.aborted, [SOURCE_TIMING_KEY]);
+	assert.deepEqual(setup.log.discarded, [ORIGINAL_KEY]);
+	assert.deepEqual(setup.log.written, [ORIGINAL_BYTES.length]);
 });

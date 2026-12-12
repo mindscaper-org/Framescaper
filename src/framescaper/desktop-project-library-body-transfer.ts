@@ -3,7 +3,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
-import { throwIfScapeAborted } from '../common/scape/abort.ts';
+import { awaitScapeReadOperation, throwIfScapeAborted } from '../common/scape/abort.ts';
 import { SCAPE_ARCHIVE_LIMITS } from '../common/scape/archive-limits.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from '../common/editor/controller/shared/file-size-warning.ts';
 import {
@@ -110,11 +110,13 @@ export async function prepareFramescaperDesktopPublicationBodies(
 	const extension: FramescaperDesktopPreparedBody[] = [];
 	for (const reference of collectFramescaperDesktopExtensionBodyReferences(project)) {
 		throwIfScapeAborted(signal);
-		const descriptor = await extensionDescriptor(reference, store, signal);
-		const metadata = trustedMetadata(descriptor,
-			await store.getMediaAssetMetadata(descriptor.storageKey));
+		const value = await store.getMediaAssetMetadata(reference.storageKey);
+		throwIfScapeAborted(signal);
+		const metadata = trustedMetadataCandidate(value, reference.kind);
+		const descriptor = extensionDescriptor(reference, metadata);
+		assertMetadataBinding(descriptor, metadata);
 		const blob = selectBody(descriptor, normalizedBase.length + extension.length)
-			? await loadVerifiedBlob(store, transferReference(descriptor, project, reference), metadata, signal) : null;
+			? await loadVerifiedBlob(store, transferReference(descriptor, reference), metadata, signal) : null;
 		const current = trustedMetadata(descriptor,
 			await store.getMediaAssetMetadata(descriptor.storageKey));
 		if (metadataIdentity(current) !== metadataIdentity(metadata)) {
@@ -186,7 +188,10 @@ export async function acquireFramescaperDesktopBodies(
 	const bodies = validateFramescaperDesktopBodies(project, projectSha256, bodiesValue, true);
 	assertAggregateBytes(bodies);
 	const extensions = new Map(collectFramescaperDesktopExtensionBodyReferences(project).map(reference => [bodyKey(reference), reference]));
-	const references = new Map(bodies.map(body => [bodyKey(body), transferReference(body, project, extensions.get(bodyKey(body)) ?? null)]));
+	const timing = bodies.some(body => body.kind === 'video-timing') ? timingByStorageKey(project) : null;
+	const references = new Map(bodies.map(body => [bodyKey(body), transferReference(
+		body, extensions.get(bodyKey(body)) ?? null, timing?.get(body.storageKey),
+	)]));
 	const missing = new Set<string>();
 	for (const body of bodies) {
 		throwIfScapeAborted(signal);
@@ -213,7 +218,8 @@ export async function acquireFramescaperDesktopBodies(
 				throwIfScapeAborted(signal);
 				const length = Math.min(FRAMESCAPER_DESKTOP_CORE_MAXIMUM_BODY_CHUNK_BYTES,
 					body.byteLength - offset);
-				const value = await bridge.readBodyChunk({ body, offset, length });
+				const value = await awaitScapeReadOperation(() => bridge.readBodyChunk({ body, offset, length }), signal);
+				throwIfScapeAborted(signal);
 				if (!(value instanceof Uint8Array) || value.byteLength !== length) {
 					throw new Error('Framescaper desktop baseline body read returned an inexact chunk.');
 				}
@@ -252,13 +258,10 @@ export async function acquireFramescaperDesktopBodies(
 	}
 }
 
-async function extensionDescriptor(
+function extensionDescriptor(
 	reference: FramescaperDesktopExtensionBodyReference,
-	store: Pick<FramescaperDesktopCoreBodyStore, 'getMediaAssetMetadata'>,
-	signal?: AbortSignal,
-): Promise<Readonly<FramescaperDesktopBodyDescriptor>> {
-	const metadata = trustedMetadataCandidate(await store.getMediaAssetMetadata(reference.storageKey), reference.kind);
-	throwIfScapeAborted(signal);
+	metadata: TrustedMetadata,
+): Readonly<FramescaperDesktopBodyDescriptor> {
 	if (metadata.size > reference.maximumBytes
 		|| (reference.byteLength !== null && metadata.size !== reference.byteLength)
 		|| metadata.sha256 !== reference.sha256 || metadata.mimeType !== reference.mimeType) {
@@ -273,8 +276,8 @@ async function extensionDescriptor(
 
 function transferReference(
 	descriptor: Readonly<FramescaperDesktopBodyDescriptor>,
-	project: FramescaperProject,
 	extension: Readonly<FramescaperDesktopExtensionBodyReference> | null,
+	timing: Readonly<VideoTimingAssetReference> | undefined = undefined,
 ): Readonly<TransferReference> {
 	if (descriptor.kind.startsWith('framescaper-') && !extension) {
 		throw new Error(`baseline desktop ${descriptor.kind} lost its project reference.`);
@@ -282,7 +285,7 @@ function transferReference(
 	return Object.freeze({
 		descriptor,
 		name: extension?.name ?? descriptor.storageKey,
-		timing: descriptor.kind === 'video-timing' ? timingByStorageKey(project).get(descriptor.storageKey) ?? null : null,
+		timing: descriptor.kind === 'video-timing' ? timing ?? null : null,
 		extension,
 	});
 }
@@ -291,10 +294,9 @@ function timingByStorageKey(project: FramescaperProject): ReadonlyMap<string, Re
 	const result = new Map<string, Readonly<VideoTimingAssetReference>>();
 	for (const value of project.sources as readonly Readonly<Record<string, unknown>>[]) {
 		if (value.kind !== 'video') continue;
-		if (value.timingAsset != null) addTiming(result, normalizeVideoTimingAssetReference(value.timingAsset));
-		if (value.proxyAttachment != null) {
-			addTiming(result, normalizeVideoProxyAttachmentV18(value.proxyAttachment).timingAsset);
-		}
+		const { timingAsset, proxyAttachment } = value;
+		if (timingAsset != null) addTiming(result, normalizeVideoTimingAssetReference(timingAsset));
+		if (proxyAttachment != null) addTiming(result, normalizeVideoProxyAttachmentV18(proxyAttachment).timingAsset);
 	}
 	return result;
 }
@@ -349,6 +351,13 @@ function trustedMetadata(
 	value: unknown,
 ): TrustedMetadata {
 	const metadata = trustedMetadataCandidate(value, descriptor.kind);
+	assertMetadataBinding(descriptor, metadata);
+	return metadata;
+}
+
+function assertMetadataBinding(
+	descriptor: Readonly<FramescaperDesktopBodyDescriptor>, metadata: TrustedMetadata,
+): void {
 	if (metadata.sourceId !== descriptor.storageKey || metadata.mimeType !== descriptor.mimeType
 		|| metadata.size !== descriptor.byteLength || metadata.sha256 !== descriptor.sha256
 		|| (metadata.kind !== null && metadata.kind !== storageKind(descriptor.kind))
@@ -356,7 +365,6 @@ function trustedMetadata(
 			&& metadata.encoding !== descriptor.encoding)) {
 		throw new Error(`Managed baseline ${descriptor.kind} metadata conflicts with its project binding.`);
 	}
-	return metadata;
 }
 
 function trustedMetadataCandidate(value: unknown, kind: string): TrustedMetadata {
