@@ -11,7 +11,8 @@ import {
 	type FramescaperNestedPlaybackFoundationV17,
 } from '../src/framescaper/editor-project-sequence-nested-playback.ts';
 import { createFramescaperProjectSequence } from '../src/framescaper/editor-project-sequence.ts';
-import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { flattenFramescaperSequenceSequence } from '../src/framescaper/editor-project-sequence-nested-sequence.ts';
+import { framescaperV20Options, opacityKeyframes } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
 type Record17 = Readonly<Record<string, unknown>>;
@@ -171,6 +172,50 @@ test('sibling clips on one authored track share a single transient track', () =>
 	assert.deepEqual(playback.tracks[0]!.clipIds, ids(playback.clips.filter((clip) => clip.kind === 'video')));
 });
 
+test('one nested track identity is hashed once for all clips in that placement', (t) => {
+	const project = nestedProject({ project: {
+		clips: [
+			videoClip('video-clip', { sequenceFrameCount: 5, sourceFrameCount: 5 }),
+			videoClip('video-clip-2', { sequenceStartFrame: 5, sequenceFrameCount: 5, sourceInFrame: 5, sourceFrameCount: 5 }),
+			audioClip('audio-clip'),
+		],
+		tracks: [...labelAndVideoTracks(['video-clip', 'video-clip-2']),
+			{ id: 'audio-track', name: 'Audio', type: 'audio', clipIds: ['audio-clip'] }],
+	} });
+	const identity = JSON.stringify(['video-track', ['main-sequence', 'nested-sequence'], ['nested-child']]);
+	const encode = TextEncoder.prototype.encode;
+	let encodes = 0;
+	t.after(() => { TextEncoder.prototype.encode = encode; });
+	TextEncoder.prototype.encode = function (input?: string) {
+		if (input === identity) encodes++;
+		return encode.call(this, input);
+	};
+	const playback = materialize(project);
+	assert.equal((playback.tracks[0]!.clipIds as readonly string[]).length, 2);
+	assert.equal(encodes, 1);
+});
+
+test('repeated nested placements project each authored audio extent once', () => {
+	let reads = 0;
+	const project = nestedProject({
+		subsequences: [WHOLE_CHILD, { ...WHOLE_CHILD, id: 'second', sequenceStartFrame: 10 }],
+	});
+	const clips = project.clips as readonly Readonly<Data>[];
+	const tracked = clips.map(clip => clip.kind === 'audio' ? new Proxy(clip, {
+		get(target, key, receiver) {
+			if (key === 'timelineStartFrame') reads++;
+			return Reflect.get(target, key, receiver);
+		},
+	}) : clip);
+	const reference = flattenFramescaperSequenceSequence(PROFILE, { ...project, clips: tracked, subsequences: [WHOLE_CHILD] });
+	const onePlacementReads = reads;
+	reads = 0;
+	const repeated = flattenFramescaperSequenceSequence(PROFILE, { ...project, clips: tracked });
+	assert.equal(reference.length, 2);
+	assert.equal(repeated.length, 4);
+	assert.equal(reads, onePlacementReads);
+});
+
 test('mixer routes follow the audio tracks that survive materialization', () => {
 	const playback = materialize(nestedProject({ project: {
 		mixer: {
@@ -218,6 +263,17 @@ test('a trimmed occurrence remaps untimed video source material onto the visible
 		timelineStartFrame: 0, durationFrames: 43_200,
 		sourceStartFrame: 4_800, sourceDurationFrames: 43_200,
 	});
+});
+
+test('a nested source trim advances the animated clip view without changing its authored opacity curve', () => {
+	const keyframes = opacityKeyframes();
+	const project = nestedProject({ subsequences: [TRIMMED_CHILD], videoClip: { videoKeyframes: keyframes } });
+	const clip = video(materialize(project));
+	assert.equal(clip.sequenceFrameCount, 9);
+	assert.deepEqual(clip.videoKeyframes, { ...keyframes, timeDomain: {
+		authoredDuration: { num: 10, den: 1 }, viewStart: { num: 1, den: 1 }, viewDuration: { num: 9, den: 1 },
+	} });
+	assert.deepEqual((project.clips as readonly Data[]).find(item => item.kind === 'video')?.videoKeyframes, keyframes);
 });
 
 test('a retimed video occurrence is re-sliced onto the root grid instead of being remapped', () => {

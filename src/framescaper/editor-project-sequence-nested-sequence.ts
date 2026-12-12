@@ -57,6 +57,7 @@ interface SequenceBinding {
 interface ClipBinding {
 	readonly clip: Readonly<Record<string, unknown>>;
 	readonly trackId: string;
+	range?: ReturnType<typeof clipFrameRange>;
 }
 
 /** Map an exact terminal-sequence frame through a continuous nested path into its root grid. */
@@ -151,7 +152,7 @@ function flattenAdmittedSequence(
 	): void {
 		const sequence = sequences.get(sequenceId)!;
 		for (const binding of clips.get(sequenceId) ?? []) {
-			const range = clipFrameRange(project, sequence, binding.clip);
+			const range = binding.range ??= clipFrameRange(project, sequence, binding.clip);
 			const start = visibleStart === null || compare(range.start, visibleStart) >= 0 ? range.start : visibleStart;
 			const end = visibleEnd === null || compare(range.end, visibleEnd) <= 0 ? range.end : visibleEnd;
 			if (compare(start, end) >= 0) continue;

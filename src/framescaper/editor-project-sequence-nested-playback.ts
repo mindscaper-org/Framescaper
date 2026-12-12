@@ -2,6 +2,8 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { FRAME_VIDEO_KEYFRAME_CARRIERS_V2 } from '../common/editor/commands/video-keyframe-carrier-v2.ts';
+import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
 
 import { reconcileProjectOwnedFeatureRequirements } from
 	'../common/editor/project-owned-feature-requirements.ts';
@@ -36,7 +38,6 @@ export interface FramescaperNestedPlaybackFoundationV17 extends Readonly<Record<
 }
 
 interface MaterializedClipOccurrence {
-	readonly occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>;
 	readonly clip: Readonly<Record<string, unknown>>;
 	readonly sourceTrackId: string;
 	readonly transientTrackId: string;
@@ -67,7 +68,9 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	const byClipId = uniqueRecordsById(project.clips, 'timeline clip');
 	const byTrackId = uniqueRecordsById(project.tracks, 'track');
 	const bySequenceId = uniqueRecordsById(project.sequences, 'sequence');
-	const primary = sequenceById(project, project.primarySequenceId);
+	const primary = bySequenceId.get(project.primarySequenceId);
+	if (!primary) throw new ReferenceError('The nested playback primary sequence is missing.');
+	const trackIdentities = new Map<string, string>();
 	const flattened = flatten();
 	const materialized = flattened.map((occurrence) => materializeClipOccurrence(
 		project,
@@ -76,6 +79,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 		byClipId,
 		byTrackId,
 		bySequenceId,
+		trackIdentities,
 	));
 	const materializedTracks = materializeTracks(materialized, byTrackId);
 	const clipIds = new Set(materialized.map(({ clip }) => String(clip.id)));
@@ -129,13 +133,14 @@ function materializeClipOccurrence(
 	byClipId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	byTrackId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	bySequenceId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
+	trackIdentities: Map<string, string>,
 ): MaterializedClipOccurrence {
 	const sourceClip = byClipId.get(occurrence.clipId);
 	const sourceTrack = byTrackId.get(occurrence.trackId);
 	if (!sourceClip || !sourceTrack) throw new ReferenceError('A flattened nested occurrence lost its source clip or track.');
 	const identity = occurrenceIdentity(occurrence);
 	const clipId = `${ID_PREFIX}-clip-${identity}`;
-	const transientTrackId = `${ID_PREFIX}-track-${trackOccurrenceIdentity(occurrence)}`;
+	const transientTrackId = trackOccurrenceIdentity(occurrence, trackIdentities);
 	let clip: Readonly<Record<string, unknown>>;
 	if (occurrence.kind === 'video') {
 		const sequenceStartFrame = exactSafeInteger(occurrence.startFrame, 'primary-sequence start');
@@ -159,7 +164,6 @@ function materializeClipOccurrence(
 		);
 	}
 	return Object.freeze({
-		occurrence,
 		clip,
 		sourceTrackId: String(sourceTrack.id),
 		transientTrackId,
@@ -226,6 +230,9 @@ function materializeVideoClip(
 	if (leafStart < clipStart || leafEnd > clipEnd) {
 		throw new RangeError('A flattened video occurrence lies outside its canonical leaf clip.');
 	}
+	const visible = leafStart === clipStart && leafEnd === clipEnd ? source
+		: FRAME_VIDEO_KEYFRAME_CARRIERS_V2.trimVideoKeyframeCarrierToSequenceRange({ ...source },
+			{ videoComposition: DEFAULT_VIDEO_CLIP_COMPOSITION, videoEffects: [], ...source }, leafStart, leafEnd);
 	const materializedFrameCount = sequenceEndFrame - sequenceStartFrame;
 	const retimeMap = materializeFramescaperNestedVideoRetimeSequence({
 		retimeMap: source.retimeMap,
@@ -236,29 +243,16 @@ function materializeVideoClip(
 		visibleEndOuterFrame: leafEnd - clipStart,
 		materializedOuterFrameCount: materializedFrameCount,
 	});
-	if (retimeMap !== null) {
-		return Object.freeze({
-			...source,
-			id: clipId,
-			sequenceId: primarySequenceId,
-			sequenceStartFrame,
-			sequenceFrameCount: materializedFrameCount,
-			retimeMap,
-			avLinkId: null,
-		});
-	}
+	const placed = { ...visible, id: clipId, sequenceId: primarySequenceId, sequenceStartFrame,
+		sequenceFrameCount: materializedFrameCount, retimeMap, avLinkId: null };
+	if (retimeMap !== null) return Object.freeze(placed);
 	const mappedStart = exactAffineInteger(sourceStart, leafStart - clipStart, sourceCount, clipCount);
 	const mappedEnd = exactAffineInteger(sourceStart, leafEnd - clipStart, sourceCount, clipCount);
 	if (mappedEnd <= mappedStart) throw new RangeError('Nested video source material must retain a positive frame range.');
 	return Object.freeze({
-		...source,
-		id: clipId,
-		sequenceId: primarySequenceId,
-		sequenceStartFrame,
-		sequenceFrameCount: sequenceEndFrame - sequenceStartFrame,
+		...placed,
 		sourceInFrame: mappedStart,
 		sourceFrameCount: mappedEnd - mappedStart,
-		avLinkId: null,
 	});
 }
 
@@ -440,13 +434,17 @@ function occurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceCli
 	return bytesToHex(sha256(TEXT_ENCODER.encode(key))).slice(0, 32);
 }
 
-function trackOccurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>): string {
+function trackOccurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>, cache: Map<string, string>): string {
 	const key = JSON.stringify([
 		occurrence.trackId,
 		occurrence.sequencePath,
 		occurrence.subsequencePath,
 	]);
-	return bytesToHex(sha256(TEXT_ENCODER.encode(key))).slice(0, 32);
+	const cached = cache.get(key);
+	if (cached !== undefined) return cached;
+	const id = `${ID_PREFIX}-track-${bytesToHex(sha256(TEXT_ENCODER.encode(key))).slice(0, 32)}`;
+	cache.set(key, id);
+	return id;
 }
 
 function uniqueRecordsById(
@@ -460,12 +458,6 @@ function uniqueRecordsById(
 		result.set(id, value);
 	}
 	return result;
-}
-
-function sequenceById(project: FramescaperProjectSequence, id: string): Readonly<Record<string, unknown>> {
-	const value = project.sequences.find((sequence) => String(sequence.id) === id);
-	if (!value) throw new ReferenceError('The nested playback primary sequence is missing.');
-	return value;
 }
 
 function clearTransientSelection(value: unknown): Readonly<Record<string, unknown>> {
