@@ -3,8 +3,7 @@
 import type { ExactConsumerPlanCore } from '../common/editor/unified-exact-render-consumer-plan-core.ts';
 import { createVisibleVideoTrackPredicate } from '../common/editor/video-track-visibility.js';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from '../common/editor/controller/shared/file-size-warning.ts';
-import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex } from '@noble/hashes/utils.js';
+import { canonicalMediaContentBlob, digestMediaContent } from '../common/media/content-digest.ts';
 import {
 	parseCubeLutV1,
 	type ParsedCubeLutV1,
@@ -76,13 +75,14 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 	};
 	const stills = new Map<string, UnifiedExactRenderVisualRgbaV13>();
 	for (const source of stillSources) {
-		const blob = await loadBlob(request, stableId(source.storageKey, 'finishing still storage key'), admitBytes);
-		const bytes = new Uint8Array(await blob.arrayBuffer());
+		const retained = await loadBlob(request, stableId(source.storageKey, 'finishing still storage key'), admitBytes);
+		const blob = canonicalMediaContentBlob(retained);
+		const actualDigest = await digestMediaContent(blob, { signal: request.signal, joinOnAbort: true });
 		assertReady(request);
-		if (bytesToHex(sha256(bytes)) !== digest(source.contentSha256, 'finishing still digest')) {
+		if (actualDigest !== digest(source.contentSha256, 'finishing still digest')) {
 			throw new RangeError(`finishing still ${String(source.id)} is missing or stale.`);
 		}
-		const canonical = new Blob([bytes], { type: String(source.mimeType) });
+		const canonical = blob.slice(0, blob.size, String(source.mimeType));
 		const decoded = request.store!.decodeStillAsset
 			? await request.store!.decodeStillAsset({ source, blob: canonical, signal: request.signal })
 			: await decodeStill(source, canonical, request.signal);
@@ -92,7 +92,6 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 			width: decoded.width, height: decoded.height,
 			pixels: decoded.pixels.slice() as Uint8Array<ArrayBuffer>,
 		}));
-		bytes.fill(0);
 	}
 	const luts = new Map<string, ParsedCubeLutV1>();
 	for (const reference of lutReferences) {
