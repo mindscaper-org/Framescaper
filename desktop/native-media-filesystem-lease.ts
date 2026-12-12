@@ -47,6 +47,11 @@ export interface NativeMediaDirectoryLease {
 	close(): Promise<void>;
 }
 
+export function nativeMediaHardLinksUnsupported(error: unknown): boolean {
+	return Boolean(error && typeof error === 'object' && 'code' in error
+		&& ['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'EXDEV'].includes(String(error.code)));
+}
+
 export async function acquireNativeMediaFileLease(
 	request: NativeMediaFileAuthentication,
 ): Promise<NativeMediaFileLease> {
