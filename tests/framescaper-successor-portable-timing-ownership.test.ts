@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMotionCompositionOffer } from '../src/common/editor/motion-link-protocol.ts';
 import { createMotionscaperRevision } from '../src/common/editor/motion-project-revision.ts';
-import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
+import { createVideoClip, createVideoSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
 import { loadVideoTimingAsset } from '../src/common/editor/video-timing-storage.ts';
 import { digestBytes } from '../src/common/media/bytes.ts';
@@ -107,7 +107,7 @@ test('baseline archive migration also refuses conflicting references to the same
 	await assert.rejects(inspectFramescaperMigrationArchive(altered), /conflicting references/u);
 });
 
-test('portable export can share identical timing between an encoded original and a linked composition', async () => {
+async function encodedAndLinkedTimingArchive() {
 	const composition = createMotionscaperProject({
 		id: 'linked-scene', title: 'Linked scene', compositionId: 'main', width: 2, height: 2, durationFrames: 2,
 	});
@@ -123,7 +123,16 @@ test('portable export can share identical timing between an encoded original and
 		sampleRate: 48_000, sampleFrameCount: linked.source.sampleFrameCount, sourceFrameCount: linked.source.sourceFrameCount,
 		frameRate: linked.source.frameRate, width: 2, height: 2, contentSha256, timingAsset: timing.reference,
 	});
-	const base = createFramescaperSuccessorRuntime({ line: 'successor' }).createProject({ sources: [ordinary, linked.source] });
+	const sequence = { id: 'programme', rate: { num: 30, den: 1 } };
+	const clip = createVideoClip({
+		id: 'picture', sourceId: ordinary.id, sequenceId: sequence.id, sequenceStartFrame: 0,
+		sequenceFrameCount: 2, sourceInFrame: 0, sourceFrameCount: 2,
+	}, { projectSampleRate: 48_000, sequence, source: ordinary });
+	const track = createVideoTrack({ id: 'main-picture', clipIds: [clip.id] });
+	const base = createFramescaperSuccessorRuntime({ line: 'successor' }).createProject({
+		sources: [ordinary, linked.source], clips: [clip], tracks: [track], primarySequenceId: sequence.id,
+		sequences: [{ ...sequence, trackIds: [track.id] }],
+	});
 	const project = { ...base, compositionLinks: [linked.link] };
 	const bodies = new Map([[ordinary.storageKey, original], [timing.reference.storageKey, Uint8Array.from(timing.bytes)]]);
 	const { blob, manifest } = await exportFramescaperSuccessorPortableArchive(project, {
@@ -138,6 +147,37 @@ test('portable export can share identical timing between an encoded original and
 		readSourceChunks() { assert.fail('This project has no standalone audio'); },
 	}, { readAsset: async () => null });
 	assert.ok(blob);
+	return { blob, manifest, project, timing, ordinary };
+}
+
+test('portable export can share identical timing between an encoded original and a linked composition', async () => {
+	const { blob, manifest, project } = await encodedAndLinkedTimingArchive();
 	assert.equal(manifest.assets.filter(asset => asset.kind === 'video-timing').length, 1);
 	assert.deepEqual((await inspectFramescaperSuccessorPortableArchive(blob)).project, project);
+});
+
+test('ordinary video retains its exact timing through pruning when a composition derives the same index', async (context) => {
+	const { blob, timing, ordinary } = await encodedAndLinkedTimingArchive();
+	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
+	const environment = await createFramescaperSuccessorEnvironment({ line: 'successor', storeOptions: { indexedDB, preferOpfs: false } });
+	context.after(() => environment.close());
+	await importFramescaperSuccessorPortableArchive(blob, environment.store, { line: 'successor' });
+	const load = () => loadVideoTimingAsset(environment.store, timing.reference, { sourceSha256: ordinary.contentSha256 });
+	assert.equal((await load()).status, 'available');
+	const sweep = await environment.store.pruneUnreferencedSources({ minimumAgeMs: 0, now: Date.now() + 7 * 86400_000 });
+	assert.equal((await load()).status, 'available');
+	assert.ok(sweep.retainedSourceIds.includes(timing.reference.storageKey));
+});
+
+test('a portable source without a timeline placement retains the timing it needs when first edited', async (context) => {
+	const { blob, sources } = await sharedTimingArchive();
+	const source = sources[0]!;
+	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
+	const environment = await createFramescaperSuccessorEnvironment({ line: 'successor', storeOptions: { indexedDB, preferOpfs: false } });
+	context.after(() => environment.close());
+	await importFramescaperSuccessorPortableArchive(blob, environment.store, { line: 'successor' });
+	assert.equal((await loadVideoTimingAsset(environment.store, source.timingAsset)).status, 'available');
+	await environment.store.pruneUnreferencedSources({ minimumAgeMs: 0, now: Date.now() + 7 * 86400_000 });
+	assert.ok(await environment.store.getMediaAssetMetadata(source.storageKey));
+	assert.equal((await loadVideoTimingAsset(environment.store, source.timingAsset)).status, 'available');
 });
