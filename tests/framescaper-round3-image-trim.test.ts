@@ -57,3 +57,17 @@ test('the normal image trim pointer preview uses finite sequence geometry rather
 	assert.equal(preview.durationFrames, 480_000);
 	assert.equal(preview.timelineStartFrame, 0);
 });
+
+test('clamping an image left trim at source start keeps the requested right edge', () => {
+	const fixture = createFramescaperBaselineImageFixture({ imageOnly: true });
+	const runtime = createEditorProjectRuntimeSelection(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
+	const id = fixture.clip.id;
+	let history = runtime.executeCommand(runtime.createHistory(fixture.project), {
+		type: 'clip/move', clipId: id, timelineStartFrame: 50 * 4_800,
+	});
+	const original = history.present.clips.find(clip => clip.id === id);
+	assert.ok(original);
+	history = runtime.executeCommand(history, { type: 'clip/trim', clipId: id,
+		timelineStartFrame: 40 * 4_800, durationFrames: (200 - 40) * 4_800 });
+	assert.deepEqual(history.present.clips.find(clip => clip.id === id), original);
+});
