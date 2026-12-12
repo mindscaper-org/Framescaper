@@ -90,6 +90,10 @@ interface ProjectIndex {
 	readonly sources: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
 	readonly clips: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
 	readonly sequences: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
+	readonly ownership: () => Readonly<{
+		tracksByClip: ReadonlyMap<string, readonly string[]>;
+		sequencesByTrack: ReadonlyMap<string, readonly string[]>;
+	}>;
 	/** Verified frame grids, resolved once per validation and only where a group needs one. */
 	readonly timingViews: () => ReadonlyMap<string, VideoSourceTimingView>;
 }
@@ -106,7 +110,10 @@ export function validateFramescaperMulticameraGroupsSequence(
 	groupsValue: unknown,
 ): readonly FramescaperMulticameraGroupSequence[] {
 	assertFramescaperProjectSequenceProfile(profile);
-	const index = indexProject(projectEnvelope(projectValue));
+	return admitGroups(indexProject(projectEnvelope(projectValue)), groupsValue);
+}
+
+function admitGroups(index: ProjectIndex, groupsValue: unknown): readonly FramescaperMulticameraGroupSequence[] {
 	const values = denseArray(groupsValue, 'Framescaper sequence multicamera groups');
 	if (values.length > FRAMESCAPER_SEQUENCE_MAXIMUM_MULTICAMERA_GROUPS) {
 		throw new RangeError('Framescaper sequence multicamera groups exceed the maintained limit.');
@@ -243,8 +250,10 @@ export function selectFramescaperMulticameraRuntimeSequence(
 	groupsValue: unknown,
 	requestValue: FramescaperMulticameraRuntimeRequestSequence | unknown,
 ): Readonly<FramescaperMulticameraRuntimeSelectionSequence> {
-	const groups = validateFramescaperMulticameraGroupsSequence(profile, projectValue, groupsValue);
-	const project = projectValue as FramescaperProjectSequence;
+	assertFramescaperProjectSequenceProfile(profile);
+	const project = projectEnvelope(projectValue);
+	const index = indexProject(project);
+	const groups = admitGroups(index, groupsValue);
 	const request = runtimeRequest(requestValue);
 	if (request.projectId !== project.id) throw new RangeError('The multicamera runtime request has a stale project ID.');
 	if (request.projectRevision !== project.revision) {
@@ -260,7 +269,6 @@ export function selectFramescaperMulticameraRuntimeSequence(
 		throw new RangeError('The multicamera runtime request has a stale active member.');
 	}
 	const member = group.members.find((value) => value.id === group.activeMemberId)!;
-	const index = indexProject(project);
 	const ranges = groupSampleRanges(index, group, member);
 	return Object.freeze({
 		projectId: project.id,
@@ -315,8 +323,7 @@ function normalizeMembers(
 }
 
 function validateGroupOwnership(index: ProjectIndex, group: FramescaperMulticameraGroupSequence): void {
-	const sequence = index.sequences.get(group.sequenceId);
-	if (!sequence) throw new ReferenceError(`Multicamera group ${group.id} references a missing sequence.`);
+	if (!index.sequences.has(group.sequenceId)) throw new ReferenceError(`Multicamera group ${group.id} references a missing sequence.`);
 	const clip = index.clips.get(group.outputClipId);
 	if (!clip || clip.kind !== 'video') {
 		throw new ReferenceError(`Multicamera group ${group.id} references a missing video output clip.`);
@@ -328,18 +335,16 @@ function validateGroupOwnership(index: ProjectIndex, group: FramescaperMulticame
 	if (clip.sequenceFrameCount !== clip.sourceFrameCount) {
 		throw new RangeError('A multicamera output clip must preserve exact one-to-one group time.');
 	}
-	const owners = (index.project.tracks as readonly Readonly<Record<string, unknown>>[]).filter((track) =>
-		track.type === 'video' && (track.clipIds as readonly string[]).includes(group.outputClipId));
-	if (owners.length !== 1 || owners[0]?.type !== 'video') {
+	const { tracksByClip, sequencesByTrack } = index.ownership();
+	const owners = tracksByClip.get(group.outputClipId);
+	if (owners?.length !== 1) {
 		throw new RangeError(`Multicamera output clip ${group.outputClipId} requires exactly one video track owner.`);
 	}
-	const ownerId = String(owners[0].id);
-	if (!(sequence.trackIds as readonly string[]).includes(ownerId)) {
+	const sequenceOwners = sequencesByTrack.get(owners[0]!);
+	if (!sequenceOwners?.includes(group.sequenceId)) {
 		throw new RangeError(`Multicamera output clip ${group.outputClipId} has invalid sequence ownership.`);
 	}
-	const sequenceOwners = [...index.sequences.values()].filter((value) =>
-		(value.trackIds as readonly string[]).includes(ownerId));
-	if (sequenceOwners.length !== 1 || sequenceOwners[0]?.id !== group.sequenceId) {
+	if (sequenceOwners.length !== 1) {
 		throw new RangeError(`Multicamera output clip ${group.outputClipId} requires exact sequence ownership.`);
 	}
 	const active = group.members.find((value) => value.id === group.activeMemberId);
@@ -390,13 +395,32 @@ function groupSampleRanges(
 
 function indexProject(project: FramescaperProjectSequence): ProjectIndex {
 	let timingViews: ReadonlyMap<string, VideoSourceTimingView> | null = null;
+	let ownership: ReturnType<ProjectIndex['ownership']> | undefined;
+	const sequences = new Map(project.sequences.map((value) => [String(value.id), value]));
 	return {
 		project,
 		sources: new Map(project.sources.map((value) => [String(value.id), value])),
 		clips: new Map(project.clips.map((value) => [String(value.id), value])),
-		sequences: new Map(project.sequences.map((value) => [String(value.id), value])),
+		sequences,
+		ownership: () => ownership ??= {
+			tracksByClip: invertMembership(project.tracks.filter(track => track.type === 'video'), 'clipIds'),
+			sequencesByTrack: invertMembership(sequences.values(), 'trackIds'),
+		},
 		timingViews: () => timingViews ??= resolveVideoSourceTimingViews(project),
 	};
+}
+
+function invertMembership(
+	owners: Iterable<Readonly<Record<string, unknown>>>,
+	field: 'clipIds' | 'trackIds',
+): ReadonlyMap<string, readonly string[]> {
+	const result = new Map<string, string[]>();
+	for (const owner of owners) for (const id of new Set(owner[field] as readonly string[])) {
+		const previous = result.get(id);
+		if (previous) previous.push(String(owner.id));
+		else result.set(id, [String(owner.id)]);
+	}
+	return result;
 }
 
 function projectEnvelope(value: unknown): FramescaperProjectSequence {

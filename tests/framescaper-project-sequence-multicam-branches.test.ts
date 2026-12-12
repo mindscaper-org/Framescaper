@@ -487,3 +487,55 @@ test('a runtime projection resolves the active member to exact canonical sample 
 	assert.equal(Object.isFrozen(selection), true);
 	assert.equal(Object.isFrozen(selection.sourceStartSample), true);
 });
+
+test('validating multicamera groups enumerates video and sequence ownership once', context => {
+	const count = 24;
+	let trackMemberships = 0;
+	let sequenceMemberships = 0;
+	const fixture = withProject(project => {
+		const initialClip = clipOf(project, 'video-clip');
+		project.clips = Array.from({ length: count }, (_, index) =>
+			({ ...initialClip, id: `clip-${index}`, sequenceId: `cut-${index}` }));
+		project.tracks = Array.from({ length: count }, (_, index) => ({
+			id: `track-${index}`, type: 'video',
+			get clipIds() { trackMemberships++; return [`clip-${index}`]; },
+		}));
+		const initialSequence = (project.sequences as Data[])[0]!;
+		project.sequences = Array.from({ length: count }, (_, index) => ({
+			...initialSequence, id: `cut-${index}`,
+			get trackIds() { sequenceMemberships++; return [`track-${index}`]; },
+		}));
+	});
+	const groups = Array.from({ length: count }, (_, index) => {
+		const id = `group-${index}`;
+		return groupA({
+			id, sequenceId: `cut-${index}`, outputClipId: `clip-${index}`, activeMemberId: `camera-a-${index}`,
+			members: [
+				member(`camera-a-${index}`, 'video-source', 0, id),
+				member(`camera-b-${index}`, 'video-source-b', 0, id),
+			],
+		});
+	});
+	const admitted = validate(PROFILE, fixture, groups);
+	context.diagnostic(`Ownership inventory reads for ${count} multicamera groups: tracks=${trackMemberships}, sequences=${sequenceMemberships}`);
+	assert.deepEqual([trackMemberships, sequenceMemberships], [count, count]);
+	assert.equal(admitted.length, count);
+	assert.ok(admitted.every(group => group.outputClipId === group.sequenceId.replace('cut-', 'clip-')));
+});
+
+test('one multicamera runtime selection reuses its validated project index', context => {
+	let sourceIndexes = 0;
+	const fixture = withProject(project => {
+		project.sources = new Proxy(project.sources as unknown[], {
+			get(target, property, receiver) {
+				if (property === 'map') sourceIndexes++;
+				return Reflect.get(target, property, receiver);
+			},
+		});
+	});
+	const selection = select(PROFILE, fixture, [groupA(), groupB()], request());
+	context.diagnostic(`Source index passes for one exact runtime selection: ${sourceIndexes}`);
+	assert.equal(sourceIndexes, 1);
+	assert.equal(selection.sourceId, 'video-source');
+	assert.deepEqual(selection.sourceEndSample, { numerator: 24_000n, denominator: 1n });
+});
