@@ -73,6 +73,10 @@ export async function startFramescaperNativeServicesRegistration(value, dependen
 		queueRecord: (jobId) => runtime?.queue.read(jobId) ?? null,
 		rootGrant: (grantId) => runtime?.roots.read(grantId) ?? null,
 		mintClaimId: nodePorts.mintOpaqueId,
+		durableReceipts: {
+			read: (jobId) => runtime?.queue.readProxyOutput(jobId) ?? null,
+			complete: (receipt) => runtime.queue.completeProxyOutput(receipt, runtime.lease.lease(), Date.now()),
+		},
 	});
 	let imageSequenceImport = null;
 	const projectContextAuthority = options.projectAuthority === null
@@ -95,8 +99,8 @@ export async function startFramescaperNativeServicesRegistration(value, dependen
 					projectId: record.projectId, projectRevision: record.projectRevision,
 					beforePublication: assert, afterPublication: assert });
 			},
-				recordProxyOutput: (record, root, receipt) => (
-					proxyOutputBroker.recordPublished(record, root, receipt)
+				recordProxyOutput: (record, root, receipt, identity) => (
+					proxyOutputBroker.recordPublished(record, root, receipt, identity)
 				),
 			});
 	storageAuthority = projectAuthority === null || queueCapacity === null ? null
