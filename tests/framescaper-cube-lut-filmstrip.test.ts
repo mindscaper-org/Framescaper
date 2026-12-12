@@ -32,12 +32,17 @@ function project() {
 
 function surfaces(t: TestContext, clearFailure?: unknown) {
 	const previous = ['document', 'ImageData'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
-	const writes: number[][] = [], outputs: Uint8ClampedArray[] = []; let clears = 0, armed = false;
+	const writes: number[][] = [], outputs: Uint8ClampedArray[] = [], readbacks: Uint8ClampedArray[] = [];
+	let clears = 0, armed = false;
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement() {
 		let written: Uint8ClampedArray | undefined;
 		return { width: 2, height: 2, getContext() { return {
 			drawImage() {}, clearRect() { clears++; if ((written || armed) && clearFailure !== undefined) throw clearFailure; },
-			getImageData() { return { data: written ?? new Uint8ClampedArray(source) }; },
+			getImageData() {
+				const data = written?.slice() ?? new Uint8ClampedArray(source);
+				if (written) readbacks.push(data);
+				return { data };
+			},
 			putImageData(image: { data: Uint8ClampedArray }) { written = image.data; outputs.push(image.data); writes.push(Array.from(image.data)); },
 		}; } };
 	} } });
@@ -47,7 +52,7 @@ function surfaces(t: TestContext, clearFailure?: unknown) {
 	t.after(() => { for (const [key, descriptor] of previous) {
 		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
 	} });
-	return { writes, outputs, armCleanupFailure() { armed = true; }, get clears() { return clears; } };
+	return { writes, outputs, readbacks, armCleanupFailure() { armed = true; }, get clears() { return clears; } };
 }
 
 function options(signal: AbortSignal, loadMediaAsset: (key: string, options?: { signal?: AbortSignal }) => Promise<Blob>) {
@@ -61,6 +66,23 @@ test('current filmstrip publishes the literal V27 pixels only after its exact Se
 		async decodeSource() { return { width: 2, height: 2, drawable: {}, dispose() { decoded++; } }; } });
 	assert.equal(result?.length, 1); assert.deepEqual(Array.from(result![0]!.pixels), expected);
 	assert.equal(decoded, 1); assert.ok(dom.clears > 0); assert.deepEqual(dom.writes, [expected]);
+});
+
+test('a filmstrip owns its copy of an injected output buffer that is reused across cells', async t => {
+	surfaces(t);
+	const request = options(new AbortController().signal, async () => new Blob([body]));
+	const shared = new Uint8ClampedArray(source.length);
+	const results = await filmstrip({ ...request, frames: [request.frames[0]!, { ...request.frames[0]!, key: 'second' }],
+		async decodeSource() { return { width: 2, height: 2, drawable: {}, dispose() {} }; },
+		createOutput: () => ({
+			drawable: { getContext: () => ({ getImageData: () => ({ data: shared }) }) },
+			write(pixels) { shared.set(pixels); },
+			dispose() { shared.fill(0); },
+		}),
+	});
+	assert.deepEqual(results?.map(({ pixels }) => Array.from(pixels)), [expected, expected]);
+	assert.notEqual(results![0]!.pixels.buffer, results![1]!.pixels.buffer);
+	assert.ok(shared.every(value => value === 0));
 });
 
 test('held filmstrip LUT work receives and joins opaque native cancellation before it can paint', async t => {
@@ -80,21 +102,14 @@ test('held filmstrip LUT work receives and joins opaque native cancellation befo
 	} finally { held.resolve(); await outcome; }
 });
 
-test('filmstrip rejects a distinct exact output cleanup failure and wipes its undelivered copied thumbnail', async t => {
-	const cleanup = Object.freeze({ cleanup: true }), dom = surfaces(t, cleanup), copies: Uint8Array[] = [];
-	const original = Uint8Array.from;
-	Uint8Array.from = function(...args: Parameters<typeof Uint8Array.from>) {
-		const copy = Reflect.apply(original, Uint8Array, args) as Uint8Array;
-		if (dom.outputs.includes(args[0] as Uint8ClampedArray)) copies.push(copy);
-		return copy;
-	} as typeof Uint8Array.from;
-	try {
-		const work = filmstrip({ ...options(new AbortController().signal, async () => new Blob([body])),
-			async decodeSource() { return { width: 2, height: 2, drawable: {}, dispose() {} }; } });
-		const { error } = await work.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
-		assert.equal(error, cleanup); assert.equal(dom.writes.length, 1); assert.ok(dom.clears > 0);
-		assert.equal(copies.length, 1); assert.ok(copies[0]!.every(value => value === 0));
-	} finally { Uint8Array.from = original; }
+test('filmstrip rejects a distinct exact output cleanup failure and wipes its undelivered thumbnail', async t => {
+	const cleanup = Object.freeze({ cleanup: true }), dom = surfaces(t, cleanup);
+	const work = filmstrip({ ...options(new AbortController().signal, async () => new Blob([body])),
+		async decodeSource() { return { width: 2, height: 2, drawable: {}, dispose() {} }; } });
+	const { error } = await work.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
+	assert.equal(error, cleanup); assert.equal(dom.writes.length, 1); assert.ok(dom.clears > 0);
+	assert.equal(dom.readbacks.length, 1); assert.ok(dom.readbacks[0]!.every(value => value === 0));
+	assert.deepEqual(Array.from(dom.outputs[0]!), expected);
 });
 
 test('held cancellation and distinct Session cleanup remain joined as exact opaque outcomes', async t => {

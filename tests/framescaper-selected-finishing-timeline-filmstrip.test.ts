@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import test from 'node:test';
 
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import {
@@ -11,30 +11,11 @@ import { createFramescaperProjectFinishing } from '../src/framescaper/editor-pro
 import {
 	createFramescaperSelectedTimelineFilmstripFinishing as filmstrip,
 } from '../src/framescaper/editor-selected-finishing-timeline-filmstrip.ts';
+import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { installFinishingFilmstripDom as installDom, type CanvasStub } from './helpers/framescaper-finishing-filmstrip-dom.ts';
 
 type Data = Record<string, unknown>;
-
-interface ContextStub {
-	putImageData(image: { data: Uint8ClampedArray }): void;
-	clearRect(): void;
-	drawImage(): void;
-	getImageData(x: number, y: number, width: number, height: number): { data: Uint8ClampedArray };
-}
-
-interface CanvasStub {
-	width: number;
-	height: number;
-	clears: number;
-	written: Uint8ClampedArray | null;
-	getContext?: (kind: string, options?: Data) => ContextStub | null;
-}
-
-interface ImageStub {
-	decoding: string;
-	src: string;
-	decode(): Promise<void>;
-}
 
 interface DecodedStub {
 	readonly drawable: unknown;
@@ -53,73 +34,6 @@ interface FilmstripCell {
 
 const WIDTH = 64;
 const HEIGHT = 36;
-
-/**
- * A canvas that really remembers a written frame, so the strip's readback is the
- * composite the exact render produced. An unwritten canvas answers with `fill`,
- * which is how a test paints the plate its stub decode hands to the compositor.
- */
-function canvasStub(fill: number): CanvasStub {
-	const canvas: CanvasStub = { width: 0, height: 0, clears: 0, written: null };
-	canvas.getContext = () => ({
-		putImageData: (image: { data: Uint8ClampedArray }) => { canvas.written = image.data; },
-		clearRect: () => { canvas.clears += 1; },
-		drawImage: () => undefined,
-		getImageData: (_x: number, _y: number, width: number, height: number) => ({
-			data: canvas.written ?? new Uint8ClampedArray(width * height * 4).fill(fill),
-		}),
-	});
-	return canvas;
-}
-
-interface DomHandles {
-	readonly canvases: readonly CanvasStub[];
-	readonly images: readonly ImageStub[];
-}
-
-/** Install the browser image surfaces the exact preview output and image decode demand. */
-function installDom(t: TestContext, options: Readonly<{
-	bitmap?: Readonly<{ width: number; height: number }> | undefined;
-	decodeImage?: (image: ImageStub) => Promise<void>;
-	plateFill?: number;
-}> = {}): DomHandles {
-	const root = globalThis as unknown as Data;
-	const previous = {
-		document: root.document, ImageData: root.ImageData, createImageBitmap: root.createImageBitmap,
-	};
-	const canvases: CanvasStub[] = [];
-	const images: ImageStub[] = [];
-	root.document = {
-		createElement(tag: string): unknown {
-			if (tag === 'img') {
-				const image: ImageStub = {
-					decoding: '', src: '',
-					decode: () => (options.decodeImage ? options.decodeImage(image) : Promise.resolve()),
-				};
-				images.push(image);
-				return image;
-			}
-			const canvas = canvasStub(options.plateFill ?? 0);
-			canvases.push(canvas);
-			return canvas;
-		},
-	};
-	root.ImageData = class {
-		constructor(
-			readonly data: Uint8ClampedArray, readonly width: number, readonly height: number,
-		) {}
-	};
-	const bitmap = options.bitmap;
-	if (bitmap) root.createImageBitmap = async () => ({ ...bitmap, close: () => undefined });
-	else delete root.createImageBitmap;
-	t.after(() => {
-		for (const [name, value] of Object.entries(previous)) {
-			if (value === undefined) delete root[name];
-			else root[name] = value;
-		}
-	});
-	return { canvases, images };
-}
 
 function store(): never {
 	return { loadMediaAsset: async () => null, loadSource: async () => null } as unknown as never;
@@ -162,7 +76,7 @@ async function cells(overrides: Data = {}): Promise<readonly FilmstripCell[]> {
 }
 
 test('every requested cell is rendered through the exact preview session at its own sample', async (t) => {
-	installDom(t);
+	const { canvases } = installDom(t);
 	const disposals: string[] = [];
 	const seen: Data[] = [];
 
@@ -186,9 +100,13 @@ test('every requested cell is rendered through the exact preview session at its 
 		{ url: 'blob:cell-1', width: WIDTH, height: HEIGHT, aborted: false },
 	], 'each cell is decoded at the requested thumbnail box, not at source size');
 	assert.deepEqual(disposals, ['8x4', '8x4'], 'every decoded plate is released with its cell');
-	for (const cell of rendered) {
+	canvases[0]!.getContext!('2d')!.putImageData({ data: new Uint8ClampedArray(WIDTH * HEIGHT * 4).fill(91) });
+	assert.notEqual(rendered[0]!.pixels.buffer, rendered[1]!.pixels.buffer);
+	for (const [index, cell] of rendered.entries()) {
 		assert.ok(cell.pixels instanceof Uint8Array);
 		assert.equal(cell.pixels.length, WIDTH * HEIGHT * 4);
+		assert.ok(cell.pixels.buffer === canvases[0]!.readbacks[index]!.buffer,
+			'the independently owned canvas readback needs no second full pixel buffer');
 		assert.deepEqual(
 			[...cell.pixels.slice(0, 4)],
 			[0, 0, 0, 255],
@@ -432,7 +350,6 @@ test('an exact output whose canvas has no readable context is refused', async (t
 	await assert.rejects(() => withContext(() => null), /output has no readable 2D context/u);
 });
 
-
 test('the shipped decode refuses to run without a browser image runtime', async (t) => {
 	installDom(t);
 
@@ -517,4 +434,27 @@ test('cancelling after the plate image loads skips a bitmap acquisition', async 
 	await assert.rejects(() => strip({ signal }), error => error === reason);
 	assert.equal(dom.images.length, 1);
 	assert.equal(bitmapCalls, 0);
+});
+
+test('cancelling while the browser bitmap is pending releases the filmstrip before the bitmap settles', async t => {
+	const { canvases, images } = installDom(t);
+	const controller = new AbortController();
+	const reason = new DOMException('The filmstrip left the viewport.', 'AbortError');
+	const started = deferred<void>();
+	const bitmap = deferred<ImageBitmap>();
+	let closes = 0;
+	globalThis.createImageBitmap = () => { started.resolve(); return bitmap.promise; };
+	const result = strip({ signal: controller.signal }).catch((error: unknown) => error);
+	try {
+		await started.promise;
+		controller.abort(reason);
+		assert.equal(await remainsPending(result), false);
+		assert.equal(images[0]!.src, '', 'the image load is released during cancellation');
+		assert.equal(canvases[0]!.clears, 1, 'the exact output is retired while native decode is still pending');
+	} finally {
+		bitmap.resolve({ width: 128, height: 72, close() { closes++; } } as ImageBitmap);
+		assert.strictEqual(await result, reason);
+	}
+	await waitFor(() => closes === 1, 'release of the late filmstrip bitmap');
+	assert.equal(canvases.length, 1, 'the late bitmap does not allocate a plate canvas');
 });

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { nativeImageOperation } from '../common/editor/browser-native-image-operation.ts';
 import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
@@ -112,7 +113,7 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 				timelineSample: frame.timelineSample,
 				mediaLayers: [mediaLayer(active, plate?.decoded ?? null)],
 			}]) as Awaited<ReturnType<typeof renderExact>>;
-			const pixels = readExactOutput(rendered.layers, signal);
+			const pixels = readExactOutput(rendered.layers, signal, options.createOutput === undefined);
 			output.push(Object.freeze({
 				key: frame.key,
 				timelineSample: frame.timelineSample,
@@ -230,7 +231,9 @@ async function decodeFilmstripSource(
 	}
 	const image = await loadFilmstripImage(url, signal);
 	throwIfAborted(signal);
-	const bitmap = await globalThis.createImageBitmap(image);
+	const bitmap = await nativeImageOperation(
+		() => globalThis.createImageBitmap(image), signal, () => { image.src = ''; }, value => value.close(),
+	).catch((error: unknown) => { throwIfAborted(signal); throw error; });
 	try {
 		throwIfAborted(signal);
 		const scale = Math.min(1, maximumWidth / bitmap.width, maximumHeight / bitmap.height);
@@ -254,6 +257,7 @@ async function decodeFilmstripSource(
 function readExactOutput(
 	layersValue: readonly Readonly<Record<string, unknown>>[],
 	signal: AbortSignal,
+	usesNativeCanvas: boolean,
 ): Readonly<{ width: number; height: number; pixels: Uint8Array<ArrayBuffer> }> {
 	throwIfAborted(signal);
 	const entries = layersValue.flatMap((layer, layerIndex) => records(
@@ -281,7 +285,10 @@ function readExactOutput(
 	}
 	return Object.freeze({
 		width, height,
-		pixels: Uint8Array.from(data) as Uint8Array<ArrayBuffer>,
+		// HTML Canvas readbacks already own independent snapshots. Injected output may reuse a buffer.
+		pixels: usesNativeCanvas && data.buffer instanceof ArrayBuffer
+			? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+			: Uint8Array.from(data),
 	});
 }
 
