@@ -45,6 +45,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@0e4177ab02eeabfc654e8a314a896a6cb5e88af2
       - name: Install Linux media build tools
         if: runner.os == 'Linux'
         timeout-minutes: 10
@@ -193,6 +194,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@0e4177ab02eeabfc654e8a314a896a6cb5e88af2
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
           node-version-file: .nvmrc
