@@ -60,20 +60,12 @@ const PROXY_OUTPUT_BYTES_PER_SECOND = 8 * 1024 ** 2;
 export function framescaperNativeMediaV14ProxyOutputCeiling(
 	envelope: FramescaperNativeMediaV14RuntimeRequest['attempt']['envelope'],
 ): number {
-	const seconds = envelope.plan.sources.reduce((total, source) => {
-		const timing = source.timing as Readonly<{
-			kind?: string; frameCount?: number; rate?: Readonly<{ num: number; den: number }>;
-		}> | undefined;
-		if (!timing || typeof timing.frameCount !== 'number' || !Number.isSafeInteger(timing.frameCount)
-			|| !timing.rate || typeof timing.rate.num !== 'number' || typeof timing.rate.den !== 'number'
-			|| !Number.isSafeInteger(timing.rate.num) || !Number.isSafeInteger(timing.rate.den)
-			|| timing.rate.num <= 0) {
-			return total;
-		}
-		return Math.max(total, Math.ceil((timing.frameCount * timing.rate.den) / timing.rate.num));
-	}, 0);
-	return Math.min(HELPER_DATA_PLANE_MAXIMUM_BYTES,
-		Math.max(PROXY_OUTPUT_MINIMUM_CEILING_BYTES, safeProduct([seconds, PROXY_OUTPUT_BYTES_PER_SECOND])));
+	const { sampleDuration, sampleRate } = envelope.plan.timebase;
+	const seconds = envelope.plan.sources.reduce((longest, { timing }) => timing.kind === 'cfr'
+		? Math.max(longest, Math.ceil((timing.frameCount * timing.rate.den) / timing.rate.num))
+		: longest, Math.ceil(sampleDuration / sampleRate));
+	const boundedSeconds = Math.min(seconds, HELPER_DATA_PLANE_MAXIMUM_BYTES / PROXY_OUTPUT_BYTES_PER_SECOND);
+	return Math.max(PROXY_OUTPUT_MINIMUM_CEILING_BYTES, boundedSeconds * PROXY_OUTPUT_BYTES_PER_SECOND);
 }
 
 export interface NativeMediaV14HelperAdapterMessageChannel {

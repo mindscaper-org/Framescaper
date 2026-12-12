@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { framescaperNativeMediaV14ProxyOutputCeiling } from '../desktop/native-media-v14-helper-adapter.ts';
 import {
 	FRAMESCAPER_NATIVE_PROXY_OUTPUT_MAXIMUM_OPEN_CLAIMS,
 	FramescaperNativeProxyOutputBroker,
@@ -116,6 +117,15 @@ test('publication admission accepts outputs within the plan-scaled proxy ceiling
 		byteLength: 513 * 1024 ** 2, sha256: '12'.repeat(32),
 	}));
 	await broker.dispose();
+});
+
+test('a long variable-rate original reserves proxy bytes for its exact full presentation duration', () => {
+	const ceiling = framescaperNativeMediaV14ProxyOutputCeiling({
+		plan: { timebase: { sampleDuration: 1_200 * 48_000, sampleRate: 48_000 },
+			sources: [{ timing: { kind: 'vfr', reference: { frameCount: 36_000, timescale: 90_000,
+				finalFrameDurationTicks: '3000' } } }] },
+	} as never);
+	assert.equal(ceiling, 1_200 * 8 * 1024 ** 2);
 });
 
 test('a completed proxy with a dot-prefixed filename can be claimed from its root', async (context) => {
