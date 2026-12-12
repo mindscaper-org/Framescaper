@@ -120,6 +120,11 @@ function applyBatch(
 	command: FramescaperProjectCommandBatchVisual,
 	options: FramescaperProjectCommandOptionsVisual,
 ): FramescaperProjectVisual {
+	// Connected transition clips share blend and order. The inherited transaction
+	// validates that shared state once all compositions have been applied.
+	if (command.commands.every(child => child.type === 'video-composition/set')) {
+		return applyInheritedFramescaperProjectCommandVisual(profile, project, command, options);
+	}
 	let current = project;
 	let inheritedSegment: FramescaperProjectCommandVisual[] = [];
 	const flushInheritedSegment = (): void => {
