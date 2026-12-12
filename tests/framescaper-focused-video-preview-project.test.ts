@@ -86,10 +86,10 @@ void test('no valid selection and non-Frame products preserve both original proj
 	assert.equal(focusedVideoPreviewSequenceId(null, 'video-clip'), null);
 });
 
-void test('an empty primary retains the preview factory non-empty-range refusal', async () => {
+void test('an empty primary has no exact picture session and reads no secondary media', async () => {
 	const { canonical } = fixture();
-	await assert.rejects(createFramescaperSelectedVisualPreviewSessionFinishing({ profile: PROFILE,
+	const session = await createFramescaperSelectedVisualPreviewSessionFinishing({ profile: PROFILE,
 		project: canonical, width: 4, height: 2,
-		store: { loadMediaAsset: async () => { throw new Error('An empty sequence must not load media.'); } } as never }),
-	/requires a non-empty picture range/u);
+		store: { loadMediaAsset: async () => assert.fail('An empty sequence must not load secondary media.') } as never });
+	assert.equal(session, null);
 });
