@@ -350,10 +350,10 @@ test('a picture range that misses the primary sequence composes no preview plan'
 	(options.sequences as Data[]).push({ id: 'alt-sequence', rate: { num: 10, den: 1 }, trackIds: [] });
 	options.primarySequenceId = 'alt-sequence';
 
-	await assert.rejects(
-		() => openSession(t, { project: projectOf(options) }),
-		/requires a non-empty picture range/u,
-	);
+	const preview = await createSession({
+		profile: PROFILE, project: projectOf(options), store: store(), width: 320, height: 180,
+	});
+	assert.equal(preview, null);
 });
 
 test('a video source with no registered or persisted timing index refuses the preview', async (t) => {
