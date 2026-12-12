@@ -10,10 +10,14 @@ import { normalizeFramescaperLinkOwnerStoredRecord } from './editor-composition-
 
 type Stores = Record<string, IDBObjectStore>;
 export async function assertFramescaperSuccessorPortableIdentityAbsent(stores: Stores, id: string): Promise<void> {
-	for (const name of ['owners', 'projects', 'pending', 'portableArchives']) if (await request(stores[name]!.get(id)) !== undefined) throw new RangeError('Successor import identity already has retained owner custody.');
+	if (await framescaperSuccessorPortableIdentityOccupied(stores, id)) {
+		throw new RangeError('Successor import identity already has retained owner custody.');
+	}
 }
 export async function framescaperSuccessorPortableIdentityOccupied(stores: Stores, id: string): Promise<boolean> {
-	for (const name of ['owners', 'projects', 'pending', 'portableArchives']) if (await request(stores[name]!.get(id)) !== undefined) return true;
+	for (const name of ['owners', 'projects', 'pending', 'portableArchives']) {
+		if (await request(stores[name]!.count(id)) !== 0) return true;
+	}
 	return false;
 }
 /** Replace may publish only over the exact active owner captured after acquiring its physical write lease. */
