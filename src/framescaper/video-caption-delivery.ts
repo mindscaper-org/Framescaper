@@ -133,10 +133,11 @@ export function createFramescaperCaptionDeliveryAdapter(
 	}
 
 	const muxFormat = availability.muxCodec === 'webvtt' ? 'webvtt' : 'srt';
-	const muxDocument = request.mux ? document(track, muxFormat, context.sampleRate) : null;
+	const muxDocument = request.mux ? document(track, muxFormat, context.sampleRate, muxFormat === 'webvtt') : null;
 	const sidecarFormat = request.sidecar === 'vtt' ? 'webvtt'
 		: request.sidecar === 'imsc1' ? 'imsc1.1' : request.sidecar;
-	const sidecarDocument = sidecarFormat === null ? null : muxDocument?.format === sidecarFormat
+	const muxUsesCompatibleIdentifiers = muxDocument?.losses.some(loss => loss.code === 'cue-identity-normalized' && loss.details.consumer === 'ffmpeg');
+	const sidecarDocument = sidecarFormat === null ? null : muxDocument?.format === sidecarFormat && !muxUsesCompatibleIdentifiers
 		? muxDocument : document(track, sidecarFormat, context.sampleRate);
 	const burnInStage = request.burnIn ? burnInTrack(track, context.canvas, context.sampleRate) : null;
 	if (request.burnIn && burnInStage === null) {
@@ -245,8 +246,9 @@ function document(
 	track: VideoCaptionTrackV1,
 	format: 'srt' | 'webvtt' | 'imsc1.1',
 	sampleRate: number,
+	ffmpegWebVttIdentifiers = false,
 ): FramescaperCaptionDeliveryDocument {
-	const result = exportVideoCaptionTrackV1(track, { format, sampleRate });
+	const result = exportVideoCaptionTrackV1(track, { format, sampleRate, ffmpegWebVttIdentifiers });
 	return Object.freeze({ ...result, sha256: digestText(result.text) });
 }
 
