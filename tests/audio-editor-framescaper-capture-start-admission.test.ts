@@ -74,25 +74,34 @@ test('a second recorder start failure seals recovery and releases the whole grap
 	assert.equal(harness.events.filter((event) => event === 'durable:seal').length, 1);
 });
 
-test('stop during recorder startup preserves packets already admitted to durability', async () => {
+for (const cameraTail of [false, true]) test(cameraTail
+	? 'stop drains the camera tail after a microphone startup refusal'
+	: 'stop during recorder startup preserves packets already admitted to durability', async () => {
 	const microphoneStart = deferred<void>();
 	const harness = startHarness({
-		immediatePacketRole: 'camera',
+		...(cameraTail ? {} : { immediatePacketRole: 'camera' }),
+		cameraTail,
 		startGate: { role: 'microphone', promise: microphoneStart.promise },
 	});
 	await harness.preparePreview();
 	const starting = harness.service.actions.start();
 	await waitForEvent(harness.events, 'recorder:start:microphone');
 	const stopping = harness.service.actions.stop();
-	microphoneStart.reject(new Error('microphone start failed'));
+	const failure = cameraTail
+		? new DOMException('microphone start failed', 'AbortError')
+		: new Error('microphone start failed');
+	microphoneStart.reject(failure);
 
 	await Promise.all([
-		assert.rejects(starting, /microphone start failed/iu),
+		assert.rejects(starting, error => error === failure),
 		stopping,
 	]);
 	assert.equal(harness.service.snapshot.phase, 'recovery');
 	assert.equal(harness.events.includes('durable:discard'), false);
+	assert.equal(harness.events.filter((event) => event === 'durable:append').length, 1);
 	assert.equal(harness.events.filter((event) => event === 'durable:seal').length, 1);
+	assert.ok(harness.events.indexOf('durable:append') < harness.events.indexOf('durable:seal'));
+	assert.equal(harness.events.includes('finalize:live'), false);
 });
 
 test('active recovery waits for an in-flight recorder start before stopping it', async () => {
@@ -160,6 +169,7 @@ test('recorder startup rechecks ownership at the queued encoder call', async () 
 });
 
 function startHarness(options: Readonly<{
+	cameraTail?: boolean;
 	factoryFailureRole?: CaptureSourceRole;
 	factoryGate?: Readonly<{ role: CaptureSourceRole; promise: Promise<void> }>;
 	failureDuringStartRole?: CaptureSourceRole;
@@ -237,11 +247,14 @@ function startHarness(options: Readonly<{
 					resumeDurations.push(excludedPauseDurationUs);
 					return true;
 				},
-				async stop() { events.push(`recorder:stop:${role}`); },
+				async stop() {
+					events.push(`recorder:stop:${role}`);
+					if (options.cameraTail && role === 'camera') await request.onPacket(packetFor(request));
+				},
 				async dispose() { events.push(`recorder:dispose:${role}`); },
 			};
 		},
-		finalize: () => undefined,
+		finalize({ provenance }) { events.push(`finalize:${provenance}`); },
 		createId: (prefix) => `${prefix}-id`,
 		now: () => { time += 10; return time; },
 		waitCountdown: async () => undefined,

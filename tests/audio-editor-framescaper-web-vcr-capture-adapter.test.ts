@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createFramescaperWebVcrCaptureAdapter } from '../src/common/editor/controller/capture/internal/web-vcr/framescaper-web-vcr-capture-adapter.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('Web VCR adapter requires the owned display and page-audio grant and monitors only a clone', async () => {
 	const events: string[] = [];
@@ -98,6 +99,56 @@ test('Web VCR adapter rejects a grant or preview without both owned roles', asyn
 		signal: new AbortController().signal, userActionGeneration: 2,
 		roles: ['display', 'system-audio'],
 	}), /page-audio/iu);
+});
+
+for (const heldStep of ['context', 'resume'] as const) test(`Web VCR cancellation releases the source lease during audio ${heldStep}`, async () => {
+	const ready = deferred<void>(), resumed = deferred<void>();
+	const events: string[] = [];
+	const video = track('video', events);
+	const audio = { ...track('audio', events), clone: () => { events.push('clone'); return track('clone', events); } };
+	const binding = createFramescaperWebVcrCaptureAdapter({
+		sourcePort: {
+			async probe() { return { status: 'available', sourceRoles: ['display', 'system-audio'] }; },
+			async enumerate() { return { devices: [] }; },
+			async openPreview() { return {
+				sources: [
+					{ sourceId: 'video', role: 'display' as const, track: video, stream: stream([video]), settings: {}, capabilities: {} },
+					{ sourceId: 'audio', role: 'system-audio' as const, track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
+				],
+				async dispose() { events.push('source-dispose'); },
+			}; },
+		},
+		baseRecorder: () => recorder(), createStream: stream,
+		async getAudioContext() {
+			if (heldStep === 'context') { ready.resolve(); await resumed.promise; }
+			return {
+				destination: 'speakers', state: 'running',
+				async resume() { if (heldStep === 'resume') { ready.resolve(); await resumed.promise; } },
+				createMediaStreamSource: () => node(events, 'source'),
+				createGain: () => ({ ...node(events, 'gain'), gain: { value: 1 } }),
+			};
+		},
+		openCrop: () => { throw new Error('not reached'); },
+		authority: {
+			async prepareCapture() {},
+			captureSurface: () => ({ width: 1_280, height: 720 }),
+			attachMonitor() { events.push('attach'); return () => undefined; },
+			reportDimensions() {}, reportFailure() {},
+		},
+	});
+	const controller = new AbortController();
+	const preview = binding.adapter.sourcePort.openPreview({
+		signal: controller.signal, userActionGeneration: 1, roles: ['display', 'system-audio'],
+	});
+	const outcome = Promise.resolve(preview).then(async lease => { await lease.dispose(); return null; }, (error: unknown) => error);
+	try {
+		await Promise.race([ready.promise, outcome.then(() => assert.fail('Monitor preparation did not start.'))]);
+		controller.abort();
+		assert.equal(await remainsPending(outcome), false);
+		assert.deepEqual(events, ['source-dispose']);
+	} finally { resumed.resolve(); await outcome; }
+	assert.equal(await outcome, controller.signal.reason);
+	assert.deepEqual(events, ['source-dispose']);
 });
 
 test('Web VCR adapter releases a staged monitor when authority attachment fails', async () => {
