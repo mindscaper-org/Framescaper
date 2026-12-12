@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { FRAME_VIDEO_KEYFRAME_CARRIERS_V2 } from '../common/editor/commands/video-keyframe-carrier-v2.ts';
+import { fingerprintNativeMediaPlan } from '../common/editor/native-media-plan-canonical-form.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
+import { normalizeVideoEffectsV2 } from '../common/editor/video-effects-v2.ts';
 import {
 	compileVideoRetimeCurveV16,
 	normalizeVideoRetimeCurveV16,
@@ -42,6 +44,20 @@ export function materializeFramescaperNestedVideoClipSequence(
 	});
 	const placed = { ...visible, ...placement, retimeMap, avLinkId: null };
 	return Object.freeze(retimeMap === null ? { ...placed, ...nestedLinearPictureSourceWindow(slice) } : placed);
+}
+
+/** Give each repeated clip its own effect stack while keeping the trimmed curves bound to it. */
+export function projectNestedVideoEffectIdentities(clip: Clip): { clip: Clip; effectIds?: ReadonlyMap<string, string> } {
+	const effects = normalizeVideoEffectsV2(clip.videoEffects);
+	if (effects.length === 0) return { clip };
+	const effectIds = new Map<string, string>();
+	const videoEffects = effects.map(effect => {
+		const id = `framescaper-flat-effect-${fingerprintNativeMediaPlan([clip.id, effect.id]).sha256.slice(0, 32)}`;
+		effectIds.set(effect.id, id);
+		return Object.freeze({ ...effect, id });
+	});
+	const projected = { ...clip, videoEffects: Object.freeze(videoEffects) };
+	return { clip: Object.freeze(FRAME_VIDEO_KEYFRAME_CARRIERS_V2.rebindVideoKeyframeCarrierEffects(projected, clip, projected)), effectIds };
 }
 
 export function nestedPicturePlacement(occurrence: FramescaperFlattenedSequenceClipSequence, sequenceId: string, id: string) {

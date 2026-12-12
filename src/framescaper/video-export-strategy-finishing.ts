@@ -8,6 +8,7 @@ import { createFramescaperVideoExportExactExecutionV16, type CreateFramescaperOp
 import type { FramescaperVideoExportPictureDispositionV16 } from './video-export-visual-execution-v16.ts';
 import { planFramescaperVideoExportCaptions } from './video-export-caption-plan.ts';
 import { compareCodeUnits } from '../common/editor/code-unit-order.ts';
+import { resolveVideoExportRange } from '../common/editor/video-export.js';
 import type { FfmpegOutputSink } from '../common/editor/ffmpeg-output-stream.ts';
 import type {
 	encodeVideoKeyframeVideo,
@@ -51,10 +52,12 @@ import {
 } from './video-export-exact-execution-finishing.ts';
 import {
 	createFramescaperVideoVisualPlanFinishing,
+	framescaperVideoVisualProjectRangeFinishing,
 	hasFramescaperVideoExportPictureFinishing,
 	isFramescaperVideoVisualPlanFinishing,
 	type FramescaperVideoVisualPlanFinishing,
 } from './video-export-visual-plan-finishing.ts';
+import { selectedNestedPreviewProject } from './selected-nested-preview-project.ts';
 import {
 	framescaperPictureBrowserResultFinishing,
 	framescaperPictureSinkResultFinishing,
@@ -145,6 +148,7 @@ export function createFramescaperVideoExportStrategyFinishing(
 	return bindFramescaperVideoFrameConsumer(Object.freeze({
 		createExportProject(request: ProductVideoExportProjectRequest) {
 			const canonicalSnapshot = captureFramescaperExportSnapshot(profile, request.canonicalProject);
+			const pictureSnapshot = selectedNestedPreviewProject(profile, canonicalSnapshot);
 			const retimeProject = executableFoundation(profile, canonicalSnapshot);
 			const retimeExportProject = delegate.createExportProject({
 				canonicalProject: retimeProject,
@@ -154,7 +158,7 @@ export function createFramescaperVideoExportStrategyFinishing(
 				request.delivery.project, 'Selected finishing browser delivery project',
 			);
 			exports.set(exportProject, Object.freeze({
-				canonicalProject: request.canonicalProject, canonicalSnapshot,
+				canonicalProject: request.canonicalProject, canonicalSnapshot, pictureSnapshot,
 				retimeProject,
 				retimeExportProject,
 			}));
@@ -163,20 +167,19 @@ export function createFramescaperVideoExportStrategyFinishing(
 		hasPicture(exportProject: Readonly<Record<string, unknown>>) {
 			const authority = exports.get(exportProject);
 			if (!authority) throw new TypeError('Selected finishing picture authority requires an owned export project.');
-			return hasFramescaperVideoExportPictureFinishing(authority.canonicalSnapshot, ['still', 'generator']);
+			return hasFramescaperVideoExportPictureFinishing(authority.pictureSnapshot, ['still', 'generator']);
 		},
 		createPlan(request: ProductVideoExportStrategyPlanRequest) {
 			const authority = currentAuthority(profile, request, exports);
-			const plan = hasFramescaperVideoExportPictureFinishing(authority.canonicalSnapshot, ['video'], request.range)
+			const plan = hasFramescaperVideoExportPictureFinishing(authority.pictureSnapshot, ['video'], request.range)
 				? delegate.createPlan({
 					...request,
+					range: nestedKeyedRange(authority, request.range),
 					canonicalProject: authority.retimeProject,
 					exportProject: authority.retimeExportProject,
 					captions: undefined,
 				})
-				: createFramescaperVideoVisualPlanFinishing(
-					authority.canonicalProject as unknown as FramescaperProjectFinishing, request,
-				);
+				: createFramescaperVideoVisualPlanFinishing(authority.pictureSnapshot, request);
 			if (!plan) throw new Error('Selected finishing browser export requires an exact RGBA route.');
 			planFramescaperVideoExportCaptions(authority.canonicalProject as unknown as FramescaperProjectFinishing, plan, request.captions);
 			plans.set(plan, authority);
@@ -232,6 +235,13 @@ export function createFramescaperVideoExportStrategyFinishing(
 	});
 }
 
+function nestedKeyedRange(authority: ExportAuthorityFinishing, range: unknown): unknown {
+	if (authority.pictureSnapshot === authority.canonicalSnapshot || (range !== undefined && range !== 'project')) return range;
+	const picture = framescaperVideoVisualProjectRangeFinishing(authority.pictureSnapshot);
+	const keyed = resolveVideoExportRange(authority.retimeExportProject, 'project');
+	return picture.endFrame > keyed.endFrame ? { startFrame: 0, endFrame: picture.endFrame } : range;
+}
+
 async function createKeyedExecution(
 	profile: unknown,
 	authority: ExportAuthorityFinishing,
@@ -244,7 +254,7 @@ async function createKeyedExecution(
 		return createCurrentExecution(profile, authority, request, assetStore, exactDependencies);
 	}
 	return createFramescaperVideoExportExactExecutionFinishing({
-		profile, project: authority.canonicalProject as unknown as FramescaperProjectFinishing,
+		profile, project: authority.pictureSnapshot,
 		request, ...(assetStore ? { store: assetStore } : {}),
 		...exactDependencies,
 	});
@@ -254,7 +264,7 @@ function createCurrentExecution(profile: unknown, authority: ExportAuthorityFini
 	assetStore: FramescaperVideoExportVisualAssetStoreFinishing | undefined, dependencies: ExactExecutionDependenciesFinishing) {
 	if (dependencies.createOpenFxExecution && !dependencies.createOpenFxExecutionV16
 		|| dependencies.createSupplementalPictureExecution && !dependencies.createSupplementalPictureExecutionV16) throw new Error('Current16 export requires its explicit companion execution.');
-	return createFramescaperVideoExportExactExecutionV16({ profile, project: authority.canonicalSnapshot,
+	return createFramescaperVideoExportExactExecutionV16({ profile, project: authority.pictureSnapshot,
 		request: currentFramescaperEncodeRequestV16(authority, request), ...(assetStore ? { store: assetStore } : {}),
 		...(dependencies.captureFrame ? { captureFrame: dependencies.captureFrame } : {}),
 		...(dependencies.createSourceFrames ? { createSourceFrames: dependencies.createSourceFrames } : {}),
@@ -329,7 +339,7 @@ async function createVisualExecution(
 	const exact = framescaperResourceExportNeedsV16(authority, request.plan)
 		? await createCurrentExecution(profile, authority, request, assetStore, exactDependencies)
 		: await createFramescaperVideoExportExactExecutionFinishing({
-		profile, project: authority.canonicalProject as unknown as FramescaperProjectFinishing,
+		profile, project: authority.pictureSnapshot,
 		request, ...(assetStore === undefined ? {} : { store: assetStore }),
 		...exactDependencies,
 	});

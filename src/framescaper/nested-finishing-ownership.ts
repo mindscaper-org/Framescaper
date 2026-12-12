@@ -110,6 +110,14 @@ export function projectNestedFinishingAdjustments(
 	const occurrences = new Map<string, string[]>();
 	if (visuals.authoredAdjustments.length === 0) return { layers: [], occurrences };
 	const trackIdsByPath = new Map<string, Map<string, string>>();
+	const effectIdsByPath = new Map<string, Map<string, string>>();
+	for (const origin of visuals.origins.values()) {
+		if (!origin.effectIds) continue;
+		const key = JSON.stringify(origin.subsequencePath);
+		const ids = effectIdsByPath.get(key) ?? new Map<string, string>();
+		for (const [authoredId, id] of origin.effectIds) ids.set(authoredId, id);
+		effectIdsByPath.set(key, ids);
+	}
 	for (const track of tracks) {
 		if (track.type !== 'video' || !Array.isArray(track.clipIds)) continue;
 		const source = visuals.origins.get(String(track.clipIds[0]));
@@ -123,7 +131,8 @@ export function projectNestedFinishingAdjustments(
 		const ids: string[] = [];
 		occurrences.set(layer.id, ids);
 		return (visuals.sequencesWithAdjustments.get(layer.sequenceId)?.windows ?? []).flatMap(window => {
-			const targets = trackIdsByPath.get(JSON.stringify(window.subsequencePath));
+			const path = JSON.stringify(window.subsequencePath);
+			const targets = trackIdsByPath.get(path);
 			if (!targets) return [];
 			const targetTrackIds = layer.targetTrackIds.map(id => targets.get(id)).filter(id => id !== undefined);
 			if (targetTrackIds.length === 0) return [];
@@ -133,7 +142,9 @@ export function projectNestedFinishingAdjustments(
 			const sequenceEndFrame = nestedPictureFrameInteger(range.endFrame, 'adjustment end');
 			const id = nestedVideoIdentity('adjustment', layer.id, ...window.subsequencePath);
 			ids.push(id);
-			return [{ ...layer, id, sequenceId, sequenceStartFrame, sequenceFrameCount: sequenceEndFrame - sequenceStartFrame, targetTrackIds }];
+			const localEffects = effectIdsByPath.get(path);
+			const effectIds = localEffects ? layer.effectIds.map(effectId => localEffects.get(effectId) ?? effectId) : layer.effectIds;
+			return [{ ...layer, id, sequenceId, sequenceStartFrame, sequenceFrameCount: sequenceEndFrame - sequenceStartFrame, targetTrackIds, effectIds }];
 		});
 	});
 	return { layers, occurrences };

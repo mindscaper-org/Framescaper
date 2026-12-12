@@ -2,11 +2,17 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
+import { createSetVideoKeyframesCommand } from '../src/common/editor/commands/factories.ts';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
+import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
+import { normalizeVideoEffectsV2 } from '../src/common/editor/video-effects-v2.ts';
+import { normalizeVideoKeyframeCurvesV2 } from '../src/common/editor/video-keyframe-curves-v2.ts';
+import { createVideoKeyframeTimeDomain } from '../src/common/editor/video-keyframe-time-domain.ts';
 import { resolveActiveVideoClip, resolveActiveVideoLayers } from '../src/common/editor/video-timeline.js';
 import { createDefaultDissolveVideoTransitionV1 } from '../src/common/editor/video-transition-registry.ts';
 import { createFramescaperProjectFinishing, type FramescaperProjectFinishing } from '../src/framescaper/editor-project-finishing.ts';
+import { applyFramescaperProjectCommandFinishing } from '../src/framescaper/editor-project-finishing-commands.ts';
 import { framescaperProjectForRuntimeConsumersFinishing } from '../src/framescaper/editor-project-finishing-runtime.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing as createSession } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
@@ -138,40 +144,55 @@ test('a nested dissolve retains its exact complementary weights on the programme
 
 const frameSamples = 1_920;
 const sourceWindow = { sequenceStartFrame: 5, sequenceFrameCount: 4, sourceInFrame: 3, sourceFrameCount: 4 };
+const sourceEffect = { id: 'child-pixelate', type: 'pixelate', enabled: true, params: { blockSize: 4 } };
+const effectKeyframes = { schemaVersion: 1, timeDomain: createVideoKeyframeTimeDomain(4), curves: [{
+	target: { kind: 'video-effect', effectId: sourceEffect.id, parameterId: 'blockSize' },
+	curve: { anchors: [{ position: { num: 0, den: 1 }, value: 4 }, { position: { num: 4, den: 1 }, value: 8 }], segments: [{ kind: 'hold' }] },
+}] };
 
 function croppedPicture({ childKind = 'generator', rootPicture = false, clipOpacity = false, nestedSourceIn = 6,
-	adjustment = false }: Readonly<{
+	adjustment = false, repeated = false, effect = false }: Readonly<{
 	childKind?: 'generator' | 'video'; rootPicture?: boolean; clipOpacity?: boolean; nestedSourceIn?: number; adjustment?: boolean;
+	repeated?: boolean; effect?: boolean;
 }> = {}) {
 	const nativePictures = [...(rootPicture ? ['main'] : []), ...(childKind === 'video' ? ['child'] : [])];
 	const videoSource = (id: string) => createVideoSource({
 		id: `${id}-source`, name: id, storageKey: id, mimeType: 'video/mp4', contentSha256: '12'.repeat(32),
 		sampleFrameCount: 16 * frameSamples, sourceFrameCount: 16, frameRate: rate, ...canvas,
 	});
-	return createFramescaperProjectFinishing(PROFILE, {
+	const project = createFramescaperProjectFinishing(PROFILE, {
 		id: 'cropped-picture', title: 'Cropped picture', primarySequenceId: 'main',
 		sources: nativePictures.map(videoSource),
 		visualModel: { generatorSources: childKind === 'video' ? [] : [{
 			schemaVersion: 1, kind: 'generator', id: 'child-source', name: 'Solid', ...canvas,
 			frameRate: rate, frameCount: 16, generator: { kind: 'solid', color: '#ff0000ff' },
 		}], adjustmentLayers: adjustment ? [{ schemaVersion: 1, kind: 'adjustment-layer', id: 'child-adjustment',
-			sequenceId: 'child', sequenceStartFrame: 5, sequenceFrameCount: 3, targetTrackIds: ['child-track'], effectIds: [] }] : [] },
+			sequenceId: 'child', sequenceStartFrame: 5, sequenceFrameCount: 3, targetTrackIds: ['child-track'], effectIds: effect ? [sourceEffect.id] : [] }] : [] },
 		clips: [
 			...(rootPicture ? [{ id: 'main-clip', kind: 'video', sourceId: 'main-source', title: 'Main', sequenceId: 'main',
 				sequenceStartFrame: 104, sequenceFrameCount: 2, sourceInFrame: 0, sourceFrameCount: 2 }] : []),
 			{ id: 'child-clip', sourceId: 'child-source', sequenceId: 'child', ...sourceWindow,
-				...(childKind === 'generator' ? { schemaVersion: 1, kind: 'generator' } : { kind: 'video', title: 'Child' }) },
+				...(childKind === 'generator' ? { schemaVersion: 1, kind: 'generator' } : { kind: 'video', title: 'Child',
+					...(effect ? { videoEffects: [sourceEffect] } : {}) }) },
 		],
 		tracks: [...(rootPicture ? [{ id: 'main-track', name: 'Main', type: 'video', clipIds: ['main-clip'] }] : []),
 			{ id: 'child-track', name: 'Child', type: 'video', clipIds: ['child-clip'] }],
 		sequences: [{ id: 'main', rate, trackIds: rootPicture ? ['main-track'] : [] }, { id: 'child', rate, trackIds: ['child-track'] }],
-		subsequences: [{ id: 'crop', sequenceId: 'main', sourceSequenceId: 'child', sequenceStartFrame: 100,
-			sequenceFrameCount: 4, sourceInFrame: nestedSourceIn, sourceFrameCount: 4 }],
+		subsequences: (repeated ? [100, 110] : [100]).map(sequenceStartFrame => ({
+			id: `crop-${String(sequenceStartFrame)}`, sequenceId: 'main', sourceSequenceId: 'child', sequenceStartFrame,
+			sequenceFrameCount: 4, sourceInFrame: nestedSourceIn, sourceFrameCount: 4,
+		})),
 		...(clipOpacity || adjustment ? { finishing: { visualPresentations: [{ schemaVersion: 1, id: 'child-opacity',
 			owner: adjustment ? { kind: 'adjustment-layer', id: 'child-adjustment' } : { kind: 'clip', id: 'child-clip' },
 			enabled: true, opacity: 0.25, blendMode: 'normal',
 			grade: null, processorStackId: null, maskMatteIds: [] }] } } : {}),
 	});
+	if (!effect) return project;
+	assert.ok(Array.isArray(project.clips));
+	const child = project.clips.find((clip: Readonly<Record<string, unknown>>) => clip.id === 'child-clip');
+	assert.ok(child);
+	return applyFramescaperProjectCommandFinishing(PROFILE, project,
+		createSetVideoKeyframesCommand('child-clip', child.videoKeyframes, effectKeyframes));
 }
 
 test('a cropped nested solid is the programme picture even without native video', async (t) => {
@@ -218,4 +239,29 @@ test('a cropped adjustment layer retains its native-video target and its own pre
 	assert.deepEqual(session.resolve(within).adjustments.map(({ targetTrackIds, opacity }) => ({ targetTrackIds, opacity })),
 		[{ targetTrackIds: [layersAt(within)[0]!.trackId], opacity: 0.25 }]);
 	assert.deepEqual(session.resolve(102 * frameSamples).adjustments, []);
+});
+
+test('repeating an effected child clip preserves its keyframes and gives each adjustment the local effect', async (t) => {
+	const project = croppedPicture({ childKind: 'video', repeated: true, effect: true, adjustment: true });
+	const { session } = await openPicture(t, project);
+	const runtime = framescaperProjectForRuntimeConsumersFinishing(PROFILE, project);
+	assert.ok(Array.isArray(runtime.clips));
+	const clips: Readonly<Record<string, unknown>>[] = runtime.clips;
+	const ids = clips.map(clip => {
+		const effects = normalizeVideoEffectsV2(clip.videoEffects);
+		const keyframes = normalizeVideoKeyframeCurvesV2(clip.videoKeyframes, {
+			duration: 3, composition: DEFAULT_VIDEO_CLIP_COMPOSITION, videoEffects: effects,
+		});
+		assert.deepEqual(keyframes.curves[0]?.target, { kind: 'video-effect', effectId: effects[0]?.id, parameterId: 'blockSize' });
+		assert.deepEqual(keyframes.timeDomain.viewStart, { num: 1, den: 1 });
+		return effects[0]?.id;
+	});
+	assert.equal(new Set(ids).size, 2);
+	for (const [index, frame] of [100, 110].entries()) {
+		const adjustment = session.resolve(frame * frameSamples).adjustments[0];
+		assert.deepEqual(normalizeVideoEffectsV2(adjustment?.effects).map(({ id }) => id), [ids[index]]);
+	}
+	const authoredClip = project.clips.find(({ id }) => id === 'child-clip');
+	assert.ok(authoredClip && 'videoEffects' in authoredClip);
+	assert.deepEqual(normalizeVideoEffectsV2(authoredClip.videoEffects).map(({ id }) => id), ['child-pixelate']);
 });

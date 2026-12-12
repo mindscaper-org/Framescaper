@@ -14,6 +14,7 @@ type Data = Readonly<Record<string, unknown>>;
 export interface ExportAuthorityFinishing {
 	readonly canonicalProject: Data;
 	readonly canonicalSnapshot: FramescaperProjectFinishing;
+	readonly pictureSnapshot: FramescaperProjectFinishing;
 	readonly retimeProject: Data;
 	readonly retimeExportProject: Data;
 }

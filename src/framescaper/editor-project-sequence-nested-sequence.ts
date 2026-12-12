@@ -38,7 +38,9 @@ export interface FramescaperFlattenedSequenceClipSequence {
 	readonly endFrame: FramescaperExactSequenceFrameSequence;
 }
 
-export type FramescaperNestedClipOriginsSequence = Map<string, FramescaperFlattenedSequenceClipSequence>;
+export type FramescaperNestedClipOriginsSequence = Map<string, FramescaperFlattenedSequenceClipSequence & {
+	readonly effectIds?: ReadonlyMap<string, string>;
+}>;
 
 type ClipRecord = Readonly<Record<string, unknown>>;
 

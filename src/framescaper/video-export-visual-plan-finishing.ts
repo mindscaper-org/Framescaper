@@ -91,6 +91,13 @@ export function isFramescaperVideoVisualPlanFinishing(
 	return value.version === 13 && value.strategy === 'framescaper-visual-rgba';
 }
 
+/** Programme extent includes finishing pictures that have no keyed decoder clip. */
+export function framescaperVideoVisualProjectRangeFinishing(project: FramescaperProjectFinishing) {
+	const sequence = primarySequence(project);
+	return visualProjectRange(project, sequence,
+		positiveInteger(project.sampleRate, 'finishing visual project sample rate'), rate(sequence.rate, 'finishing visual sequence rate'));
+}
+
 /** Use the same primary sequence and folder visibility for availability and plan dispatch. */
 export function hasFramescaperVideoExportPictureFinishing(
 	project: FramescaperProjectFinishing,

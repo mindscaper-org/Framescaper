@@ -19,7 +19,7 @@ import {
 	type FramescaperNestedClipOriginsSequence,
 	type FramescaperNestedVisualPlaybackSequence,
 } from './editor-project-sequence-nested-sequence.ts';
-import { materializeFramescaperNestedVideoClipSequence } from './editor-project-sequence-nested-retime.ts';
+import { materializeFramescaperNestedVideoClipSequence, projectNestedVideoEffectIdentities } from './editor-project-sequence-nested-retime.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 
 const TEXT_ENCODER = new TextEncoder();
@@ -42,6 +42,7 @@ interface MaterializedClipOccurrence {
 	readonly clip: Readonly<Record<string, unknown>>;
 	readonly sourceTrackId: string;
 	readonly transientTrackId: string;
+	readonly effectIds?: ReadonlyMap<string, string>;
 }
 
 interface MaterializedTrackOccurrence {
@@ -78,6 +79,14 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	if (!primary) throw new ReferenceError('The nested playback primary sequence is missing.');
 	const trackIdentities = new Map<string, string>();
 	const flattened = flatten(undefined, visuals);
+	// An authored effect keeps its ID when its clip contributes a single occurrence.
+	const seenVideoClips = new Set<string>();
+	const repeatedVideoClips = new Set<string>();
+	for (const { kind, clipId } of flattened) {
+		if (kind !== 'video') continue;
+		if (seenVideoClips.has(clipId)) repeatedVideoClips.add(clipId);
+		else seenVideoClips.add(clipId);
+	}
 	const materialized = flattened.map((occurrence) => materializeClipOccurrence(
 		project,
 		primary,
@@ -87,6 +96,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 		bySequenceId,
 		trackIdentities,
 		visuals,
+		repeatedVideoClips.has(occurrence.clipId),
 	));
 	const visibleVideoTracks = new Set(project.sequences.flatMap(({ trackIds }) => {
 		const tracks = trackIds.map((id) => byTrackId.get(id)!);
@@ -138,7 +148,10 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	);
 	const result = Object.freeze(foundation) as FramescaperNestedPlaybackFoundationV17;
 	validateAudioEditorProjectV17(result);
-	if (origins) for (const [index, { clip }] of materialized.entries()) origins.set(String(clip.id), flattened[index]!);
+	if (origins) for (const [index, { clip, effectIds }] of materialized.entries()) {
+		const occurrence = flattened[index]!;
+		origins.set(String(clip.id), effectIds === undefined ? occurrence : Object.freeze({ ...occurrence, effectIds }));
+	}
 	if (visuals) {
 		for (const clip of visualClips) visuals.placedClips.push(clip);
 		for (const { track } of materializedTracks) {
@@ -160,7 +173,8 @@ function materializeClipOccurrence(
 	byTrackId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	bySequenceId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	trackIdentities: Map<string, string>,
-	visuals?: FramescaperNestedVisualPlaybackSequence,
+	visuals: FramescaperNestedVisualPlaybackSequence | undefined,
+	repeated: boolean,
 ): MaterializedClipOccurrence {
 	const sourceClip = byClipId.get(occurrence.clipId);
 	const sourceTrack = byTrackId.get(occurrence.trackId);
@@ -169,8 +183,10 @@ function materializeClipOccurrence(
 	const clipId = `${ID_PREFIX}-clip-${identity}`;
 	const transientTrackId = trackOccurrenceIdentity(occurrence, trackIdentities);
 	let clip: Readonly<Record<string, unknown>>;
+	let effectIds: ReadonlyMap<string, string> | undefined;
 	if (occurrence.kind === 'video') {
 		clip = materializeFramescaperNestedVideoClipSequence(sourceClip, occurrence, project.primarySequenceId, clipId);
+		if (repeated) ({ clip, effectIds } = projectNestedVideoEffectIdentities(clip));
 	} else if (occurrence.kind === 'audio') {
 		clip = materializeAudioClip(
 			project,
@@ -190,6 +206,7 @@ function materializeClipOccurrence(
 		clip,
 		sourceTrackId: String(sourceTrack.id),
 		transientTrackId,
+		effectIds,
 	});
 }
 
