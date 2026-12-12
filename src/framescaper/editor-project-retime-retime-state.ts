@@ -10,6 +10,7 @@ import {
 import type { FramescaperProjectRetime } from './editor-project-retime-validation.ts';
 import { visitFramescaperRetimeClipCollections } from './editor-project-retime-clip-collections.ts';
 import { conformFramescaperVideoRetimeReplacementSnapshots } from './editor-project-retime-retime-replacement.ts';
+import { materializeFramescaperNestedVideoRetimeSequence } from './editor-project-sequence-nested-retime.ts';
 
 export type FramescaperVideoRetimeClipScopeRetime = 'timeline' | 'project-bin';
 
@@ -51,18 +52,27 @@ export function clearFramescaperVideoRetimeMapsRetime(project: DataRecord): void
 }
 
 /** Restore and revalidate every surviving exact occurrence curve after projection. */
-export function restoreFramescaperVideoRetimeMapsRetime(
+function restoreFramescaperVideoRetimeMapsRetime(
 	project: DataRecord,
 	snapshots: readonly FramescaperVideoRetimeSnapshotRetime[],
+	conformedSequences: ReadonlySet<string>,
 ): void {
 	const byId = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
 	visitClipCollections(project, (clip, name) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
 		const snapshot = byId.get(identifier(dataProperty(clip, 'id', name), `${name}.id`));
 		if (!snapshot) return;
-		const restored = normalizeFramescaperVideoRetimeCurveRetime(
-			snapshot.retimeMap, framescaperVideoRetimeBindingRetime(clip, name),
-		);
+		const binding = framescaperVideoRetimeBindingRetime(clip, name);
+		const sequenceId = String(clip.sequenceId ?? project.primarySequenceId);
+		const authoredCount = snapshot.retimeMap.points.at(-1)!.outerFrame;
+		const restored = binding.sequenceFrameCount !== authoredCount && conformedSequences.has(sequenceId)
+			? materializeFramescaperNestedVideoRetimeSequence({
+				retimeMap: snapshot.retimeMap,
+				sourceInFrame: binding.sourceInFrame, sourceFrameCount: binding.sourceFrameCount,
+				authoredOuterFrameCount: authoredCount, visibleStartOuterFrame: 0, visibleEndOuterFrame: authoredCount,
+				materializedOuterFrameCount: binding.sequenceFrameCount,
+			})
+			: normalizeFramescaperVideoRetimeCurveRetime(snapshot.retimeMap, binding);
 		if (restored === null) throw new TypeError(`${name} lost its exact retime video retime map.`);
 		clip.retimeMap = restored;
 	});
@@ -216,10 +226,23 @@ export function restoreFramescaperVideoRetimeMapsAfterCommandRetime(
 	command: DataRecord,
 	snapshots: readonly FramescaperVideoRetimeSnapshotRetime[],
 ): void {
+	if (!snapshots.length) return;
 	const conformed = conformFramescaperVideoRetimeSnapshotsForReprobeRetime(
 		before, commanded, command, conformFramescaperVideoRetimeReplacementSnapshots(before, commanded, command, snapshots),
 	);
-	restoreFramescaperVideoRetimeMapsRetime(commanded, rebaseRewrittenSourceCurves(before, commanded, command, conformed));
+	restoreFramescaperVideoRetimeMapsRetime(
+		commanded, rebaseRewrittenSourceCurves(before, commanded, command, conformed),
+		changedSequenceRates(before, commanded),
+	);
+}
+
+function changedSequenceRates(before: DataRecord, after: DataRecord): ReadonlySet<string> {
+	type Sequence = FramescaperProjectRetime['sequences'][number];
+	const previous = new Map((before.sequences as readonly Sequence[]).map(sequence => [sequence.id, sequence.rate]));
+	return new Set((after.sequences as readonly Sequence[]).flatMap(sequence => {
+		const rate = previous.get(sequence.id);
+		return rate && (rate.num !== sequence.rate.num || rate.den !== sequence.rate.den) ? [sequence.id] : [];
+	}));
 }
 
 /** A lossless trim preserves each occurrence's contiguous source span on a new origin. */
