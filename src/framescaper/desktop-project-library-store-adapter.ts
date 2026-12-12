@@ -3,7 +3,7 @@
 import { admitProjectPublication, projectPublicationWarningOptions } from '../common/editor/storage/project-publication-options.ts';
 import type { LocalStoreClearOptions } from '../common/editor/storage/linked-original-clear-admission.ts';
 import type { LinkedOriginalStoreService } from '../common/editor/storage/linked-original-store-service.ts';
-import { ProjectDuplicationIndeterminateError } from '../common/editor/storage/project-duplication.ts';
+import { assertProjectDuplicationSource, ProjectDuplicationIndeterminateError } from '../common/editor/storage/project-duplication.ts';
 import type { ProjectDocument } from '../common/editor/storage/project-repository.ts';
 import { createProjectStoreId } from '../common/editor/storage/project-store-defaults.ts';
 import type { EditorProjectRuntimeProfile } from '../common/editor/project-runtime-profile.ts';
@@ -154,7 +154,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 			await renderer.deleteProject(projectId);
 		},
 		duplicateProject: async (sourceProjectId: string, optionsValue: unknown = {}) => {
-			const options = allowedRecord(optionsValue, ['id', 'title', 'confirmFileSizeWarning', 'signal', 'assertCurrent'] as const, `${LABEL} duplicate options`);
+			const options = allowedRecord(optionsValue, ['id', 'title', 'expectedSource', 'confirmFileSizeWarning', 'signal', 'assertCurrent'] as const, `${LABEL} duplicate options`);
 			const copyProjectId = options.id ?? createProjectStoreId('project');
 			if (typeof copyProjectId !== 'string' || !copyProjectId
 				|| typeof options.title !== 'string' || !options.title) {
@@ -165,6 +165,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 			const signal = warningOptions.signal;
 			const source = await renderer.readProject(sourceProjectId, signal ? { signal } : {});
 			if (!source) throw new Error('The source project is unavailable.');
+			assertProjectDuplicationSource(options.expectedSource, source);
 			const title = options.title;
 			const timestamp = new Date().toISOString();
 			return localStore.linkedOriginalStoreService.duplicateProject({

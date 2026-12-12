@@ -61,7 +61,8 @@ export function createFramescaperProjectStore(
 	options: FramescaperProjectStoreFoundationOptions | unknown = {},
 ): AudioEditorProjectStore {
 	assertFramescaperProjectRuntimeProfile(profile);
-	return createFramescaperProjectStoreFoundation({ ...DEFINITION, profile }, options);
+	const store = createFramescaperProjectStoreFoundation({ ...DEFINITION, profile }, options);
+	return Object.defineProperty(store, 'supportsExactDuplicationSource', { value: true });
 }
 
 export function framescaperProjectStoreAuthority(profile: unknown, store: unknown) {

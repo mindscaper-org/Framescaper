@@ -56,7 +56,8 @@ test('Framescaper desktop Duplicate keeps a project-local linked WAV after delet
 		const { controller, environment } = desktop;
 		try {
 			await controller.actions.project.openScapeFile(archive, () => assert.fail('Expected a new working copy.'));
-			const originId = controller.project?.id;
+			const beforeLink = controller.project;
+			const originId = beforeLink?.id;
 			assert.equal(originId, 'linked-archive');
 			await importLinkedProjectBinChoice({
 				getProjectSessionKey: () => editorProjectEditSessionKey(controller, controller.project?.id),
@@ -73,6 +74,13 @@ test('Framescaper desktop Duplicate keeps a project-local linked WAV after delet
 			const before = await environment.store.resolveLinkedAudioOriginal(originId, source);
 			assert.ok(before);
 			assert.deepEqual(new Uint8Array(await before.blob.arrayBuffer()), encoded);
+			await controller.actions.project.flush({ forceCurrentSnapshot: true });
+			const staleCopyId = 'outdated-linked-copy';
+			await assert.rejects(environment.controllerStore.duplicateProject(originId, {
+				id: staleCopyId, title: 'Outdated copy', expectedSource: beforeLink,
+			}), /duplication source changed/u);
+			assert.equal(await environment.controllerStore.loadProject(staleCopyId), null);
+			assert.equal(await environment.store.getLinkedOriginalBinding(staleCopyId, source.id), null);
 			await controller.actions.project.duplicate(undefined);
 			const copy = controller.project;
 			assert.ok(copy && copy.id !== originId);
