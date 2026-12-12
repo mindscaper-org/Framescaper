@@ -7,14 +7,22 @@ import {
 	publishFramescaperCaptureCanonicalAsset,
 	type FramescaperCaptureCanonicalStore,
 } from '../src/common/editor/controller/capture/internal/framescaper-capture-canonical-assets.ts';
+import { createFramescaperCaptureCanonicalPublicationService } from '../src/common/editor/controller/capture/internal/framescaper-capture-canonical-publication.ts';
 import { createFramescaperCaptureDurableSessionCoordinator } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-session.ts';
+import {
+	createFramescaperCaptureProjectPublicationPort, framescaperCaptureProjectFence,
+} from '../src/common/editor/controller/capture/internal/framescaper-capture-project-publication-port.ts';
 import { createFramescaperCaptureAssetStreams } from '../src/common/editor/controller/capture/internal/framescaper-capture-stream-timing.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
+import { createFramescaperProjectHistory, executeFramescaperProjectCommand } from '../src/framescaper/editor-project-history.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+
+const PROFILE = FRAMESCAPER_PROJECT_RUNTIME_PROFILE;
 
 async function capturePcmFixture(context: TestContext) {
-	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
+	const store = createFramescaperProjectStore(PROFILE, {
 		indexedDB: null,
 		preferOpfs: false,
 	});
@@ -25,6 +33,10 @@ async function capturePcmFixture(context: TestContext) {
 	assert.ok(encodedSpools);
 	assert.ok(rawPcmSpools);
 	assert.ok(manifests);
+	const base = createFramescaperProject(PROFILE, {
+		id: 'capture-project', title: 'Capture clock', now: '2026-08-20T12:00:00.000Z',
+		sequences: [{ id: 'main-sequence', rate: { num: 30, den: 1 } }], primarySequenceId: 'main-sequence',
+	});
 	const coordinator = createFramescaperCaptureDurableSessionCoordinator({
 		encodedSpools,
 		rawPcmSpools,
@@ -33,7 +45,7 @@ async function capturePcmFixture(context: TestContext) {
 	});
 	const session = await coordinator.create({
 		sessionId: 'capture-session', generation: 1,
-		projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'capture-project', baseRevision: 1, baseSha256: 'ab'.repeat(32) },
+		projectFence: framescaperCaptureProjectFence(base),
 		origin: { sequenceId: 'main-sequence', playheadMicroseconds: 0, destination: 'timeline' },
 		monotonicOriginMicroseconds: 0,
 		streams: [{
@@ -68,7 +80,7 @@ async function capturePcmFixture(context: TestContext) {
 		rawPcmSpools,
 		probeVideo: () => { throw new Error('PCM publication cannot probe video.'); },
 	};
-	return { store, options, manifest, streamManifest, stream };
+	return { store, options, manifest, streamManifest, stream, base, manifests };
 }
 
 test('canonical PCM publication materializes an exact internal hole without shifting captured samples', async (context) => {
@@ -125,6 +137,90 @@ test('PCM cancellation during inspection closes its chunk reader without opening
 	assert.equal(readerClosed, true);
 	assert.equal(await store.getSourceMetadata('microphone-source'), null);
 });
+
+for (const provenance of ['recovered', 'import-as-is'] as const) {
+	test(`an already saved take settles through ${provenance} after the live commit acknowledgement was lost`, async (context) => {
+		const { store, options, base, manifest, manifests, stream } = await capturePcmFixture(context);
+		assert.ok(await store.createProjectIfAbsent(base));
+		let history = createFramescaperProjectHistory(PROFILE, base);
+		let writes = 0;
+		const acknowledgementFailure = new Error('Project save acknowledgement was lost');
+		const failures: unknown[] = [];
+		const port = createFramescaperCaptureProjectPublicationPort({
+			projects: {
+				async load(id, loadOptions) {
+					const project = await store.loadProject(id, loadOptions);
+					return project === null ? null : createFramescaperProjectHistory(PROFILE, project).present;
+				},
+				async saveIfCurrent(expected, project) {
+					writes += 1;
+					assert.ok(await store.saveProjectIfCurrent(expected, project));
+					throw acknowledgementFailure;
+				},
+			},
+			session: {
+				captureProjectHistory: () => ({ history, token: 1 }),
+				beginProjectActivation: () => ({ token: 2, release: () => true }),
+				installCommittedProjectHistory(_id, next) { history = next; },
+				getProjectHistory: () => history,
+				markProjectSaved: () => undefined,
+			},
+			projectRuntime: {
+				createHistory: project => createFramescaperProjectHistory(PROFILE, project),
+				executeCommand: (current, command, commandOptions) => executeFramescaperProjectCommand(PROFILE, current, command, commandOptions),
+			},
+			assertProjectWritable() {},
+			acquireProjectWriteAuthority: () => ({ writeFence: 'test-write-owner', assertCurrent() {}, async release() {} }),
+			isActiveProject: () => false, setActiveProject() {}, setActiveHistory() {}, synchronizeProject() {},
+		});
+		const createPublisher = () => createFramescaperCaptureCanonicalPublicationService({
+			...options, manifests, ...port,
+			recordRetryableRecovery(record) { failures.push(record.error); },
+		});
+		const geometry = {
+			recordStartFrame: 0, projectSampleRate: 48_000, trackInsertionIndex: 0,
+			sequence: { id: 'main-sequence', rate: { num: 30, den: 1 } },
+		};
+		const liveMetrics = {
+			confidence: 'exact' as const, droppedUnits: 3,
+			maximumAbsoluteDriftMicroseconds: 1_000, finalDriftMicroseconds: -500,
+		};
+		const ids = () => { let next = 0; return (prefix: string) => `${prefix}-${++next}`; };
+		await assert.rejects(createPublisher().publish({
+			...geometry, manifest, recoveryProvenance: 'live',
+			streams: [{ ...stream, metrics: liveMetrics }], createId: ids(),
+		}), { cause: acknowledgementFailure });
+		const saved = await store.loadProject(base.id);
+		assert.ok(saved);
+		assert.equal(saved.revision, base.revision + 1);
+		const interrupted = await manifests.load(base.id, manifest.sessionId);
+		assert.ok(interrupted);
+		assert.equal(interrupted.state, 'finalizing');
+		const retry = () => createPublisher().publish({
+			...geometry, manifest: interrupted, recoveryProvenance: provenance,
+			streams: createFramescaperCaptureAssetStreams(interrupted, [], geometry.projectSampleRate), createId: ids(),
+		});
+		if (provenance === 'recovered') {
+			history = createFramescaperProjectHistory(PROFILE, { ...saved, title: 'Unrelated reopened edit' });
+			await assert.rejects(retry(), /session changed beyond the exact publication target/u);
+			assert.ok(await store.getSourceMetadata('microphone-source'));
+		}
+		history = createFramescaperProjectHistory(PROFILE, saved);
+		const recovered = await retry();
+		assert.equal(recovered.manifest.state, 'committed');
+		assert.equal(writes, 1);
+		assert.deepEqual(failures, [acknowledgementFailure]);
+		assert.deepEqual(await store.loadProject(base.id), saved);
+		const source = history.present.sources.find(({ id }) => id === 'microphone-source');
+		assert.ok(source);
+		const extensions: unknown = source.opaqueExtensions;
+		assert.ok(extensions && typeof extensions === 'object');
+		const capture: unknown = Reflect.get(extensions, 'framescaperCaptureV1');
+		assert.ok(capture && typeof capture === 'object');
+		assert.equal(Reflect.get(capture, 'recoveryProvenance'), 'live');
+		assert.deepEqual(Reflect.get(capture, 'metrics'), liveMetrics);
+	});
+}
 
 function canonicalStore(store: AudioEditorProjectStore): FramescaperCaptureCanonicalStore {
 	return {
