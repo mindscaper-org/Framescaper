@@ -8,6 +8,7 @@ import {
 	openFramescaperCaptionSidecarFile,
 	saveFramescaperCaptionSidecarFile,
 } from '../src/common/editor/ui/framescaper-caption-file-interchange.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('caption file interchange recognizes every selected V27 sidecar extension', () => {
 	assert.equal(captionSidecarFormatForFileName('captions.srt'), 'srt');
@@ -86,4 +87,35 @@ test('a caption picker resolving after abort passes the selected descriptor to i
 	});
 	await assert.rejects(selection, (error: unknown) => error === failure);
 	assert.equal(released, true);
+});
+
+for (const desktop of [false, true]) test(`cancelling a held caption read honours its file lifetime, desktop=${desktop}`, async () => {
+	const abort = new AbortController();
+	const reason = new DOMException('Caption import retired.', 'AbortError');
+	const started = deferred<void>(), bytes = deferred<ArrayBuffer>();
+	const file = new File(['WEBVTT\n'], 'captions.vtt');
+	file.arrayBuffer = () => { started.resolve(); return bytes.promise; };
+	let released = false;
+	const opened = openFramescaperCaptionSidecarFile(desktop ? {
+		signal: abort.signal,
+		fileService: {
+			isDesktop: true,
+			chooseFiles: () => [{ id: 'selection' }],
+			async withReadDescriptors(_descriptors, _options, consume) {
+				try { return await consume([file]); }
+				finally { released = true; }
+			},
+		},
+	} : { file, signal: abort.signal });
+	const outcome = assert.rejects(opened, (error: unknown) => error === reason);
+	try {
+		await started.promise;
+		abort.abort(reason);
+		assert.equal(await remainsPending(outcome), desktop);
+		assert.equal(released, false);
+	} finally {
+		bytes.resolve(new Uint8Array([0xc3, 0x28]).buffer);
+		await outcome;
+	}
+	assert.equal(released, desktop);
 });
