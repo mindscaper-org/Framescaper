@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { framescaperProjectForEditClipboardConsumers } from '../src/framescaper/editor-project-runtime.ts';
+import type { CurrentAudioEditorMutationCommandV2 } from '../src/common/editor/commands/clipboard-command-v2.ts';
 import { createClipboardDescriptorV7, preparePasteCommandV7 } from '../src/common/editor/commands/clipboard-runtime-v7.ts';
 import { createFramescaperSessionClipboardV14, normalizeFramescaperSessionClipboardV14 } from '../src/framescaper/editor-session-clipboard-v14.ts';
 import { normalizeFramescaperSessionClipboardV13 } from '../src/framescaper/editor-session-clipboard-v13.ts';
@@ -105,4 +106,40 @@ test('the selected Frame runtime refuses an accessor schema tag without invoking
 	});
 	assert.throws(() => runtime.createEditSessionClipboard(project, descriptor), /data property|accessor/iu);
 	assert.equal(reads, 0);
+});
+
+test('nested current paste transforms one admitted command tree without copying each subtree', (context) => {
+	const { project, descriptor } = fixture();
+	const clipboard = createFramescaperSessionClipboardV14(PROFILE, project, descriptor);
+	const projection = framescaperProjectForEditClipboardConsumers(PROFILE, project);
+	let counter = 0;
+	const createId = (prefix = 'id') => `${prefix}-${String(++counter)}`;
+	const base = preparePasteCommandV7(descriptor, { project: projection, atFrame: 48_000 }, createId);
+	let batch: CurrentAudioEditorMutationCommandV2 = base;
+	for (let depth = 0; depth < 5; depth += 1) batch = { type: 'batch', commands: [batch] };
+	const snapshot = structuredClone(batch);
+	const clone = structuredClone;
+	let batchClones = 0;
+	const observation = context.mock.method(globalThis, 'structuredClone', (value: unknown) => {
+		if (value && typeof value === 'object' && Reflect.get(value, 'type') === 'batch') batchClones++;
+		return clone(value);
+	});
+	const prepared = prepareFramescaperSessionClipboardPasteV14(PROFILE, project, clipboard, batch, createId);
+	observation.mock.restore();
+	context.diagnostic(`Frame14 clone calls on command subtrees: ${batchClones}`);
+	assert.deepEqual(batch, snapshot);
+	assert.deepEqual(prepared.cubeLuts, [REF]);
+	const result = applyFramescaperProjectCommand(PROFILE, project, prepared.command);
+	assert.equal(result.clips.length, project.clips.length + 1);
+	const added = result.clips.find(clip => !project.clips.some(previous => previous.id === clip.id));
+	assert.ok(added && 'videoEffects' in added);
+	const copied = descriptor.tracks[0]!.clips[0]!;
+	const effectIds = base.videoEffectIds?.[String(copied.key)];
+	assert.ok(effectIds && Array.isArray(copied.videoEffects));
+	assert.deepEqual(added.videoEffects, copied.videoEffects.map((effect: unknown, index) => {
+		assert.ok(effect && typeof effect === 'object');
+		return { ...effect, id: effectIds[index] };
+	}));
+	// The legacy admission owners still snapshot their respective command views.
+	assert.ok(batchClones <= 22, `cloned batch subtrees: ${batchClones}`);
 });

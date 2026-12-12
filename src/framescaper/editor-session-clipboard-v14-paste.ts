@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { snapshotInertEditorCommand } from '../common/editor/commands/editor-command-snapshot.ts';
-import type { AudioEditorCommand } from '../common/editor/commands/protocol.ts';
 import type { CurrentAudioEditorMutationCommandV2 } from '../common/editor/commands/clipboard-command-v2.ts';
 import { normalizeAudioEditorClipboardDescriptorV7, type AudioEditorClipboardV7 } from '../common/editor/commands/clipboard-codec-v7.ts';
 import { CUBE_LUT_PROFILE_EFFECT_TYPE_V1 } from '../common/editor/video-cube-lut-profile-v1.ts';
@@ -26,59 +25,50 @@ export function prepareFramescaperSessionClipboardPasteV14(profile: unknown, pro
 	const metadataProject = framescaperClipboardProjectMetadataProjectionV14(profile, project);
 	const clipboard = normalizeFramescaperSessionClipboardV14(value);
 	const base = snapshotInertEditorCommand(baseValue, 'Frame14 clipboard command');
-	const originalPaste = findPaste(base);
-	const descriptor = normalizeAudioEditorClipboardDescriptorV7(originalPaste.clipboard);
+	const pastes = collectPasteCommands(base);
+	if (pastes.length !== 1) throw new RangeError('Frame14 paste requires exactly one clipboard command.');
+	const paste = pastes[0]!;
+	const descriptor = normalizeAudioEditorClipboardDescriptorV7(paste.clipboard);
 	if (JSON.stringify(descriptor) !== JSON.stringify(clipboard.descriptor)) throw new RangeError('The Frame14 clipboard and paste descriptors must match exactly.');
-	const projected = projectCommand(base, descriptor);
+	const ids = paste.videoEffectIds as Readonly<Record<string, readonly string[]>>;
+	paste.clipboard = framescaperClipboardDescriptorMetadataProjectionV14(descriptor);
+	paste.videoEffectIds = Object.fromEntries(descriptor.tracks.flatMap(track => track.clips.map(clip => {
+		const key = clip.key as string;
+		const effects = (clip.videoEffects ?? []) as readonly Readonly<Record<string, unknown>>[];
+		return [key, effects.flatMap((effect, index) => effect.type === CUBE_LUT_PROFILE_EFFECT_TYPE_V1 ? [] : [ids[key]?.[index]])];
+	})));
 	const prepared = prepareFramescaperSessionClipboardPasteV13(FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,
-		metadataProject, framescaperSessionClipboardMetadataProjectionV14(clipboard), projected, createId);
+		metadataProject, framescaperSessionClipboardMetadataProjectionV14(clipboard), base, createId);
 	return Object.freeze({ ...prepared,
-		command: restoreCommand(prepared.command, descriptor, originalPaste),
-		foundationCommand: restoreCommand(prepared.foundationCommand, descriptor, originalPaste), cubeLuts: clipboard.cubeLuts });
+		command: restoreCommand(prepared.command, descriptor, ids),
+		foundationCommand: restoreCommand(prepared.foundationCommand, descriptor, ids), cubeLuts: clipboard.cubeLuts });
 }
 
-function projectCommand(value: unknown, descriptor: AudioEditorClipboardV7): AudioEditorCommand {
+function restoreCommand(value: unknown, descriptor: AudioEditorClipboardV7,
+	ids: Readonly<Record<string, readonly string[]>>): FramescaperProjectCommand {
 	const command = structuredClone(value) as DataRecord;
-	if (command.type === 'batch') command.commands = (command.commands as readonly unknown[]).map(child => projectCommand(child, descriptor));
-	if (command.type === 'clipboard/paste') {
-		command.clipboard = framescaperClipboardDescriptorMetadataProjectionV14(descriptor);
-		const ids = command.videoEffectIds as Readonly<Record<string, readonly string[]>>;
-		command.videoEffectIds = Object.fromEntries(descriptor.tracks.flatMap(track => track.clips.map(clip => {
-			const key = clip.key as string;
-			const effects = (clip.videoEffects ?? []) as readonly Readonly<Record<string, unknown>>[];
-			return [key, effects.flatMap((effect, index) => effect.type === CUBE_LUT_PROFILE_EFFECT_TYPE_V1 ? [] : [ids[key]?.[index]])];
-		})));
-	}
-	return command as AudioEditorCommand;
-}
-
-function restoreCommand(value: unknown, descriptor: AudioEditorClipboardV7, originalPaste: DataRecord): FramescaperProjectCommand {
-	const command = structuredClone(value) as DataRecord;
-	if (command.type === 'batch') command.commands = (command.commands as readonly unknown[]).map(child => restoreCommand(child, descriptor, originalPaste));
-	if (command.type === 'clipboard/paste') {
-		const full = new Map(descriptor.tracks.flatMap(track => track.clips.map(clip => [clip.key, clip] as const)));
-		const projected = command.clipboard as AudioEditorClipboardV7;
+	const full = new Map(descriptor.tracks.flatMap(track => track.clips.map(clip => [clip.key, clip] as const)));
+	for (const paste of collectPasteCommands(command)) {
+		const projected = paste.clipboard as AudioEditorClipboardV7;
 		const tracks = projected.tracks.map(track => ({ ...track, clips: track.clips.map(clip => {
 				const original = full.get(clip.key);
 				if (!original) throw new ReferenceError('Frame14 prepared paste lost its descriptor binding.');
 				return { ...clip, ...(original.videoEffects === undefined ? {} : { videoEffects: original.videoEffects }),
 					...(original.videoKeyframes === undefined ? {} : { videoKeyframes: original.videoKeyframes }) };
 			}) }));
-		command.clipboard = normalizeAudioEditorClipboardDescriptorV7({ ...projected, schemaVersion: 7, tracks });
-		const ids = originalPaste.videoEffectIds as Readonly<Record<string, readonly string[]>>;
-		command.videoEffectIds = Object.fromEntries(projected.tracks.flatMap(track => track.clips.flatMap(clip =>
+		paste.clipboard = normalizeAudioEditorClipboardDescriptorV7({ ...projected, schemaVersion: 7, tracks });
+		paste.videoEffectIds = Object.fromEntries(projected.tracks.flatMap(track => track.clips.flatMap(clip =>
 			Object.hasOwn(ids, clip.key as string) ? [[clip.key, ids[clip.key as string]]] : [])));
 	}
 	return command as FramescaperProjectCommand;
 }
 
-function findPaste(value: unknown): DataRecord {
+function collectPasteCommands(value: unknown): DataRecord[] {
 	const matches: DataRecord[] = [], stack = [value];
 	while (stack.length > 0) {
 		const command = stack.pop() as DataRecord;
-		if (command.type === 'batch') stack.push(...command.commands as readonly unknown[]);
+		if (command.type === 'batch') for (const child of command.commands as readonly unknown[]) stack.push(child);
 		if (command.type === 'clipboard/paste') matches.push(command);
 	}
-	if (matches.length !== 1) throw new RangeError('Frame14 paste requires exactly one clipboard command.');
-	return matches[0]!;
+	return matches;
 }
