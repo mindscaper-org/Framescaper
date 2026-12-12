@@ -79,34 +79,40 @@ export function cloneFramescaperProjectTransitions(
 
 export function normalizeFramescaperProjectTransitionsTransitions(project: Record<string, unknown>): void {
 	const overlaps = framescaperProjectProperOverlapsTransitions(project);
-	const startsByTrack = new Map<string, Map<string, number>>();
+	const overlapsByTrack = new Map<string, Map<unknown, (typeof overlaps)[number]>>();
 	for (const overlap of overlaps) {
-		const transitionValues = records(project.tracks, 'tracks')
-			.find((track) => track.id === overlap.trackId)?.videoTransitions;
-		if (!Array.isArray(transitionValues)) continue;
-		for (const value of transitionValues) {
-			const transition = value as Readonly<Record<string, unknown>>;
-			if (transition.outgoingClipId !== overlap.outgoing.id
-				|| transition.incomingClipId !== overlap.incoming.id) continue;
-			let starts = startsByTrack.get(overlap.trackId);
-			if (!starts) {
-				starts = new Map();
-				startsByTrack.set(overlap.trackId, starts);
-			}
-			starts.set(String(transition.id), overlap.start);
+		let outgoing = overlapsByTrack.get(overlap.trackId);
+		if (!outgoing) {
+			outgoing = new Map();
+			overlapsByTrack.set(overlap.trackId, outgoing);
 		}
+		// A proper overlap pairs each outgoing clip with its immediate successor.
+		outgoing.set(overlap.outgoing.id, overlap);
 	}
 	for (const track of records(project.tracks, 'tracks')) {
 		if (track.type !== 'video') {
 			delete track.videoTransitions;
 			continue;
 		}
+		const starts = new Map<string, number>();
+		const outgoing = overlapsByTrack.get(String(track.id));
+		if (outgoing && Array.isArray(track.videoTransitions)) for (const value of track.videoTransitions as readonly unknown[]) {
+			if (!value || typeof value !== 'object') continue;
+			const overlap = outgoing.get(ownValue(value, 'outgoingClipId'));
+			if (!overlap || ownValue(value, 'incomingClipId') !== overlap.incoming.id) continue;
+			const id = ownValue(value, 'id');
+			if (typeof id === 'string') starts.set(id, overlap.start);
+		}
 		track.videoTransitions = normalizeVideoTransitionCollectionV1(
 			track.videoTransitions,
-			startsByTrack.get(String(track.id)) ?? new Map(),
+			starts,
 			`Framescaper video track ${String(track.id)}.videoTransitions`,
 		);
 	}
+}
+
+function ownValue(value: object, key: string): unknown {
+	return Object.getOwnPropertyDescriptor(value, key)?.value;
 }
 
 function records(value: unknown, name: string): Record<string, unknown>[] {
