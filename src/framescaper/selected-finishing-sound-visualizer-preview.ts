@@ -61,9 +61,12 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 			state = { target: null, window: null, windowSample: -1, pending: false, failure: null };
 			states.set(entry.modelId, state);
 		}
-		if (state.failure !== null) throw state.failure;
 		if (state.target?.timelineSample === timelineSample
-			&& state.target.outputOrdinal === outputOrdinal) return;
+			&& state.target.outputOrdinal === outputOrdinal) {
+			if (state.failure !== null) throw state.failure;
+			return;
+		}
+		state.failure = null;
 		if (state.target && timelineSample < state.target.timelineSample) {
 			state.window = null;
 			state.windowSample = -1;

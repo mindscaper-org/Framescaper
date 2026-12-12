@@ -117,3 +117,27 @@ test('an obsolete PCM rejection cannot poison the latest visualizer seek', async
 	assert.doesNotThrow(() => preview.update(entry, 2_048, 2));
 	assert.deepEqual(requested, [0, 1_024, 2_048]);
 });
+
+test('a current PCM read failure is reported at its own position and a later seek can recover', async (t) => {
+	const failure = new Error('The previous PCM chunk is temporarily unavailable');
+	const requested: number[] = [];
+	const painted: Uint8Array[] = [];
+	const preview = createSelectedFinishingSoundVisualizerPreview({
+		reader: { window(_entry, sample, ordinal) {
+			requested.push(sample);
+			if (ordinal === 0) return Promise.reject(failure);
+			return Promise.resolve({ channels: [Float32Array.from({ length: 1_024 }, (_, index) => index % 2 ? 0.8 : -0.8)],
+				sampleRate: 1_024, windowStartFrame: sample, timelineFrame: ordinal });
+		}, dispose() {} },
+		drawables: drawableFor(t, painted), sampleRate: 1_024, signal: new AbortController().signal,
+	});
+	t.after(() => preview.dispose());
+	preview.update(entry, 0, 0);
+	await setImmediate();
+	assert.throws(() => preview.update(entry, 0, 0), (error) => error === failure);
+	assert.doesNotThrow(() => preview.update(entry, 2_048, 2));
+	await setImmediate();
+	assert.deepEqual(requested, [0, 2_048]);
+	const waveformPixel = (12 * 32 + 10) * 4;
+	assert.deepEqual([...painted.at(-1)!.subarray(waveformPixel, waveformPixel + 4)], [102, 211, 197, 255]);
+});
