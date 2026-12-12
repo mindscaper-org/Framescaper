@@ -108,6 +108,56 @@ export function framescaperWebVcrSnapshotResult(
 	return Object.freeze({ version: 1, kind: 'snapshot', snapshot });
 }
 
+export async function finishFramescaperWebVcrBrowserDataClearV1(
+	clearing: Promise<void>,
+	options: Readonly<{
+		isCurrent(): boolean;
+		closed(): Readonly<WebVcrSnapshot>;
+		emitClosed(snapshot: Readonly<WebVcrSnapshot>): void;
+		replace(): Promise<Readonly<WebVcrSnapshot> | null>;
+	}>,
+): Promise<Readonly<WebVcrDispatchResultV1>> {
+	const superseded = () => Object.freeze({ version: 1 as const, kind: 'data-clear-superseded' as const, snapshot: options.closed() });
+	try { await clearing; }
+	catch (error) {
+		if (!options.isCurrent()) return superseded();
+		options.emitClosed(options.closed());
+		throw error;
+	}
+	if (!options.isCurrent()) return superseded();
+	try {
+		const replacement = await options.replace();
+		return replacement && options.isCurrent() ? framescaperWebVcrSnapshotResult(replacement) : superseded();
+	} catch (error) {
+		if (!options.isCurrent()) return superseded();
+		throw error;
+	}
+}
+
+export function configureFramescaperWebVcrRuntimePopupV1(
+	state: FramescaperWebVcrRuntimeSessionV1,
+	popup: FramescaperWebVcrElectronWindow,
+	recover: (message: string) => void,
+): void {
+	popup.webContents.setAudioMuted(true);
+	popup.webContents.setWindowOpenHandler(() => Object.freeze({ action: 'deny' }));
+	const preventUnsafe = (...args: unknown[]): void => {
+		const navigation = framescaperWebVcrPreventableNavigation(args);
+		if (!navigation) return;
+		if (framescaperWebVcrCaptureSetupLocked(state)) {
+			navigation.prevent();
+			recover('Authentication popup navigation was attempted during capture.');
+			return;
+		}
+		let allowed = state.captureState === 'ready';
+		try { if (admitFramescaperWebVcrUrl(navigation.url).url === 'about:blank') allowed = false; } catch { allowed = false; }
+		if (!allowed) navigation.prevent();
+	};
+	popup.webContents.on('will-navigate', preventUnsafe);
+	popup.webContents.on('will-redirect', preventUnsafe);
+	popup.webContents.on('render-process-gone', () => popup.destroy());
+}
+
 export function liveFramescaperWebVcrPopupCount(state: FramescaperWebVcrRuntimeSessionV1): number {
 	let count = 0;
 	for (const popup of state.popups) {

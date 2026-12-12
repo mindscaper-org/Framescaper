@@ -206,9 +206,18 @@ export function createFramescaperWebVcrTargetObserverV1(
 		}
 	};
 
+	function assertStarting(): void {
+		if (disposed) throw new DOMException('Web VCR target observer is disposed.', 'AbortError');
+	}
+
+	function sendStartupCommand(method: string, parameters?: unknown): Promise<unknown> {
+		assertStarting();
+		return options.debuggerPort.sendCommand(method, parameters);
+	}
+
 	return Object.freeze({
 		async start(): Promise<void> {
-			if (disposed) throw new Error('Web VCR target observer is disposed.');
+			assertStarting();
 			if (started) return;
 			started = true;
 			try {
@@ -217,10 +226,10 @@ export function createFramescaperWebVcrTargetObserverV1(
 					attachedHere = true;
 				}
 				options.debuggerPort.on('message', receive);
-				await options.debuggerPort.sendCommand('Page.enable');
-				await options.debuggerPort.sendCommand('Runtime.enable');
+				await sendStartupCommand('Page.enable');
+				await sendStartupCommand('Runtime.enable');
 				mainFrameId = mainFrameIdFromTree(
-					await options.debuggerPort.sendCommand('Page.getFrameTree'),
+					await sendStartupCommand('Page.getFrameTree'),
 				);
 				for (const [contextId, context] of isolatedContexts) {
 					if (context.frameId === mainFrameId) {
@@ -228,17 +237,19 @@ export function createFramescaperWebVcrTargetObserverV1(
 						mainExecutionContextNavigationGeneration = context.navigationGeneration;
 					}
 				}
-				await options.debuggerPort.sendCommand('Runtime.addBinding', {
+				await sendStartupCommand('Runtime.addBinding', {
 					name: FRAMESCAPER_WEB_VCR_TARGET_BINDING,
 					executionContextName: ISOLATED_WORLD,
 				});
-				await options.debuggerPort.sendCommand('Page.addScriptToEvaluateOnNewDocument', {
+				await sendStartupCommand('Page.addScriptToEvaluateOnNewDocument', {
 					source: FRAMESCAPER_WEB_VCR_TARGET_TRACKER_SOURCE,
 					worldName: ISOLATED_WORLD,
 					includeCommandLineAPI: false,
 					runImmediately: true,
 				});
+				assertStarting();
 			} catch (error) {
+				assertStarting();
 				disposeObserver();
 				throw error;
 			}

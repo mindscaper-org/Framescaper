@@ -48,7 +48,9 @@ import {
 	assertFramescaperWebVcrCaptureReady as assertCaptureReady,
 	assertFramescaperWebVcrResolutionAvailable as assertResolutionAvailable,
 	beginFramescaperWebVcrHistoryNavigation as navigateHistory,
+	configureFramescaperWebVcrRuntimePopupV1,
 	createFramescaperWebVcrRuntimeSessionStateV1,
+	finishFramescaperWebVcrBrowserDataClearV1,
 	framescaperWebVcrCommittedNavigation as committedNavigation,
 	framescaperWebVcrCaptureIsActive as captureIsActive,
 	framescaperWebVcrCaptureSetupLocked as captureSetupLocked,
@@ -104,6 +106,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		createOpaqueId: options.createOpaqueId,
 	});
 	let current: RuntimeSession | null = null;
+	let clearingGuest: RuntimeSession | null = null;
 	let generation = 0;
 	let disposed = false;
 
@@ -212,26 +215,33 @@ export function createFramescaperWebVcrRuntimeV1(
 			}
 			case 'clear-browser-data':
 				assertBrowserMutationIdle(state);
-				const clearedOwner = state.owner;
-				const clearedResolution = state.resolution;
-				const clearing = host.clearBrowserData(
-					state.owner, state.reference, command.confirmationNonce,
-				);
-				state.observer.dispose();
-				captureAuthority.revokeOwner(state.owner);
-				current = null;
-				try {
-					await clearing;
-				} catch (error) {
-					if (!disposed) options.emitSnapshot(clearedOwner, closedSnapshot(clearedResolution, state.reference.generation));
-					throw error;
-				}
-				return snapshotResult(await createSession(clearedOwner, clearedResolution, 'about:blank'));
+				return clearGuestBrowserData(state, command.confirmationNonce);
 			case 'close-session': return closePanel(state);
 		}
 		const next = snapshot(state);
 		emit(state, next);
 		return snapshotResult(next);
+	}
+
+
+	function clearGuestBrowserData(state: RuntimeSession, nonce: string): Promise<Readonly<WebVcrDispatchResultV1>> {
+		const { owner, reference: guest, resolution } = state;
+		const clearing = host.clearBrowserData(owner, guest, nonce);
+		clearingGuest = state;
+		current = null;
+		try { state.observer.dispose(); } catch { /* The host already destroyed the observed guest. */ }
+		captureAuthority.revokeOwner(owner);
+		let clearGeneration = guest.generation;
+		return finishFramescaperWebVcrBrowserDataClearV1(clearing, {
+			isCurrent: () => !disposed && clearingGuest === state && generation === clearGeneration,
+			closed: () => closedSnapshot(resolution, clearGeneration),
+			emitClosed: (closed) => options.emitSnapshot(owner, closed),
+			async replace() {
+				clearGeneration += 1;
+				const opened = await createSession(owner, resolution, 'about:blank');
+				return current?.reference.generation === opened.generation ? opened : null;
+			},
+		}).finally(() => { if (clearingGuest === state) clearingGuest = null; });
 	}
 
 	function prepareCapture(ownerValue: object, referenceValue: unknown): Readonly<WebVcrCaptureGrantV1> {
@@ -298,13 +308,15 @@ export function createFramescaperWebVcrRuntimeV1(
 		},
 		revokeOwner(ownerValue: object): boolean {
 			if (disposed) return false;
+			const clearingRevoked = clearingGuest?.owner === ownerValue;
+			if (clearingRevoked) clearingGuest = null;
 			if (current?.owner === ownerValue) {
 				revokeCurrent();
 				return true;
 			}
 			const captureRevoked = captureAuthority.revokeOwner(ownerValue);
 			const hostRevoked = host.revokeOwner(ownerValue);
-			return captureRevoked || hostRevoked;
+			return captureRevoked || hostRevoked || clearingRevoked;
 		},
 		dispose(): void {
 			if (disposed) return;
@@ -384,7 +396,7 @@ export function createFramescaperWebVcrRuntimeV1(
 				return;
 			}
 			state.popups.add(popup);
-			configurePopup(state, popup);
+			configureFramescaperWebVcrRuntimePopupV1(state, popup, (message) => recoverSession(state, message));
 		});
 		const preventUnsafeNavigation: EventListener = (...args) => {
 			const navigation = preventableNavigation(args);
@@ -409,26 +421,6 @@ export function createFramescaperWebVcrRuntimeV1(
 		contents.on('did-start-navigation', (...args) => observeNavigationStart(state, args));
 		contents.on('did-navigate', (...args) => observeNavigationCommit(state, args, false));
 		contents.on('did-navigate-in-page', (...args) => observeNavigationCommit(state, args, true));
-	}
-
-	function configurePopup(state: RuntimeSession, popup: FramescaperWebVcrElectronWindow): void {
-		popup.webContents.setAudioMuted(true);
-		popup.webContents.setWindowOpenHandler(() => Object.freeze({ action: 'deny' }));
-		const preventUnsafe: EventListener = (...args) => {
-			const navigation = preventableNavigation(args);
-			if (!navigation) return;
-			if (captureSetupLocked(state)) {
-				navigation.prevent();
-				recoverSession(state, 'Authentication popup navigation was attempted during capture.');
-				return;
-			}
-			let allowed = state.captureState === 'ready';
-			try { if (admitFramescaperWebVcrUrl(navigation.url).url === 'about:blank') allowed = false; } catch { allowed = false; }
-			if (!allowed) navigation.prevent();
-		};
-		popup.webContents.on('will-navigate', preventUnsafe);
-		popup.webContents.on('will-redirect', preventUnsafe);
-		popup.webContents.on('render-process-gone', () => popup.destroy());
 	}
 
 	async function navigate(state: RuntimeSession, urlValue: string): Promise<void> {

@@ -14,8 +14,10 @@ export function runtime(options: {
 	readonly fenceFailure?: boolean;
 	readonly deferFence?: boolean;
 	readonly observerConstructionFailure?: Error;
+	readonly firstObserverDisposalFailure?: Error;
+	readonly observerStartup?: (start: number) => Promise<void>;
 	readonly clearStorageData?: () => Promise<void>;
-	readonly publishSnapshot?: (value: Readonly<WebVcrSnapshot>) => void;
+	readonly publishSnapshot?: (value: Readonly<WebVcrSnapshot>, owner: object) => void;
 } = {}) {
 	let nowMs = 1_000;
 	let nextId = 1;
@@ -56,7 +58,7 @@ export function runtime(options: {
 			if (options.observerConstructionFailure) throw options.observerConstructionFailure;
 			observeTarget = observerOptions.onObservation;
 			return {
-				start: async () => { observerStarts += 1; },
+				start: async () => { observerStarts += 1; await options.observerStartup?.(observerStarts); },
 				setRecordingToken: async (token) => {
 					recordingTokens.push(token);
 					if (options.fenceFailure && token !== null) throw new Error('recording fence failed');
@@ -64,10 +66,13 @@ export function runtime(options: {
 						await new Promise<void>((resolve) => { resolveFence = resolve; });
 					}
 				},
-				dispose: () => { observerDisposals += 1; },
+				dispose: () => {
+					observerDisposals += 1;
+					if (observerDisposals === 1 && options.firstObserverDisposalFailure) throw options.firstObserverDisposalFailure;
+				},
 			};
 		},
-		emitSnapshot: (_owner, snapshot) => { snapshots.push(snapshot); options.publishSnapshot?.(snapshot); },
+		emitSnapshot: (owner, snapshot) => { snapshots.push(snapshot); options.publishSnapshot?.(snapshot, owner); },
 	});
 	return {
 		value,

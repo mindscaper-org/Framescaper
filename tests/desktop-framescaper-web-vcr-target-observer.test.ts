@@ -8,6 +8,7 @@ import {
 	createFramescaperWebVcrTargetObserverV1,
 	validateFramescaperWebVcrTargetObservationV1,
 } from '../desktop/framescaper-web-vcr-target-observer.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('target observation validates a bounded closed candidate inventory', () => {
 	const observation = validateFramescaperWebVcrTargetObservationV1(observationPayload());
@@ -216,3 +217,37 @@ function observationPayload(sequence = 2) {
 		ended: null,
 	};
 }
+
+
+test('disposing an observer during debugger startup stops the remaining setup commands', async () => {
+	const enable = deferred<unknown>();
+	const commands: string[] = [];
+	let listening = false;
+	const observer = createFramescaperWebVcrTargetObserverV1({
+		debuggerPort: {
+			isAttached: () => true,
+			attach: () => assert.fail('an existing debugger attachment is borrowed'),
+			detach: () => assert.fail('a borrowed attachment stays attached'),
+			async sendCommand(method) {
+				commands.push(method);
+				if (method === 'Page.enable') return enable.promise;
+				return method === 'Page.getFrameTree' ? { frameTree: { frame: { id: 'main-frame' } } } : {};
+			},
+			on: () => { listening = true; },
+			removeListener: () => { listening = false; },
+		},
+		viewport: { width: 1_280, height: 720 },
+		navigationGeneration: () => 1,
+		createOpaqueId: () => 'd'.repeat(32),
+		onObservation: () => assert.fail('setup should not observe targets'),
+		onFailure: () => assert.fail('disposal is not an observer failure'),
+	});
+	const starting = observer.start();
+	assert.equal(listening, true);
+	observer.dispose();
+	enable.resolve({});
+	const result = await starting.then(() => null, (error: unknown) => error);
+	assert.deepEqual(commands, ['Page.enable']);
+	assert.ok(result instanceof DOMException && result.name === 'AbortError');
+	assert.equal(listening, false);
+});

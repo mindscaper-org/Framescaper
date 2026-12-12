@@ -362,9 +362,8 @@ function validateOptions(value: HostOptions): HostOptions {
 }
 
 async function clearEveryBrowserDataClass(session: BrowserSession): Promise<void> {
-	const results = await Promise.allSettled([
-		session.clearAuthCache(), session.clearCache(), session.clearStorageData(),
-	]);
+	const clear = [() => session.clearAuthCache(), () => session.clearCache(), () => session.clearStorageData()];
+	const results = await Promise.allSettled(clear.map((operation) => Promise.resolve().then(operation)));
 	const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
 	if (failures.length === 1) throw failures[0];
 	if (failures.length > 1) throw new AggregateError(failures, 'Web VCR browser data clearing failed.');

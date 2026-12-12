@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { referenceFor, runtime } from './desktop-framescaper-web-vcr-runtime-fixture.ts';
 
 const OWNER = Object.freeze({});
@@ -41,4 +42,30 @@ test('failed Web VCR observer construction retires the newly owned hidden guest 
 	await assert.rejects(fixture.value.open(OWNER, { resolution: '1080p' }), failure);
 	assert.equal(fixture.windows[0]?.isDestroyed(), true);
 	fixture.value.dispose();
+});
+
+
+test('a guest observer disposal failure still joins the browser-data clear', async (context) => {
+	const storageStarted = deferred<void>();
+	const storageFinished = deferred<void>();
+	const fixture = runtime({
+		firstObserverDisposalFailure: new Error('the debugger is already destroyed'),
+		async clearStorageData() { storageStarted.resolve(); await storageFinished.promise; },
+	});
+	context.after(() => fixture.value.dispose());
+	const opened = await fixture.value.open(OWNER, { resolution: '1080p' });
+	const reference = referenceFor(opened);
+	const confirmation = await fixture.value.dispatch(OWNER, { ...reference, kind: 'request-data-clear' });
+	assert.ok(confirmation.kind === 'data-clear-confirmation');
+	const clearing = fixture.value.dispatch(OWNER, {
+		...reference, kind: 'clear-browser-data', confirmationNonce: confirmation.nonce,
+	}).then((result) => result, (error: unknown) => error);
+	await storageStarted.promise;
+	const waitedForStorage = await remainsPending(clearing);
+	storageFinished.resolve();
+	const replacement = await clearing;
+	assert.equal(waitedForStorage, true);
+	assert.ok(replacement && typeof replacement === 'object' && 'kind' in replacement && replacement.kind === 'snapshot');
+	assert.equal(fixture.windows[0]?.isDestroyed(), true);
+	assert.equal(fixture.windows[1]?.isDestroyed(), false);
 });

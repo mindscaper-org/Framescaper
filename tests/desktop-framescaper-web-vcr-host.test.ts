@@ -9,6 +9,7 @@ import {
 	createFramescaperWebVcrHostLifecycleV1,
 	createFramescaperWebVcrPopupWindowOptionsV1,
 } from '../desktop/framescaper-web-vcr-host.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const OWNER = Object.freeze(Object.create(null)) as object;
 
@@ -125,3 +126,27 @@ function content(name: string, events: string[]) {
 		},
 	};
 }
+
+
+test('a synchronous authentication clear failure still clears and joins the other storage classes', async () => {
+	const events: string[] = [];
+	const storage = deferred<void>();
+	const failure = new Error('authentication cache unavailable');
+	const lifecycle = createFramescaperWebVcrHostLifecycleV1({
+		now: () => 1_000,
+		createOpaqueId: () => 'a'.repeat(32),
+		browserSession: {
+			clearAuthCache() { events.push('clear-auth'); throw failure; },
+			async clearCache() { events.push('clear-cache'); },
+			async clearStorageData() { events.push('clear-storage'); await storage.promise; },
+		},
+	});
+	const reference = lifecycle.open(OWNER, 1, content('primary', events));
+	const { nonce } = lifecycle.issueDataClearConfirmation(OWNER, reference);
+	const clearing = lifecycle.clearBrowserData(OWNER, reference, nonce).then(() => null, (error: unknown) => error);
+	const joinedStorage = await remainsPending(clearing);
+	storage.resolve();
+	assert.equal(await clearing, failure);
+	assert.deepEqual(events, ['destroy:primary', 'clear-auth', 'clear-cache', 'clear-storage']);
+	assert.equal(joinedStorage, true);
+});
