@@ -14,6 +14,7 @@ type ImagePlan = UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16;
 const CHECK = AbortSignal.prototype.throwIfAborted, TIMING_FOR_EACH = Map.prototype.forEach;
 import { admitActiveImageAssets, admitImageExecutionResources, type ImageExecutionBaseResourcesTimelineImage, type ImageExecutionResourcesTimelineImage } from './timeline-image-execution-resources-current-v1.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
+import { createLabeledClipIntervalIndex } from '../common/editor/labeled-audio-clip-interval-index.ts';
 import { defaultVideoSourceColorInterpretationV1 } from '../common/editor/video-color-management-v27.ts';
 import { resolveVideoRenderDescription } from '../common/editor/video-render-description.ts';
 import { projectTrackFolderMediaStateV12 } from '../common/editor/track-folder-media-runtime.ts';
@@ -75,6 +76,7 @@ export async function createTimelineImageExecutionCore(options: Readonly<{
 		...item,
 		source: framescaperImageSourceForClipTimelineImage(project.sources, item.clip),
 	}));
+	const activeContextIndexes = indexActiveImageContexts(planned);
 	const editable = planned.some(({ source }) => source.schemaVersion !== 1);
 	if (!currentMode && editable) throw new RangeError('Legacy timeline image execution cannot render an editable image source.');
 	await admitActiveImageAssets(planned.map(({ source }) => source), options);
@@ -133,7 +135,8 @@ export async function createTimelineImageExecutionCore(options: Readonly<{
 				assertReady({ ...options, signal: request.signal }, currentMode);
 				assertCanvas(options.foundationPlan, request.width, request.height);
 				const sequenceFrame = floorRational(request.sequencePosition);
-				const resolved = resolvedImageContexts(contexts, project, sequenceFrame);
+				const activeContexts = activeContextIndexes(sequenceFrame).map(index => contexts[index]!);
+				const resolved = resolvedImageContexts(activeContexts, project, sequenceFrame);
 				admitResolvedImageFrames(resolved, resources, request.width, request.height);
 				retainCachedFrames(frameCache, new Set(resolved.map(({ context, frameIndex }) => (
 					imageFrameKey(context.source.id, frameIndex)
@@ -283,6 +286,18 @@ async function linearFrame(
 	} finally { sourcePixels.fill(0); }
 	cache.set(key, Object.freeze({ sourceId: context.source.id, frameIndex, frame: linear }));
 	return linear;
+}
+
+function indexActiveImageContexts(contexts: readonly Readonly<{ clip: FramescaperImageClipV1 }>[]) {
+	const intervals = contexts.map(({ clip }, index) => ({
+		index, timelineStartFrame: clip.sequenceStartFrame,
+		// The interval index uses inclusive endpoints. A clip ends before the
+		// first frame after its exact authored duration.
+		durationFrames: clip.sequenceFrameCount - 1,
+	})).sort((left, right) => left.timelineStartFrame - right.timelineStartFrame);
+	const select = createLabeledClipIntervalIndex(intervals);
+	return (sequenceFrame: number) => select(sequenceFrame, sequenceFrame)
+		.map(index => intervals[index]!.index).sort((left, right) => left - right);
 }
 
 function resolvedImageContexts(
