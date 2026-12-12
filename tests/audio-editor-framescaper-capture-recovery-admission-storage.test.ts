@@ -118,3 +118,14 @@ for (const settlement of ['discard', 'commit'] as const) {
 		assert.equal(await binding.port.findRecovery(session.manifest.projectFence.projectId), null);
 	});
 }
+
+
+test('capture recovery presence ignores a large unrelated analysis inventory', async () => {
+	const fixture = createFixture();
+	for (let index = 0; index < 65_537; index += 1) {
+		const key = `unrelated-analysis-${index}`;
+		fixture.memory.analysis.set(key, { key, value: index });
+	}
+	assert.equal(await framescaperCaptureRecoveryPresent(fixture.manifests, 'project-capture'), false);
+	assert.equal(await findFramescaperCaptureRecovery(binding(fixture).port, 'project-capture'), null);
+});
