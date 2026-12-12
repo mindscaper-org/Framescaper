@@ -115,6 +115,7 @@ export class FramescaperImageSequencePublishedError extends Error {
 export interface ComposeFramescaperImageSequenceImportOptions {
 	readonly profile: unknown;
 	readonly project: CandidateProject;
+	readonly assertCurrent?: () => void;
 	readonly select: () => Awaitable<FramescaperImageSequenceSelection | null>;
 	readonly ports: FramescaperImageSequenceImportPorts;
 	readonly commit: (
@@ -134,11 +135,13 @@ export async function composeFramescaperImageSequenceImport(
 	assertFramescaperProjectIdentity(options.project);
 	assertProjectCapabilities(options.profile);
 	assertPorts(options);
+	const assertCurrent = options.assertCurrent ?? (() => undefined);
 	await assertRuntimeCapability(options.ports);
 	const selectedValue = await options.select();
 	if (selectedValue === null) return;
 	const selected = selection(selectedValue);
 	await settleImageSequenceSelection((async () => {
+		assertCurrent();
 		const resolved = resolveNativeMediaImageSequence({
 			fileNames: selected.files.map(({ name }) => name),
 			frameRate: selected.frameRate,
@@ -149,17 +152,22 @@ export async function composeFramescaperImageSequenceImport(
 			assertWriter(writer);
 			let inventoryPublished = false;
 			try {
+				assertCurrent();
 				const sourcePack = await createNativeMediaImageSequenceSourcePackV25({
 					inventory: inventory.reference,
 					entries,
 					frameRate: resolved.frameRate,
 					frameChunks,
-					write: (chunk) => writer.write(chunk),
+					async write(chunk) { assertCurrent(); await writer.write(chunk); },
 				});
+				assertCurrent();
 				await writer.commit(sourcePack);
+				assertCurrent();
 				await options.ports.publishInventory(inventory.bytes.slice(), inventory.reference);
 				inventoryPublished = true;
+				assertCurrent();
 				await assertRuntimeCapability(options.ports);
+				assertCurrent();
 				const request = admissionRequest({
 					project: options.project,
 					sourceId: selected.sourceId,
@@ -170,6 +178,7 @@ export async function composeFramescaperImageSequenceImport(
 					sourcePack,
 				});
 				const characteristics = admissionCharacteristics(await options.ports.admit(request), request);
+				assertCurrent();
 				const descriptor = createNativeMediaImageSequenceSourceV25({
 					id: selected.sourceId,
 					name: selected.name,
@@ -197,7 +206,7 @@ export async function composeFramescaperImageSequenceImport(
 					failures, 'Image-sequence import and rollback failed.', { cause: error });
 				throw error;
 			}
-		});
+		}, assertCurrent);
 	})(), selected.release);
 }
 

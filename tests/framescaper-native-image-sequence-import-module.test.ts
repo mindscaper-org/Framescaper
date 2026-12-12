@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { deferred } from './helpers/async-test-control.ts';
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
@@ -428,6 +429,29 @@ test('a mixed selection is refused by the sequence resolver before a writer is c
 
 	await assert.rejects(() => fixture.run(), /exactly one sequence/u);
 	assert.deepEqual(fixture.counts(), { writers: 0, discards: 0, releases: 1, capabilityCalls: 1 });
+});
+
+test('a project replaced during a selected frame read releases the input before staging', async () => {
+	const fixture = harness(), initial = fixture.state.project;
+	const reading = deferred<void>(), resumed = deferred<void>();
+	const [first, second] = fixture.state.files;
+	const retired = new DOMException('Image sequence owner changed', 'AbortError');
+	let secondReads = 0;
+	fixture.state.files = [
+		{ ...first!, async *chunks() { reading.resolve(); await resumed.promise; yield* first!.chunks(); } },
+		{ ...second!, chunks() { secondReads++; return second!.chunks(); } },
+		...fixture.state.files.slice(2),
+	];
+	const importing = assert.rejects(fixture.run({ assertCurrent() {
+		if (fixture.state.project !== initial) throw retired;
+	} }), retired);
+	await reading.promise;
+	fixture.state.project = { ...initial, id: 'incoming' };
+	resumed.resolve();
+	await importing;
+	assert.equal(secondReads, 0);
+	assert.deepEqual(fixture.counts(), { capabilityCalls: 1, writers: 0, discards: 0, releases: 1 });
+	assert.deepEqual(fixture.commits, []);
 });
 
 test('a file stream that disagrees with its declared length or bytes is refused before packing', async () => {

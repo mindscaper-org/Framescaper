@@ -486,6 +486,7 @@ function picker(events: readonly string[], files: readonly Data[]): Readonly<{
 		removals: 0,
 		clicks: 0,
 		addEventListener: (name: string, listener: () => void) => { listeners.set(name, listener); },
+		removeEventListener: (name: string) => { listeners.delete(name); },
 		remove: () => { input.removals = Number(input.removals) + 1; },
 		click: () => {
 			input.clicks = Number(input.clicks) + 1;

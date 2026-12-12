@@ -142,6 +142,9 @@ async function importCurrentSequence(
 	await composeFramescaperImageSequenceImport({
 		profile: options.profile,
 		project,
+		assertCurrent() {
+			if (!isCurrent()) throw new DOMException('The selected nativeMedia project changed during image-sequence admission.', 'AbortError');
+		},
 		select: async () => {
 			if (!isCurrent()) {
 				cancelled = true;

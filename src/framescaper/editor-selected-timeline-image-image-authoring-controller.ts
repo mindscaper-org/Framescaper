@@ -56,7 +56,7 @@ export interface BindFramescaperSelectedImageAuthoringControllerTimelineImageOpt
 	extends PublicationDependencies {
 	readonly controller: FramescaperSelectedImageAuthoringControllerTimelineImage;
 	readonly fileService?: FramescaperSelectedImageFileServiceTimelineImage;
-	readonly selectFiles?: () => Promise<readonly FramescaperImageImportFileTimelineImage[]>;
+	readonly selectFiles?: (signal: AbortSignal) => Promise<readonly FramescaperImageImportFileTimelineImage[]>;
 	readonly createId?: (prefix: string) => string;
 	readonly importImages?: ImportImages;
 	readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
@@ -127,7 +127,7 @@ export function bindFramescaperSelectedImageAuthoringControllerTimelineImage(
 			await fileService.withReadDescriptors(descriptors, { signal }, (files) => importFiles(snapshotFiles(files), projectId, signal));
 			return;
 		}
-		await importFiles(await selectFiles(), projectId, signal);
+		await importFiles(await selectFiles(signal), projectId, signal);
 	}
 
 	async function importFiles(files: readonly FramescaperImageImportFileTimelineImage[], projectId: string, signal: AbortSignal): Promise<void> {
@@ -169,22 +169,33 @@ function projectChanged(): Error {
 	return Object.assign(new Error('The project changed during image import.'), { name: 'AbortError' });
 }
 
-async function selectImageFiles(): Promise<readonly FramescaperImageImportFileTimelineImage[]> {
+async function selectImageFiles(signal: AbortSignal): Promise<readonly FramescaperImageImportFileTimelineImage[]> {
+	signal.throwIfAborted();
 	if (!globalThis.document?.createElement || !globalThis.document.body) {
 		throw new Error('Add Images requires a browser or desktop file picker.');
 	}
-	return new Promise((resolve) => {
+	return new Promise((resolve, reject) => {
 		const input = globalThis.document.createElement('input');
 		input.type = 'file'; input.multiple = true; input.accept = IMAGE_ACCEPT; input.hidden = true;
 		let settled = false;
-		const finish = (files: readonly FramescaperImageImportFileTimelineImage[]): void => {
+		const finish = (selected: () => readonly FramescaperImageImportFileTimelineImage[]): void => {
 			if (settled) return;
-			settled = true; input.remove(); resolve(snapshotFiles(files));
+			settled = true;
+			input.removeEventListener('change', change);
+			input.removeEventListener('cancel', cancel);
+			signal.removeEventListener('abort', abort);
+			input.remove();
+			try { resolve(snapshotFiles(selected())); }
+			catch (error) { reject(error); }
 		};
-		input.addEventListener('change', () => finish([...input.files ?? []]), { once: true });
-		input.addEventListener('cancel', () => finish([]), { once: true });
-		globalThis.document.body.append(input);
-		input.click();
+		const change = (): void => finish(() => [...input.files ?? []]);
+		const cancel = (): void => finish(() => []);
+		const abort = (): void => finish(() => { throw signal.reason; });
+		input.addEventListener('change', change, { once: true });
+		input.addEventListener('cancel', cancel, { once: true });
+		signal.addEventListener('abort', abort, { once: true });
+		try { globalThis.document.body.append(input); input.click(); }
+		catch (error) { finish(() => { throw error; }); }
 	});
 }
 

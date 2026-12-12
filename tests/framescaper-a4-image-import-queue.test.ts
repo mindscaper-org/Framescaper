@@ -87,6 +87,42 @@ test('ordinary document edits do not reset the same activation FIFO', async () =
 	current.finish(); await Promise.all([old, fresh]); assert.deepEqual(current.imported, ['outgoing', 'outgoing']);
 });
 
+test('project departure detaches an open browser picker before any late selection event', async (context) => {
+	let opened = (): void => {};
+	const choosing = new Promise<void>(resolve => { opened = resolve; });
+	let attached = false;
+	class BrowserInput extends EventTarget {
+		readonly files = [new File([Uint8Array.of(9)], 'retired.png', { type: 'image/png' })];
+		click(): void { opened(); }
+		remove(): void { attached = false; }
+	}
+	const input = new BrowserInput();
+	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	Object.defineProperty(globalThis, 'document', { configurable: true, value: {
+		createElement: () => input,
+		body: { append() { attached = true; } },
+	} });
+	context.after(() => {
+		if (descriptor) Object.defineProperty(globalThis, 'document', descriptor);
+		else Reflect.deleteProperty(globalThis, 'document');
+	});
+	const current = fixture({ isDesktop: false });
+	const retired = assert.rejects(current.runtime.run('video-still'), { name: 'AbortError' });
+	await choosing;
+	assert.equal(attached, true);
+	current.setProject(createFramescaperProject(PROFILE, { id: 'incoming' }));
+	await retired;
+
+	assert.equal(attached, false);
+	assert.equal(getEventListeners(input, 'change').length, 0);
+	assert.equal(getEventListeners(input, 'cancel').length, 0);
+	input.dispatchEvent(new Event('change'));
+	await turn();
+	assert.equal(current.controller.project.id, 'incoming');
+	assert.deepEqual(current.imported, []);
+	assert.equal(current.subscriptions, 0);
+});
+
 const desktopDescriptor = { id: 'image-read', readProfile: 'materialized-v1', url: 'soundscaper-app://read/image-read',
 	name: 'image.png', mimeType: 'image/png', size: 1, originalFile: { id: 'a'.repeat(48), name: 'image.png' } };
 

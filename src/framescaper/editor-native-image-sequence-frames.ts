@@ -20,6 +20,7 @@ export async function withFramescaperImageSequenceFrames<Result>(
 	openSpool: OpenFramescaperImageSequenceSpool | undefined,
 	useFrames: (entries: readonly NativeMediaImageSequenceInventoryEntryV25[],
 		frameChunks: (index: number) => Iterable<Uint8Array> | AsyncIterable<Uint8Array>) => Promise<Result>,
+	assertCurrent: () => void = () => undefined,
 ): Promise<Result> {
 	const byName = new Map(files.map((file) => [file.name, file]));
 	const orderedFiles = resolved.frames.map(({ fileName }) => byName.get(fileName)!);
@@ -37,18 +38,21 @@ export async function withFramescaperImageSequenceFrames<Result>(
 		if (spool) await spool.write(chunk).catch(discardSpool);
 	};
 	try {
+		assertCurrent();
 		const entries: NativeMediaImageSequenceInventoryEntryV25[] = [];
 		const offsets: number[] = [0];
 		for (const frame of resolved.frames) {
 			const file = orderedFiles[frame.index]!;
 			entries.push(Object.freeze({ fileName: frame.fileName, frameNumber: frame.frameNumber,
-				byteLength: file.byteLength, sha256: await digestFile(file, spool ? stageChunk : null) }));
+				byteLength: file.byteLength, sha256: await digestFile(file, spool ? stageChunk : null, assertCurrent) }));
+			assertCurrent();
 			offsets.push(offsets[frame.index]! + file.byteLength);
 		}
 		const replay = await spool?.complete('application/octet-stream').catch(async () => {
 			await discardSpool();
 			return null;
 		});
+		assertCurrent();
 		return await useFrames(entries, (index) => replay
 			? readSpoolFrame(replay.bytes, offsets[index]!, offsets[index + 1]!) : orderedFiles[index]!.chunks());
 	} finally {
@@ -64,7 +68,11 @@ async function* readSpoolFrame(bytes: Blob, start: number, end: number): AsyncGe
 	}
 }
 
-async function digestFile(file: FramescaperSelectedImageSequenceFile, stage: ((chunk: Uint8Array) => Promise<void>) | null): Promise<string> {
+async function digestFile(
+	file: FramescaperSelectedImageSequenceFile,
+	stage: ((chunk: Uint8Array) => Promise<void>) | null,
+	assertCurrent: () => void,
+): Promise<string> {
 	const digest = sha256.create();
 	let total = 0;
 	const chunks = file.chunks();
@@ -72,13 +80,14 @@ async function digestFile(file: FramescaperSelectedImageSequenceFile, stage: ((c
 		throw new TypeError('A selected image-sequence file stream is not iterable.');
 	}
 	for await (const chunk of chunks) {
+		assertCurrent();
 		if (!(chunk instanceof Uint8Array) || chunk.byteLength === 0 || chunk.byteLength > CHUNK_BYTES) {
 			throw new TypeError('A selected image-sequence file chunk is empty, oversized, or not bytes.');
 		}
 		total += chunk.byteLength;
 		if (total > file.byteLength) throw new RangeError('A selected image-sequence file exceeds its declared length.');
 		digest.update(chunk);
-		if (stage) await stage(chunk);
+		if (stage) { await stage(chunk); assertCurrent(); }
 	}
 	if (total !== file.byteLength) throw new RangeError('A selected image-sequence file has a short byte stream.');
 	return bytesToHex(digest.digest());
