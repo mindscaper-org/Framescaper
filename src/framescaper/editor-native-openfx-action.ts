@@ -3,6 +3,7 @@
 /** Menu-only selected-baseline authoring for pathless, main-enabled OpenFX effects. */
 
 import { sameProjectSnapshot } from '../common/editor/storage/project-snapshot-equality.ts';
+import { EditorProjectChangedError, type EditorProjectToken } from '../common/editor/controller/shared/lifecycle.ts';
 import { fingerprintNativeMediaPlan } from '../common/editor/native-media-plan-canonical-form.ts';
 import {
 	assertNativeMediaCapabilitySnapshotV1,
@@ -58,7 +59,7 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 
 interface OpenFxControllerNativeMedia {
 	readonly project: unknown;
-	readonly captureProjectGeneration?: () => Readonly<{ generation: number; projectId: string }>;
+	readonly captureProjectGeneration?: () => EditorProjectToken;
 	readonly actions: Readonly<{
 		readonly edit: Readonly<{
 			commit(command: unknown): PromiseLike<unknown> | unknown;
@@ -136,9 +137,9 @@ function createOpenFxActionRuntimeComposition(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 ): FramescaperNativeOpenFxActionRuntimeCompositionNativeMedia {
 	const mintId = options.mintId ?? (() => `ofx-${globalThis.crypto.randomUUID()}`);
-	const enqueue = createOpenFxOperationQueue();
+	const enqueue = createOpenFxOperationQueue(options.owner);
 	const author = (request: FramescaperOpenFxAuthoringRequestNativeMedia) => enqueue(
-		() => authorEffect(options, mintId, request));
+		assertActive => authorEffect(options, mintId, request, assertActive));
 	const authoringRuntime: FramescaperNativeOpenFxAuthoringRuntimeNativeMedia = Object.freeze({
 		model: () => loadAuthoringModel(options),
 		author,
@@ -146,10 +147,10 @@ function createOpenFxActionRuntimeComposition(
 		commitInteract: (
 			request: FramescaperOpenFxInteractRequestV1,
 			result: FramescaperOpenFxInteractResultV1,
-		) => enqueue(() => commitInteractResult(options, request, result)),
+		) => enqueue(assertActive => commitInteractResult(options, request, result, assertActive)),
 	});
 	const actionRuntime = createFramescaperNativeProjectActionSubsetRuntime(SURFACES, {
-		'ofx-add': () => enqueue(() => addSelectedFilter(options, mintId)),
+		'ofx-add': () => enqueue(assertActive => addSelectedFilter(options, mintId, assertActive)),
 	});
 	return Object.freeze({ actionRuntime, authoringRuntime });
 }
@@ -189,10 +190,13 @@ async function loadInteractModel(
 async function addSelectedFilter(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	mintId: () => string,
+	assertActive: () => void,
 ): Promise<void> {
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
-	const model = createFramescaperOpenFxAuthoringModelNativeMedia(initial, await enabledPlugins(options));
+	const plugins = await enabledPlugins(options);
+	assertActive();
 	assertCurrent(options, initial);
+	const model = createFramescaperOpenFxAuthoringModelNativeMedia(initial, plugins);
 	const plugin = selectDefaultPlugin(model.plugins);
 	const { clipId } = selectedVideoClip(initial);
 	const targets = model.targets.filter(({ context, targetId }) => (
@@ -215,10 +219,13 @@ async function authorEffect(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	mintId: () => string,
 	request: FramescaperOpenFxAuthoringRequestNativeMedia,
+	assertActive: () => void,
 ): Promise<void> {
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
-	const model = createFramescaperOpenFxAuthoringModelNativeMedia(initial, await enabledPlugins(options));
+	const plugins = await enabledPlugins(options);
+	assertActive();
 	assertCurrent(options, initial);
+	const model = createFramescaperOpenFxAuthoringModelNativeMedia(initial, plugins);
 	await commitAuthoringRequest(options, mintId, initial, model, request);
 }
 
@@ -250,12 +257,14 @@ async function commitInteractResult(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	requestValue: FramescaperOpenFxInteractRequestV1,
 	resultValue: FramescaperOpenFxInteractResultV1,
+	assertActive: () => void,
 ): Promise<FramescaperOpenFxInteractInstanceNativeMedia> {
 	const request = framescaperOpenFxInteractRequestV1(requestValue);
 	const result = framescaperOpenFxInteractResultV1(resultValue, request);
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	assertInteractCurrent(initial, request);
 	const plugins = await enabledPlugins(options);
+	assertActive();
 	assertCurrent(options, initial);
 	const model = interactModel(initial, plugins);
 	const selected = model.instances.find(({ effect }) => effect.instanceId === request.effect.instanceId);
@@ -273,6 +282,7 @@ async function commitInteractResult(
 		type: 'openfx-effect/set' as const, instanceId: effect.instanceId,
 		expectedEffect: request.effect, effect,
 	}));
+	assertActive();
 	const committed = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	const instance = interactModel(committed, plugins).instances.find(({ effect: value }) => (
 		value.instanceId === effect.instanceId
@@ -395,6 +405,7 @@ async function commitWithRollback(owner: OpenFxControllerNativeMedia, command: u
 		const result = owner.actions.edit.commit(command);
 		published = owner.project;
 		await result; committed = true;
+		assertOpenFxActivation(owner, activation);
 		await owner.actions.project.save();
 	} catch (error) {
 		if (!committed) throw error;
@@ -502,10 +513,19 @@ function deepFreeze<Value>(value: Value): Value {
 	return value;
 }
 
-function createOpenFxOperationQueue(): <Value>(operation: () => Promise<Value>) => Promise<Value> {
+function assertOpenFxActivation(owner: OpenFxControllerNativeMedia, expected?: EditorProjectToken): void {
+	if (!expected) return;
+	const actual = owner.captureProjectGeneration?.();
+	if (actual?.generation !== expected.generation || actual.projectId !== expected.projectId) throw new EditorProjectChangedError();
+}
+
+function createOpenFxOperationQueue(owner: OpenFxControllerNativeMedia) {
 	let tail = Promise.resolve();
-	return (operation) => {
-		const current = tail.then(operation, operation);
+	return async <Value>(operation: (assertActive: () => void) => Promise<Value>): Promise<Value> => {
+		const activation = owner.captureProjectGeneration?.();
+		const assertActive = () => assertOpenFxActivation(owner, activation);
+		const admitted = () => { assertActive(); return operation(assertActive); };
+		const current = tail.then(admitted, admitted);
 		tail = current.then(() => undefined, () => undefined);
 		return current;
 	};

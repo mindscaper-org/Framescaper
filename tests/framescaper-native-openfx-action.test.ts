@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 
 import {
 	createNativeMediaCapabilitySnapshotV1,
@@ -207,6 +208,49 @@ test('all mutating OpenFX entry points share one save-and-rollback queue', async
 	await second;
 	assert.equal(commitsBeforeRollback, 1,
 		'a second entry point must not commit while the first save can still roll back');
+});
+
+test('a queued OpenFX Add request cannot attach to a replacement activation of the same project', async () => {
+	const projectOptions = framescaperV20Options() as Data;
+	let current = createFramescaperProjectNativeMedia(PROFILE, {
+		...projectOptions,
+		selection: { ...(projectOptions.selection as Data), clipIds: ['video-clip'], trackIds: ['video-track'] },
+	} as never);
+	const original = current;
+	const generation = new EditorProjectGeneration();
+	generation.activate(String(current.id));
+	const saving = deferred<void>();
+	const release = deferred<void>();
+	let committed = 0;
+	const controller = {
+		get project() { return current; },
+		captureProjectGeneration: () => generation.capture(String(current.id)),
+		actions: {
+			edit: { commit(command: unknown) {
+				committed++;
+				current = applyFramescaperProjectCommandNativeMedia(PROFILE, current, command);
+			}, undo() {} },
+			project: { async save() { saving.resolve(); await release.promise; } },
+		},
+	};
+	const plugin = { pluginHandle: '12'.repeat(20), pluginId: 'net.example.Filter', vendor: 'Example',
+		version: { major: 1, minor: 0 }, binarySha256: 'ab'.repeat(32), supportedContexts: ['filter'],
+		components: ['RGBA'], pixelDepths: ['byte'], parameters: [], threading: 'instance-safe', state: 'enabled', quarantined: false };
+	let next = 0;
+	const built = createComposition({ profile: PROFILE, owner: controller,
+		bridge: bridge({ listOpenFxPlugins: async () => [plugin] }) as never, mintId: () => `ofx-test-${String(++next)}` });
+	const first = built.actionRuntime.run('ofx-add');
+	await Promise.race([saving.promise, first.then(() => assert.fail('the first edit owns a held save'))]);
+	const queued = built.actionRuntime.run('ofx-add');
+	const settled = Promise.allSettled([first, queued]);
+	current = structuredClone(original);
+	generation.activate(String(current.id));
+	release.resolve();
+	const outcomes = await settled;
+	assert.equal(committed, 1, 'only the first active project may receive a command');
+	assert.equal(current.ofxEffects.length, 0);
+	assert.equal(outcomes[1]?.status, 'rejected');
+	if (outcomes[1]?.status === 'rejected') assert.equal((outcomes[1].reason as Error).name, 'AbortError');
 });
 
 function deferred<Value>() {
