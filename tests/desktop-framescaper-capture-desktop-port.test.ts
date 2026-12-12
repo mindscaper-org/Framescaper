@@ -7,6 +7,7 @@ import {
 	createFramescaperCaptureDesktopPortV1,
 	type FramescaperCaptureDesktopPortV1,
 } from '../desktop/framescaper-capture-desktop-port.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 const OWNER = Object.freeze(Object.create(null)) as object;
 const OTHER_OWNER = Object.freeze(Object.create(null)) as object;
@@ -210,3 +211,28 @@ function port(options: {
 		advance: (milliseconds) => { nowMs += milliseconds; },
 	};
 }
+
+
+test('teardown of an old desktop generation preserves a newer pending source list', async () => {
+	const secondList = deferred<readonly { id: string; name: string }[]>();
+	const sources = [{ id: 'screen:1:0', name: 'Screen 1' }];
+	let calls = 0;
+	let nextId = 0;
+	const capture = createFramescaperCaptureDesktopPortV1({
+		productId: 'framescaper', platform: 'win32', systemVersion: '11.0.0',
+		now: () => 10_000,
+		createOpaqueId: () => (++nextId).toString(16).padStart(32, '0'),
+		listDesktopSources: async () => ++calls === 1 ? sources : secondList.promise,
+	});
+	const original = await capture.listSources(OWNER, 1);
+	capture.grant(OWNER, { generation: 1, roles: ['display'], sourceToken: original.sources[0]?.token });
+
+	const refreshing = capture.listSources(OWNER, 2);
+	assert.equal(capture.teardown(OWNER, 1), false);
+	secondList.resolve(sources);
+	const refreshed = await refreshing;
+	assert.equal(refreshed.generation, 2);
+	assert.equal(capture.grant(OWNER, {
+		generation: 2, roles: ['display'], sourceToken: refreshed.sources[0]?.token,
+	}).generation, 2);
+});

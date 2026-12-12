@@ -57,6 +57,35 @@ export interface FramescaperWebVcrRuntimeSessionV1 {
 	failure: string | null;
 }
 
+export type FramescaperWebVcrRuntimePreferencesV1 = Pick<FramescaperWebVcrRuntimeSessionV1,
+	'aspect' | 'crop' | 'autoCrop' | 'monitorMuted' | 'autoStop'>;
+
+export function createFramescaperWebVcrRuntimeSessionStateV1(
+	guest: Pick<FramescaperWebVcrRuntimeSessionV1, 'owner' | 'reference' | 'window' | 'observer' | 'resolution'>,
+	preferences?: Readonly<FramescaperWebVcrRuntimePreferencesV1>,
+): FramescaperWebVcrRuntimeSessionV1 {
+	return {
+		...guest,
+		popups: new Set(),
+		captureState: 'ready',
+		visible: true,
+		aspect: preferences?.aspect ?? 'free',
+		crop: preferences?.crop ?? Object.freeze({ x: 0, y: 0, width: 1, height: 1 }),
+		autoCrop: preferences?.autoCrop ?? true,
+		monitorMuted: preferences?.monitorMuted ?? false,
+		autoStop: preferences?.autoStop ?? false,
+		activeRecordingToken: null,
+		targetEndedRecordingToken: null,
+		captureTransitionPending: false,
+		captureTransitionInvalidated: false,
+		navigation: Object.freeze({
+			generation: 1, url: 'about:blank', canGoBack: false, canGoForward: false, isLoading: false,
+		}),
+		target: null,
+		failure: null,
+	};
+}
+
 const TRANSITIONS: Readonly<Record<WebVcrHostCaptureState, readonly WebVcrHostCaptureState[]>> = Object.freeze({
 	ready: Object.freeze<WebVcrHostCaptureState[]>(['preparing']),
 	preparing: Object.freeze<WebVcrHostCaptureState[]>(['recording', 'finalizing', 'recovery']),

@@ -13,6 +13,9 @@ export function runtime(options: {
 	readonly openFailure?: boolean;
 	readonly fenceFailure?: boolean;
 	readonly deferFence?: boolean;
+	readonly observerConstructionFailure?: Error;
+	readonly clearStorageData?: () => Promise<void>;
+	readonly publishSnapshot?: (value: Readonly<WebVcrSnapshot>) => void;
 } = {}) {
 	let nowMs = 1_000;
 	let nextId = 1;
@@ -32,6 +35,7 @@ export function runtime(options: {
 		clearStorageData: async () => {
 			events.push('clear-storage');
 			if (options.clearFailure) throw new Error('clear storage failed');
+			await options.clearStorageData?.();
 		},
 	};
 	const createWindow = (value: unknown): FramescaperWebVcrElectronWindow => {
@@ -49,6 +53,7 @@ export function runtime(options: {
 		createWindow,
 		browserSession,
 		createTargetObserver: (observerOptions) => {
+			if (options.observerConstructionFailure) throw options.observerConstructionFailure;
 			observeTarget = observerOptions.onObservation;
 			return {
 				start: async () => { observerStarts += 1; },
@@ -62,7 +67,7 @@ export function runtime(options: {
 				dispose: () => { observerDisposals += 1; },
 			};
 		},
-		emitSnapshot: (_owner, snapshot) => { snapshots.push(snapshot); },
+		emitSnapshot: (_owner, snapshot) => { snapshots.push(snapshot); options.publishSnapshot?.(snapshot); },
 	});
 	return {
 		value,

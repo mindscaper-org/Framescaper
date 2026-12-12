@@ -6,7 +6,7 @@ import { captureCreationInventory } from '../src/common/editor/controller/captur
 import { createFramescaperCaptureDurablePortBinding } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-port.ts';
 import { framescaperCaptureRecoveryPresent } from '../src/common/editor/storage/framescaper-capture-recovery-presence.ts';
 import { findFramescaperCaptureRecovery } from '../src/common/editor/controller/capture/internal/framescaper-capture-recovery-admission.ts';
-import { createFixture, encodedOnlySessionRequest, encodedPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
+import { commitManifest, createFixture, encodedOnlySessionRequest, encodedPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
 
 function binding(fixture: ReturnType<typeof createFixture>) {
 	return createFramescaperCaptureDurablePortBinding({
@@ -94,3 +94,27 @@ test('startup retries a creation journal when no project remains in the library'
 	assert.equal(await findFramescaperCaptureRecovery(binding(fixture).port, null, () => []), null);
 	assert.deepEqual(await fixture.manifests.listCreations(), []);
 });
+
+
+for (const settlement of ['discard', 'commit'] as const) {
+	test(`startup recovery skips a take whose ${settlement} raced durable admission`, async () => {
+		const fixture = createFixture();
+		const writer = restartedCoordinator(fixture);
+		const reader = restartedCoordinator(fixture);
+		const session = await writer.create(encodedOnlySessionRequest());
+		await session.append(encodedPacket());
+		await session.seal();
+		const binding = createFramescaperCaptureDurablePortBinding({
+			coordinator: {
+				...reader,
+				async load(projectId, sessionId) {
+					if (settlement === 'discard') await session.delete();
+					else await commitManifest(fixture.manifests, session.manifest);
+					return reader.load(projectId, sessionId);
+				},
+			},
+			createId: (prefix) => prefix,
+		});
+		assert.equal(await binding.port.findRecovery(session.manifest.projectFence.projectId), null);
+	});
+}

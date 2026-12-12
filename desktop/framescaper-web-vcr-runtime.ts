@@ -48,6 +48,7 @@ import {
 	assertFramescaperWebVcrCaptureReady as assertCaptureReady,
 	assertFramescaperWebVcrResolutionAvailable as assertResolutionAvailable,
 	beginFramescaperWebVcrHistoryNavigation as navigateHistory,
+	createFramescaperWebVcrRuntimeSessionStateV1,
 	framescaperWebVcrCommittedNavigation as committedNavigation,
 	framescaperWebVcrCaptureIsActive as captureIsActive,
 	framescaperWebVcrCaptureSetupLocked as captureSetupLocked,
@@ -62,6 +63,7 @@ import {
 	loadFramescaperWebVcrNavigation,
 	validateFramescaperWebVcrRuntimeOptionsV1 as runtimeOptions,
 	type FramescaperWebVcrRuntimeOptionsV1 as RuntimeOptions,
+	type FramescaperWebVcrRuntimePreferencesV1,
 	type FramescaperWebVcrRuntimeSessionV1 as RuntimeSession,
 } from './framescaper-web-vcr-runtime-support.ts';
 import {
@@ -128,9 +130,9 @@ export function createFramescaperWebVcrRuntimeV1(
 			else if (!current.window.isDestroyed()) {
 				if (current.resolution !== request.resolution) {
 					if (current.captureState !== 'ready') throw new Error('Web VCR resolution is locked during capture.');
-					const url = current.navigation.url;
+					const previous = current;
 					revokeCurrent();
-					return createSession(owner, request.resolution, url);
+					return createSession(owner, request.resolution, previous.navigation.url, previous);
 				}
 				current.visible = true;
 				return snapshot(current);
@@ -180,7 +182,7 @@ export function createFramescaperWebVcrRuntimeV1(
 					const url = state.navigation.url;
 					const owner = state.owner;
 					revokeCurrent();
-					const replacement = await createSession(owner, command.resolution, url);
+					const replacement = await createSession(owner, command.resolution, url, state);
 					return snapshotResult(replacement);
 				}
 				break;
@@ -317,68 +319,44 @@ export function createFramescaperWebVcrRuntimeV1(
 		owner: object,
 		resolution: WebVcrResolution,
 		initialUrl: string,
+		preferences?: Readonly<FramescaperWebVcrRuntimePreferencesV1>,
 	): Promise<Readonly<WebVcrSnapshot>> {
-		generation += 1;
+		const openingGeneration = ++generation;
 		const window = options.createWindow(createFramescaperWebVcrGuestWindowOptionsV1(resolution));
-		const hostReference = host.open(owner, generation, window);
-		const navigation = Object.freeze({
-			generation: 1,
-			url: 'about:blank',
-			canGoBack: false,
-			canGoForward: false,
-			isLoading: false,
-		});
-		const observerFactory = options.createTargetObserver ?? createFramescaperWebVcrTargetObserverV1;
-		const observer = observerFactory({
-			debuggerPort: window.webContents.debugger,
-			viewport: framescaperWebVcrCssViewport(resolution),
-			navigationGeneration: () => state.navigation.generation,
-			createOpaqueId: options.createOpaqueId,
-			onObservation: (observation) => observeTarget(state, observation),
-			onFailure: () => failSession(state, 'Target observation failed.'),
-		});
-		const state: RuntimeSession = {
-			owner,
-			reference: hostReference,
-			window,
-			observer,
-			popups: new Set(),
-			resolution,
-			captureState: 'ready',
-			visible: true,
-			aspect: 'free',
-			crop: Object.freeze({ x: 0, y: 0, width: 1, height: 1 }),
-			autoCrop: true,
-			monitorMuted: false,
-			autoStop: false,
-			activeRecordingToken: null,
-			targetEndedRecordingToken: null,
-			captureTransitionPending: false,
-			captureTransitionInvalidated: false,
-			navigation,
-			target: null,
-			failure: null,
-		};
-		current = state;
-		configureGuest(state);
+		let hostOwnsWindow = false;
+		let state: RuntimeSession | null = null;
 		try {
+			const hostReference = host.open(owner, openingGeneration, window);
+			hostOwnsWindow = true;
+			const observerFactory = options.createTargetObserver ?? createFramescaperWebVcrTargetObserverV1;
+			const observer = observerFactory({
+				debuggerPort: window.webContents.debugger,
+				viewport: framescaperWebVcrCssViewport(resolution),
+				navigationGeneration: () => state?.navigation.generation ?? 1,
+				createOpaqueId: options.createOpaqueId,
+				onObservation: (observation) => { if (state) observeTarget(state, observation); },
+				onFailure: () => { if (state) failSession(state, 'Target observation failed.'); },
+			});
+			state = createFramescaperWebVcrRuntimeSessionStateV1({ owner, reference: hostReference, window, observer, resolution }, preferences);
+			current = state;
+			configureGuest(state);
 			await navigate(state, 'about:blank');
 			await observer.start();
-			if (initialUrl !== 'about:blank') {
-				await navigate(state, initialUrl);
-			}
+			if (initialUrl !== 'about:blank') await navigate(state, initialUrl);
+			const opened = snapshot(state);
+			emit(state, opened);
+			return opened;
 		} catch (error) {
-			if (current === state) {
-				const failedOwner = state.owner;
-				const failedResolution = state.resolution;
-				revokeCurrent();
-				if (!disposed) options.emitSnapshot(failedOwner, closedSnapshot(failedResolution, state.reference.generation));
+			if (state ? current === state : openingGeneration === generation) {
+				try {
+					if (state) revokeCurrent();
+					else if (hostOwnsWindow) host.revokeOwner(owner);
+				} catch { /* Preserve the setup failure while retiring the exact window. */ }
+				if (!window.isDestroyed()) window.destroy();
+				if (!disposed) options.emitSnapshot(owner, closedSnapshot(resolution, openingGeneration));
 			}
 			throw error;
 		}
-		const opened = snapshot(state);
-		emit(state, opened);
-		return opened;
 	}
 
 	function configureGuest(state: RuntimeSession): void {
@@ -559,12 +537,14 @@ export function createFramescaperWebVcrRuntimeV1(
 	}
 
 	function revokeCurrent(): void {
-		if (!current) return;
 		const state = current;
-		state.observer.dispose();
-		captureAuthority.revokeOwner(state.owner);
-		host.revokeOwner(state.owner);
+		if (!state) return;
 		current = null;
+		try { state.observer.dispose(); }
+		finally {
+			captureAuthority.revokeOwner(state.owner);
+			host.revokeOwner(state.owner);
+		}
 	}
 
 	function ownedSession(ownerValue: object, referenceValue: unknown): RuntimeSession {

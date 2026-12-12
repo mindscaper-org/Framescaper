@@ -113,6 +113,7 @@ interface CaptureGrant {
 
 interface OwnerState {
 	generation: number;
+	listingGeneration: number | null;
 	inventory: Readonly<SourceInventory> | null;
 	grant: CaptureGrant | null;
 }
@@ -149,22 +150,27 @@ export function createFramescaperCaptureDesktopPortV1(
 			throw new Error('Capture source listing requires a newer generation.');
 		}
 		state.generation = generation;
+		state.listingGeneration = generation;
 		state.inventory = null;
 		state.grant = null;
-		const nativeSources = await dependencies.listDesktopSources();
-		assertOperational();
-		if (owners.get(owner) !== state || state.generation !== generation) {
-			throw new Error('Capture source listing completed for a stale generation.');
+		try {
+			const nativeSources = await dependencies.listDesktopSources();
+			assertOperational();
+			if (owners.get(owner) !== state || state.generation !== generation) {
+				throw new Error('Capture source listing completed for a stale generation.');
+			}
+			const expiresAtMs = expiry(dependencies.now(), FRAMESCAPER_CAPTURE_DESKTOP_SOURCE_LIST_TTL_MS);
+			const sources = createSourceAuthorities(nativeSources, dependencies.createOpaqueId);
+			state.inventory = Object.freeze({ generation, expiresAtMs, sources });
+			return Object.freeze({
+				generation,
+				selectionMode: 'source-list',
+				expiresAtMs,
+				sources: Object.freeze([...sources.values()].map(({ publicSource }) => publicSource)),
+			});
+		} finally {
+			if (state.listingGeneration === generation) state.listingGeneration = null;
 		}
-		const expiresAtMs = expiry(dependencies.now(), FRAMESCAPER_CAPTURE_DESKTOP_SOURCE_LIST_TTL_MS);
-		const sources = createSourceAuthorities(nativeSources, dependencies.createOpaqueId);
-		state.inventory = Object.freeze({ generation, expiresAtMs, sources });
-		return Object.freeze({
-			generation,
-			selectionMode: 'source-list',
-			expiresAtMs,
-			sources: Object.freeze([...sources.values()].map(({ publicSource }) => publicSource)),
-		});
 	}
 
 	function grant(
@@ -307,7 +313,7 @@ export function createFramescaperCaptureDesktopPortV1(
 			const retained = owners.get(owner);
 			if (retained) return retained;
 		}
-		const created: OwnerState = { generation: 0, inventory: null, grant: null };
+		const created: OwnerState = { generation: 0, listingGeneration: null, inventory: null, grant: null };
 		owners.set(owner, created);
 		return created;
 	}
@@ -350,7 +356,9 @@ export function createFramescaperCaptureDesktopPortV1(
 	function retireExpired(owner: object, state: OwnerState, nowMs: number): void {
 		if (state.inventory && nowMs > state.inventory.expiresAtMs) state.inventory = null;
 		if (state.grant && nowMs > state.grant.expiresAtMs) state.grant = null;
-		if (!state.inventory && !state.grant && state.generation > 0) owners.delete(owner);
+		if (!state.inventory && !state.grant && state.generation > 0 && state.listingGeneration !== state.generation) {
+			owners.delete(owner);
+		}
 	}
 }
 
