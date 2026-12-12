@@ -17,7 +17,7 @@ type Data = Readonly<Record<string, unknown>>;
 
 export interface FramescaperProjectBinVisualOwner {
 	readonly project: unknown;
-	getSnapshot(): Readonly<{ readonly selectedClipId?: unknown; readonly readOnly?: boolean; readonly importing?: boolean }>;
+	getSnapshot(): Readonly<{ readonly selectedClipId?: unknown; readonly selectedTrackId?: unknown; readonly readOnly?: boolean; readonly importing?: boolean }>;
 	getTelemetrySnapshot(): Readonly<{ readonly positionFrame?: unknown }>;
 	selectClips(ids: readonly string[]): void;
 	readonly actions: Readonly<{
@@ -139,8 +139,10 @@ export function createFramescaperProjectBinVisualActions(
 		const clip = records(data(project.projectBin).clips).find(clip => clip.id === clipId);
 		if (!clip || !owned(clip)) return undefined;
 		if (blocked()) return null;
-		const targetSequence = placement.trackId ? records(project.sequences).find(sequence => (
-			Array.isArray(sequence.trackIds) && sequence.trackIds.includes(placement.trackId)
+		const selectedTrackId = placement.trackId ?? owner.getSnapshot().selectedTrackId;
+		const trackId = typeof selectedTrackId === 'string' ? selectedTrackId : undefined;
+		const targetSequence = trackId ? records(project.sequences).find(sequence => (
+			Array.isArray(sequence.trackIds) && sequence.trackIds.includes(trackId)
 		)) : undefined;
 		const sequence = resolveSequenceTimingView(project, targetSequence ? String(targetSequence.id) : undefined);
 		const sample = Number(placement.timelineStartFrame ?? owner.getTelemetrySnapshot().positionFrame);
@@ -148,10 +150,9 @@ export function createFramescaperProjectBinVisualActions(
 		const start = sampleFrameToVideoFrame(sample, sequence.rate, Number(project.sampleRate), 'point');
 		const origin = resolveSequenceTimingView(project, String(clip.sequenceId));
 		const duration = Math.max(1, rebaseSequenceVisualFrame(Number(clip.sequenceFrameCount), origin.rate, sequence.rate));
-		const targetProject = placement.trackId ? { ...project,
-			selection: { ...data(project.selection), trackIds: [placement.trackId] } } : project;
-		const target = createFramescaperImageBatchPlacementTimelineImage(targetProject, {
+		const target = createFramescaperImageBatchPlacementTimelineImage(project, {
 			sequenceId: sequence.id, sequenceStartFrame: start, sequenceFrameCounts: [duration], createId,
+			...(trackId ? { preferredTrackId: trackId } : {}),
 			...(placement.createTrack ? { createTrack: true } : {}),
 		});
 		const id = createId('clip');
