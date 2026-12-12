@@ -264,32 +264,37 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 	const result: FramescaperSelectedTransitionPairFinishing[] = [];
 	for (const track of records(project.tracks, 'project tracks')) {
 		if (track.type !== 'video' || track.locked === true || !Array.isArray(track.clipIds)) continue;
-		const ordered = track.clipIds.map(String).map((id) => clipById.get(id))
+		const pictures = track.clipIds.map(String).map((id) => clipById.get(id))
 			.filter((clip): clip is Data => clip !== undefined)
 			.sort((left, right) => Number(left.sequenceStartFrame) - Number(right.sequenceStartFrame));
+		const picturePositions = new Map(pictures.map((clip, index) => [clip, index]));
+		const ordered = pictures.filter(({ kind }) => kind === 'video');
 		const transitions = Array.isArray(track.videoTransitions)
 			? records(track.videoTransitions, 'track transitions') : [];
 		for (let index = 1; index < ordered.length; index += 1) {
 			const outgoing = ordered[index - 1]!;
 			const incoming = ordered[index]!;
-			if (outgoing.kind !== 'video' || incoming.kind !== 'video') continue;
 			if (typeof incoming.avLinkId === 'string' && lockedAudioLinks.has(incoming.avLinkId)) continue;
 			if (outgoing.sequenceId !== incoming.sequenceId) continue;
 			const sequence = sequences.find(({ id }) => id === outgoing.sequenceId);
 			if (!sequence) continue;
 			const outgoingCount = positiveInteger(outgoing.sequenceFrameCount, 'outgoing duration');
 			const incomingCount = positiveInteger(incoming.sequenceFrameCount, 'incoming duration');
-			nonNegativeInteger(outgoing.sequenceStartFrame, 'outgoing start');
+			const outgoingStart = nonNegativeInteger(outgoing.sequenceStartFrame, 'outgoing start');
 			nonNegativeInteger(incoming.sequenceStartFrame, 'incoming start');
-			const maximumDurationFrames = Math.min(
-				Math.floor(outgoingCount / 2), Math.floor(incomingCount / 2), 10_000,
-			);
-			if (maximumDurationFrames < 1) continue;
 			const existing = transitions.find((transition) => transition.outgoingClipId === outgoing.id
 				&& transition.incomingClipId === incoming.id);
-			const durationFrames = existing
-				? positiveInteger(existing.durationFrames, 'transition duration')
-				: Math.min(12, maximumDurationFrames);
+			if (!existing && picturePositions.get(incoming)! - picturePositions.get(outgoing)! !== 1) continue;
+			const existingDuration = existing ? positiveInteger(existing.durationFrames, 'transition duration') : 0;
+			const preceding = ordered[index - 2];
+			const precedingEnd = preceding && preceding.sequenceId === outgoing.sequenceId
+				? nonNegativeInteger(preceding.sequenceStartFrame, 'preceding start')
+					+ positiveInteger(preceding.sequenceFrameCount, 'preceding duration') : outgoingStart;
+			const maximumDurationFrames = Math.min(
+				Math.max(existingDuration, Math.min(Math.floor(outgoingCount / 2), Math.floor(incomingCount / 2), 10_000)),
+				outgoingStart + outgoingCount - precedingEnd, incomingCount - 1, outgoingCount - 1,
+			);
+			if (maximumDurationFrames < 1) continue;
 			result.push(Object.freeze({
 				id: JSON.stringify([track.id, outgoing.id, incoming.id]),
 				trackId: stableId(track.id, 'transition track ID'),
@@ -297,13 +302,27 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 				incomingClipId: stableId(incoming.id, 'incoming clip ID'),
 				label: `${String(outgoing.title ?? outgoing.id)} → ${String(incoming.title ?? incoming.id)}`,
 				maximumDurationFrames,
-				durationFrames: Math.min(durationFrames, maximumDurationFrames),
+				durationFrames: existingDuration || Math.min(12, maximumDurationFrames),
 				transitionId: typeof existing?.id === 'string' ? existing.id : null,
 				linkedAudio: linked.has(String(outgoing.id)) && linked.has(String(incoming.id)),
 			}));
 		}
 	}
 	return Object.freeze(result);
+}
+
+export function assertDissolveMovePreservesFollowingOverlap(
+	project: Data, trackId: string, incoming: Data, oldStart: number, targetStart: number,
+): void {
+	const track = records(project.tracks, 'project tracks').find(({ id }) => id === trackId);
+	const clipIds = new Set(Array.isArray(track?.clipIds) ? track.clipIds : []);
+	const maximumEnd = Math.max(oldStart, targetStart)
+		+ positiveInteger(incoming.sequenceFrameCount, 'incoming duration');
+	const affected = records(project.clips, 'project clips').find((clip) => (
+		clip.kind === 'video' && clip.sequenceId === incoming.sequenceId && clipIds.has(clip.id)
+		&& Number(clip.sequenceStartFrame) > oldStart && Number(clip.sequenceStartFrame) < maximumEnd
+	));
+	if (affected) throw new RangeError(`The dissolve would change the overlap with ${String(affected.title ?? affected.id)}.`);
 }
 
 function linkedAudioIds(project: Data, clips: readonly Data[]): ReadonlySet<string> {
