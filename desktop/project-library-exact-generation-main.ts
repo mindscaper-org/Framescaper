@@ -372,7 +372,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 				const prepared = await prepareExactGenerationPublication({
 					value, configuration: this.#configuration, database: this.#database,
 					paths: this.#paths, writeFences: this.#writeFences, maximumChunkBytes: MAXIMUM_CHUNK_BYTES,
-				});
+				}, { closedRecord, nonNegative, exactPublicationId, sha256 });
 				this.#assertOpen();
 				if (!prepared) return null;
 				this.#publication = prepared.publication;

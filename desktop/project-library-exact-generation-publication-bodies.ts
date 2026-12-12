@@ -3,12 +3,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FramescaperDesktopProjectLibraryPaths } from
 	'./framescaper-project-library-contract.ts';
-import {
-	framescaperDesktopProjectLibraryClosedRecord as closedRecord,
-	framescaperDesktopProjectLibraryNonNegative as nonNegative,
-	framescaperDesktopProjectLibraryPublicationId as exactPublicationId,
-	framescaperDesktopProjectLibrarySha256 as sha256,
-} from './framescaper-project-library-values.ts';
 import { framescaperDesktopExactConfiguredBodies as configuredBodies } from './project-library-exact-generation-body-configuration.ts';
 import { framescaperDesktopProjectLibraryExactGenerationMetadataRevision as metadataRevision } from './project-library-exact-generation-database.ts';
 import type { FramescaperDesktopProjectLibraryExactGenerationConfiguration } from './project-library-exact-generation-main.ts';
@@ -28,6 +22,14 @@ import { DesktopProjectWriteFenceConflict, type DesktopProjectWriteFences } from
 const BEGIN_FIELDS = ['publicationId', 'expectedMetadataRevision', 'expectedProject', 'project', 'bodies'] as const;
 const FENCED_BEGIN_FIELDS = [...BEGIN_FIELDS, 'expectedDocument', 'writeFence'] as const;
 
+interface PublicationValueReaders {
+	readonly closedRecord: <const Field extends string>(value: unknown, fields: readonly Field[], label: string)
+	=> Readonly<Record<Field, unknown>>;
+	readonly nonNegative: (value: unknown, label: string) => number;
+	readonly exactPublicationId: (value: unknown) => string;
+	readonly sha256: (value: string) => string;
+}
+
 export async function prepareExactGenerationPublication(options: Readonly<{
 	value: unknown;
 	configuration: FramescaperDesktopProjectLibraryExactGenerationConfiguration;
@@ -35,7 +37,7 @@ export async function prepareExactGenerationPublication(options: Readonly<{
 	paths: Readonly<FramescaperDesktopProjectLibraryPaths>;
 	writeFences: DesktopProjectWriteFences;
 	maximumChunkBytes: number;
-}>): Promise<Readonly<{
+}>, { closedRecord, nonNegative, exactPublicationId, sha256 }: PublicationValueReaders): Promise<Readonly<{
 	publication: FramescaperDesktopExactPublication;
 	admission: Readonly<Record<string, unknown>>;
 }> | null> {
