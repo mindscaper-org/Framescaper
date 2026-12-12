@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deferred, remainsPending, waitForEvent } from './helpers/async-test-control.ts';
-import { harness, hostSnapshot } from './helpers/web-vcr-controller-fixture.ts';
+import { harness, hostSnapshot, tick } from './helpers/web-vcr-controller-fixture.ts';
 
 for (const command of ['clear-browser-data', 'set-resolution'] as const) {
 	test(`Web VCR restores preview after a failed release ahead of ${command}`, async () => {
@@ -101,5 +101,20 @@ test('a reentrant Web VCR panel observer cannot start a second guest opening', a
 	await Promise.all(nested);
 	assert.equal(fixture.calls.filter((call) => call === 'open:1080p').length, 1);
 	assert.equal(fixture.calls.filter((call) => call === 'preview:display,system-audio').length, 1);
+	await fixture.controller.dispose();
+});
+
+
+test('a stale navigation snapshot for the current guest cannot interrupt a recording', async () => {
+	const fixture = harness();
+	await fixture.controller.initialize();
+	await fixture.controller.actions.activate();
+	fixture.publish(hostSnapshot({ navigation: { generation: 2, url: 'https://example.test/take' } }));
+	await fixture.controller.actions.record();
+	fixture.publish(hostSnapshot({ navigation: { generation: 1, url: 'https://example.test/previous' } }));
+	await tick();
+	assert.equal(fixture.controller.snapshot.navigation.url, 'https://example.test/take');
+	assert.equal(fixture.capture.state.phase, 'recording');
+	assert.equal(fixture.calls.includes('seal'), false);
 	await fixture.controller.dispose();
 });
