@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { sequenceFrameAtSample } from '../common/editor/sequence-frame-navigation.ts';
 import { videoPictureCaptionStage } from '../common/editor/video-picture-caption-stage.ts';
 import type { FramescaperCaptionRaster } from './video-export-caption-raster.ts';
 
@@ -176,8 +177,9 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 			: owners.restoreLayers(layers, visual.exactPlan) : layers;
 		const result = await exact.render({
 			sequencePosition, timelineSample: frame.timelineSample,
-			outputOrdinal: outputAtSequencePosition(sequencePosition, visual.exactPlan,
-				options.outputFrameRate ?? visual.exactPlan.output.frameRate),
+			outputOrdinal: visual.exactPlan.timebase.pictureCadence === undefined
+				? outputAtSequencePosition(sequencePosition, visual.exactPlan, options.outputFrameRate ?? visual.exactPlan.output.frameRate)
+				: frame.index,
 			layers: restoredLayers, supplementalPictures,
 			width, height, target: rgba, signal,
 		});
@@ -242,6 +244,9 @@ function exactSequencePosition(
 	frame: VideoKeyframeExportFrame,
 	plan: PlanCore,
 ): Readonly<{ num: number; den: number }> {
+	if (plan.timebase.pictureCadence !== undefined) {
+		return Object.freeze({ num: sequenceFrameAtSample(frame.timelineSample, plan.timebase.sequenceRate, plan.timebase.sampleRate), den: 1 });
+	}
 	let numerator = BigInt(frame.timelinePosition.num) * BigInt(plan.timebase.sequenceRate.num);
 	let denominator = BigInt(frame.timelinePosition.den) * BigInt(plan.timebase.sampleRate)
 		* BigInt(plan.timebase.sequenceRate.den);

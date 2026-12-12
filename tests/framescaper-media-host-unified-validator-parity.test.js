@@ -16,6 +16,7 @@ import {
 } from './helpers/framescaper-media-host-unified-plan-fixture.js';
 import { createPrivateNativeFixtureArtifact } from './helpers/native-fixture-compiler.ts';
 import { compileNativeTestFixture } from '../scripts/lib/node-native-test-fixtures.ts';
+import { assertNativeNtscCarrierParity } from './helpers/framescaper-ntsc-native-carrier-parity.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const SOURCE_SHA256 = 'ab'.repeat(32);
@@ -61,6 +62,16 @@ test('native unified validators reject every value outside the owning V9-V12 dom
 				`hostile V${String(version)} ${label}: ${refused.stderr}`,
 			);
 		}
+	} finally {
+		fixture.cleanup();
+	}
+});
+
+test('native V14 admits aligned NTSC cadence and retains authenticated legacy jobs', (context) => {
+	const fixture = buildFixture(context);
+	if (fixture === null) return;
+	try {
+		assertNativeNtscCarrierParity(SOURCE_SHA256, plan => admit(fixture, plan));
 	} finally {
 		fixture.cleanup();
 	}

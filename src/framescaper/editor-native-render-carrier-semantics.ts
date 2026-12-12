@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import type { ProductVideoExportPlan } from '../common/editor/controller/export/product-video-export-strategy.ts';
 import { canonicalizeNativeMediaPlan } from '../common/editor/native-media-plan-canonical-form.ts';
 import { nativeMediaV14EncodeDispatch } from '../common/editor/native-media-v14-native-dispatch.ts';
@@ -39,7 +40,8 @@ function assertExactV13CarrierFoundation(
 	const delivery = framescaperNativeRenderDeliveryRequestFromPlanNativeMedia(plan);
 	const expected = createFramescaperProjectUnifiedExactRenderPlanFinishing(
 		FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, inherited,
-		carrierRenderAuthority(project, delivery, framescaperNativeCarrierPlanningRateNativeMedia(plan.output.frameRate), plan.timebase.sampleDuration),
+		carrierRenderAuthority(project, delivery, framescaperNativeCarrierPlanningRateNativeMedia(plan.output.frameRate),
+			plan.timebase.sampleDuration, plan.timebase.pictureCadence),
 	);
 	const projected = structuredClone(plan) as unknown as Record<string, unknown>;
 	projected.version = 13;
@@ -47,6 +49,10 @@ function assertExactV13CarrierFoundation(
 	projected.format = expected.format;
 	projected.codecs = expected.codecs;
 	projected.output = expected.output;
+	if (plan.timebase.pictureCadence !== expected.timebase.pictureCadence) {
+		projected.timebase = { ...plan.timebase };
+		delete (projected.timebase as Record<string, unknown>).pictureCadence;
+	}
 	const sequenceSourceNodeIds = new Set(plan.nodes.flatMap((node) => (
 		node.kind === 'professional-media' && node.imageSequence !== null
 			? [node.sourceNodeId] : []
@@ -99,10 +105,13 @@ function carrierRenderAuthority(
 	deliveryRequest: FramescaperNativeRenderDeliveryRequestNativeMedia,
 	outputRate: Readonly<{ readonly num: number; readonly den: number }>,
 	sampleDuration: number,
+	pictureCadence?: SequencePictureCadenceVersion,
 ) {
-	const delivery = createFramescaperNativeRenderPlanAuthorityNativeMedia(project, deliveryRequest, sampleDuration);
+	const delivery = createFramescaperNativeRenderPlanAuthorityNativeMedia(project, deliveryRequest, sampleDuration, pictureCadence);
 	return Object.freeze({
 		...delivery, outputRate, includeAudio: false, audioLayout: null,
+		...(pictureCadence !== undefined && (delivery.outputRate.num !== outputRate.num || delivery.outputRate.den !== outputRate.den)
+			? { pictureCadence: undefined } : {}),
 		format: Object.freeze({ container: 'mp4' as const, extension: 'mp4' as const, mimeType: 'video/mp4' as const }),
 		codecs: Object.freeze({
 			video: 'h264', videoEncoder: 'libx264', audio: null, audioEncoder: null,
@@ -158,6 +167,7 @@ export function assertFramescaperNativeCarrierPlanParityNativeMedia(
 	const visual = isFramescaperVideoVisualPlanFinishing(inherited);
 	const codecs = visual ? null : record(inherited.codecs, 'selected nativeMedia inherited picture codecs');
 	const planningRate = framescaperNativeCarrierPlanningRateNativeMedia(v14.output.frameRate);
+	const matchingRate = planningRate.num === v14.output.frameRate.num && planningRate.den === v14.output.frameRate.den;
 	if (inherited.range.startFrame !== v14.timebase.sampleStart
 		|| inherited.range.durationFrames !== v14.timebase.sampleDuration
 		|| canvas.width !== v14.output.canvas.width || canvas.height !== v14.output.canvas.height
@@ -166,6 +176,8 @@ export function assertFramescaperNativeCarrierPlanParityNativeMedia(
 		|| canvas.fit !== v14.output.canvas.fit
 		|| canvas.backgroundColor.toLowerCase() !== v14.output.canvas.backgroundColor.toLowerCase()
 		|| inherited.quality !== v14.output.quality || inherited.format !== 'mp4'
+		|| (matchingRate && (inherited.pictureCadence !== v14.timebase.pictureCadence
+			|| (!visual && inherited.outputFrameCount !== v14.output.frameCount)))
 		|| (visual ? (inherited.sampleRate !== v14.timebase.sampleRate
 			|| inherited.range.endFrame !== v14.timebase.sampleStart + v14.timebase.sampleDuration
 			|| inherited.canvas.pixelFormat !== 'yuv420p')

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import { findNativeLegacyVideoFormat, NATIVE_LEGACY_VIDEO_FORMATS } from '../common/editor/native-legacy-video-formats.ts';
 import type { FramescaperNativeQueueProjection, FramescaperNativeServicesBridge } from '../common/editor/ui/framescaper-native-services-bridge.ts';
 import { closedRecord, exactOpaqueId, nonNegativeInteger } from '../common/editor/ui/framescaper-native-services-value-validation.ts';
@@ -20,6 +21,7 @@ export interface FramescaperCarrierRecovery {
 	readonly planFingerprint: string;
 	readonly rootGrantId: string;
 	readonly sampleDuration: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 }
 
 export async function recoverFramescaperQueueDelivery(
@@ -29,16 +31,19 @@ export async function recoverFramescaperQueueDelivery(
 ): Promise<Readonly<{ delivery: FramescaperNativeRenderDeliveryRequestNativeMedia; recovery: FramescaperCarrierRecovery | null }>> {
 	const prefix = renderDestinationPrefix(job.projectId, projectRevision);
 	const suffix = job.relativeDestination.startsWith(prefix) ? job.relativeDestination.slice(prefix.length) : '';
-	const metadata = bridge.carrierRecoveryDelivery
-		? closedRecord(await bridge.carrierRecoveryDelivery({ jobId: job.jobId }),
-			['quality', 'planFingerprint', 'projectRevision', 'rootGrantId', 'sampleDuration'], 'Native carrier recovery') : null;
+	const response = bridge.carrierRecoveryDelivery ? await bridge.carrierRecoveryDelivery({ jobId: job.jobId }) : null;
+	const fields = ['quality', 'planFingerprint', 'projectRevision', 'rootGrantId', 'sampleDuration'];
+	if (response && typeof response === 'object' && Object.hasOwn(response, 'pictureCadence')) fields.push('pictureCadence');
+	const metadata = response === null ? null : closedRecord(response, fields, 'Native carrier recovery');
+	const pictureCadence = readSequencePictureCadence(metadata?.pictureCadence);
 	if (metadata && (nonNegativeInteger(metadata.projectRevision, 'paused job revision') !== projectRevision
 		|| typeof metadata.planFingerprint !== 'string' || !/^[a-f0-9]{64}$/u.test(metadata.planFingerprint))) {
 		throw new Error('The paused carrier belongs to a different project revision or lost its exact plan identity.');
 	}
 	const recovery = metadata === null ? null : Object.freeze({ jobId: job.jobId,
 		planFingerprint: metadata.planFingerprint as string, rootGrantId: exactOpaqueId(metadata.rootGrantId, 'destination grant id'),
-		sampleDuration: nonNegativeInteger(metadata.sampleDuration, 'saved render duration') });
+		sampleDuration: nonNegativeInteger(metadata.sampleDuration, 'saved render duration'),
+		...(pictureCadence === undefined ? {} : { pictureCadence }) });
 	let delivery: FramescaperNativeRenderDeliveryRequestNativeMedia;
 	if (job.taskKind === 'encoded-export') {
 		const legacy = NATIVE_LEGACY_VIDEO_FORMATS.find(({ id, format }) => suffix === `-${id}.${format.extension}`);

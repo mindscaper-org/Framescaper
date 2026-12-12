@@ -28,8 +28,8 @@
 		},
 		{
 			"path": "native/common/exact_time.hpp",
-			"byteLength": 3325,
-			"sha256": "a97a7a25225418c83bacb23a4c41f995d757a5b86fdbd529e2ca26ee1bfaaef6"
+			"byteLength": 5300,
+			"sha256": "bf78174a4a58da8f0a37881d5bd2f9c514b65eda7b589610e6cca93cf485d3f5"
 		},
 		{
 			"path": "native/common/sha256.cpp",
@@ -280,8 +280,8 @@
 		},
 		{
 			"path": "src/v12_retime_authority.cpp",
-			"byteLength": 13587,
-			"sha256": "0fb972bcf4cc887375707fdf232dac7aca1096c303382dd48d066c99ca095203"
+			"byteLength": 15131,
+			"sha256": "18a51b2f1408d9e1c1c9fc364fa92319c50677e79cfeb4886907100a83715b93"
 		},
 		{
 			"path": "src/v12_retime_authority.hpp",
@@ -290,8 +290,8 @@
 		},
 		{
 			"path": "src/v12_transition_authority.cpp",
-			"byteLength": 10752,
-			"sha256": "17f7a6ef120b719fb75ddb66934c9fbc9950e767d03d58a46722604e269aaf9a"
+			"byteLength": 11494,
+			"sha256": "5287f0bf4df13b2866f60569db15398d0238ce29dfa3d3aec760455ceed3e1a0"
 		},
 		{
 			"path": "src/v12_transition_authority.hpp",

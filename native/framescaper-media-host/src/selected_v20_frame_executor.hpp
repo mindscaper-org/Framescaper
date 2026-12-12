@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -61,6 +62,7 @@ struct selected_v20_execution_plan final {
 	std::uint64_t output_frame_count{};
 	ExactRational output_rate{1};
 	std::uint64_t sample_start{};
+	std::optional<std::uint64_t> sequence_picture_first_frame;
 	std::uint64_t sample_rate{};
 	std::uint64_t audio_sample_count{};
 	selected_v20_audio_layout audio_layout{selected_v20_audio_layout::preserve};

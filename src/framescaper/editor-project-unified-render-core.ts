@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { pictureFrameCount } from '../common/editor/sequence-picture-cadence.ts';
 import { sequenceFrameBoundarySample } from '../common/editor/sequence-frame-navigation.ts';
 import {
 	createUnifiedExactRenderPlanWithTimingSidecars,
@@ -124,7 +125,7 @@ export function createFramescaperUnifiedRenderFoundation(
 		const intent = createVideoRetimeExportIntentV6({
 			sampleStart, sampleDuration, sampleRate,
 			sequenceBinding: { id: sequenceId, rate: sequenceRate },
-			outputRate: authority.outputRate,
+			outputRate: authority.outputRate, ...(authority.pictureCadence === undefined ? {} : { pictureCadence: authority.pictureCadence }),
 			topology: clipTopology(sampleStart, sampleStart + sampleDuration, placement),
 			canonicalClips: [placement.clip],
 		}, new Map([[sourceId, timing]]));
@@ -154,10 +155,8 @@ export function createFramescaperUnifiedRenderFoundation(
 		project, sequenceId, sequenceRate, sourceById, activeClipIds,
 		{ sampleStart, sampleDuration, sampleRate }, projectIdentities,
 	);
-	const frameCount = ceilingRatio(
-		BigInt(sampleDuration) * BigInt(rational(authority.outputRate, 'outputRate').num),
-		BigInt(sampleRate) * BigInt(rational(authority.outputRate, 'outputRate').den),
-	);
+	const frameCount = pictureFrameCount({ sampleStart, sampleDuration, sampleRate, sequenceRate,
+		outputRate: rational(authority.outputRate, 'outputRate') }, authority.pictureCadence);
 	if (frameCount < 1n || frameCount > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('Unified render output frame count is outside the safe exact domain.');
 	}
@@ -189,6 +188,7 @@ export function createFramescaperUnifiedRenderFoundation(
 			codecs: authority.codecs,
 			timebase: Object.freeze({
 				sampleStart, sampleDuration, sampleRate, sequenceId, sequenceRate,
+				...(authority.pictureCadence === undefined ? {} : { pictureCadence: authority.pictureCadence }),
 			}),
 			output: Object.freeze({
 				frameRate: authority.outputRate, frameCount: Number(frameCount),
@@ -540,10 +540,6 @@ function safeAdd(left: number, right: number, name: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} overflows.`);
 	return result;
-}
-
-function ceilingRatio(numerator: bigint, denominator: bigint): bigint {
-	return (numerator + denominator - 1n) / denominator;
 }
 
 function compareIds(left: Readonly<Record<string, unknown>>, right: Readonly<Record<string, unknown>>): number {

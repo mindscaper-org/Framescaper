@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { selectSequencePictureCadence, type SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import { assertBundledVideoGeometry, isBundledVideoDelivery } from '../common/editor/wmv/bundled-video-delivery.ts';
 import type {
 	ProductVideoExportPlan,
@@ -23,6 +24,7 @@ import type { FramescaperProjectFinishing } from './editor-project-finishing.ts'
 
 export interface FramescaperVideoVisualPlanFinishing extends ProductVideoExportPlan {
 	readonly version: 13;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly strategy: 'framescaper-visual-rgba';
 	readonly sampleRate: number;
 	readonly quality: ReturnType<typeof normalizeVideoDeliveryQuality>;
@@ -41,6 +43,7 @@ export interface FramescaperVideoVisualPlanFinishing extends ProductVideoExportP
 export function createFramescaperVideoVisualPlanFinishing(
 	project: FramescaperProjectFinishing,
 	request: ProductVideoExportStrategyPlanRequest,
+	pictureCadenceOverride?: SequencePictureCadenceVersion | null,
 ): FramescaperVideoVisualPlanFinishing {
 	const sampleRate = positiveInteger(project.sampleRate, 'finishing visual project sample rate');
 	const sequence = primarySequence(project);
@@ -53,6 +56,9 @@ export function createFramescaperVideoVisualPlanFinishing(
 	const format = getVideoExportFormat(request.format);
 	const canvas = visualCanvas(request.canvas, placements[0]!.source, sequenceRate, format.pixelFormat);
 	if (isBundledVideoDelivery(format.id)) assertBundledVideoGeometry(format.id, canvas);
+	const pictureCadence = pictureCadenceOverride === undefined ? selectSequencePictureCadence({
+		sampleStart: range.startFrame, sampleDuration: range.durationFrames, sampleRate, sequenceRate, outputRate: canvas.frameRate,
+	}) : pictureCadenceOverride ?? undefined;
 	const activeStillSources = unique(placements.flatMap(({ source }) => source.kind === 'still'
 		? [source] : []), (source) => String(source.id));
 	const inputs: Readonly<Record<string, unknown>>[] = activeStillSources.map((source, inputIndex) => (
@@ -75,6 +81,7 @@ export function createFramescaperVideoVisualPlanFinishing(
 		mimeType: format.mimeType,
 		sampleRate,
 		range,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		canvas,
 		quality: normalizeVideoDeliveryQuality(request.quality, 'finishing visual export quality'),
 		audioLayout,

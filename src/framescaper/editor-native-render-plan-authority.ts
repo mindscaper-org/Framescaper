@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { selectSequencePictureCadence, type SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import { sequenceFrameBoundarySample } from '../common/editor/sequence-frame-navigation.ts';
 import { nativeLegacyVideoFormatForProfile } from '../common/editor/native-legacy-video-formats.ts';
 import { nativeMediaV14EncodeDispatch } from '../common/editor/native-media-v14-native-dispatch.ts';
@@ -19,6 +20,7 @@ export function createFramescaperNativeRenderPlanAuthorityNativeMedia(
 	project: FramescaperProjectNativeMedia,
 	deliveryValue?: FramescaperNativeRenderDeliveryRequestNativeMedia,
 	queuedSampleDuration?: number,
+	queuedPictureCadence?: SequencePictureCadenceVersion,
 ) {
 	const delivery = snapshotFramescaperNativeRenderDeliveryRequestNativeMedia(deliveryValue);
 	const profile = framescaperNativeMediaNativeDeliveryProfile(delivery);
@@ -59,9 +61,13 @@ export function createFramescaperNativeRenderPlanAuthorityNativeMedia(
 		? framescaperNativeMediaImageSequenceDeliveryDescriptor(delivery.format) : null;
 	const webm = delivery.kind === 'encoded-webm';
 	const alpha = dispatch.supportsAlpha;
+	const outputRate = delivery.kind === 'image-sequence' ? delivery.frameRate : legacy?.geometry?.frameRate ?? rate;
+	const pictureCadence = queuedSampleDuration === undefined ? selectSequencePictureCadence({
+		sampleStart: 0, sampleDuration, sampleRate, sequenceRate: rate, outputRate,
+	}) : queuedPictureCadence;
 	return Object.freeze({
-		sequenceId, sampleStart: 0, sampleDuration,
-		outputRate: delivery.kind === 'image-sequence' ? delivery.frameRate : legacy?.geometry?.frameRate ?? rate,
+		sequenceId, sampleStart: 0, sampleDuration, outputRate,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		format: legacy?.format ?? (webm ? Object.freeze({ container: 'webm', extension: 'webm', mimeType: 'video/webm' }) : sequenceDescriptor === null
 			? Object.freeze({ container: 'mov', extension: 'mov', mimeType: 'video/quicktime' })
 			: Object.freeze({

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import { bindFramescaperVideoFrameConsumer } from './video-export-frame-consumer.ts';
 
 import type { FfmpegOutputSink } from '../common/editor/ffmpeg-output-stream.ts';
@@ -61,6 +62,7 @@ export interface FramescaperVideoExportStrategyRetimeDependencies {
 export interface FramescaperVideoExportStrategyRetimeOptions {
 	/** Selected finishing uses the exact RGBA path even when retime authored no keyframes. */
 	readonly forceKeyed?: boolean;
+	readonly pictureCadenceOverride?: SequencePictureCadenceVersion | null | undefined;
 }
 
 interface PlanAuthority {
@@ -129,7 +131,7 @@ export function createFramescaperVideoExportStrategyRetime(
 					// here is what made a caption request vanish without a word.
 					...(request.captions === undefined ? {} : { captions: request.captions }),
 				},
-				{ allowNeutralExact: forceKeyed },
+				{ allowNeutralExact: forceKeyed, pictureCadenceOverride: options.pictureCadenceOverride },
 			);
 			authorities.set(plan, Object.freeze({
 				canonicalProject: request.canonicalProject,

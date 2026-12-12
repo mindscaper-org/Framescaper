@@ -7,6 +7,7 @@
 #include "unified_plan_picture_crop_semantics.hpp"
 #include "unified_plan_video_timing.hpp"
 #include "unified_plan_v9_intent_authority.hpp"
+#include "unified_plan_v9_time_authority.hpp"
 
 #include <map>
 #include <set>
@@ -67,16 +68,6 @@ struct track_authority final {
 	bool hidden{};
 };
 
-struct temporal_authority final {
-	std::int64_t sample_start{};
-	std::int64_t sample_duration{};
-	std::int64_t sample_rate{};
-	std::string sequence_id;
-	std::pair<std::int64_t, std::int64_t> sequence_rate;
-	std::pair<std::int64_t, std::int64_t> output_rate;
-	std::int64_t output_count{};
-};
-
 using source_index = std::map<std::string, source_authority>;
 using clip_index = std::map<std::string, clip_authority>;
 using track_index = std::map<std::string, track_authority>;
@@ -105,20 +96,6 @@ using track_index = std::map<std::string, track_authority>;
 		previous = order;
 	}
 	return result;
-}
-
-[[nodiscard]] inline temporal_authority temporal(const json::value& root) {
-	const auto& timebase = json::member(root, "timebase");
-	const auto& output = json::member(root, "output");
-	return {
-		safe_integer(json::member(timebase, "sampleStart"), "sample start"),
-		safe_integer(json::member(timebase, "sampleDuration"), "sample duration", 1),
-		safe_integer(json::member(timebase, "sampleRate"), "sample rate", 1),
-		text(json::member(timebase, "sequenceId"), "sequence ID"),
-		rate(json::member(timebase, "sequenceRate"), "sequence rate"),
-		rate(json::member(output, "frameRate"), "output rate"),
-		safe_integer(json::member(output, "frameCount"), "output frame count", 1),
-	};
 }
 
 [[nodiscard]] inline source_index validate_sources(
@@ -379,20 +356,7 @@ inline void validate_clip_mapping(
 	}
 	clip.retime_map = validate_retime_map(json::member(value, "retimeMap"), clip);
 	const auto& intent = json::member(value, "intent");
-	exact(intent, {"kind", "version", "sampleStart", "sampleDuration", "sampleRate", "sequenceBinding", "outputRate", "outputFrameCount", "intersections", "limits"});
-	literal(json::member(intent, "kind"), "video-retime-export-intent", "retime intent kind");
-	literal(json::member(intent, "version"), 6, "retime intent version");
-	const auto& binding = json::member(intent, "sequenceBinding");
-	exact(binding, {"id", "rate"});
-	if (safe_integer(json::member(intent, "sampleStart"), "intent sample start") != clock.sample_start
-		|| safe_integer(json::member(intent, "sampleDuration"), "intent sample duration", 1) != clock.sample_duration
-		|| safe_integer(json::member(intent, "sampleRate"), "intent sample rate", 1) != clock.sample_rate
-		|| text(json::member(binding, "id"), "intent sequence ID") != clock.sequence_id
-		|| rate(json::member(binding, "rate"), "intent sequence rate") != clock.sequence_rate
-		|| rate(json::member(intent, "outputRate"), "intent output rate") != clock.output_rate
-		|| safe_integer(json::member(intent, "outputFrameCount"), "intent output count", 1) != clock.output_count) {
-		throw json::parse_error("A retime intent disagrees with the plan time authority.");
-	}
+	validate_retime_intent_time(intent, clock);
 	const auto& rows = json::array(json::member(intent, "intersections"), "retime intersections");
 	if (rows.empty() || rows.size() > 16'384) throw json::parse_error("A clip requires a bounded nonempty retime intersection list.");
 	for (std::size_t index = 0; index < rows.size(); ++index) {

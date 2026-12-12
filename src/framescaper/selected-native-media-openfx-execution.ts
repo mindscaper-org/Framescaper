@@ -33,6 +33,7 @@ export function createFramescaperOpenFxPlanForSourceProjectionNativeMedia(option
 		sampleStart: plan.timebase.sampleStart,
 		sampleDuration: plan.timebase.sampleDuration,
 		outputRate: plan.output.frameRate,
+		...(plan.timebase.pictureCadence === undefined ? {} : { pictureCadence: plan.timebase.pictureCadence }),
 		format: Object.freeze({ container: 'mov', extension: 'mov', mimeType: 'video/quicktime' }),
 		codecs: Object.freeze({
 			video: 'prores', videoEncoder: 'prores_ks', audio: null, audioEncoder: null,

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 #include "legacy_plan_semantics.hpp"
+#include "../../common/exact_time.hpp"
 #include "legacy_plan_v8_filter_semantics.hpp"
 #include "legacy_plan_v8_visual_semantics.hpp"
 #include "legacy_plan_values.hpp"
@@ -104,7 +105,10 @@ void validate_v7_codecs(
 }
 
 void validate_v7(const json::value& root, admitted_media_plan& result) {
-	exact(root, {"version", "strategy", "format", "container", "extension", "mimeType", "sampleRate", "duration", "range", "outputFrameCount", "canvas", "codecs", "quality", "activeClipIds", "activeSourceIds", "inputs"});
+	std::vector<std::string_view> keys{"version", "strategy", "format", "container", "extension", "mimeType", "sampleRate", "duration", "range", "outputFrameCount", "canvas", "codecs", "quality", "activeClipIds", "activeSourceIds", "inputs"};
+	const auto* picture_cadence = json::optional_member(root, "pictureCadence");
+	if (picture_cadence) keys.emplace_back("pictureCadence");
+	json::require_exact_keys(root, keys);
 	literal(json::member(root, "strategy"), "framescaper-keyframed-rgba-v1", "V7 strategy");
 	const auto descriptor = format(json::member(root, "format"), "V7 format");
 	validate_format_metadata(root, descriptor);
@@ -165,8 +169,19 @@ void validate_v7(const json::value& root, admitted_media_plan& result) {
 		static_cast<std::uint64_t>(output_count), static_cast<std::uint64_t>(sample_rate),
 		static_cast<std::uint64_t>(rate_den),
 	});
-	if (output_count > maximum_frame_count || compare_decimal(lower, numerator) >= 0
-		|| compare_decimal(numerator, upper) > 0 || compare_decimal(decimal_product({
+	bool exact_count = compare_decimal(lower, numerator) < 0 && compare_decimal(numerator, upper) <= 0;
+	if (picture_cadence) {
+		literal(*picture_cadence, scape::native_common::sequence_picture_cadence_v1, "V7 picture cadence");
+#if defined(SCAPE_NATIVE_COMMON_HAS_EXACT_CADENCE)
+		const std::pair rate{rate_num, rate_den};
+		const auto grid = scape::native_common::matching_sequence_picture_grid(range_start, range_duration, sample_rate, rate, rate);
+		exact_count = grid && grid->frame_count == static_cast<std::uint64_t>(output_count);
+		if (grid) result.sequence_picture_first_frame = grid->first_frame;
+#else
+		throw json::parse_error("Sequence picture cadence requires the pinned exact arithmetic closure.");
+#endif
+	}
+	if (output_count > maximum_frame_count || !exact_count || compare_decimal(decimal_product({
 			static_cast<std::uint64_t>(width), static_cast<std::uint64_t>(height), 4,
 			static_cast<std::uint64_t>(output_count),
 		}), decimal_product({1024, 1024, 1024, 1024})) > 0) {

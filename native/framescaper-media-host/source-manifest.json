@@ -40,8 +40,8 @@
 		},
 		{
 			"path": "native/common/exact_time.hpp",
-			"byteLength": 3325,
-			"sha256": "a97a7a25225418c83bacb23a4c41f995d757a5b86fdbd529e2ca26ee1bfaaef6"
+			"byteLength": 5300,
+			"sha256": "bf78174a4a58da8f0a37881d5bd2f9c514b65eda7b589610e6cca93cf485d3f5"
 		},
 		{
 			"path": "native/common/sha256.cpp",
@@ -292,8 +292,8 @@
 		},
 		{
 			"path": "src/ffmpeg_selected_v20_render.cpp",
-			"byteLength": 9156,
-			"sha256": "86ca9e365706351f5abc1d2d3b5ab066c1d0e7b469da0ffac77ba836b296c1ab"
+			"byteLength": 9242,
+			"sha256": "7f21b5e7a00077a10c4630429d4116be1d1331808325f9cadaf31f7697e6bde0"
 		},
 		{
 			"path": "src/ffmpeg_selected_v20_render.hpp",
@@ -332,8 +332,8 @@
 		},
 		{
 			"path": "src/legacy_plan_semantics.cpp",
-			"byteLength": 23277,
-			"sha256": "ee6b60f72c4c381bc067d327ee96b4148d8ea3b55977762a9035bfacb0d500ec"
+			"byteLength": 24167,
+			"sha256": "bb850f5a099955ae0f46ed105518ed7f9958421125642eca31cc2d55222e4560"
 		},
 		{
 			"path": "src/legacy_plan_semantics.hpp",
@@ -402,13 +402,13 @@
 		},
 		{
 			"path": "src/media_plan.cpp",
-			"byteLength": 18911,
-			"sha256": "2b1af1006ad14f4a12ffe3e06477896f7b1e7ccba14050e98b2d7cc04e5e82a5"
+			"byteLength": 19980,
+			"sha256": "fe1439d7dc3163c7bea7d19a56390a8348810284ddd5ad66e2ba872fe3cb68c4"
 		},
 		{
 			"path": "src/media_plan.hpp",
-			"byteLength": 1734,
-			"sha256": "a5948f3a260020fe52cd3540b10e400465e97fd21997abe2d4e3b93687826cff"
+			"byteLength": 1814,
+			"sha256": "12d4095f16025c67d5b6b9b731a7541c2ed45ca260f2b2b52fe767162dde1fae"
 		},
 		{
 			"path": "src/portable_decimal.hpp",
@@ -427,13 +427,13 @@
 		},
 		{
 			"path": "src/selected_v20_frame_executor.cpp",
-			"byteLength": 17300,
-			"sha256": "756fcf96ade297e36d9520281fceff59de6b9e245291250e74a8403f0733857a"
+			"byteLength": 17568,
+			"sha256": "86f862279eafecfddc51ece5a61a59eb6feb0aab558d23eb48805c59bdc65ac7"
 		},
 		{
 			"path": "src/selected_v20_frame_executor.hpp",
-			"byteLength": 4449,
-			"sha256": "e93c9d96448a767b28606a232bb90e0f3a92c2247b2667975b17d92e68e031be"
+			"byteLength": 4529,
+			"sha256": "de6d0b10dbfe988c48ded4700ddffa20ac74a67e9855931caa3bd2fc1d46c581"
 		},
 		{
 			"path": "src/selected_v20_frame_pack.cpp",
@@ -447,8 +447,8 @@
 		},
 		{
 			"path": "src/selected_v20_plan_capture.cpp",
-			"byteLength": 9777,
-			"sha256": "c85491c2bb84fe39158d672dd5ab6ad0ed5015e1a312bf021f89ddc88a1f1aba"
+			"byteLength": 10560,
+			"sha256": "920767d683c7086fc8e45a5353ab27ab73104f9f0a7cd7c68acf63ca1c8ac1fd"
 		},
 		{
 			"path": "src/selected_v20_plan_capture.hpp",
@@ -492,8 +492,8 @@
 		},
 		{
 			"path": "src/unified_plan_semantics.hpp",
-			"byteLength": 14258,
-			"sha256": "0fcd7a5b49231559c78045c7b7d1e0e0ea0305ed1ee9041b8b8d606b8e16d2a0"
+			"byteLength": 14266,
+			"sha256": "83f77b5b7b4a47a53b444d6d52b79ad027f39162390ce63c98dc62342dd63823"
 		},
 		{
 			"path": "src/unified_plan_v10_semantics.hpp",
@@ -507,13 +507,18 @@
 		},
 		{
 			"path": "src/unified_plan_v9_intent_authority.hpp",
-			"byteLength": 15903,
-			"sha256": "ded4cd436619049cb974ae0fca5207e86f3528e2d36aa30ac9b5cdef673baebd"
+			"byteLength": 16572,
+			"sha256": "dabd25fc3e8c5b693e87f1c10881681377d3c038e420b67590f357b2b4dba910"
 		},
 		{
 			"path": "src/unified_plan_v9_semantics.hpp",
-			"byteLength": 31180,
-			"sha256": "6dd09720432676d81d5170809d4a7421b7700350528a72c51366c290fe361ce7"
+			"byteLength": 29099,
+			"sha256": "888fb995f4f766b25b69b232ea1dad9b6521a290d29c959bbef48d665a30dfb7"
+		},
+		{
+			"path": "src/unified_plan_v9_time_authority.hpp",
+			"byteLength": 3084,
+			"sha256": "a9eaec88733e367c9f2cc6b4ece1ed9c611c13734bfb704b3b737a714e637817"
 		},
 		{
 			"path": "src/unified_plan_video_timing.hpp",
@@ -592,8 +597,8 @@
 		},
 		{
 			"path": "tests/selected_v20_frame_executor_fixture.cpp",
-			"byteLength": 12239,
-			"sha256": "a8eca8d2a36b00e41f8ded2edf964682aa6655cd8491e9568f5380160a32b38d"
+			"byteLength": 13736,
+			"sha256": "8e95d0d2206b7dc6b910ae9123566d06e280d0ee5c246307cf20be8b4aac8f96"
 		},
 		{
 			"path": "tests/selected_v20_operation_self_test.cmake",

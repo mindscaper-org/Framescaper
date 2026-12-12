@@ -162,6 +162,7 @@ function renderAuthority(request: FramescaperVideoExportFinishingRequestFinishin
 		sampleStart: plan.range.startFrame,
 		sampleDuration: plan.range.durationFrames,
 		outputRate: plan.canvas.frameRate,
+		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
 		format: Object.freeze({
 			container: plan.container, extension: plan.extension, mimeType: plan.mimeType,
 		}),

@@ -188,6 +188,7 @@ engine_result execute_v14_evaluated_rgba_render_job(const invocation& job) {
 			job.admitted_plan.frame_rate_num, job.admitted_plan.frame_rate_den
 		);
 		plan.sample_start = job.admitted_plan.sample_start;
+		plan.sequence_picture_first_frame = job.admitted_plan.sequence_picture_first_frame;
 		plan.sample_rate = job.admitted_plan.sample_rate;
 		plan.audio_sample_count = job.admitted_plan.audio_sample_count;
 		plan.quality = job.admitted_plan.quality;

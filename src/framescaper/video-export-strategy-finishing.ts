@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import type { CaptureFrameFinishing } from './selected-finishing-exact-frame-execution.ts';
 import { bindFramescaperVideoFrameConsumer, consumeFramescaperVideoFrames } from './video-export-frame-consumer.ts';
 import { snapshotExactExecutionDependencies as captureExactDependencies, type ExactExecutionDependenciesFinishing as LegacyExactExecutionDependencies, type FramescaperVideoExportExactDependencyOptionsFinishing } from './video-export-exact-dependencies-finishing.ts';
@@ -94,6 +95,8 @@ interface ExactExecutionDependenciesFinishing extends LegacyExactExecutionDepend
 	readonly createSupplementalPictureExecutionV16?: CreateFramescaperSupplementalPictureExecutionV16;
 }
 export interface FramescaperVideoExportCurrentCompanionsV16 {
+	/** An authenticated saved carrier owns its stored cadence, including the historic untagged clock. */
+	readonly pictureCadenceOverride?: SequencePictureCadenceVersion | null;
 	readonly createOpenFxExecution?: CreateFramescaperOpenFxExactExecutionV16;
 	readonly createSupplementalPictureExecution?: CreateFramescaperSupplementalPictureExecutionV16;
 }
@@ -140,7 +143,7 @@ export function createFramescaperVideoExportStrategyFinishing(
 	);
 	const delegate = createFramescaperVideoExportStrategyRetime(
 		FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE, dependencies,
-		{ forceKeyed: true },
+		{ forceKeyed: true, pictureCadenceOverride: currentCompanions.pictureCadenceOverride },
 	);
 	const exports = new WeakMap<object, ExportAuthorityFinishing>();
 	const plans = new WeakMap<object, ExportAuthorityFinishing>();
@@ -179,7 +182,7 @@ export function createFramescaperVideoExportStrategyFinishing(
 					exportProject: authority.retimeExportProject,
 					captions: undefined,
 				})
-				: createFramescaperVideoVisualPlanFinishing(authority.pictureSnapshot, request);
+				: createFramescaperVideoVisualPlanFinishing(authority.pictureSnapshot, request, currentCompanions.pictureCadenceOverride);
 			if (!plan) throw new Error('Selected finishing browser export requires an exact RGBA route.');
 			planFramescaperVideoExportCaptions(authority.canonicalProject as unknown as FramescaperProjectFinishing, plan, request.captions);
 			plans.set(plan, authority);

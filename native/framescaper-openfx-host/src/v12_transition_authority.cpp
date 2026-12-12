@@ -186,17 +186,24 @@ using soundscaper::framescaper::exact_output_sample;
 	const auto& output_rate = json::member(output, "frameRate");
 	const auto& sequence_rate = json::member(timebase, "sequenceRate");
 	const auto sample_rate = exact_integer(json::member(timebase, "sampleRate"), "sample rate");
-	const auto sample = exact_output_sample(
-		ordinal,
-		exact_integer(json::member(timebase, "sampleStart"), "sample start"),
-		sample_rate,
-		exact_integer(json::member(output_rate, "num"), "output rate numerator"),
-		exact_integer(json::member(output_rate, "den"), "output rate denominator")
-	);
+	const auto sample_start = exact_integer(json::member(timebase, "sampleStart"), "sample start");
+	const auto output_num = exact_integer(json::member(output_rate, "num"), "output rate numerator");
+	const auto output_den = exact_integer(json::member(output_rate, "den"), "output rate denominator");
+	const auto sequence_num = exact_integer(json::member(sequence_rate, "num"), "sequence rate numerator");
+	const auto sequence_den = exact_integer(json::member(sequence_rate, "den"), "sequence rate denominator");
+	if (const auto* marker = json::optional_member(timebase, "pictureCadence")) {
+		const auto grid = scape::native_common::matching_sequence_picture_grid(
+			sample_start, exact_integer(json::member(timebase, "sampleDuration"), "sample duration"), sample_rate,
+			{sequence_num, sequence_den}, {output_num, output_den}
+		);
+		if (json::string(*marker, "picture cadence") != scape::native_common::sequence_picture_cadence_v1
+			|| !grid || ordinal >= grid->frame_count) fail("The Transition picture cadence is invalid.");
+		return grid->first_frame + ordinal;
+	}
+	const auto sample = exact_output_sample(ordinal, sample_start, sample_rate, output_num, output_den);
 	return sequence_frame_at_sample(
 		sample,
-		exact_integer(json::member(sequence_rate, "num"), "sequence rate numerator"),
-		exact_integer(json::member(sequence_rate, "den"), "sequence rate denominator"),
+		sequence_num, sequence_den,
 		sample_rate
 	);
 }

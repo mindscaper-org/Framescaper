@@ -132,6 +132,7 @@ function assertPlanParity(foundation: ExactConsumerPlanCore, plan: UnifiedExactR
 		|| foundation.timebase.sampleRate !== plan.timebase.sampleRate
 		|| foundation.timebase.sampleStart !== plan.timebase.sampleStart
 		|| foundation.timebase.sampleDuration !== plan.timebase.sampleDuration
+		|| foundation.timebase.pictureCadence !== plan.timebase.pictureCadence
 		|| JSON.stringify(foundation.timebase.sequenceRate) !== JSON.stringify(plan.timebase.sequenceRate)
 		|| JSON.stringify(foundation.output.frameRate) !== JSON.stringify(plan.output.frameRate)) {
 		throw new Error('The selected nativeMedia OpenFX graph diverges from its exact inherited picture plane.');

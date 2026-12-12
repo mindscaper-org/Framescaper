@@ -203,6 +203,31 @@ void core_self_test_is_operation_specific_and_truthful() {
 	assert(result.maximum_in_flight_frames == 1);
 }
 
+void aligned_v7_cadence_keeps_half_open_samples_and_exact_pts() {
+	const auto capture = [](const std::string_view marker) {
+		const std::string fields = std::string(R"({"version":7,"range":{"startFrame":3203,"endFrame":6406,"durationFrames":3203},)")
+			+ R"("outputFrameCount":2,"sampleRate":48000,"quality":"balanced","canvas":)"
+			+ R"({"width":2,"height":2,"frameRate":{"num":30000,"den":1001},"backgroundColor":"#000000"},"inputs":[])";
+		return capture_selected_v20_execution_plan(7, fields + std::string(marker) + "}").execution;
+	};
+	const auto aligned = capture(R"(,"pictureCadence":"sequence-grid-v1")");
+	const auto legacy = capture("");
+	assert(aligned.sequence_picture_first_frame == 2);
+	assert(!legacy.sequence_picture_first_frame);
+	for (const auto* plan : {&aligned, &legacy}) {
+		std::vector<std::uint64_t> samples;
+		selected_v20_executor_ports ports;
+		ports.keyed_frame = [&](const selected_v20_keyed_frame_request& request) {
+			assert(compare(request.output_time, ExactRational(cpp_int(request.output_ordinal) * 1001, 30000)) == 0);
+			return solid(0, 0, 0);
+		};
+		ports.write_frame = [&](const selected_v20_output_frame& frame) { samples.push_back(frame.output_sample); };
+		assert(execute_selected_v20_frames(*plan, ports).frames_written == 2);
+		const std::uint64_t final_sample = plan->sequence_picture_first_frame ? 4805 : 4804;
+		assert((samples == std::vector<std::uint64_t>{3203, final_sample}));
+	}
+}
+
 void authenticated_snapshot_capture_retains_exact_v7_authority() {
 	const auto captured = capture_selected_v20_execution_plan(7,
 		R"({"version":7,"outputFrameCount":3,"range":{"startFrame":100},"sampleRate":48000,"quality":"balanced","canvas":{"width":2,"height":2,"frameRate":{"num":30000,"den":1001},"backgroundColor":"#01020380"},"inputs":[{"kind":"video-source"},{"kind":"staged-audio-mix","sampleRate":48000,"durationFrames":4800,"channelLayout":"stereo"}]})"
@@ -290,6 +315,7 @@ int main() {
 	cancellation_is_checked_at_each_frame_boundary();
 	static_composition_resolves_vfr_ordinals_and_blends_deterministically();
 	core_self_test_is_operation_specific_and_truthful();
+	aligned_v7_cadence_keeps_half_open_samples_and_exact_pts();
 	authenticated_snapshot_capture_retains_exact_v7_authority();
 	authenticated_snapshot_capture_routes_v8_to_static_native_composition();
 	authenticated_snapshot_capture_retains_every_v8_caption_delivery();

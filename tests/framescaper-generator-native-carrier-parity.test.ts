@@ -12,7 +12,8 @@ import { createFramescaperVideoExportStrategyFinishing } from '../src/framescape
 import { assertFramescaperNativeCarrierPlanParityNativeMedia, framescaperNativeCarrierPlanningRateNativeMedia } from '../src/framescaper/editor-native-render-carrier-semantics.ts';
 import { isFramescaperVideoVisualPlanFinishing } from '../src/framescaper/video-export-visual-plan-finishing.ts';
 
-test('a generator-only native delivery accepts its actual raw visual carrier plan', () => {
+for (const rate of [{ num: 30, den: 1 }, { num: 30_000, den: 1001 }]) test(
+	'a generator-only native delivery accepts its raw visual carrier plan at ' + String(rate.num) + '/' + String(rate.den), () => {
 	const options = visualProjectOptions();
 	const generator = ((options.visualModel as { generatorSources: Record<string, unknown>[] }).generatorSources[0])!;
 	options.sources = [];
@@ -20,7 +21,7 @@ test('a generator-only native delivery accepts its actual raw visual carrier pla
 	options.clips = [{ schemaVersion: 1, kind: 'generator', id: 'solid', sourceId: generator.id, sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 1, sourceInFrame: 0, sourceFrameCount: 1 }];
 	options.projectBin = { clips: [] };
 	options.tracks = [{ id: 'video-track', type: 'video', name: 'Video', clipIds: ['solid'] }];
-	options.sequences = [{ id: 'main-sequence', rate: { num: 30, den: 1 }, trackIds: ['video-track'] }];
+	options.sequences = [{ id: 'main-sequence', rate, trackIds: ['video-track'] }];
 	options.videoTransitionsByTrackId = {};
 	const project = createFramescaperProjectNativeMedia(FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, options);
 	const v14 = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project));
@@ -31,5 +32,9 @@ test('a generator-only native delivery accepts its actual raw visual carrier pla
 		canvas: { size: { width: v14.output.canvas.width, height: v14.output.canvas.height }, frameRate: framescaperNativeCarrierPlanningRateNativeMedia(v14.output.frameRate), fit: v14.output.canvas.fit, backgroundColor: v14.output.canvas.backgroundColor }, quality: v14.output.quality });
 	assert.ok(plan && isFramescaperVideoVisualPlanFinishing(plan));
 	assert.equal(plan.codecs, undefined);
+	const expectedCadence = rate.den === 1 ? undefined : 'sequence-grid-v1';
+	assert.equal(plan.pictureCadence, expectedCadence);
+	assert.equal(v14.timebase.pictureCadence, expectedCadence);
+	assert.equal(v14.output.frameCount, 1);
 	assert.doesNotThrow(() => { assertFramescaperNativeCarrierPlanParityNativeMedia(v14, plan); });
 });

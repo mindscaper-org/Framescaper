@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,7 @@ struct admitted_media_plan final {
 	std::uint32_t frame_rate_num{};
 	std::uint32_t frame_rate_den{};
 	std::uint64_t sample_start{};
+	std::optional<std::uint64_t> sequence_picture_first_frame;
 	std::uint64_t sample_rate{};
 	std::uint64_t audio_sample_count{};
 	std::uint64_t source_in_frame{};

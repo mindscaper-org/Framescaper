@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 #include "selected_v20_frame_executor.hpp"
+#include "../../common/exact_time.hpp"
 
 #include <algorithm>
 #include <array>
@@ -349,11 +350,11 @@ selected_v20_execution_report execute_selected_v20_frames(
 		std::uint64_t sample = 0;
 		std::vector<std::uint8_t> rendered;
 		if (evaluated_rgba(plan.family)) {
-			sample = exact_output_sample(
-				ordinal, plan.sample_start, plan.sample_rate,
-				plan.output_rate.numerator().convert_to<std::uint64_t>(),
-				plan.output_rate.denominator().convert_to<std::uint64_t>()
-			);
+			const auto rate_num = plan.output_rate.numerator().convert_to<std::uint64_t>();
+			const auto rate_den = plan.output_rate.denominator().convert_to<std::uint64_t>();
+			sample = plan.sequence_picture_first_frame
+				? scape::native_common::sequence_picture_sample(*plan.sequence_picture_first_frame + ordinal, rate_num, rate_den, plan.sample_rate)
+				: exact_output_sample(ordinal, plan.sample_start, plan.sample_rate, rate_num, rate_den);
 			auto frame = ports.keyed_frame(selected_v20_keyed_frame_request{ordinal, sample, time});
 			not_cancelled(ports);
 			validate_frame(plan, frame);

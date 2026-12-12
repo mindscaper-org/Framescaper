@@ -145,7 +145,7 @@ async function enqueueCurrentProject(
 ): Promise<FramescaperNativeProjectActionResult> {
 	const isCurrent = () => queueProjectIsCurrent(owner, activation);
 	if (!isCurrent()) return Object.freeze({ cancelled: true });
-	const snapshotCurrent = () => queueSnapshot(profile, owner.projectForNativeRenderQueue?.() ?? owner.project, delivery, recovery?.sampleDuration);
+	const snapshotCurrent = () => queueSnapshot(profile, owner.projectForNativeRenderQueue?.() ?? owner.project, delivery, recovery);
 	const first = snapshotCurrent();
 	const store = createFramescaperNativeServicesStore(bridge);
 	const services = await store.refresh();
@@ -361,10 +361,10 @@ function queueSnapshot(
 	profile: unknown,
 	projectValue: unknown,
 	delivery: FramescaperNativeRenderDeliveryRequestNativeMedia,
-	queuedSampleDuration?: number,
+	recovery: FramescaperCarrierRecovery | null = null,
 ): QueueSnapshotNativeMedia {
 	const project = cloneFramescaperProjectNativeMedia(profile, projectValue);
-	const authority = createFramescaperNativeRenderPlanAuthorityNativeMedia(project, delivery, queuedSampleDuration);
+	const authority = createFramescaperNativeRenderPlanAuthorityNativeMedia(project, delivery, recovery?.sampleDuration, recovery?.pictureCadence);
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		profile, project, authority, delivery,
 	);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 #include "media_plan.hpp"
+#include "../../common/exact_time.hpp"
 #include "legacy_plan_semantics.hpp"
 #include "media_file_grants.hpp"
 #include "strict_json.hpp"
@@ -201,13 +202,15 @@ void validate_unified_header(const json::value& root, admitted_media_plan& resul
 	));
 	if (!canonical_codec_tuple) throw json::parse_error("The unified format/codec tuple is not canonical.");
 	const auto& timebase = json::member(root, "timebase");
-	exact(timebase, {"sampleStart", "sampleDuration", "sampleRate", "sequenceId", "sequenceRate"});
+	const auto* picture_cadence = json::optional_member(timebase, "pictureCadence");
+	if (picture_cadence) exact(timebase, {"sampleStart", "sampleDuration", "sampleRate", "sequenceId", "sequenceRate", "pictureCadence"});
+	else exact(timebase, {"sampleStart", "sampleDuration", "sampleRate", "sequenceId", "sequenceRate"});
 	const auto sample_start = bounded_integer(json::member(timebase, "sampleStart"), "sample start");
 	const auto sample_duration = bounded_integer(json::member(timebase, "sampleDuration"), "sample duration", true);
 	const auto sample_rate = bounded_integer(json::member(timebase, "sampleRate"), "sample rate", true);
 	if (sample_start > maximum_safe_integer - sample_duration) throw json::parse_error("The sample range overflows.");
 	static_cast<void>(bounded_string(json::member(timebase, "sequenceId"), "sequence ID"));
-	static_cast<void>(rational(json::member(timebase, "sequenceRate"), "sequence rate"));
+	[[maybe_unused]] const auto sequence_rate = rational(json::member(timebase, "sequenceRate"), "sequence rate");
 	result.sample_start = static_cast<std::uint64_t>(sample_start);
 	result.sample_rate = static_cast<std::uint64_t>(sample_rate);
 	result.audio_sample_count = static_cast<std::uint64_t>(sample_duration);
@@ -241,7 +244,22 @@ void validate_unified_header(const json::value& root, admitted_media_plan& resul
 		static_cast<std::uint64_t>(frame_count), static_cast<std::uint64_t>(sample_rate),
 		static_cast<std::uint64_t>(rate_den),
 	});
-	if (compare_decimal(lower, numerator) >= 0 || compare_decimal(numerator, upper) > 0) {
+	if (picture_cadence) {
+		if (json::string(*picture_cadence, "picture cadence") != scape::native_common::sequence_picture_cadence_v1) {
+			throw json::parse_error("The plan picture cadence is unsupported.");
+		}
+#if defined(SCAPE_NATIVE_COMMON_HAS_EXACT_CADENCE)
+		const auto grid = scape::native_common::matching_sequence_picture_grid(
+			sample_start, sample_duration, sample_rate, sequence_rate, {rate_num, rate_den}
+		);
+		if (!grid || grid->frame_count != static_cast<std::uint64_t>(frame_count)) {
+			throw json::parse_error("The sequence picture cadence disagrees with the plan timebase.");
+		}
+		result.sequence_picture_first_frame = grid->first_frame;
+#else
+		throw json::parse_error("Sequence picture cadence requires the pinned exact arithmetic closure.");
+#endif
+	} else if (compare_decimal(lower, numerator) >= 0 || compare_decimal(numerator, upper) > 0) {
 		throw json::parse_error("The plan output frame count is not exact.");
 	}
 	result.output_frame_count = static_cast<std::uint64_t>(frame_count);

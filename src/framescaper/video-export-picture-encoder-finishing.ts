@@ -39,6 +39,7 @@ export async function createFramescaperPictureEncoderRequest(
 		sampleRate: plan.sampleRate,
 		startFrame: plan.range.startFrame,
 		endFrame: plan.range.endFrame,
+		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
 		canvas: {
 			width: plan.canvas.width, height: plan.canvas.height,
 			frameRate: plan.canvas.frameRate, fit: plan.canvas.fit,

@@ -118,7 +118,7 @@ inline void validate_unified_semantics(
 	admitted_media_plan& result,
 	video_timing_asset_registry& timing_assets
 ) {
-	const auto clock = temporal(root);
+	const auto clock = temporal(root, result);
 	const auto tracks = validate_tracks(root);
 	const auto sources = validate_sources(root, result, timing_assets);
 	const auto& nodes = json::array(json::member(root, "nodes"), "unified render nodes");

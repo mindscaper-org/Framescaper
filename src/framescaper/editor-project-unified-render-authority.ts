@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
 import type { VideoFreezeFreshnessInputV1 } from '../common/editor/video-freeze-v24.ts';
 import type { UnifiedExactRenderPlan } from '../common/editor/unified-exact-render-plan.ts';
 import type { VideoSourceTimingView } from '../common/editor/video-source-timing-view.ts';
 
 export interface FramescaperUnifiedExactRenderAuthority {
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly sequenceId: string;
 	readonly sampleStart: number;
 	readonly sampleDuration: number;
@@ -33,7 +35,9 @@ export function snapshotFramescaperUnifiedExactRenderAuthority(
 	value: unknown,
 ): FramescaperUnifiedExactRenderAuthority {
 	const source = exactDataRecord(value, 'Framescaper unified render authority', BASE_FIELDS);
+	const pictureCadence = readSequencePictureCadence(source.pictureCadence);
 	return Object.freeze({
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		sequenceId: source.sequenceId as string,
 		sampleStart: source.sampleStart as number,
 		sampleDuration: source.sampleDuration as number,
@@ -54,7 +58,8 @@ export function snapshotFramescaperUnifiedExactVisualRenderAuthority(
 	const source = exactDataRecord(value, 'Framescaper unified visual render authority', VISUAL_FIELDS);
 	return Object.freeze({
 		...snapshotFramescaperUnifiedExactRenderAuthority(Object.fromEntries(
-			BASE_FIELDS.map((key) => [key, source[key]]),
+			[...BASE_FIELDS, ...(Object.hasOwn(source, 'pictureCadence') ? ['pictureCadence'] : [])]
+				.map((key) => [key, source[key]]),
 		)),
 		visualFreshnessByModelId: source.visualFreshnessByModelId as
 			FramescaperUnifiedExactVisualRenderAuthority['visualFreshnessByModelId'],
@@ -72,12 +77,12 @@ function exactDataRecord(
 	}
 	const source = value as Record<string, unknown>;
 	const keys = Reflect.ownKeys(source);
-	if (keys.length !== fields.length
-		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
+	if (fields.some((key) => !keys.includes(key))
+		|| keys.some((key) => typeof key !== 'string' || (key !== 'pictureCadence' && !fields.includes(key)))) {
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-	for (const key of fields) {
+	for (const key of keys as string[]) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 #include "selected_v20_plan_capture.hpp"
+#include "../../common/exact_time.hpp"
 #include "legacy_plan_values.hpp"
 #include "strict_json.hpp"
 
@@ -166,6 +167,14 @@ void capture_staged_inputs(const json::value& root, selected_v20_execution_plan&
 	result.width = static_cast<std::uint32_t>(safe_integer(json::member(canvas, "width"), "V7 execution width", 1));
 	result.height = static_cast<std::uint32_t>(safe_integer(json::member(canvas, "height"), "V7 execution height", 1));
 	result.output_rate = integer_rational(json::member(canvas, "frameRate"), "V7 execution frame rate");
+	if (const auto* marker = json::optional_member(root, "pictureCadence")) {
+		const std::pair rate{result.output_rate.numerator().convert_to<std::int64_t>(), result.output_rate.denominator().convert_to<std::int64_t>()};
+		const auto duration = safe_integer(json::member(range, "durationFrames"), "V7 range duration", 1);
+		const auto grid = scape::native_common::matching_sequence_picture_grid(result.sample_start, duration, result.sample_rate, rate, rate);
+		if (json::string(*marker, "V7 picture cadence") != scape::native_common::sequence_picture_cadence_v1
+			|| !grid || grid->frame_count != result.output_frame_count) throw json::parse_error("V7 picture cadence is invalid.");
+		result.sequence_picture_first_frame = grid->first_frame;
+	}
 	result.background_rgba = color(json::member(canvas, "backgroundColor"));
 	capture_staged_inputs(root, result);
 	return result;

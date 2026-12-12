@@ -165,9 +165,35 @@ using soundscaper::framescaper::exact_wire_rational;
 	const auto& output_rate = json::member(intent, "outputRate");
 	const auto output_num = exact_integer(json::member(output_rate, "num"), "output rate numerator");
 	const auto output_den = exact_integer(json::member(output_rate, "den"), "output rate denominator");
-	const auto absolute_sample = exact_output_sample(ordinal, sample_start, sample_rate, output_num, output_den);
+	const auto& sequence_rate = json::member(json::member(intent, "sequenceBinding"), "rate");
+	const auto sequence_num = exact_integer(json::member(sequence_rate, "num"), "sequence rate numerator");
+	const auto sequence_den = exact_integer(json::member(sequence_rate, "den"), "sequence rate denominator");
+	std::optional<scape::native_common::sequence_picture_grid> grid;
+	if (const auto* marker = json::optional_member(intent, "pictureCadence")) {
+		grid = scape::native_common::matching_sequence_picture_grid(
+			sample_start, exact_integer(json::member(intent, "sampleDuration"), "sample duration"), sample_rate,
+			{sequence_num, sequence_den}, {output_num, output_den}
+		);
+		if (json::string(*marker, "picture cadence") != scape::native_common::sequence_picture_cadence_v1
+			|| !grid || ordinal >= grid->frame_count) {
+			throw v12_invocation_error{"source-time-mismatch", "The Retimer picture cadence is invalid."};
+		}
+	}
 	const auto mapping = json::string(json::member(row, "mapping"), "retime mapping");
 	if (mapping == "uniform-wall-clock") {
+		if (grid) {
+			const auto sequence_frame = grid->first_frame + ordinal;
+			const auto clip_start = exact_integer(json::member(row, "sequenceStartFrame"), "sequence start");
+			const auto clip_count = exact_integer(json::member(row, "outerFrameCount"), "sequence count");
+			if (sequence_frame < clip_start || sequence_frame - clip_start >= clip_count) {
+				throw v12_invocation_error{"source-time-mismatch", "The Retimer ordinal is outside its clip."};
+			}
+			const auto progress = ExactRational(cpp_int(sequence_frame - clip_start), cpp_int(clip_count));
+			const auto source_start = decimal(json::member(row, "sourceStartTime"), "source start time");
+			const auto source_end = decimal(json::member(row, "sourceEndTime"), "source end time");
+			return source_start + (source_end - source_start) * progress;
+		}
+		const auto absolute_sample = exact_output_sample(ordinal, sample_start, sample_rate, output_num, output_den);
 		const auto start = exact_integer(json::member(row, "startSample"), "row start sample");
 		const auto end = exact_integer(json::member(row, "endSample"), "row end sample");
 		const auto progress = ExactRational(cpp_int(absolute_sample - start), cpp_int(end - start));
@@ -178,11 +204,8 @@ using soundscaper::framescaper::exact_wire_rational;
 	if (mapping != "curve") {
 		throw v12_invocation_error{"source-time-mismatch", "The Retimer mapping is unsupported."};
 	}
-	const auto& sequence_rate = json::member(json::member(intent, "sequenceBinding"), "rate");
-	const auto sequence_num = exact_integer(json::member(sequence_rate, "num"), "sequence rate numerator");
-	const auto sequence_den = exact_integer(json::member(sequence_rate, "den"), "sequence rate denominator");
-	const auto sequence_frame = sequence_frame_at_sample(
-		absolute_sample, sequence_num, sequence_den, sample_rate
+	const auto sequence_frame = grid ? grid->first_frame + ordinal : sequence_frame_at_sample(
+		exact_output_sample(ordinal, sample_start, sample_rate, output_num, output_den), sequence_num, sequence_den, sample_rate
 	);
 	const auto sequence_start = exact_integer(json::member(row, "sequenceStartFrame"), "sequence start");
 	if (sequence_frame < sequence_start) {

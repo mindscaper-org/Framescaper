@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { selectSequencePictureCadence, type SequencePictureCadenceVersion } from '../common/editor/sequence-picture-cadence.ts';
+import { resolveSequenceTimingView } from '../common/editor/sequence-timing-model.ts';
 import { isBundledVideoDelivery } from '../common/editor/wmv/bundled-video-delivery.ts';
 import {
 	createVideoKeyframeExportInventory,
@@ -58,6 +60,7 @@ export interface FramescaperVideoKeyframeExportPlanRequestRetime {
 export interface FramescaperVideoKeyframeExportBuildOptionsRetime {
 	/** finishing finishing needs exact RGBA even without authored retime keyframes. */
 	readonly allowNeutralExact?: boolean;
+	readonly pictureCadenceOverride?: SequencePictureCadenceVersion | null | undefined;
 }
 
 interface ExactCanvas {
@@ -119,9 +122,15 @@ export function createFramescaperVideoKeyframeExportPlanRetime(
 	if (!includeAudio && request.audioFileName !== undefined) {
 		throw new TypeError('audioFileName requires includeAudio to be true.');
 	}
+	const sampleRate = positiveInteger(runtimeProject.sampleRate, 'project.sampleRate');
+	const pictureCadence = buildOptions.pictureCadenceOverride === undefined ? selectSequencePictureCadence({
+		sampleStart: decision.range.startFrame, sampleDuration: decision.range.durationFrames, sampleRate,
+		sequenceRate: resolveSequenceTimingView(runtimeProject).rate, outputRate: canvas.frameRate,
+	}) : buildOptions.pictureCadenceOverride ?? undefined;
 	return createVideoKeyframeExportPlanV7({
 		format: request.format ?? 'mp4',
-		sampleRate: positiveInteger(runtimeProject.sampleRate, 'project.sampleRate'),
+		sampleRate,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		range: decision.range,
 		canvas: {
 			width: canvas.width,

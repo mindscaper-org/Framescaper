@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { createVideoRetimeWebCoreOrdinalAuthority } from '../common/editor/video-retime-web-core-ordinal-authority.ts';
 import type {
 	ProductNativeRenderInputAuthorityBinding,
 	ProductNativeRenderInputOperation,
@@ -227,8 +228,11 @@ async function executeCarrier<Result>(
 ): Promise<Result> {
 	assertFramescaperNativeCarrierFamiliesNativeMedia(plan, project);
 	const inherited = framescaperNativeRenderCarrierProjectNativeMedia(project);
+	const planningRate = framescaperNativeCarrierPlanningRateNativeMedia(plan.output.frameRate);
+	const matchingRate = planningRate.num === plan.output.frameRate.num && planningRate.den === plan.output.frameRate.den;
 	const strategy = createFramescaperVideoExportStrategyFinishing(
-		FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, undefined, store,
+		FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, undefined, store, undefined, undefined,
+		{ pictureCadenceOverride: matchingRate ? plan.timebase.pictureCadence ?? null : null },
 	);
 	const delivery = Object.freeze({
 		project: inherited, audioRenderedFallback: null, videoRenderedFallback: null,
@@ -242,7 +246,7 @@ async function executeCarrier<Result>(
 			size: Object.freeze({
 				width: plan.output.canvas.width, height: plan.output.canvas.height,
 			}),
-			frameRate: framescaperNativeCarrierPlanningRateNativeMedia(plan.output.frameRate),
+			frameRate: planningRate,
 			fit: plan.output.canvas.fit, backgroundColor: plan.output.canvas.backgroundColor,
 		}),
 		quality: plan.output.quality,
@@ -334,8 +338,15 @@ async function prepareKeyedCarrier(
 		throw new Error('Selected nativeMedia inherited source inventory changed before carrier evaluation.');
 	}
 	const blobs = await loadVideoBlobs(renderPlan, store, operation);
+	const timingBySourceId = plainTimingMap(timing.timingBySourceId);
+	const { pictureCadence } = v14Plan.timebase;
+	const exactOrdinalAuthority = pictureCadence === undefined ? undefined : createVideoRetimeWebCoreOrdinalAuthority({
+		project: exportProject, timingBySourceId, startFrame: renderPlan.range.startFrame, endFrame: renderPlan.range.endFrame,
+		outputRate: v14Plan.output.frameRate, pictureCadence,
+	});
 	const presentation = createVideoKeyframeExportPresentationAuthority({
-		project: sourcePlan.project, timingBySourceId: plainTimingMap(timing.timingBySourceId),
+		project: sourcePlan.project, timingBySourceId,
+		...(exactOrdinalAuthority === undefined ? {} : { exactOrdinalAuthority }),
 	});
 	const assets = await sourcePlan.authenticate(
 		[...blobs].map(([sourceId, blob]) => Object.freeze({ sourceId, blob })),
@@ -404,6 +415,7 @@ export function createFramescaperNativeCarrierFrameSourceNativeMedia(input: Read
 	return createVideoKeyframeExportFrameSource({
 		project: input.exportProject, canvas: exactCarrierCanvas(input.plan),
 		startFrame: input.startFrame, endFrame: input.endFrame,
+		...(input.plan.timebase.pictureCadence === undefined ? {} : { pictureCadence: input.plan.timebase.pictureCadence }),
 		...(input.resolvePresentationDescriptor === undefined ? {} : {
 			resolvePresentationDescriptor: input.resolvePresentationDescriptor,
 		}),
@@ -424,6 +436,7 @@ async function prepareVisualCarrier(
 	const frameSource = createVideoExactPictureExportFrameSource({
 		sampleRate: Number(exportProject.sampleRate),
 		startFrame: renderPlan.range.startFrame, endFrame: renderPlan.range.endFrame,
+		...(v14Plan.timebase.pictureCadence === undefined ? {} : { pictureCadence: v14Plan.timebase.pictureCadence }),
 		canvas,
 	});
 	const exact = await createFramescaperVideoExportExactExecutionFinishing({

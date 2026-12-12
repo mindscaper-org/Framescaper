@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "../../common/exact_time.hpp"
+
 #include "unified_plan_common.hpp"
 
 #include <algorithm>
@@ -103,6 +105,11 @@ template<typename Clock>
 	if (sample <= clock.sample_start) return 0;
 	const auto plan_end = clock.sample_start + clock.sample_duration;
 	if (sample >= plan_end) return clock.output_count;
+	if (clock.sequence_picture_first_frame) {
+		const auto sequence_frame = intent_sequence_frame_at_sample(sample, clock);
+		const auto boundary = sequence_frame + (intent_sequence_boundary(sequence_frame, clock) < sample ? 1 : 0);
+		return boundary - static_cast<std::int64_t>(*clock.sequence_picture_first_frame);
+	}
 	const cpp_int numerator = cpp_int{sample - clock.sample_start} * clock.output_rate.first;
 	const cpp_int denominator = cpp_int{clock.sample_rate} * clock.output_rate.second;
 	return std::min(
@@ -117,6 +124,11 @@ template<typename Clock, typename Clip>
 	const Clock& clock,
 	const Clip& clip
 ) {
+	if (clock.sequence_picture_first_frame) {
+		const auto local = static_cast<std::int64_t>(*clock.sequence_picture_first_frame) + output_frame - clip.sequence_start;
+		if (local < 0 || local >= clip.sequence_count) throw json::parse_error("A retime cadence escaped its exact clip authority.");
+		return local;
+	}
 	const auto offset = intent_exact_integer(
 		cpp_int{output_frame} * clock.sample_rate * clock.output_rate.second
 			/ clock.output_rate.first,

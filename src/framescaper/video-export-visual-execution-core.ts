@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence } from '../common/editor/sequence-picture-cadence.ts';
 import type { VideoKeyframeExportFrame } from '../common/editor/video-keyframe-export-frame-source.ts';
 import type {
 	UnifiedExactRenderFinishingNode,
@@ -116,12 +117,14 @@ export async function createFramescaperVideoExportVisualExecutionCore<Plan exten
 function renderAuthority(request: CreateRequest) {
 	const canvas = record(request.plan.canvas, 'finishing visual export canvas');
 	const frameRate = record(canvas.frameRate, 'finishing visual export frame rate');
+	const pictureCadence = readSequencePictureCadence(request.plan.pictureCadence);
 	const format = getVideoExportFormat(request.plan.format) as Readonly<Record<string, unknown>>;
 	return Object.freeze({
 		sequenceId: stableId(request.project.primarySequenceId, 'finishing visual primary sequence'),
 		sampleStart: request.plan.range.startFrame,
 		sampleDuration: request.plan.range.durationFrames,
 		outputRate: Object.freeze({ num: frameRate.num, den: frameRate.den }),
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		format: Object.freeze({
 			container: format.container, extension: format.extension, mimeType: format.mimeType,
 		}),

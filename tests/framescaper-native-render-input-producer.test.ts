@@ -479,3 +479,28 @@ test('a keyed carrier gets its authenticated timing past the presentation author
 		},
 	);
 });
+
+test('a saved untagged NTSC carrier retains its historic picture count during preparation', async () => {
+	const rate = { num: 30_000, den: 1001 };
+	const { project, plan: current } = fixture((options) => {
+		const source = (options.sources as Data[])[0]!;
+		Object.assign(source, { frameRate: rate, timingDecision: { mode: 'conform-cfr-at-ingest', rate } });
+		(options.sequences as Data[])[0]!.rate = rate;
+	});
+	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
+		PROFILE, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project, undefined, 1602),
+	);
+	assert.equal(plan.timebase.pictureCadence, undefined);
+	assert.equal(plan.output.frameCount, 2);
+	const exportProject = foundationShape(project) as unknown as Readonly<Data>;
+	const input = { exportProject, startFrame: 0, endFrame: 1602 };
+	assert.equal(current.output.frameCount, 1);
+	assert.equal(createFrameSource({ ...input, plan: current }).frameCount, 1);
+	const savedSource = createFrameSource({ ...input, plan });
+	assert.equal(savedSource.frameCount, 2);
+	assert.deepEqual(savedSource.frame(1).timelinePosition, { num: 8008, den: 5 });
+	const { operation } = operationDouble(project);
+	await assert.rejects(() => streamCarrier(plan, project, store(), operation, {
+		...unusedPorts(), acquireTiming: acquireVideoExportTimingIndexes,
+	}, { write: () => undefined }), /Selected nativeMedia source video-source is unavailable/u);
+});
