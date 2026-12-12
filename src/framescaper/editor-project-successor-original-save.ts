@@ -21,6 +21,7 @@ export async function saveFramescaperRetainedOriginal(input: ScapeProjectInput, 
 	const prepared = await files.prepareSave({ purpose: 'project', suggestedName: fileName, mimeType: MIME_TYPE,
 		types: [{ description: 'Framescaper project', accept: { [MIME_TYPE]: ['.fscape'] } }], useFileSystemAccess: source.size > DOWNLOAD_BYTES, signal });
 	if (prepared.mode === 'cancelled') return;
+	if (prepared.mode === 'blob') signal.throwIfAborted();
 	async function copy(write: (bytes: Uint8Array) => Promise<void>): Promise<void> {
 		const digest = createScapeDigest();
 		for (let offset = 0; offset < source.size; offset += 1024 * 1024) {
@@ -56,10 +57,15 @@ export async function saveFramescaperRetainedOriginal(input: ScapeProjectInput, 
 		await sink.remove(); return;
 	}
 	if (prepared.mode === 'blob') {
-		const parts: Uint8Array<ArrayBuffer>[] = []; await copy(async bytes => { parts.push(bytes.slice()); });
+		const parts: Uint8Array<ArrayBuffer>[] = [];
+		await copy(async bytes => {
+			// The range reader already detached these bytes into a regular ArrayBuffer.
+			parts.push(new Uint8Array(bytes.buffer as ArrayBuffer, bytes.byteOffset, bytes.byteLength));
+		});
 		await files.saveFile({ purpose: 'project', blob: new Blob(parts, { type: MIME_TYPE }), suggestedName: fileName, mimeType: MIME_TYPE, target: prepared.target, useFileSystemAccess: false, signal }); return;
 	}
 	try {
+		signal.throwIfAborted();
 		const writer = (await prepared.createWritable(source.size)).getWriter();
 		try { await copy(bytes => writer.write(bytes)); await writer.close(); } finally { writer.releaseLock(); }
 		if (prepared.bytesWritten() !== source.size) throw new RangeError('Retained original copy byte count changed.');

@@ -65,3 +65,53 @@ test('M10 cancellation during an original streaming copy aborts its destination 
 	await assert.rejects(saveFramescaperRetainedOriginal(input, '0'.repeat(64), 'original.fscape', files, controller.signal), (error: unknown) => error instanceof Error && error.name === 'AbortError');
 	assert.equal(written, 1024 * 1024); assert.equal(aborted, 1); assert.equal(commits, 0);
 });
+
+void test('cancellation while choosing an original-copy destination avoids opening or spooling it', async () => {
+	const archive = new Blob([new Uint8Array(17 * 1024 * 1024)]);
+	for (const mode of ['stream', 'blob'] as const) {
+		const controller = new AbortController();
+		let opened = 0;
+		let aborted = 0;
+		let spooled = 0;
+		const files: Pick<NativeProjectFileService, 'prepareSave' | 'saveFile'> = {
+			async prepareSave() {
+				controller.abort();
+				if (mode === 'blob') return { mode, fileName: 'large.fscape', target: {} };
+				return { mode, async createWritable() { opened++; return new WritableStream<Uint8Array>(); },
+					bytesWritten: () => 0, async commit() { throw new Error('an aborted write cannot commit'); },
+					async abort() { aborted++; } };
+			},
+			async saveFile() { throw new Error('an aborted write cannot save'); },
+		};
+		await assert.rejects(saveFramescaperRetainedOriginal(archive, '0'.repeat(64), 'large.fscape', files, controller.signal, {
+			async createSink() {
+				spooled++;
+				return { persistent: true, async write() {}, async close() { return archive; }, async abort() {}, async remove() {} };
+			},
+		}), { name: 'AbortError' });
+		assert.equal(opened, 0);
+		assert.equal(spooled, 0);
+		assert.equal(aborted, mode === 'stream' ? 1 : 0, 'retire an already granted streaming destination');
+	}
+});
+
+void test('the buffered original download reuses the already detached archive range', async (t) => {
+	const content = Uint8Array.of(9, 8, 7, 6, 5);
+	const source = createScapeArchiveByteSource({ size: content.length, read: () => content });
+	const slice = Uint8Array.prototype.slice;
+	let copies = 0;
+	t.mock.method(Uint8Array.prototype, 'slice', function (this: Uint8Array, start?: number, end?: number) {
+		if (this.length === content.length) copies += 1;
+		return slice.call(this, start, end);
+	});
+	const files: Pick<NativeProjectFileService, 'prepareSave' | 'saveFile'> = {
+		async prepareSave() { return { mode: 'blob', fileName: 'small.fscape', target: {} }; },
+		async saveFile({ blob }) {
+			assert.ok(blob);
+			assert.deepEqual(new Uint8Array(await blob.arrayBuffer()), content);
+			return {};
+		},
+	};
+	await saveFramescaperRetainedOriginal(source, digestScapeBytes(content), 'small.fscape', files, new AbortController().signal);
+	assert.equal(copies, 0);
+});
