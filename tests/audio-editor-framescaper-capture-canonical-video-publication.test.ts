@@ -118,6 +118,72 @@ test('an already cancelled publication leaves the sealed recovery decision avail
 	assert.equal(stored?.recoveryDecision, null);
 });
 
+for (const provenance of ['recovered', 'import-as-is'] as const) {
+	test(`${provenance} refusal before the project write leaves the take available for Delete`, async (context) => {
+		const fixture = await captureFixture(context);
+		const refused = new Error(provenance === 'recovered' ? 'Storage refused the timing probe' : 'The project revision changed');
+		let writeAttempts = 0;
+		const service = createFramescaperCaptureCanonicalPublicationService({
+			...fixture.options,
+			manifests: fixture.manifests,
+			probeVideo() {
+				if (provenance === 'recovered') throw refused;
+				return VIDEO_PROBE;
+			},
+			assertProjectFence(_fence, { phase }) {
+				if (phase === 'before-commit' && provenance === 'import-as-is') throw refused;
+			},
+			commitAtomic() { writeAttempts++; return { status: 'committed' }; },
+			recordRetryableRecovery() { assert.fail('A preflight refusal cannot be an uncertain project acknowledgement.'); },
+			now: () => 101,
+		});
+		await assert.rejects(service.publish({
+			manifest: fixture.manifest, recoveryProvenance: provenance, destination: 'timeline',
+			recordStartFrame: 0, projectSampleRate: 48_000,
+			sequence: { id: 'main-sequence', rate: { num: 30, den: 1 } },
+			trackInsertionIndex: 0, streams: [fixture.stream], createId: prefix => prefix,
+		}), refused);
+
+		assert.equal(writeAttempts, 0);
+		assert.equal(await fixture.store.getMediaAssetMetadata(SOURCE_ID), null);
+		const retained = await fixture.coordinator.load(PROJECT_ID, fixture.manifest.sessionId);
+		assert.ok(retained);
+		assert.equal(retained.manifest.state, 'sealed');
+		assert.equal(retained.manifest.recoveryDecision, null);
+		await retained.delete();
+		assert.equal(await fixture.manifests.load(PROJECT_ID, fixture.manifest.sessionId), null);
+		assert.equal(await fixture.options.encodedSpools.load(PROJECT_ID, 'camera-spool'), null);
+	});
+}
+
+test('a recovery decision is durable before attempting the project write', async (context) => {
+	const fixture = await captureFixture(context);
+	const lost = new Error('Project write outcome is unknown');
+	const service = createFramescaperCaptureCanonicalPublicationService({
+		...fixture.options,
+		manifests: fixture.manifests,
+		assertProjectFence() {},
+		async commitAtomic() {
+			const confirmed = await fixture.manifests.load(PROJECT_ID, fixture.manifest.sessionId);
+			assert.equal(confirmed?.state, 'finalizing');
+			assert.equal(confirmed?.recoveryDecision, 'recover');
+			throw lost;
+		},
+		recordRetryableRecovery(record) { assert.equal(record.error, lost); },
+		now: () => 101,
+	});
+	await assert.rejects(service.publish({
+		manifest: fixture.manifest, recoveryProvenance: 'recovered', destination: 'timeline',
+		recordStartFrame: 0, projectSampleRate: 48_000,
+		sequence: { id: 'main-sequence', rate: { num: 30, den: 1 } },
+		trackInsertionIndex: 0, streams: [fixture.stream], createId: prefix => prefix,
+	}), { cause: lost });
+	const retained = await fixture.coordinator.load(PROJECT_ID, fixture.manifest.sessionId);
+	assert.ok(retained);
+	await assert.rejects(retained.delete(), /capture session can be deleted/u);
+	assert.ok(await fixture.store.getMediaAssetMetadata(SOURCE_ID));
+});
+
 async function captureFixture(context: TestContext) {
 	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		indexedDB: null,
@@ -165,7 +231,7 @@ async function captureFixture(context: TestContext) {
 	const stream = createFramescaperCaptureAssetStreams(manifest, [], 48_000)[0]!;
 	const options = { store: captureStore(store), encodedSpools, rawPcmSpools, probeVideo: () => VIDEO_PROBE };
 	return {
-		store, options, manifests, manifest, streamManifest, stream,
+		store, options, manifests, manifest, streamManifest, stream, coordinator,
 		publish: (mode: 'publish' | 'reconcile-only' = 'publish') => publishFramescaperCaptureCanonicalAsset(
 			options, manifest, streamManifest, stream, 48_000, null, mode,
 		),

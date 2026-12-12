@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { captureCreationInventory } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-creation.ts';
 import { createFramescaperCaptureDurablePortBinding } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-port.ts';
+import { createFramescaperCaptureDurableSessionCoordinator } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-session.ts';
 import { framescaperCaptureRecoveryPresent } from '../src/common/editor/storage/framescaper-capture-recovery-presence.ts';
 import { findFramescaperCaptureRecovery } from '../src/common/editor/controller/capture/internal/framescaper-capture-recovery-admission.ts';
 import { commitManifest, createFixture, encodedOnlySessionRequest, encodedPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
@@ -55,6 +56,43 @@ for (const sealed of [false, true]) {
 		assert.deepEqual(await fixture.encodedSpools.listAll(), []);
 	});
 }
+
+test('a refused terminal cleanup leaves independent recovery available at startup', async (context) => {
+	const fixture = createFixture();
+	const request = encodedOnlySessionRequest();
+	const writer = restartedCoordinator(fixture);
+	const discarded = await writer.create(request);
+	const recovered = await writer.create({
+		...request, sessionId: 'independent-capture', projectFence: { ...request.projectFence, projectId: 'other-project' },
+		streams: request.streams.map(stream => ({ ...stream, sourceId: 'other-source', spoolId: 'other-spool' })),
+	});
+	await discarded.append(encodedPacket());
+	await recovered.append({ ...encodedPacket(), sessionId: recovered.manifest.sessionId });
+	await recovered.seal();
+
+	const failure = new Error('Storage refused terminal spool cleanup');
+	const originalDelete = fixture.encodedSpools.delete.bind(fixture.encodedSpools);
+	let refuseCleanup = true;
+	context.mock.method(fixture.encodedSpools, 'delete', async (spool: Parameters<typeof originalDelete>[0]) => {
+		if (refuseCleanup && spool.projectId === request.projectFence.projectId) throw failure;
+		await originalDelete(spool);
+	});
+	await assert.rejects(discarded.delete(), failure);
+	const warnings: unknown[] = [];
+	const coordinator = createFramescaperCaptureDurableSessionCoordinator({
+		...fixture, onCleanupWarning(error: unknown) { warnings.push(error); },
+	});
+	const reader = createFramescaperCaptureDurablePortBinding({ coordinator, createId: prefix => prefix });
+	const lookup = () => findFramescaperCaptureRecovery(reader.port, request.projectFence.projectId, () => ['other-project']);
+	assert.equal((await lookup())?.sessionId, recovered.manifest.sessionId);
+	assert.deepEqual(warnings, [failure]);
+	assert.equal((await fixture.manifests.load(request.projectFence.projectId, request.sessionId))?.state, 'discarded');
+
+	refuseCleanup = false;
+	assert.equal((await lookup())?.sessionId, recovered.manifest.sessionId);
+	assert.equal(await fixture.manifests.load(request.projectFence.projectId, request.sessionId), null);
+	assert.equal(await fixture.encodedSpools.load(request.projectFence.projectId, 'camera-spool'), null);
+});
 
 test('startup recovery scans the analysis store a bounded number of times across 100 projects', async () => {
 	const fixture = createFixture();
