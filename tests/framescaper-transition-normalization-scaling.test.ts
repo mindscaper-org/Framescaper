@@ -24,7 +24,7 @@ test('normalizing consecutive overlaps reads each transition a bounded number of
 			return Reflect.getOwnPropertyDescriptor(target, key);
 		},
 	}));
-	const track = { id: 'video-track', type: 'video', clipIds: clips.map(({ id }) => id), videoTransitions: transitions.toReversed() };
+	const track = { id: 'video-track', type: 'video', clipIds: clips.map(({ id }) => id), videoTransitions: [...transitions].reverse() };
 	normalizeFramescaperProjectTransitionsTransitions({ clips, tracks: [track] });
 	assert.deepEqual(track.videoTransitions.map(({ id }) => id), transitions.map(({ id }) => id));
 	assert.equal(outgoingReads, 0, 'admission only reads inert outgoing clip data');

@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
+import { normalizeVideoMaskMatteGraphV1 } from '../src/common/editor/video-mask-matte-v24.ts';
 import { createDefaultDissolveVideoTransitionV1 } from '../src/common/editor/video-transition-registry.ts';
+import { normalizeVideoVisualPresentationV1 } from '../src/common/editor/video-visual-presentation-v27.ts';
 import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
@@ -97,7 +99,11 @@ test('detaching a mask retains the graph and its independently authored presenta
 		fence: model.fence, clipId: 'clip-1', operation: 'remove', maskId: 'mask-1',
 	} });
 	const edited = applyFramescaperProjectCommand(PROFILE, project, command);
-	assert.deepEqual(edited.videoMaskMattes.map(({ id }) => id), ['mask-1']);
-	assert.deepEqual(edited.videoVisualPresentations.find(({ id }) => id === 'clip-style')?.maskMatteIds, []);
-	assert.equal(edited.videoVisualPresentations.find(({ id }) => id === 'mask-style')?.opacity, 0.5);
+	assert.ok(Array.isArray(edited.videoMaskMattes));
+	assert.ok(Array.isArray(edited.videoVisualPresentations));
+	const masks = edited.videoMaskMattes.map(mask => normalizeVideoMaskMatteGraphV1(mask));
+	const presentations = edited.videoVisualPresentations.map(presentation => normalizeVideoVisualPresentationV1(presentation));
+	assert.deepEqual(masks.map(({ id }) => id), ['mask-1']);
+	assert.deepEqual(presentations.find(({ id }) => id === 'clip-style')?.maskMatteIds, []);
+	assert.equal(presentations.find(({ id }) => id === 'mask-style')?.opacity, 0.5);
 });

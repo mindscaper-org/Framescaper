@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
+import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectFinishing } from '../src/framescaper/editor-project-finishing.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing as createSession } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
@@ -106,8 +107,10 @@ test('a cancelled exact request leaves the published noise drawable untouched', 
 test('laying out 48 finishing visuals resolves each distinct start frame once', async (t) => {
 	installCanvas(t);
 	const input = previewInput();
-	const source = input.project.sources[0]!;
-	const clip = input.project.clips[0]!;
+	assert.ok(Array.isArray(input.project.sources));
+	assert.ok(Array.isArray(input.project.clips));
+	const source = normalizeVideoGeneratorSourceV1(input.project.sources[0]);
+	const clip = normalizeVideoGeneratorClipV1(input.project.clips[0]);
 	const nodes = Array.from({ length: 48 }, (_, index) => ({
 		kind: 'visual', modelKind: 'solid', modelId: `visual-${String(index)}`,
 		placement: { trackId: 'picture' },
