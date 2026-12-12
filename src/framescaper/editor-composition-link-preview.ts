@@ -2,7 +2,6 @@
 import type { AudioEditorProjectStore } from '../common/editor/storage.js';
 import { acquireVideoTimingIndex } from '../common/editor/video-source-time.ts';
 import type { ProductVideoVisualPreviewCreateRequest, ProductVideoVisualPreviewSession } from '../common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
-import { normalizeFramescaperSuccessorProject } from './editor-project-successor.ts';
 import { framescaperSuccessorBaselineProject } from './editor-project-successor-commands.ts';
 import { framescaperProjectTimelineImageFoundationShapeAssistance } from './editor-project-assistance-foundation.ts';
 import { framescaperProjectFinishingFoundationShapeTimelineImage } from './editor-project-timeline-image-foundation.ts';
@@ -13,9 +12,11 @@ import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, FRAMESCAPER_TIMELINE_IMA
 import { createFramescaperSelectedVisualPreviewSessionTimelineImage, type CreateFramescaperImagePreviewDrawableTimelineImage } from './editor-selected-timeline-image-image-preview.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing, type FramescaperSelectedVisualPreviewOptionsFinishing } from './editor-selected-finishing-visual-preview.ts';
 import { createFramescaperCompositionFrameSource } from './editor-composition-link-frame-source.ts';
-import { resolveFramescaperCompositionSource } from './editor-composition-link-source.ts';
+import { createFramescaperCompositionSourceResolver } from './editor-composition-link-source.ts';
 import { createFramescaperCompositionPreviewLayers, mergeFramescaperCompositionLayers } from './editor-composition-link-preview-layers.ts';
 import type { FramescaperCompositionAssetReader } from './editor-composition-link-resources.ts';
+import { createSelectedPreviewRetirement } from './selected-preview-retirement.ts';
+import { settleSelectedPreviewBorrower } from './selected-preview-borrower-settlement.ts';
 
 type Options = ProductVideoVisualPreviewCreateRequest & Readonly<{
 	store: AudioEditorProjectStore; readAsset?: FramescaperCompositionAssetReader;
@@ -25,15 +26,26 @@ type Options = ProductVideoVisualPreviewCreateRequest & Readonly<{
 }>;
 /** Receiver-owned snapshots enter the maintained Frame preview; no encoded body is fabricated. */
 export async function createFramescaperSuccessorCompositionPreview(options: Options): Promise<ProductVideoVisualPreviewSession | null> {
-	const project = normalizeFramescaperSuccessorProject(options.project);
+	const resolver = createFramescaperCompositionSourceResolver(options.project);
+	const project = resolver.project;
 	const baseline = framescaperProjectTimelineImageFoundationShapeAssistance(framescaperSuccessorBaselineProject(project));
 	const finishing = project.compositionLinks.length
 		? framescaperProjectFinishingFoundationShapeNativeMedia(framescaperTimelineImageExactFoundation(baseline))
 		: framescaperProjectFinishingFoundationShapeTimelineImage(baseline);
 	const frames = project.compositionLinks.length ? createFramescaperCompositionFrameSource({ project, purpose: 'preview', readAsset: options.readAsset, acquire: options.acquire }) : null;
-	const timing = (project.sources as readonly Readonly<{ id: string }>[]).flatMap(source => { const linked = resolveFramescaperCompositionSource(project, source); return linked ? [acquireVideoTimingIndex(source, linked.timing.index)] : []; });
+	const timing: ReturnType<typeof acquireVideoTimingIndex>[] = [];
 	let inherited: ProductVideoVisualPreviewSession | null = null;
+	let disposed = false;
+	const close = createSelectedPreviewRetirement(() => { disposed = true; }, [
+		() => inherited?.close ? inherited.close() : inherited?.dispose(),
+		() => frames?.dispose(),
+		() => { for (const lease of timing) lease.release(); },
+	]);
 	try {
+		for (const source of project.sources) {
+			const linked = resolver.picture(source);
+			if (linked) timing.push(acquireVideoTimingIndex(source, linked.timing.index));
+		}
 		const createFinishing = (request: ProductVideoVisualPreviewCreateRequest) => createFramescaperSelectedVisualPreviewSessionFinishing({
 			...request, project: finishing, profile: FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, store: options.store,
 			...(frames ? { compositionFrames: frames, supplementalClipIds: new Set(baseline.clips.filter(clip => clip.kind === 'image').map(clip => clip.id)), createSupplementalPictureExecution: ({ plan, signal, assertCurrent }) => createFramescaperImagePictureExecutionTimelineImage({
@@ -45,9 +57,9 @@ export async function createFramescaperSuccessorCompositionPreview(options: Opti
 			...options, project: baseline, profile: FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,
 			...(options.createDrawable ? { createImageDrawable: options.createDrawable } : {}), createInheritedSession: createFinishing,
 		});
-		if (!frames || !inherited) { await frames?.dispose(); for (const lease of timing) lease.release(); return inherited; }
+		if (!frames) return inherited;
+		if (!inherited) { await close(); return null; }
 		const resolveLayers = createFramescaperCompositionPreviewLayers(finishing, { width: options.width, height: options.height, fit: options.fit }, frames.ownsSource);
-		let disposed = false;
 		const retained = inherited;
 		const logical = (sample: number) => { if (disposed) throw new Error('Composition preview is disposed.'); const frame = retained.resolve(sample); return Object.freeze({ ...frame, layers: mergeFramescaperCompositionLayers(frame.layers, resolveLayers(sample)) }); };
 		return Object.freeze({ requiresAsyncFrames: true, resolve: logical, resolveTransitionWeight: retained.resolveTransitionWeight,
@@ -59,7 +71,10 @@ export async function createFramescaperSuccessorCompositionPreview(options: Opti
 				const result = await retained.renderExact({ ...request, mediaLayers: media });
 				return Object.freeze({ ...result, frame: Object.freeze({ ...result.frame, layers: mergeFramescaperCompositionLayers(result.frame.layers, compositionLayers) }) });
 			},
-			dispose() { if (disposed) return; disposed = true; retained.dispose(); for (const lease of timing) lease.release(); void frames.dispose().catch(() => undefined); },
+			close,
+			dispose() { void close(); },
 		});
-	} catch (error) { inherited?.dispose(); await frames?.dispose(); for (const lease of timing) lease.release(); throw error; }
+	} catch (error) {
+		return settleSelectedPreviewBorrower(() => Promise.reject(error), close, () => undefined);
+	}
 }
