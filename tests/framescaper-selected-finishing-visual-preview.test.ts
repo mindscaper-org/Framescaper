@@ -398,11 +398,14 @@ test('an OpenFX host admits the external generator at full canvas size with a bl
 	assert.equal(host.executionCount(), 0);
 });
 
-test('a Project Bin generator thumbnail materializes its solid at the requested size', async () => {
+test('a Project Bin generator thumbnail materializes its solid without a second pixel buffer', async (t) => {
 	const options = generatorOptions();
 	(options.projectBin as Data).clips = [generatorClip({ id: 'bin-generator' })];
 
+	const slice = t.mock.method(Uint8Array.prototype, 'slice');
 	const thumbnail = await binThumbnail(options) as Thumbnail;
+	const fullCopies = slice.mock.calls.filter(({ this: bytes }) => bytes instanceof Uint8Array && bytes.byteLength === 8 * 4 * 4);
+	assert.equal(fullCopies.length, 0);
 
 	assert.deepEqual(
 		{

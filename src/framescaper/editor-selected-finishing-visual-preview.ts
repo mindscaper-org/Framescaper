@@ -272,7 +272,7 @@ export async function createFramescaperSelectedProjectBinThumbnailFinishing(
 		decodeStill: (still) => decodeStill(options.store, still.storageKey, still.contentSha256, signal),
 		signal,
 	});
-	const pixels = frame.pixels.slice() as Uint8Array<ArrayBuffer>;
+	const pixels = frame.pixels;
 	if (presentation.opacity !== 1) for (let index = 3; index < pixels.length; index += 4) {
 		pixels[index] = Math.round(pixels[index]! * presentation.opacity);
 	}
