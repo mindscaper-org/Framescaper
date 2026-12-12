@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorPanel.jsx';
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { stoppedSourceMonitorTelemetry } from './helpers/source-monitor-telemetry-fixture.ts';
 
 Reflect.set(globalThis, 'React', React);
 
@@ -25,7 +26,7 @@ for (const replacement of ['proxy', 'unavailable'] as const) {
 		sourceMonitor.openSource('camera', { positionFrame: 15 });
 		const revision = sourceMonitor.view().openRevision;
 		let visual = { mediaUrl: 'blob:original', available: true };
-		const controller = { actions: { video: { sourceMonitor, getSourceVisualData: () => visual } } };
+		const controller = { ...stoppedSourceMonitorTelemetry, actions: { video: { sourceMonitor, getSourceVisualData: () => visual } } };
 		render = () => root.render(<SourceMonitorPanel controller={controller} snapshot={{ readOnly: false }} copy={{}}
 			run={(operation: () => unknown) => operation()} blocked={false} />);
 		try {
