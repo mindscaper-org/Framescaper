@@ -17,6 +17,7 @@ import {
 import { validateFramescaperDesktopBodies, type FramescaperDesktopBodyDescriptor } from
 	'./desktop-project-library-body-contract.ts';
 import {
+	awaitDesktopProjectLibraryRead,
 	exactRecord,
 	inheritedData,
 	instant,
@@ -25,7 +26,6 @@ import {
 	projectIdValue_,
 	recordWithOwnData,
 	text,
-	throwIfAborted,
 	validateFramescaperDesktopHandshake,
 } from './desktop-project-library-renderer-validation.ts';
 import { FramescaperDesktopProjectLibraryCommittedError, FramescaperDesktopProjectLibraryIndeterminateError,
@@ -201,9 +201,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 	readProject(projectIdValue: string, options: Readonly<{ signal?: AbortSignal }> = {}) {
 		const projectId = projectIdValue_(projectIdValue);
 		return this.#exclusive(async () => {
-			throwIfAborted(options.signal);
-			const raw = await this.#bridge.readProjectBundle(projectId);
-			throwIfAborted(options.signal);
+			const raw = await awaitDesktopProjectLibraryRead(() => this.#bridge.readProjectBundle(projectId), options.signal);
 			if (raw === null) return null;
 			const snapshot = validateBundle(this.#profile, raw, projectId);
 			await acquireFramescaperDesktopBodies(

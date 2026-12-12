@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import test, { type TestContext } from 'node:test';
+import test from 'node:test';
 
 import {
 	FramescaperDesktopProjectLibraryCommittedError,
@@ -13,31 +12,37 @@ import { FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_HANDSHAKE } from
 import {
 	assertFramescaperDesktopProjectLibraryRendererComposition,
 	connectFramescaperDesktopProjectLibraryRenderer,
-	type FramescaperDesktopProjectLibraryRenderer,
 } from '../src/framescaper/desktop-project-library-renderer.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from
 	'../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
-import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
-import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 
-type Store = ReturnType<typeof createFramescaperProjectStore>;
-type Method = (...args: readonly unknown[]) => unknown;
-type Data = Record<string, unknown>;
+import {
+	type Method,
+	type Data,
+	connect,
+	durableStore,
+	createLibrary,
+	createBridge,
+	admissionFor,
+	commit,
+	deleteFrom,
+	catalogOf,
+	bundleFor,
+	documentBundle,
+	withRow,
+	seed,
+	committed,
+	summary,
+	advance,
+	persistentStorage,
+	frozenTree,
+	data,
+	installBridge,
+	installGlobal,
+} from './helpers/framescaper-desktop-library-renderer.ts';
 
-interface Library {
-	metadataRevision: number;
-	readonly documents: Map<string, string>;
-	readonly admitted: Map<string, Data>;
-	readonly calls: string[];
-}
-
-const API_FIELDS = [
-	'connect', 'handshakeState', 'listProjects', 'readProjectBundle', 'readBodyChunk',
-	'beginPublication', 'writePublicationChunk', 'finishPublication', 'abortPublication', 'deleteProject',
-	'duplicateProject', 'claimProjectWriteFence', 'checkProjectWriteFence',
-] as const;
-const RESTORED = new WeakSet<object>();
 const OPTIONS = Object.freeze({ now: '2026-09-01T11:00:00.000Z' });
 
 test('connecting yields no renderer when the desktop global or its project library is absent', async (context) => {
@@ -191,6 +196,40 @@ test('reading a project honours an abort signal before and after the bridge read
 	await assert.rejects(() => renderer.readProject(String(project.id), { signal: closed.signal }),
 		(error: unknown) => (error as Error).name === 'AbortError');
 	assert.deepEqual(library.calls, ['readProjectBundle'], 'the aborted read never reached the bridge');
+});
+
+test('a cancelled library bundle releases the renderer queue before its late reply', async (context) => {
+	const library = createLibrary();
+	const retired = seed(library, 'retired-library-project');
+	const next = seed(library, 'next-library-project');
+	const controller = new AbortController();
+	let signalRead!: () => void;
+	const started = new Promise<void>(resolve => { signalRead = resolve; });
+	let releaseRead!: (value: unknown) => void;
+	const held = new Promise<unknown>(resolve => { releaseRead = resolve; });
+	const requests: string[] = [];
+	const renderer = await connect(context, library, {
+		async readProjectBundle(value) {
+			const id = String(value);
+			requests.push(id);
+			if (id !== retired.id) return bundleFor(library, id);
+			signalRead();
+			return held;
+		},
+	});
+	const pending = renderer.readProject(retired.id, { signal: controller.signal });
+	const rejected = assert.rejects(pending, { name: 'AbortError' });
+	await started;
+	const following = renderer.readProject(next.id);
+	controller.abort();
+	let nextStartedBeforeRelease: boolean;
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		nextStartedBeforeRelease = requests.includes(next.id);
+	} finally { releaseRead(bundleFor(library, retired.id)); }
+	await rejected;
+	assert.deepEqual(await following, next);
+	assert.ok(nextStartedBeforeRelease, 'the next selected project should reach native while an obsolete reply is held');
 });
 
 test('Scape creation preserves a saved revision and yields null once the project exists', async (context) => {
@@ -370,177 +409,3 @@ test('operations run one at a time and a rejected operation leaves the queue usa
 	assert.deepEqual(started, ['read:gated-project'], 'the queued listing waited for the failing read');
 	assert.deepEqual(order, ['read:gated-project', 'list']);
 });
-
-async function connect(
-	context: TestContext,
-	library: Library,
-	overrides: Readonly<Record<string, Method>> = {},
-): Promise<FramescaperDesktopProjectLibraryRenderer> {
-	const store = await durableStore(context);
-	installBridge(context, createBridge(library, overrides));
-	const renderer = await connectFramescaperDesktopProjectLibraryRenderer(PROFILE, store);
-	assert.ok(renderer);
-	library.calls.length = 0;
-	return renderer;
-}
-
-async function durableStore(context: TestContext): Promise<Store> {
-	const store = createFramescaperProjectStore(PROFILE, {
-		indexedDB: createInstrumentedIndexedDB(), preferOpfs: false, storageManager: persistentStorage(),
-	});
-	await store.ready();
-	context.after(() => store.close());
-	return store;
-}
-
-function createLibrary(): Library {
-	return { metadataRevision: 0, documents: new Map(), admitted: new Map(), calls: [] };
-}
-
-function createBridge(library: Library, overrides: Readonly<Record<string, Method>> = {}): Data {
-	const base: Record<string, Method> = {
-		connect: async () => ({ ...FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_HANDSHAKE }),
-		handshakeState: () => 'admitted',
-		listProjects: async () => catalogOf(library),
-		readProjectBundle: async (projectId) => bundleFor(library, String(projectId)),
-		readBodyChunk: async () => new Uint8Array(),
-		claimProjectWriteFence: async () => 'aa'.repeat(24),
-		checkProjectWriteFence: async () => true,
-		beginPublication: async (request) => admissionFor(library, request as Data),
-		writePublicationChunk: async () => undefined,
-		finishPublication: async (request) => bundleFor(library, commit(library, request as Data)),
-		abortPublication: async (request) => library.admitted.delete(String((request as Data).publicationId)),
-		deleteProject: async (request) => deleteFrom(library, request as Data),
-		duplicateProject: async (request) => {
-			const { sourceProjectId, copyProjectId, title, timestamp } = request as Record<string, string>;
-			const source = JSON.parse(library.documents.get(sourceProjectId)!) as Data;
-			const copy = { ...source, id: copyProjectId, title, revision: 0, updatedAt: timestamp };
-			library.documents.set(copyProjectId, JSON.stringify(copy));
-			library.metadataRevision += 1;
-			return bundleFor(library, copyProjectId);
-		},
-	};
-	return Object.freeze(Object.fromEntries(API_FIELDS.map((field) => [field, (...args: readonly unknown[]) => {
-		library.calls.push(field);
-		return (overrides[field] ?? base[field]!)(...args);
-	}])));
-}
-
-/** The fake main holds one admitted project per publication id, the way the real session does. */
-function admissionFor(library: Library, request: Data): Data {
-	const bodies = request.bodies as readonly unknown[];
-	library.admitted.set(String(request.publicationId), request.project as Data);
-	return {
-		publicationId: request.publicationId,
-		maximumChunkBytes: 4 * 1024 * 1024,
-		bodyCount: bodies.length,
-		requiredBodyIndexes: bodies.map((_body, index) => index),
-	};
-}
-
-function commit(library: Library, request: Data): string {
-	const pending = library.admitted.get(String(request.publicationId));
-	assert.ok(pending, 'the publication was admitted before it finished');
-	const projectId = String(pending.id);
-	library.documents.set(projectId, JSON.stringify(pending));
-	library.metadataRevision += 1;
-	return projectId;
-}
-
-function deleteFrom(library: Library, request: Data): Data {
-	const projectId = String(request.projectId);
-	library.documents.delete(projectId);
-	library.metadataRevision += 1;
-	return { projectId, metadataRevision: library.metadataRevision, deleted: true };
-}
-
-function catalogOf(library: Library): Data {
-	return {
-		metadataRevision: library.metadataRevision,
-		projects: [...library.documents.values()].map((document) => {
-			const { id, title, revision, updatedAt } = JSON.parse(document) as Data;
-			return { id, title, revision, updatedAt };
-		}),
-	};
-}
-
-function bundleFor(library: Library, projectId: string): Data | null {
-	const document = library.documents.get(projectId);
-	return document === undefined ? null : documentBundle(library.metadataRevision, JSON.parse(document) as Data);
-}
-
-function documentBundle(metadataRevision: number, project: object): Data {
-	const document = JSON.stringify(project);
-	const parsed = project as Data;
-	const digest = createHash('sha256').update(document).digest('hex');
-	return {
-		metadataRevision,
-		project: {
-			id: `entry-${String(parsed.id)}`, projectId: String(parsed.id), name: parsed.title,
-			metadataFile: `entry-${String(parsed.id)}/${String(parsed.revision)}-${digest}.json`,
-			preferredProduct: 'framescaper', updatedAtMs: 1,
-			schemaFamily: 'framescaper', schemaVersion: 1, projectRevision: parsed.revision,
-			byteLength: Buffer.byteLength(document), sha256: digest,
-		},
-		document,
-		bodies: [],
-	};
-}
-
-function withRow(bundle: Data, patch: Data): Data {
-	return { ...bundle, project: { ...(bundle.project as Data), ...patch } };
-}
-
-function seed(library: Library, projectId: string): FramescaperProject {
-	const project = createFramescaperProject(PROFILE, {
-		id: projectId, title: 'Seeded', now: '2026-09-01T09:00:00.000Z',
-	});
-	library.documents.set(projectId, JSON.stringify(project));
-	library.metadataRevision += 1;
-	return project;
-}
-
-function committed(library: Library, projectId: string): unknown {
-	const document = library.documents.get(projectId);
-	assert.ok(document);
-	return JSON.parse(document) as unknown;
-}
-
-function summary(patch: Data): Data {
-	return { id: 'catalog', title: 'Catalog project', revision: 2, updatedAt: '2026-09-01T08:00:00.000Z', ...patch };
-}
-
-function advance(project: FramescaperProject, revision: number, title: string): FramescaperProject {
-	return Object.freeze({ ...project, revision, title });
-}
-
-function persistentStorage(): StorageManager {
-	return {
-		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
-		persisted: async () => true, persist: async () => true,
-	} as unknown as StorageManager;
-}
-
-function frozenTree(projectLibrary: unknown): object {
-	return Object.freeze({ v1: Object.freeze({ projectLibrary }) });
-}
-
-function data(value: unknown): PropertyDescriptor {
-	return { configurable: true, enumerable: true, value };
-}
-
-function installBridge(context: TestContext, projectLibrary: unknown): void {
-	installGlobal(context, data(frozenTree(projectLibrary)));
-}
-
-function installGlobal(context: TestContext, descriptor: PropertyDescriptor): void {
-	if (!RESTORED.has(context)) {
-		RESTORED.add(context);
-		const prior = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');
-		context.after(() => {
-			if (prior) Object.defineProperty(globalThis, 'framescaperDesktop', prior);
-			else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
-		});
-	}
-	Object.defineProperty(globalThis, 'framescaperDesktop', descriptor);
-}

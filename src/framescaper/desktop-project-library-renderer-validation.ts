@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { awaitScapeReadOperation } from '../common/scape/abort.ts';
+
 export function recordWithOwnData(value: unknown, label: string): Readonly<Record<string, unknown>> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
@@ -110,4 +112,15 @@ export function validateFramescaperDesktopHandshake(value: unknown, databaseName
 		|| JSON.stringify(handshake.desktopLibraryScope) !== JSON.stringify(identity.scope)) {
 		throw new TypeError('The Framescaper desktop handshake identity is unsupported.');
 	}
+}
+
+export async function awaitDesktopProjectLibraryRead<Value>(
+	read: () => Promise<Value>,
+	signal?: AbortSignal,
+): Promise<Value> {
+	let result: Value;
+	try { result = await awaitScapeReadOperation(read, signal); }
+	catch (error) { throwIfAborted(signal); throw error; }
+	throwIfAborted(signal);
+	return result;
 }
