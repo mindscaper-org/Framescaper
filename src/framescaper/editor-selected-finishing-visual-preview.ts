@@ -59,6 +59,7 @@ import { createSelectedFinishingSoundVisualizerPreview } from './selected-finish
 import { createSelectedFinishingNoisePreview } from './selected-finishing-noise-preview.ts';
 import { resolveFramescaperVisualPlacementFinishing } from './visual-placement-finishing.ts';
 import { selectedNestedPreviewProject } from './selected-nested-preview-project.ts';
+import { scopeSelectedPreviewSources } from './selected-preview-source-scope.ts';
 import type { FramescaperCompositionFrameSource } from './editor-composition-link-frame-source.ts';
 
 import { materializeDrawables, decodeStill, disposeDrawables, type DrawableVideo } from './selected-finishing-preview-drawables.ts';
@@ -94,7 +95,10 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	validateFramescaperProjectFinishing(options.profile, options?.project);
 	const authored = options.project as FramescaperProjectFinishing;
 	if (!hasExecutableVisualState(authored)) return null;
-	const project = selectedNestedPreviewProject(options.profile, authored);
+	const nested = selectedNestedPreviewProject(options.profile, authored);
+	const project = options.createOpenFxExecution || options.createOpenFxExecutionV16 || options.compositionFrames
+		|| options.createSupplementalPictureExecution || options.createSupplementalPictureExecutionV16
+		? nested : scopeSelectedPreviewSources(options.profile, nested);
 	const canvas = previewCanvas(options.width, options.height, options.fit);
 	const timingViews = await previewTimingViews(project, options.store, options.signal);
 	const createSupplemental = options.createSupplementalPictureExecutionV16;
