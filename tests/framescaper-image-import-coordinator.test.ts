@@ -29,6 +29,17 @@ function file(name = 'shot.png', size = 8): Data {
 	};
 }
 
+function decodedImage(bytes: Uint8Array = Uint8Array.of(1, 2, 3)): Data {
+	return {
+		recognizedFormat: 'png', canonicalMimeType: 'image/png', notices: [],
+		publication: {
+			bytes, durationTicks: '1000000', contentSha256: '1'.repeat(64), assetByteLength: bytes.byteLength,
+			originalSha256: '2'.repeat(64), originalByteLength: 8, conversionReceiptSha256: '3'.repeat(64),
+			width: 1, height: 1, hasAlpha: false, frameCount: 1, timingMode: 'fallback',
+		},
+	};
+}
+
 function request(overrides: Data = {}): never {
 	let minted = 0;
 	return {
@@ -168,6 +179,46 @@ test('a retired image import never hands bytes from an in-flight read to the dec
 	read.resolve(new ArrayBuffer(8));
 	assert.equal(((await importing).files as Data[])[0]?.status, 'cancelled');
 	assert.equal(decodes, 0);
+});
+
+test('a project switch while reading the second image prevents publication of the already decoded first image', async () => {
+	const reading = Promise.withResolvers<void>();
+	const read = Promise.withResolvers<ArrayBuffer>();
+	const originalProject = project();
+	let current = true;
+	let publications = 0;
+	const importing = run({
+		project: originalProject,
+		files: [file('first.png'), { ...file('second.png'), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		sequenceStartFrame: 0,
+		assertCurrent: () => { if (!current) throw new DOMException('The project closed', 'AbortError'); },
+		decode: () => decodedImage(),
+		publisher: { publish: () => { publications += 1; return originalProject; } },
+	});
+	await reading.promise;
+	current = false;
+	read.resolve(new ArrayBuffer(8));
+	assert.deepEqual(((await importing).files as Data[]).map(entry => entry.status), ['cancelled', 'cancelled']);
+	assert.equal(publications, 0);
+});
+
+test('image publication snapshots only the canonical byte range without copying it before Blob construction', async () => {
+	const storage = Uint8Array.of(99, 1, 2, 3, 99);
+	const bytes = storage.subarray(1, 4);
+	let extraCopies = 0;
+	bytes.slice = (...args) => { extraCopies += 1; return Uint8Array.prototype.slice.apply(bytes, args); };
+	const originalProject = project();
+	const result = await run({
+		project: originalProject, files: [file()], sequenceStartFrame: 0,
+		decode: () => decodedImage(bytes),
+		publisher: { publish: async ({ body }: { body: Blob }) => {
+			storage.fill(0);
+			assert.deepEqual(new Uint8Array(await body.arrayBuffer()), Uint8Array.of(1, 2, 3));
+			return originalProject;
+		} },
+	});
+	assert.equal((result.files as Data[])[0]?.status, 'imported');
+	assert.equal(extraCopies, 0);
 });
 
 test('an import returns the project alongside its per-file results', async () => {
