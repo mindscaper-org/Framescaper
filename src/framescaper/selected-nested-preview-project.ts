@@ -17,13 +17,18 @@ export function selectedNestedPreviewProject(
 	const playback = framescaperProjectForPlaybackFoundationRetime(
 		profile, framescaperProjectRetimeFoundationFinishing(profile, project),
 	);
-	if (!playback.clips.some(({ kind }) => kind === 'video')) return project;
-	const tracks = playback.tracks.map(({ envelope: _legacyEnvelope, ...track }) => (
-		track.type === 'video' ? { ...track, videoTransitions: [] } : track
-	));
+	const { clips, tracks: playbackTracks } = playback;
+	if (!clips || !playbackTracks) throw new TypeError('Nested finishing preview requires playback clips and tracks.');
+	if (!clips.some(({ kind }) => kind === 'video')) return project;
+	const tracks = playbackTracks.map((value) => {
+		const track: Record<string, unknown> = { ...value };
+		delete track.envelope;
+		if (track.type === 'video') track.videoTransitions = [];
+		return track;
+	});
 	const draft: Record<string, unknown> = {
 		...project,
-		clips: playback.clips,
+		clips,
 		tracks,
 		sequences: playback.sequences,
 		selection: playback.selection,
