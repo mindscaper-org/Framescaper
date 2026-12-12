@@ -133,6 +133,43 @@ test('an import cancelled after decoding still reports every prepared file', asy
 	]);
 });
 
+test('cancellation settles a held image read without decoding its late bytes', async () => {
+	const controller = new AbortController();
+	const reading = Promise.withResolvers<void>();
+	const read = Promise.withResolvers<ArrayBuffer>();
+	let decodes = 0;
+	const importing = run({
+		files: [{ ...file(), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		signal: controller.signal,
+		decode: () => { decodes += 1; throw new Error('Unexpected image decode'); },
+	});
+	await reading.promise;
+	controller.abort();
+	const result = await Promise.race([importing, new Promise<null>(resolve => setImmediate(() => resolve(null)))]);
+	read.resolve(new ArrayBuffer(8));
+	await importing;
+	assert.ok(result, 'The operation settles while the read is held');
+	assert.equal((result.files as Data[])[0]?.status, 'cancelled');
+	assert.equal(decodes, 0);
+});
+
+test('a retired image import never hands bytes from an in-flight read to the decoder', async () => {
+	const reading = Promise.withResolvers<void>();
+	const read = Promise.withResolvers<ArrayBuffer>();
+	let current = true;
+	let decodes = 0;
+	const importing = run({
+		files: [{ ...file(), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		assertCurrent: () => { if (!current) throw new DOMException('The project closed', 'AbortError'); },
+		decode: () => { decodes += 1; throw new Error('Unexpected image decode'); },
+	});
+	await reading.promise;
+	current = false;
+	read.resolve(new ArrayBuffer(8));
+	assert.equal(((await importing).files as Data[])[0]?.status, 'cancelled');
+	assert.equal(decodes, 0);
+});
+
 test('an import returns the project alongside its per-file results', async () => {
 	const result = await run({
 		files: [file()],

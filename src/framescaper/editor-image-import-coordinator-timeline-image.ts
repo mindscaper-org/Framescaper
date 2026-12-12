@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { IMAGE_IMPORT_LIMITS } from '../common/imaging/image-import-admission.ts';
+import { raceAbortableRead } from '../common/foundation/abort-race.ts';
 import { confirmImageImportGesture } from '../common/editor/image-import-size-warnings.ts';
 import type { FileSizeWarningOptions } from '../common/editor/controller/shared/file-size-warning.ts';
 import type { FramescaperBrowserNativeImageDecodeResultV1 } from '../common/editor/timeline-image-native-decode-v1.ts';
@@ -117,7 +118,9 @@ export async function importFramescaperTimelineImagesTimelineImage(
 		}
 		try {
 			if (file.size === 0) throw new RangeError('The selected image is empty.');
-			const buffer = await file.arrayBuffer();
+			const buffer = await raceAbortableRead(() => file.arrayBuffer(), request.signal);
+			request.signal?.throwIfAborted();
+			request.assertCurrent?.();
 			const bytes = new Uint8Array(buffer);
 			if (bytes.byteLength !== file.size) throw new Error('The selected image changed while it was read.');
 			const signal = decodeSignal(request.signal);
