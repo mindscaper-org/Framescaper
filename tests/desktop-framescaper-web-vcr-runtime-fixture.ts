@@ -156,6 +156,7 @@ function fakeWindow(name: string, events: string[], failLoad = false) {
 			if (value.destroyed) return;
 			value.destroyed = true;
 			events.push(`destroy:${name}`);
+			for (const listener of windowListeners.get('closed') ?? []) listener();
 		},
 		loadURL: async (url: string) => {
 			for (const listener of contentListeners.get('did-start-navigation') ?? []) {

@@ -63,6 +63,7 @@ import {
 	liveFramescaperWebVcrPopupCount as livePopupCount,
 	markFramescaperWebVcrNavigationPending as markNavigationPending,
 	loadFramescaperWebVcrNavigation,
+	retireFramescaperWebVcrFailedGuest,
 	validateFramescaperWebVcrRuntimeOptionsV1 as runtimeOptions,
 	type FramescaperWebVcrRuntimeOptionsV1 as RuntimeOptions,
 	type FramescaperWebVcrRuntimePreferencesV1,
@@ -223,7 +224,6 @@ export function createFramescaperWebVcrRuntimeV1(
 		return snapshotResult(next);
 	}
 
-
 	function clearGuestBrowserData(state: RuntimeSession, nonce: string): Promise<Readonly<WebVcrDispatchResultV1>> {
 		const { owner, reference: guest, resolution } = state;
 		const clearing = host.clearBrowserData(owner, guest, nonce);
@@ -373,6 +373,7 @@ export function createFramescaperWebVcrRuntimeV1(
 
 	function configureGuest(state: RuntimeSession): void {
 		const contents = state.window.webContents;
+		state.window.on('closed', () => { queueMicrotask(() => observeGuestClosure(state)); });
 		contents.setAudioMuted(true);
 		contents.setWindowOpenHandler(({ url }) => {
 			const allowed = current === state && state.captureState === 'ready'
@@ -482,20 +483,7 @@ export function createFramescaperWebVcrRuntimeV1(
 
 	function failSession(state: RuntimeSession, message: string): void {
 		if (current !== state) return;
-		state.observer.dispose();
-		captureAuthority.revokeOwner(state.owner);
-		state.activeRecordingToken = null;
-		state.targetEndedRecordingToken = null;
-		state.failure = message;
-		if (state.captureState === 'ready') {
-			state.captureState = 'failed';
-			host.setPhase(state.owner, state.reference, 'failed');
-		} else if (state.captureState !== 'failed' && state.captureState !== 'recovery') {
-			state.captureState = 'recovery';
-			host.setPhase(state.owner, state.reference, 'recovery');
-		}
-		for (const popup of state.popups) if (!popup.isDestroyed()) popup.destroy();
-		if (!state.window.isDestroyed()) state.window.destroy();
+		retireFramescaperWebVcrFailedGuest(state, message, captureAuthority, host);
 		emit(state, snapshot(state));
 	}
 
@@ -526,6 +514,13 @@ export function createFramescaperWebVcrRuntimeV1(
 		captureAuthority.revokeOwner(state.owner);
 		host.closePanel(state.owner, state.reference);
 		current = null;
+	}
+
+	function observeGuestClosure(state: RuntimeSession): void {
+		if (current !== state || state.captureState === 'failed' || state.captureState === 'recovery') return;
+		if (captureSetupLocked(state)) { failSession(state, 'Web VCR guest window was closed.'); return; }
+		try { revokeCurrent(); } catch { /* The closed guest cannot be used even if observer cleanup fails. */ }
+		options.emitSnapshot(state.owner, closedSnapshot(state.resolution, state.reference.generation));
 	}
 
 	function revokeCurrent(): void {

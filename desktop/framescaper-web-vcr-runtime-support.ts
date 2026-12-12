@@ -16,6 +16,8 @@ import type {
 	FramescaperWebVcrElectronWindow,
 	FramescaperWebVcrRuntimeBrowserSession,
 } from './framescaper-web-vcr-electron-window.ts';
+import type { FramescaperWebVcrCaptureAuthorityV1 } from './framescaper-web-vcr-capture-authority.ts';
+import type { FramescaperWebVcrHostLifecycleV1 } from './framescaper-web-vcr-host.ts';
 import type {
 	FramescaperWebVcrTargetObserverV1,
 	createFramescaperWebVcrTargetObserverV1,
@@ -232,6 +234,28 @@ export function framescaperWebVcrCaptureSetupLocked(
 ): boolean {
 	return state.captureTransitionPending || state.captureState === 'preparing'
 		|| state.captureState === 'recording' || state.captureState === 'finalizing';
+}
+
+export function retireFramescaperWebVcrFailedGuest(
+	state: FramescaperWebVcrRuntimeSessionV1,
+	message: string,
+	captureAuthority: Pick<FramescaperWebVcrCaptureAuthorityV1, 'revokeOwner'>,
+	host: Pick<FramescaperWebVcrHostLifecycleV1, 'setPhase'>,
+): void {
+	try { state.observer.dispose(); } catch { /* Guest loss can also close the debugger port. */ }
+	captureAuthority.revokeOwner(state.owner);
+	state.activeRecordingToken = null;
+	state.targetEndedRecordingToken = null;
+	state.failure = message;
+	if (state.captureState === 'ready') {
+		state.captureState = 'failed';
+		host.setPhase(state.owner, state.reference, 'failed');
+	} else if (state.captureState !== 'failed' && state.captureState !== 'recovery') {
+		state.captureState = 'recovery';
+		host.setPhase(state.owner, state.reference, 'recovery');
+	}
+	for (const popup of state.popups) if (!popup.isDestroyed()) popup.destroy();
+	if (!state.window.isDestroyed()) state.window.destroy();
 }
 
 export interface FramescaperWebVcrStartedNavigationV1 {
