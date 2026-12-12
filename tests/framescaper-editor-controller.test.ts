@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { after, type TestContext } from 'node:test';
 
+import { EditorProjectChangedError } from '../src/common/editor/controller/shared/lifecycle.ts';
 import {
 	framescaperCandidateAuthoringActionRuntimeFor,
 } from '../src/common/editor/ui/framescaper-candidate-authoring-actions.ts';
@@ -15,10 +16,12 @@ import {
 import {
 	createFramescaperAudioEditorController,
 } from '../src/framescaper/editor-controller.ts';
+import { framescaperCubeLutActionsFinishingFor } from '../src/framescaper/editor-cube-lut-actions-finishing.ts';
 import {
 	createFramescaperEditorProjectEnvironment,
 	type FramescaperEditorProjectEnvironment,
 } from '../src/framescaper/editor-project-environment.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 type Data = Record<string, unknown>;
@@ -119,6 +122,42 @@ test('the controller is composed headless with no project until one is opened', 
 	assert.equal(controller.headless, true);
 	assert.equal(controller.project, null);
 	assert.equal((controller.getSnapshot as () => Data)().productId, 'framescaper');
+});
+
+test('a finishing LUT import cannot continue after leaving and reopening the same project', async (context) => {
+	const owningEnvironment = await createEnvironment();
+	const controller = createFramescaperAudioEditorController(owningEnvironment);
+	context.after(async () => { try { await controller.dispose(); } finally { await owningEnvironment.close(); } });
+	await controller.ready;
+	const runtime = framescaperCubeLutActionsFinishingFor(controller);
+	assert.ok(runtime);
+	const activation = controller.captureProjectGeneration();
+	const target = { kind: 'preset', id: 'import-grade' } as const;
+	await controller.actions.edit.commit({
+		type: 'video-finishing-preset/set', finishingPresetId: target.id, expectedFinishingPreset: null,
+		finishingPreset: { schemaVersion: 1, kind: 'video-finishing-preset', id: target.id, name: 'Grade',
+			template: { enabled: true, opacity: 1, blendMode: 'normal', grade: null } },
+	});
+	const bytes = new TextEncoder().encode([
+		'LUT_3D_SIZE 2', '0 0 0', '1 0 0', '0 1 0', '1 1 0', '0 0 1', '1 0 1', '0 1 1', '1 1 1', '',
+	].join('\n'));
+	const file = new File([bytes], 'grade.cube');
+	const body = deferred<ArrayBuffer>();
+	Object.defineProperty(file, 'arrayBuffer', { value: () => body.promise });
+	const attempt = runtime.importCubeLut({ target, file });
+	const rejected = assert.rejects(attempt, EditorProjectChangedError);
+	await controller.actions.project.create({ title: 'Temporary tab', sampleRate: 48_000 });
+	await controller.actions.project.openById(activation.projectId);
+	assert.equal(controller.captureProjectGeneration().projectId, activation.projectId);
+	assert.throws(() => controller.assertProjectGeneration(activation), EditorProjectChangedError);
+	const before = controller.project;
+	const read = context.mock.method(owningEnvironment.store, 'getMediaAssetMetadata');
+	body.resolve(bytes.buffer);
+	await rejected;
+	assert.equal(read.mock.callCount(), 0);
+	assert.equal(controller.project, before);
+	const reference = await runtime.importCubeLut({ target, file });
+	assert.ok(await owningEnvironment.store.getMediaAssetMetadata(reference.storageKey));
 });
 
 test('controller teardown retires its native OpenFX window listener', async (context) => {

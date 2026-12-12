@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { EditorProjectToken } from '../common/editor/controller/shared/lifecycle.ts';
 import {
 	parseCubeLutV1,
 	VIDEO_COLOR_LIMITS_V1,
@@ -37,6 +38,8 @@ export interface FramescaperCubeLutActionsFinishing {
 
 interface CubeLutOwnerFinishing {
 	readonly project: unknown;
+	readonly captureProjectGeneration?: () => EditorProjectToken;
+	readonly assertProjectGeneration?: (token: EditorProjectToken) => void;
 	readonly actions: Readonly<{
 		readonly edit: Readonly<{ commit(command: unknown): PromiseLike<unknown> | unknown }>;
 	}>;
@@ -97,8 +100,21 @@ async function importCubeLut(
 ): Promise<VideoCubeLutReferenceV1> {
 	throwIfAborted(request.signal);
 	const fileName = cubeFileName(request.file);
+	const { owner } = options;
+	const activation = owner.assertProjectGeneration ? owner.captureProjectGeneration?.() : undefined;
+	const assertActivation = (): void => {
+		if (activation) owner.assertProjectGeneration?.(activation);
+	};
+	const initial = projectRecord(owner.project);
+	const projectId = initial.id;
+	const currentProject = (): Readonly<Record<string, unknown>> => {
+		assertActivation();
+		return sameProject(owner.project, projectId);
+	};
+	const expected = targetSnapshot(initial, request.target);
 	const bytes = await cubeBytes(request.file);
 	throwIfAborted(request.signal);
+	assertCurrent(currentProject(), expected);
 	let text: string;
 	try { text = UTF8.decode(bytes); }
 	catch (error) { throw new TypeError('The cube LUT must be strict UTF-8.', { cause: error }); }
@@ -114,10 +130,10 @@ async function importCubeLut(
 		domainMin: parsed.domainMin,
 		domainMax: parsed.domainMax,
 	});
-	const expected = targetSnapshot(options.owner.project, request.target);
 	const replacement = attachReference(expected, reference);
 	const metadata = await options.store.getMediaAssetMetadata(reference.storageKey);
 	throwIfAborted(request.signal);
+	assertActivation();
 	let created = false;
 	if (metadata === null) {
 		await options.store.writeMediaAsset(
@@ -128,15 +144,20 @@ async function importCubeLut(
 		);
 		created = true;
 	} else assertExistingBody(metadata, reference);
+	let submitted = false;
 	try {
 		throwIfAborted(request.signal);
-		assertCurrent(options.owner.project, expected);
+		assertCurrent(currentProject(), expected);
 		if (same(expected.value, replacement.value)) return reference;
-		await options.owner.actions.edit.commit(command(expected, replacement));
-		assertReplacement(options.owner.project, replacement);
+		const update = command(expected, replacement);
+		submitted = true;
+		await owner.actions.edit.commit(update);
+		assertReplacement(currentProject(), replacement);
 		return reference;
 	} catch (error) {
-		if (created) await rollbackBody(options.store, reference.storageKey, error);
+		if (created && !retainsLut(currentProject, expected, reference, submitted)) {
+			await rollbackBody(options.store, reference.storageKey, error);
+		}
 		throw error;
 	}
 }
@@ -217,17 +238,35 @@ function targets(projectValue: unknown): readonly FramescaperCubeLutTargetFinish
 	]);
 }
 
-function assertCurrent(project: unknown, expected: TargetSnapshot): void {
+function assertCurrent(project: Readonly<Record<string, unknown>>, expected: TargetSnapshot): void {
 	const current = targetSnapshot(project, { kind: expected.kind, id: expected.value.id });
 	if (!same(current.value, expected.value)) {
 		throw new Error('The selected finishing cube LUT target changed before publication.');
 	}
 }
 
-function assertReplacement(project: unknown, replacement: TargetSnapshot): void {
+function assertReplacement(project: Readonly<Record<string, unknown>>, replacement: TargetSnapshot): void {
 	const current = targetSnapshot(project, { kind: replacement.kind, id: replacement.value.id });
 	if (!same(current.value, replacement.value)) {
 		throw new Error('The selected finishing cube LUT history command did not publish its exact target.');
+	}
+}
+
+function sameProject(projectValue: unknown, projectId: unknown): Readonly<Record<string, unknown>> {
+	const project = projectRecord(projectValue);
+	if (project.id !== projectId) throw new DOMException('The cube LUT project changed before publication.', 'AbortError');
+	return project;
+}
+
+function retainsLut(currentProject: () => Readonly<Record<string, unknown>>, target: TargetSnapshot,
+	reference: VideoCubeLutReferenceV1, submitted: boolean): boolean {
+	try {
+		const current = targetSnapshot(currentProject(), { kind: target.kind, id: target.value.id });
+		const grade = current.kind === 'presentation' ? current.value.grade : current.value.template.grade;
+		return grade?.lut?.storageKey === reference.storageKey && grade.lut.sha256 === reference.sha256;
+	} catch {
+		// A submitted command may have adopted the body before the previous project left view.
+		return submitted;
 	}
 }
 

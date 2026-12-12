@@ -2,6 +2,7 @@
 
 import type { ProductNativeRenderInputOperation } from '../common/editor/controller/composition/product-native-render-input-authority.ts';
 import type { ProductNativeRenderInputAuthorityBinding } from '../common/editor/controller/composition/product-native-render-input-authority.ts';
+import type { EditorProjectToken } from '../common/editor/controller/shared/lifecycle.ts';
 import {
 	framescaperProjectNativeMediaFoundationShapeAssistance,
 	framescaperProjectNativeRenderQueueFoundationShapeAssistance,
@@ -14,7 +15,8 @@ export interface FramescaperControllerFoundationViewAssistance {
 	readonly projectForNativeRenderQueue: () => unknown;
 	readonly actions: Readonly<Record<string, unknown>>;
 	readonly getSnapshot: () => Readonly<Record<string, unknown>>;
-	readonly captureProjectGeneration?: () => Readonly<{ generation: number; projectId: string }>;
+	readonly captureProjectGeneration?: () => EditorProjectToken;
+	readonly assertProjectGeneration?: (token: EditorProjectToken) => void;
 	readonly getTelemetrySnapshot: () => Readonly<Record<string, unknown>>;
 	readonly prepareNativeRenderInputStreamNativeMedia?: (request: unknown) => Promise<unknown>;
 }
@@ -30,13 +32,16 @@ export function createFramescaperControllerFoundationViewAssistance(
 	const getTelemetrySnapshot = operation(controller, 'getTelemetrySnapshot');
 	const readProject = () => data(controller, 'project', 'Framescaper controller project');
 	const captureGeneration = typeof controller.captureProjectGeneration === 'function'
-		? controller.captureProjectGeneration as () => Readonly<{ generation: number; projectId: string }> : null;
+		? controller.captureProjectGeneration as () => EditorProjectToken : null;
+	const assertGeneration = typeof controller.assertProjectGeneration === 'function'
+		? controller.assertProjectGeneration as (token: EditorProjectToken) => void : null;
 	return Object.freeze({
 		get project(): unknown {
 			return framescaperProjectNativeMediaFoundationShapeAssistance(readProject());
 		},
 		projectForNativeRenderQueue: () => framescaperProjectNativeRenderQueueFoundationShapeAssistance(readProject()),
 		...(captureGeneration ? { captureProjectGeneration: () => captureGeneration.call(controller) } : {}),
+		...(assertGeneration ? { assertProjectGeneration: (token: EditorProjectToken) => assertGeneration.call(controller, token) } : {}),
 		actions: actions as Readonly<Record<string, unknown>>,
 		getSnapshot: () => getSnapshot.call(controller) as Readonly<Record<string, unknown>>,
 		getTelemetrySnapshot: () => getTelemetrySnapshot.call(controller) as Readonly<Record<string, unknown>>,

@@ -28,6 +28,7 @@ import {
 	type FramescaperCubeLutActionsFinishing,
 } from '../src/framescaper/editor-cube-lut-actions-finishing.ts';
 import { applyFramescaperOwnedFinishingCommandFinishing } from '../src/framescaper/editor-project-finishing-finishing-command.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 type Json = Record<string, unknown>;
 
@@ -264,6 +265,28 @@ test('a cancellation observed after the metadata read refuses before the body is
 	);
 	assert.deepEqual(runner.writes, []);
 	assert.deepEqual(runner.commits, []);
+	assert.deepEqual(runner.deletes, []);
+});
+
+test('opening another project while the LUT file is read cannot retarget the import', async () => {
+	const runner = harness({ project: project({ id: 'original' }) });
+	const file = cubeFile();
+	const body = deferred<ArrayBuffer>();
+	Object.defineProperty(file, 'arrayBuffer', { value: () => body.promise });
+	const attempt = importInto(runner, { kind: 'presentation', id: 'presentation-1' }, file);
+	runner.project.id = 'another-project';
+	body.resolve(LUT_BYTES.slice().buffer);
+	await assert.rejects(attempt, /project changed/u);
+	assert.deepEqual(runner.writes, []);
+	assert.deepEqual(runner.commits, []);
+});
+
+test('a command that applies before rejecting still owns its newly referenced LUT', async () => {
+	const failure = new Error('The history notification failed.');
+	const runner = harness({ commit(command, project) { applyCommand(command, project); throw failure; } });
+	await assert.rejects(importInto(runner, { kind: 'presentation', id: 'presentation-1' }), error => error === failure);
+	const installed = (runner.project.videoVisualPresentations as Json[])[0]!;
+	assert.equal(((installed.grade as Json).lut as Json).storageKey, STORAGE_KEY);
 	assert.deepEqual(runner.deletes, []);
 });
 
