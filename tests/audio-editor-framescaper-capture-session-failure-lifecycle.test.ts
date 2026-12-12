@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { deferred, waitForEvent } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, waitFor, waitForEvent } from './helpers/async-test-control.ts';
 import { serviceHarness } from './helpers/framescaper-capture-session-service-fixture.ts';
 
 test('a rejected preview replacement keeps the current recording lease', async () => {
@@ -109,6 +109,76 @@ test('Stop during sequential recorder startup drains the started camera before s
 	assert.ok(harness.events.indexOf('durable:seal') < harness.events.indexOf('finalize:live'));
 	await harness.service.actions.importAsIs();
 	assert.equal(harness.origin.snapshot('project-a').editBlocked, false);
+});
+
+for (const stopWhileStarting of [false, true]) {
+	test(stopWhileStarting ? 'Stop supersedes a Pause waiting for recorder startup'
+		: 'Pause waits for every recorder after the camera has begun delivering media', async () => {
+		const microphoneStarted = deferred<void>();
+		const harness = serviceHarness({ microphoneStartGate: microphoneStarted.promise });
+		await harness.service.initialize();
+		await harness.service.actions.requestPreview(['camera', 'microphone', 'display']);
+		harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
+		const starting = harness.service.actions.start();
+		await waitForEvent(harness.events, 'recorder:start:microphone');
+		await harness.emit('camera', {
+			kind: 'encoded-video', sessionId: 'framescaper-capture-session-id', streamId: 'camera-capture-stream-id',
+			role: 'camera', sequence: 0, presentationTimeUs: 0, durationUs: 1_000, receiptTimeMs: 180,
+			droppedBefore: { value: null, confidence: 'unavailable' }, byteLength: 1, bytes: Uint8Array.of(1),
+			mimeType: 'video/webm', keyFrame: true,
+		});
+		assert.equal(harness.events.at(-1), 'change');
+		assert.equal(harness.service.snapshot.phase, 'recording');
+		const pausing = harness.service.actions.pause();
+		const waitedForStart = await remainsPending(pausing);
+		const stopping = stopWhileStarting ? harness.service.actions.stop() : Promise.resolve();
+		const outcomes = Promise.all([starting, pausing, stopping]);
+		microphoneStarted.resolve();
+		await outcomes;
+
+		assert.equal(waitedForStart, true);
+		const recorderPauses = harness.events.filter(event => event.startsWith('recorder:pause:'));
+		if (stopWhileStarting) {
+			assert.deepEqual(recorderPauses, []);
+			assert.equal(harness.events.includes('recorder:start:display'), false);
+		} else {
+			assert.equal(harness.service.snapshot.phase, 'paused');
+			assert.ok(harness.events.indexOf('recorder:start:display') < harness.events.indexOf('recorder:pause:camera'));
+			assert.deepEqual(recorderPauses, ['recorder:pause:camera', 'recorder:pause:microphone', 'recorder:pause:display']);
+			await harness.service.actions.resume();
+			await harness.service.actions.stop();
+		}
+		assert.equal(harness.service.snapshot.phase, 'inactive');
+		assert.ok(harness.events.includes('finalize:live'));
+	});
+}
+
+test('a source ending during storage preparation retires the late empty capture before releasing its origin', async () => {
+	const prepared = deferred<void>();
+	const discarded = deferred<void>();
+	const harness = serviceHarness({ prepareGate: prepared.promise, discardGate: discarded.promise });
+	await harness.service.initialize();
+	await harness.service.actions.requestPreview(['camera']);
+	harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
+	const starting = harness.service.actions.start();
+	await waitForEvent(harness.events, 'durable:prepare');
+	harness.endSource('camera');
+	prepared.resolve();
+	await starting;
+	const settling = harness.service.settled();
+	await waitFor(() => harness.events.includes('durable:discard') || harness.service.snapshot.phase === 'failed',
+		'empty capture discard or source failure');
+	assert.ok(harness.events.includes('durable:discard'), 'the late empty capture must be discarded');
+	assert.equal(harness.origin.snapshot('project-a').editBlocked, true);
+	discarded.resolve();
+	await settling;
+
+	assert.equal(harness.service.snapshot.phase, 'failed');
+	assert.equal(harness.service.snapshot.failure?.message, 'A required capture source ended.');
+	assert.equal(harness.origin.snapshot('project-a').editBlocked, false);
+	assert.equal(harness.events.includes('recorder:start:camera'), false);
+	assert.equal(harness.events.includes('durable:seal'), false);
+	assert.equal(harness.events.filter(event => event === 'durable:discard').length, 1);
 });
 
 test('a retired recorder failure cannot interrupt a later active capture', async () => {

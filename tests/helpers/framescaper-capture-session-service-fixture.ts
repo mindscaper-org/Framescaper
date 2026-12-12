@@ -44,6 +44,7 @@ export function serviceHarness(options: Readonly<{
 	const origin = createFramescaperCaptureOriginGuard();
 	const packets = new Map<CaptureSourceRole, (packet: Readonly<CapturePacket>) => Promise<void>>();
 	const errors = new Map<CaptureSourceRole, (error: unknown) => void>();
+	const tracks = new Map<CaptureSourceRole, EventTarget>();
 	let time = 100;
 	const durable: FramescaperCaptureDurablePort = {
 		async prepare(request) {
@@ -78,14 +79,17 @@ export function serviceHarness(options: Readonly<{
 				if (request.userActionGeneration > 1 && options.replacementFailure) throw options.replacementFailure;
 				await options.previewGate;
 				return {
-					sources: request.roles.map((role) => ({
-						sourceId: `${role}-device`, role,
-						stream: { role }, track: { role, label: `${role} label` },
-						settings: role === 'microphone'
-							? { sampleRate: 48_000, channelCount: 1 }
-							: { width: 1_920, height: 1_080 },
-						capabilities: {},
-					})),
+					sources: request.roles.map((role) => {
+						const track = Object.assign(new EventTarget(), { role, label: `${role} label` });
+						tracks.set(role, track);
+						return {
+							sourceId: `${role}-device`, role, stream: { role }, track,
+							settings: role === 'microphone'
+								? { sampleRate: 48_000, channelCount: 1 }
+								: { width: 1_920, height: 1_080 },
+							capabilities: {},
+						};
+					}),
 					async dispose() { events.push('lease:dispose'); await options.leaseDisposeGate; },
 				};
 			},
@@ -163,6 +167,11 @@ export function serviceHarness(options: Readonly<{
 		service,
 		events,
 		origin,
+		endSource: (role: CaptureSourceRole) => {
+			const track = tracks.get(role);
+			if (!track) throw new Error(`Missing ${role} track.`);
+			track.dispatchEvent(new Event('ended'));
+		},
 		emit: async (role: CaptureSourceRole, packet: Readonly<CapturePacket>) => {
 			const sink = packets.get(role);
 			if (!sink) throw new Error(`Missing ${role} packet sink.`);
