@@ -78,14 +78,10 @@ export function createFramescaperUnifiedVisualRenderNodes(
 		represented.add(sourceId);
 		represented.add(String(clip.id));
 	}
-	for (const adjustment of records(array(project, 'videoAdjustmentLayers'), 'videoAdjustmentLayers')
+	const adjustments = records(array(project, 'videoAdjustmentLayers'), 'videoAdjustmentLayers')
 		.filter((candidate) => candidate.sequenceId === foundation.sequence.id)
-		.filter((candidate) => placementIntersects(candidate, foundation))) {
-		pushDirect(
-			'adjustment-layer', normalizeVideoAdjustmentLayerV1(adjustment),
-			nodes, represented, foundation, authority,
-		);
-	}
+		.filter((candidate) => placementIntersects(candidate, foundation));
+	pushAdjustmentNodes(adjustments.map(normalizeVideoAdjustmentLayerV1), nodes, represented, foundation, authority);
 	for (const preset of records(array(project, 'videoVisualPresets'), 'videoVisualPresets').sort(compareIds)) {
 		pushDirect('preset', normalizeVideoVisualPresetV1(preset), nodes, represented, foundation, authority);
 	}
@@ -99,6 +95,31 @@ export function createFramescaperUnifiedVisualRenderNodes(
 	}
 	assertExactFreshnessMap(authority.visualFreshnessByModelId, new Set(nodes.map(({ modelId }) => modelId)));
 	return Object.freeze({ nodes: Object.freeze(nodes), representedIdentities: represented });
+}
+
+function pushAdjustmentNodes(
+	adjustments: readonly VideoAdjustmentLayerV1[],
+	nodes: UnifiedExactRenderVisualNode[],
+	represented: Set<string>,
+	foundation: FramescaperUnifiedRenderFoundation,
+	authority: FramescaperUnifiedExactVisualRenderAuthority,
+): void {
+	if (adjustments.length === 0) return;
+	const planned = new Set(foundation.baseNodes.flatMap(node => node.kind === 'clip'
+		? videoEffectIds(record(node.pictureState, 'clip picture state')) : []));
+	const authored = new Set(records(array(foundation.project, 'clips'), 'clips').flatMap(clip => clip.kind === 'video' && clip.sequenceId === foundation.sequence.id
+		? videoEffectIds(clip) : []));
+	for (const adjustment of adjustments) {
+		// Keep unrecognized IDs so closed plan admission still refuses dangling references.
+		const effectIds = adjustment.effectIds.filter(id => planned.has(id) || !authored.has(id));
+		const projected = effectIds.length === adjustment.effectIds.length
+			? adjustment : normalizeVideoAdjustmentLayerV1({ ...adjustment, effectIds });
+		pushDirect('adjustment-layer', adjustment, nodes, represented, foundation, authority, projected);
+	}
+}
+
+function videoEffectIds(owner: Readonly<Record<string, unknown>>): string[] {
+	return records(array(owner, 'videoEffects'), 'video effects').map(effect => id(effect, 'video effect'));
 }
 
 function pushFreeze(
@@ -136,13 +157,18 @@ function pushDirect(
 	represented: Set<string>,
 	foundation: FramescaperUnifiedRenderFoundation,
 	authority: FramescaperUnifiedExactVisualRenderAuthority,
+	projectedState = authoredState,
 ): void {
 	const modelId = authoredState.id;
 	const node = visualNode(
 		modelKind, modelId, authoredState, authority.visualFreshnessByModelId,
 		foundation.projectIdentities,
 	);
-	nodes.push(node);
+	// The complete authored state must match its caller's freshness before rebinding the range projection.
+	nodes.push(projectedState === authoredState ? node : Object.freeze({
+		...node, authoredState: projectedState,
+		freshness: Object.freeze({ ...node.freshness!, authoredStateSha256: fingerprintNativeMediaPlan(projectedState).sha256 }),
+	}));
 	represented.add(node.nodeId);
 	represented.add(modelId);
 }
