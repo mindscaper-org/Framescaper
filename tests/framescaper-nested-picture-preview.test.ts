@@ -34,8 +34,11 @@ function timeline({ rootPicture, childSolo }: Readonly<{ rootPicture: boolean; c
 test('a soloed child picture does not hide the programme picture before the placement', () => {
 	const project = timeline({ rootPicture: true, childSolo: true });
 	const runtime = framescaperProjectForRuntimeConsumersFinishing(PROFILE, project);
-	assert.equal(resolveActiveVideoClip(runtime, 0)?.sourceId, 'main-source');
-	assert.equal(resolveActiveVideoClip(runtime, childStart)?.sourceId, 'child-source');
+	const beforePlacement = resolveActiveVideoClip(runtime, 0);
+	const duringPlacement = resolveActiveVideoClip(runtime, childStart);
+	assert.ok(beforePlacement.kind === 'video' && duringPlacement.kind === 'video');
+	assert.equal(beforePlacement.sourceId, 'main-source');
+	assert.equal(duringPlacement.sourceId, 'child-source');
 });
 
 test('the finishing preview admits programme picture supplied only by a nested placement', async (t) => {
