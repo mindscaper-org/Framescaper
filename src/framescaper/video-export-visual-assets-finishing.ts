@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ExactConsumerPlanCore } from '../common/editor/unified-exact-render-consumer-plan-core.ts';
+import { createVisibleVideoTrackPredicate } from '../common/editor/video-track-visibility.js';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from '../common/editor/controller/shared/file-size-warning.ts';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
@@ -43,8 +44,12 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 	plan: ExactConsumerPlanCore,
 	finishing: UnifiedExactRenderFinishingNode,
 ): Promise<FramescaperVideoExportVisualAssetsFinishing> {
+	const tracks = plan.tracks.map(track => ({ ...track, type: 'video' }));
+	const trackRenders = createVisibleVideoTrackPredicate(tracks);
+	const renderedTrackIds = new Set(tracks.filter(trackRenders).map(({ trackId }) => trackId));
 	const stillSources = unique(plan.nodes.flatMap((node) => (
 		node.kind === 'visual' && node.modelKind === 'still' && 'source' in node.authoredState
+			&& node.placement !== null && renderedTrackIds.has(node.placement.trackId)
 			? [record(node.authoredState.source, 'finishing visual still source')] : []
 	)), (source) => String(source.id));
 	const visualOwnerIds = new Set(plan.nodes.flatMap((node) => node.kind !== 'visual' ? [] : [
