@@ -4,6 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { FRAME_VIDEO_KEYFRAME_CARRIERS_V2 } from '../common/editor/commands/video-keyframe-carrier-v2.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
+import { createVisibleVideoTrackPredicate } from '../common/editor/video-track-visibility.js';
 
 import { reconcileProjectOwnedFeatureRequirements } from
 	'../common/editor/project-owned-feature-requirements.ts';
@@ -81,7 +82,11 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 		bySequenceId,
 		trackIdentities,
 	));
-	const materializedTracks = materializeTracks(materialized, byTrackId);
+	const visibleVideoTracks = new Set(project.sequences.flatMap(({ trackIds }) => {
+		const tracks = trackIds.map((id) => byTrackId.get(id)!);
+		return tracks.filter(createVisibleVideoTrackPredicate(tracks)).map(({ id }) => String(id));
+	}));
+	const materializedTracks = materializeTracks(materialized, byTrackId, visibleVideoTracks);
 	const clipIds = new Set(materialized.map(({ clip }) => String(clip.id)));
 	const trackIds = new Set(materializedTracks.map(({ track }) => String(track.id)));
 	if (clipIds.size !== materialized.length || trackIds.size !== materializedTracks.length) {
@@ -174,6 +179,7 @@ function materializeClipOccurrence(
 function materializeTracks(
 	occurrences: readonly MaterializedClipOccurrence[],
 	byTrackId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
+	visibleVideoTracks: ReadonlySet<string>,
 ): readonly MaterializedTrackOccurrence[] {
 	const authoredOrder = new Map([...byTrackId.keys()].map((id, index) => [id, index]));
 	const groups = new Map<string, {
@@ -203,6 +209,7 @@ function materializeTracks(
 		return Object.freeze({
 			track: Object.freeze({
 				...sourceTrack,
+				...(sourceTrack.type === 'video' ? { hidden: !visibleVideoTracks.has(group.sourceTrackId), solo: false } : {}),
 				id,
 				clipIds: Object.freeze([...group.clipIds]),
 				laneGroupId: null,

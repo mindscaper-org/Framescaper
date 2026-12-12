@@ -75,3 +75,32 @@ test('sample windows keep the export output-count limit and reject invalid previ
 		}), /sample is outside/u);
 	}
 });
+
+test('jogging across a preview window boundary reuses both compiled timing authorities', () => {
+	const options = fixture(false);
+	let timingLookups = 0;
+	const timingBySourceId = new class extends Map<string, ReturnType<typeof bindCfrTiming>> {
+		override get(sourceId: string): ReturnType<typeof bindCfrTiming> | undefined {
+			timingLookups += 1;
+			return super.get(sourceId);
+		}
+	}(options.timingBySourceId);
+	const preview = createSelectedFinishingPreviewSamplePresentation({ ...options, timingBySourceId });
+	const resolve = (outputOrdinal: number) => preview.resolvePresentationDescriptor({
+		clip: options.clip, source: options.source, localSequencePosition: { num: 0, den: 1 }, outputOrdinal,
+	});
+	const before = resolve(999_999);
+	const after = resolve(1_000_000);
+	const preparedLookups = timingLookups;
+	for (let index = 0; index < 49; index += 1) {
+		assert.deepEqual(resolve(999_999), before);
+		assert.deepEqual(resolve(1_000_000), after);
+	}
+	assert.equal(timingLookups, preparedLookups);
+	resolve(2_000_000);
+	const thirdWindowLookups = timingLookups;
+	assert.deepEqual(resolve(1_000_000), after);
+	assert.equal(timingLookups, thirdWindowLookups);
+	assert.deepEqual(resolve(999_999), before);
+	assert.ok(timingLookups > thirdWindowLookups, 'a third window evicts the least recently used authority');
+});

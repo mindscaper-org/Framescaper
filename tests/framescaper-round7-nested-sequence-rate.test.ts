@@ -11,6 +11,7 @@ import { importVideoCaptionTrackV1 } from '../src/common/editor/video-caption-tr
 import { createVideoEditService, type VideoEditServiceDependencies } from '../src/common/editor/controller/clip-video/internal/video/video-edit-service.ts';
 import { createVideoRetimeProgramStateResolver } from '../src/common/editor/controller/clip-video/internal/video/video-retime-program-state.ts';
 import { createVideoRetimeProgramOrdinalBridge } from '../src/common/editor/video-retime-program-ordinal-bridge.ts';
+import { resolveActiveVideoClip } from '../src/common/editor/video-timeline.js';
 
 const copy = { nestedSequences: 'Nested sequences', createSequence: 'Create shared sequence', addNestedSequence: 'Add nested placement',
 	updateNestedSequence: 'Move nested sequence', removeNestedSequence: 'Remove nested sequence', deleteSequence: 'Delete shared sequence', sharedSequenceDefaultName: 'Shared sequence {number}' };
@@ -31,25 +32,30 @@ test('sequence deletion preserves caption-only authored content at command admis
 	assert.deepEqual(deleted.present.sequences.map(({ id }) => id), ['main', 'child']);
 });
 
-test('Match frame uses the programme clock even with a child lane selected', () => {
+for (const withBackground of [false, true]) test(`Match frame and source timecode read the nested programme ${withBackground ? 'over a background clip' : 'with a child lane selected'}`, () => {
 	const runtime = createEditorProjectRuntimeSelection(PROFILE);
+	const camera = { id: 'camera', kind: 'video' as const, name: 'Camera', storageKey: 'camera', mimeType: 'video/webm',
+		frameRate: { num: 15, den: 1 }, sourceFrameCount: 30, sampleFrameCount: 96_000,
+		sampleRate: 48_000, contentSha256: '0'.repeat(64), width: 96, height: 54 };
+	const shot = { id: 'shot', kind: 'video' as const, title: 'Shot', sourceId: 'camera', sequenceId: 'child',
+		sequenceStartFrame: 0, sequenceFrameCount: 30, sourceInFrame: 0, sourceFrameCount: 15, retimeMap: null };
 	const project = createFramescaperProject(PROFILE, {
 		id: 'nested-match', primarySequenceId: 'main',
-		sources: [{ id: 'camera', kind: 'video', name: 'Camera', storageKey: 'camera', mimeType: 'video/webm',
-			frameRate: { num: 15, den: 1 }, sourceFrameCount: 30, sampleFrameCount: 96_000,
-			sampleRate: 48_000, contentSha256: '0'.repeat(64), width: 96, height: 54 }],
-		clips: [{ id: 'shot', kind: 'video', title: 'Shot', sourceId: 'camera', sequenceId: 'child',
-			sequenceStartFrame: 0, sequenceFrameCount: 30, sourceInFrame: 0, sourceFrameCount: 15, retimeMap: null }],
-		tracks: [{ id: 'picture', type: 'video', clipIds: ['shot'] }],
-		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: [] },
-			{ id: 'child', rate: { num: 30, den: 1 }, trackIds: ['picture'] }],
+		sources: [camera, ...(withBackground ? [{ ...camera, id: 'background', storageKey: 'background' }] : [])],
+		clips: [shot, ...(withBackground ? [{ ...shot, id: 'plate', sourceId: 'background', sequenceId: 'main',
+			sequenceStartFrame: 30, sourceInFrame: 5 }] : [])],
+		tracks: [{ id: 'picture', type: 'video', clipIds: ['shot'] },
+			...(withBackground ? [{ id: 'plate-track', type: 'video', clipIds: ['plate'] }] : [])],
+		sequences: [{ id: 'child', rate: { num: 30, den: 1 }, trackIds: ['picture'] },
+			{ id: 'main', rate: { num: 30, den: 1 }, trackIds: withBackground ? ['plate-track'] : [] }],
 		subsequences: [{ id: 'placement', sequenceId: 'main', sourceSequenceId: 'child',
 			sequenceStartFrame: 30, sequenceFrameCount: 30, sourceInFrame: 0, sourceFrameCount: 30 }],
 	});
 	const opened: unknown[] = [];
+	let selectedTrackId = 'picture';
 	const service = createVideoEditService({
 		lifetime: { assertActive: () => undefined }, getPositionFrames: () => 64_000,
-		getProject: () => runtime.projectForCommandConsumers(project), getSelectedTrackId: () => 'picture',
+		getProject: () => runtime.projectForCommandConsumers(project), getSelectedTrackId: () => selectedTrackId,
 		editingBlocked: () => false, publishProjectState: () => undefined,
 		commit: () => assert.fail('Match frame authored a command'),
 		prepareThreePointEditCommand: () => assert.fail('Match frame prepared a command'),
@@ -60,8 +66,17 @@ test('Match frame uses the programme clock even with a child lane selected', () 
 			openSource: (id: string, marks: unknown) => { opened.push([id, marks]); },
 		} as unknown as VideoEditServiceDependencies['sourceMonitor'],
 	});
+	const visible = resolveActiveVideoClip(runtime.projectForRuntimeConsumers(project), 64_000);
+	assert.equal(visible.kind, 'video');
+	assert.equal(visible.sourceId, 'camera');
 	assert.equal(service.matchFrame().sourceFrame, 5);
+	assert.equal(service.sourceTimecodeAtSample(64_000, 'main')?.sourceFrame, 5);
 	assert.deepEqual(opened, [['camera', { positionFrame: 5, markIn: 0, markOut: 15 }]]);
+	if (withBackground) {
+		selectedTrackId = 'plate-track';
+		assert.equal(service.matchFrame().sourceId, 'background');
+		assert.equal(service.sourceTimecodeAtSample(64_000, 'main')?.sourceId, 'camera');
+	}
 });
 
 for (const sequenceId of ['main', 'shared-sequence-1']) test(`Project properties can change the rate of a referenced nested sequence: ${sequenceId}`, () => {

@@ -7,6 +7,7 @@ import type { BoundVideoSourceTimingView } from '../common/editor/video-source-t
 import { videoTimelineDurationFrames } from '../common/editor/video-timeline.js';
 
 const WINDOW_SAMPLES = 1_000_000;
+const MAXIMUM_CACHED_WINDOWS = 2;
 
 /** Keep audio-rate preview ordinals bounded while retaining the export oracle's absolute sample phase. */
 export function createSelectedFinishingPreviewSamplePresentation(options: Readonly<{
@@ -19,29 +20,28 @@ export function createSelectedFinishingPreviewSamplePresentation(options: Readon
 		throw new RangeError('Selected preview sample rate must be a positive safe integer.');
 	}
 	const endSample = videoTimelineDurationFrames(options.runtimeProject);
-	let windowStart = -1;
-	let presentation: ReturnType<typeof createVideoKeyframeExportPresentationAuthority> | null = null;
+	const windows = new Map<number, ReturnType<typeof createVideoKeyframeExportPresentationAuthority>>();
 	return Object.freeze({
 		resolvePresentationDescriptor(request) {
 			const sample = request.outputOrdinal;
 			if (!Number.isSafeInteger(sample) || Number(sample) < 0 || Number(sample) >= endSample) {
 				throw new RangeError('Selected preview sample is outside its video timeline.');
 			}
-			const nextStart = Math.floor(Number(sample) / WINDOW_SAMPLES) * WINDOW_SAMPLES;
-			if (nextStart !== windowStart || presentation === null) {
-				presentation = createVideoKeyframeExportPresentationAuthority({
-					project: options.project,
+			const windowStart = Math.floor(Number(sample) / WINDOW_SAMPLES) * WINDOW_SAMPLES;
+			const presentation = windows.get(windowStart) ?? createVideoKeyframeExportPresentationAuthority({
+				project: options.project,
+				timingBySourceId: options.timingBySourceId,
+				exactOrdinalAuthority: createVideoRetimeWebCoreOrdinalAuthority({
+					project: options.runtimeProject,
 					timingBySourceId: options.timingBySourceId,
-					exactOrdinalAuthority: createVideoRetimeWebCoreOrdinalAuthority({
-						project: options.runtimeProject,
-						timingBySourceId: options.timingBySourceId,
-						startFrame: nextStart,
-						endFrame: Math.min(endSample, nextStart + WINDOW_SAMPLES),
-						outputRate: { num: Number(sampleRate), den: 1 },
-					}),
-				});
-				windowStart = nextStart;
-			}
+					startFrame: windowStart,
+					endFrame: Math.min(endSample, windowStart + WINDOW_SAMPLES),
+					outputRate: { num: Number(sampleRate), den: 1 },
+				}),
+			});
+			windows.delete(windowStart);
+			windows.set(windowStart, presentation);
+			if (windows.size > MAXIMUM_CACHED_WINDOWS) windows.delete(windows.keys().next().value!);
 			return presentation.resolvePresentationDescriptor({
 				...request, outputOrdinal: Number(sample) - windowStart,
 			});
