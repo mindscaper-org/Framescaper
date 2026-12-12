@@ -2,6 +2,7 @@
 
 import { reconcileProjectOwnedFeatureRequirements } from '../common/editor/project-owned-feature-requirements.ts';
 import type { ProjectFeatureRequirementsManifest } from '../common/editor/project-feature-requirements.ts';
+import type { VideoRetimeCurveRational } from '../common/editor/video-retime-curve.ts';
 import {
 	normalizeVideoRetimeCurveV16,
 	type VideoRetimeCurveV16,
@@ -111,6 +112,8 @@ function conformReprobedSource(
 	const oldRate = videoSourceRate(before, sourceId);
 	const newRate = videoSourceRate(commanded, sourceId);
 	if (!oldRate || !newRate) return snapshots;
+	const rateNumerator = BigInt(newRate.num) * BigInt(oldRate.den);
+	const rateDenominator = BigInt(newRate.den) * BigInt(oldRate.num);
 	const bindings = new Map<string, Readonly<{ start: number; end: number }>>();
 	visitClipCollections(commanded, (clip, name) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
@@ -125,22 +128,31 @@ function conformReprobedSource(
 	return Object.freeze(snapshots.map((snapshot) => {
 		const binding = bindings.get(snapshot.id);
 		if (!binding) return snapshot;
-		const points = snapshot.retimeMap.points.map((point) => Object.freeze({
+		const authoredPoints = snapshot.retimeMap.points;
+		const points = authoredPoints.map((point) => Object.freeze({
 			...point,
-			sourceFrame: clampRational(
-				scaleRational(point.sourceFrame, oldRate, newRate),
-				binding.start, binding.end,
+			sourceFrame: clampScaledSourceFrame(
+				BigInt(point.sourceFrame.num) * rateNumerator,
+				BigInt(point.sourceFrame.den) * rateDenominator,
+				binding.start,
+				binding.end,
 			),
 		}));
-		const segments = snapshot.retimeMap.segments.map((segment) => (
-			segment.mode === 'ramp-forward' || segment.mode === 'ramp-reverse'
-				? Object.freeze({
-					...segment,
-					startVelocity: scaleRational(segment.startVelocity, oldRate, newRate),
-					endVelocity: scaleRational(segment.endVelocity, oldRate, newRate),
-				})
-				: segment
-		));
+		const segments = snapshot.retimeMap.segments.map((segment, index) => {
+			if (segment.mode === 'freeze') return segment;
+			const conformedSpan = sourceSpan(points[index]!.sourceFrame, points[index + 1]!.sourceFrame);
+			if (conformedSpan.num === 0n) return Object.freeze({ mode: 'freeze' as const });
+			if (segment.mode !== 'ramp-forward' && segment.mode !== 'ramp-reverse') return segment;
+			const authoredSpan = sourceSpan(authoredPoints[index]!.sourceFrame, authoredPoints[index + 1]!.sourceFrame);
+			// Clamping can shorten this ramp independently of the source rate change.
+			const numerator = conformedSpan.num * authoredSpan.den;
+			const denominator = conformedSpan.den * authoredSpan.num;
+			return Object.freeze({
+				...segment,
+				startVelocity: scaleVelocity(segment.startVelocity, numerator, denominator),
+				endVelocity: scaleVelocity(segment.endVelocity, numerator, denominator),
+			});
+		});
 		return Object.freeze({
 			id: snapshot.id,
 			retimeMap: Object.freeze({
@@ -180,36 +192,40 @@ function videoSourceRate(project: DataRecord, sourceId: string): Readonly<{ num:
 		: null;
 }
 
-function scaleRational(
-	value: Readonly<{ num: number; den: number }>,
-	oldRate: Readonly<{ num: number; den: number }>,
-	newRate: Readonly<{ num: number; den: number }>,
-): Readonly<{ num: number; den: number }> {
-	let num = BigInt(value.num) * BigInt(newRate.num) * BigInt(oldRate.den);
-	let den = BigInt(value.den) * BigInt(newRate.den) * BigInt(oldRate.num);
-	const divisor = greatestCommonDivisor(num < 0n ? -num : num, den);
-	if (divisor > 1n) {
-		num /= divisor;
-		den /= divisor;
-	}
+function scaleVelocity(value: VideoRetimeCurveRational, numerator: bigint, denominator: bigint): VideoRetimeCurveRational {
+	return persistedSourceRational(BigInt(value.num) * numerator, BigInt(value.den) * denominator);
+}
+
+function sourceSpan(start: VideoRetimeCurveRational, end: VideoRetimeCurveRational) {
+	const startDen = BigInt(start.den);
+	const endDen = BigInt(end.den);
+	const delta = BigInt(end.num) * startDen - BigInt(start.num) * endDen;
+	return { num: delta < 0n ? -delta : delta, den: startDen * endDen };
+}
+
+function persistedSourceRational(numerator: bigint, denominator: bigint): VideoRetimeCurveRational {
+	const divisor = greatestCommonDivisor(numerator, denominator);
+	const num = numerator / divisor;
+	const den = denominator / divisor;
 	if (num > BigInt(Number.MAX_SAFE_INTEGER) || den > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('A conformed retime source frame exceeds its exact domain.');
 	}
 	return Object.freeze({ num: Number(num), den: Number(den) });
 }
 
-function clampRational(
-	value: Readonly<{ num: number; den: number }>,
+function clampScaledSourceFrame(
+	numerator: bigint,
+	denominator: bigint,
 	minimum: number,
 	maximum: number,
-): Readonly<{ num: number; den: number }> {
-	if (BigInt(value.num) < BigInt(minimum) * BigInt(value.den)) {
+): VideoRetimeCurveRational {
+	if (numerator < BigInt(minimum) * denominator) {
 		return Object.freeze({ num: minimum, den: 1 });
 	}
-	if (BigInt(value.num) > BigInt(maximum) * BigInt(value.den)) {
+	if (numerator > BigInt(maximum) * denominator) {
 		return Object.freeze({ num: maximum, den: 1 });
 	}
-	return value;
+	return persistedSourceRational(numerator, denominator);
 }
 
 function greatestCommonDivisor(left: bigint, right: bigint): bigint {
