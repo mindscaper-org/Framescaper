@@ -46,29 +46,33 @@ export async function selectFramescaperDesktopImageSequenceProfessionalMedia(
 	const frameRate = exactRate(options.frameRate);
 	const selected = await bridge.selectImageSequence();
 	if (selected === null) return null;
-	const selection = selectionProjection(selected);
+	const selectionId = opaqueId(Object.getOwnPropertyDescriptor(selected, 'selectionId')?.value, 'selection ID');
 	let releasePromise: Promise<void> | null = null;
 	const release = (): Promise<void> => {
-		releasePromise ??= Promise.resolve(bridge.releaseImageSequence({
-			selectionId: selection.selectionId,
-		})).then((released) => {
+		releasePromise ??= Promise.resolve().then(() => bridge.releaseImageSequence({ selectionId })).then((released) => {
 			if (released !== true) throw new Error('The desktop image-sequence selection was not released.');
 		});
 		return releasePromise;
 	};
+	let files: ReturnType<typeof selectionFiles>;
 	let name: string;
 	try {
+		files = selectionFiles(selected);
 		const resolved = resolveNativeMediaImageSequence({
-			fileNames: selection.files.map((file) => file.name), frameRate,
+			fileNames: files.map((file) => file.name), frameRate,
 		});
 		const stem = resolved.stem.replace(/\p{Cc}/gu, ' ').trim().replace(/[._-]+$/u, '').trimEnd();
 		name = explicitName ?? nativeMediaImageSequenceSourceName(stem || String(resolved.firstFrameNumber)
 			.padStart(resolved.frameNumberWidth, '0'));
 	} catch (error) {
-		await release();
+		const failures: unknown[] = [error];
+		try { await release(); } catch (releaseError) { failures.push(releaseError); }
+		if (failures.length > 1) {
+			throw new AggregateError(failures, 'Image-sequence selection validation and release both failed.', { cause: error });
+		}
 		throw error;
 	}
-	const completed = new Uint8Array(selection.files.length);
+	const completed = new Uint8Array(files.length);
 	let remaining = completed.length;
 	return Object.freeze({
 		sourceId,
@@ -76,11 +80,11 @@ export async function selectFramescaperDesktopImageSequenceProfessionalMedia(
 		name,
 		frameRate,
 		release,
-		files: Object.freeze(selection.files.map((file, index) => Object.freeze({
+		files: Object.freeze(files.map((file, index) => Object.freeze({
 			name: file.name,
 			byteLength: file.byteLength,
 			chunks: () => readFileChunks({
-				bridge, selectionId: selection.selectionId, file,
+				bridge, selectionId, file,
 				maximumChunkBytes,
 				onComplete: async () => {
 					if (completed[index] === 2) return;
@@ -133,15 +137,14 @@ function exactBridge(value: unknown): Required<Pick<FramescaperNativeServicesBri
 		'selectImageSequence' | 'readImageSequenceFile' | 'releaseImageSequence'>>;
 }
 
-function selectionProjection(value: unknown) {
+function selectionFiles(value: unknown) {
 	const record = exactRecord(value, ['selectionId', 'files'], 'desktop image-sequence selection');
-	const selectionId = opaqueId(record.selectionId, 'selection ID');
 	if (!Array.isArray(record.files) || record.files.length === 0 || record.files.length > 1_000_000
 		|| Reflect.ownKeys(record.files).length !== record.files.length + 1) {
 		throw new TypeError('Desktop image-sequence selection has an invalid file inventory.');
 	}
 	const ids = new Set<string>();
-	const files = record.files.map((value, index) => {
+	return record.files.map((value, index) => {
 		const file = exactRecord(value, ['fileId', 'name', 'byteLength'], `selected file ${String(index)}`);
 		const fileId = opaqueId(file.fileId, 'file ID');
 		if (ids.has(fileId) || typeof file.name !== 'string' || file.name.length < 1
@@ -153,7 +156,6 @@ function selectionProjection(value: unknown) {
 		ids.add(fileId);
 		return Object.freeze({ fileId, name: file.name, byteLength: Number(file.byteLength) });
 	});
-	return Object.freeze({ selectionId, files: Object.freeze(files) });
 }
 
 function chunkCeiling(value: unknown): number {

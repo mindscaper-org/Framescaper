@@ -53,6 +53,42 @@ test('the candidate picker fails closed unless the complete pathless bridge is m
 	}), /pathless desktop image-sequence bridge/u);
 });
 
+test('a malformed frame inventory still releases its admitted desktop selection', async () => {
+	const selectionId = 'c'.repeat(40);
+	const releases: string[] = [];
+	await assert.rejects(selectFramescaperDesktopImageSequenceProfessionalMedia({
+		bridge: {
+			selectImageSequence: () => ({ selectionId, files: [] }),
+			readImageSequenceFile: () => assert.fail('Malformed inventory cannot read frames'),
+			releaseImageSequence: (request: { selectionId: string }) => {
+				releases.push(request.selectionId);
+				return true;
+			},
+		},
+		sourceId: 'source', projectBinClipId: 'clip', frameRate: { num: 24, den: 1 },
+	}), /invalid file inventory/u);
+	assert.deepEqual(releases, [selectionId]);
+});
+
+test('a desktop selection reports both sequence validation and lease-release failures', async () => {
+	const cleanupFailure = new Error('The desktop selection lease could not close');
+	await assert.rejects(selectFramescaperDesktopImageSequenceProfessionalMedia({
+		bridge: {
+			selectImageSequence: () => ({ selectionId: 'c'.repeat(40), files: [
+				{ fileId: 'd'.repeat(40), name: 'unnumbered.png', byteLength: 4 },
+			] }),
+			readImageSequenceFile: () => assert.fail('Invalid numbering cannot read frames'),
+			releaseImageSequence: () => { throw cleanupFailure; },
+		},
+		sourceId: 'source', projectBinClipId: 'clip', frameRate: { num: 24, den: 1 },
+	}), (error: unknown) => {
+		assert.ok(error instanceof AggregateError);
+		assert.match(String(error.errors[0]), /frame number|numbered/u);
+		assert.equal(error.errors[1], cleanupFailure);
+		return true;
+	});
+});
+
 test('composition releases a desktop selection when source-pack creation fails after hashing', async () => {
 	const body = Uint8Array.from([1, 2, 3]);
 	let releases = 0;
