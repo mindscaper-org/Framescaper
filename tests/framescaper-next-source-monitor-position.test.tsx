@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorPanel.jsx';
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { stoppedSourceMonitorTelemetry } from './helpers/source-monitor-telemetry-fixture.ts';
 
 Reflect.set(globalThis, 'React', React);
 
@@ -21,7 +22,7 @@ test('native Source Monitor clock survives document updates within its project a
 	const sourceMonitor = createSourceMonitorService({ getProject: () => project,
 		lifetime: { assertActive: () => undefined }, publishProjectState: () => { render(); } });
 	sourceMonitor.openSource('source', { positionFrame: 7 });
-	const controller = { captureProjectGeneration: () => ({ projectId: project.id, generation }),
+	const controller = { ...stoppedSourceMonitorTelemetry, captureProjectGeneration: () => ({ projectId: project.id, generation }),
 		actions: { video: { sourceMonitor, getSourceVisualData: () => ({ mediaUrl: 'camera.webm', source: visualSource }) } } };
 	render = () => root.render(<SourceMonitorPanel controller={controller} snapshot={{ project: projection, readOnly: false }} copy={{}}
 		run={(operation: () => unknown) => operation()} blocked={false} />);
