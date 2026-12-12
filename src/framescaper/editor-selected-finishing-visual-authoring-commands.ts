@@ -260,6 +260,7 @@ function visualPresetCommand(project: Data, request: Data): unknown {
 	}
 	const clip = selectedVisualClip(project, request);
 	if (operation === 'save-visual') return saveGeneratorPreset(project, clip, request);
+	clipOwner(project, stableId(clip.id, 'selected visual clip ID'));
 	if (operation === 'apply-visual') return applyGeneratorPreset(project, clip, request);
 	const preset = finishingPreset(project, stableId(request.presetId, 'finishing preset ID'));
 	const current = clipPresentation(project, stableId(clip.id, 'selected clip ID'));
