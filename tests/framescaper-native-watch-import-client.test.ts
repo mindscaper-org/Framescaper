@@ -12,6 +12,7 @@ import {
 	nativeServicesSnapshot,
 	nativeWatchCapabilitySnapshot,
 } from './helpers/native-watch-admission-fixture.ts';
+import { remainsPending } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -181,18 +182,21 @@ test('an unusable live watch capability never reaches the claim handler', async 
 	assert.equal(claims, 0);
 });
 
-test('disposing a poll while its capability check is pending prevents a later claim', async () => {
+test('disposing a poll while its capability check is pending prevents further service requests', async () => {
 	let release = (): void => undefined;
 	const gate = new Promise<void>(resolve => { release = resolve; });
 	let claims = 0;
+	let snapshots = 0;
 	const watcher = createFramescaperNativeWatchImportClient(options({ bridge: enabledBridge({
 		capabilities: async () => { await gate; return nativeWatchCapabilitySnapshot(true); },
+		snapshot: async () => { snapshots += 1; return nativeServicesSnapshot(); },
 		claimWatchImport: async () => { claims += 1; return null; },
 	}) }));
 	const poll = watcher.pollNow();
 	const disposal = watcher.dispose();
 	release();
 	await Promise.all([poll, disposal]);
+	assert.equal(snapshots, 0);
 	assert.equal(claims, 0);
 });
 
@@ -289,10 +293,13 @@ test('disposal stops a committed watch import after its in-flight acknowledgemen
 	const poll = (watcher.pollNow as () => Promise<boolean>)();
 	await retrying;
 	const disposal = (watcher.dispose as () => Promise<void>)();
+	const joining = (watcher.dispose as () => Promise<void>)();
+	const waitsForAcknowledgement = await remainsPending(joining);
 	releaseRetry();
 	assert.equal(await poll, false);
-	await disposal;
+	await Promise.all([disposal, joining]);
 
+	assert.equal(waitsForAcknowledgement, true);
 	assert.equal(completions, 2,
 		'disposal should allow the active acknowledgement to settle without starting another retry');
 });

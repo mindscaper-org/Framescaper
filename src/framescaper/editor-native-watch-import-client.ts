@@ -82,18 +82,17 @@ export function createFramescaperNativeWatchImportClient(
 	const schedule = options.schedule ?? ((callback: () => void, delayMs: number) => setTimeout(callback, delayMs));
 	const cancelSchedule = options.cancelSchedule
 		?? ((handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>));
-	let disposed = false;
-	let closing = false;
+	let disposal: Promise<void> | null = null;
 	let timer: unknown = null;
 	let tail: Promise<boolean> | null = null;
 
 	const pollNow = (): Promise<boolean> => {
-		if (!available || closing || disposed) return Promise.resolve(false);
+		if (!available || disposal) return Promise.resolve(false);
 		tail ??= poll().finally(() => { tail = null; });
 		return tail;
 	};
 	const queueNext = (): void => {
-		if (!available || closing || disposed || timer !== null) return;
+		if (!available || disposal || timer !== null) return;
 		timer = schedule(() => {
 			timer = null;
 			void pollNow().catch(report).finally(queueNext);
@@ -104,20 +103,20 @@ export function createFramescaperNativeWatchImportClient(
 	return Object.freeze({
 		available,
 		pollNow,
-		async dispose(): Promise<void> {
-			if (closing || disposed) return;
-			closing = true;
-			if (timer !== null) cancelSchedule(timer);
-			timer = null;
-			await tail?.catch(report);
-			disposed = true;
+		dispose(): Promise<void> {
+			disposal ??= Promise.resolve().then(async () => {
+				if (timer !== null) cancelSchedule(timer);
+				timer = null;
+				await tail?.catch(report);
+			});
+			return disposal;
 		},
 	});
 
 	async function poll(): Promise<boolean> {
 		const before = exactProject(controller.project);
 		if (!before) return false;
-		if (!await watchImportsAuthorized() || closing || !sameProject(controller.project, before)) return false;
+		if (!await watchImportsAuthorized() || disposal || !sameProject(controller.project, before)) return false;
 		const claimValue = await bridge!.claimWatchImport!({
 			schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: before.id, projectRevision: before.revision,
@@ -186,6 +185,7 @@ export function createFramescaperNativeWatchImportClient(
 
 	async function watchImportsAuthorized(): Promise<boolean> {
 		const capabilities = await bridge!.capabilities!();
+		if (disposal) return false;
 		assertNativeMediaCapabilitySnapshotV1(capabilities);
 		if (!capabilities.masterEnabled) return false;
 		const watch = nativeMediaCapabilityEntry(
@@ -215,7 +215,7 @@ export function createFramescaperNativeWatchImportClient(
 	}
 
 	function assertWorkCurrent(project: WatchImportProject): void {
-		if (closing) throw new Error('The watch import client is closing.');
+		if (disposal) throw new Error('The watch import client is closing.');
 		assertSameProject(controller.project, project);
 	}
 
@@ -230,7 +230,7 @@ export function createFramescaperNativeWatchImportClient(
 		committedSourceId: string,
 		project: WatchImportProject,
 	): Promise<boolean> {
-		for (let attempt = 0; attempt < 3 && !closing && sameProject(controller.project, project); attempt += 1) {
+		for (let attempt = 0; attempt < 3 && !disposal && sameProject(controller.project, project); attempt += 1) {
 			try {
 				await flushExact(project);
 				if (await acknowledge(claim, committedSourceId, project.revision, true)) return true;
