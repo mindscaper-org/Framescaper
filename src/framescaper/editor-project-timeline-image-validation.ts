@@ -129,12 +129,14 @@ function validateImageModels(project: Record<string, unknown>): void {
 		}
 	}
 	const selection = record(project.selection, 'selection');
-	if (Array.isArray(selection.clipIds)) {
-		for (const clipId of selection.clipIds.map(String)) {
-			if (!timelineClips.some(({ id }) => String(id) === clipId)) {
-				throw new ReferenceError(`timelineImage selection references missing timeline clip ${clipId}.`);
-			}
+	if (Array.isArray(selection.clipIds) && selection.clipIds.length > 0) {
+		const missing = new Set(selection.clipIds.map(String));
+		for (const { id } of timelineClips) {
+			missing.delete(String(id));
+			if (missing.size === 0) break;
 		}
+		const firstMissing = missing.values().next();
+		if (!firstMissing.done) throw new ReferenceError(`timelineImage selection references missing timeline clip ${firstMissing.value}.`);
 	}
 }
 

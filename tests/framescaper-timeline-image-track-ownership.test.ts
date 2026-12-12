@@ -53,3 +53,20 @@ test('an image clip with two timeline track owners is still refused', () => {
 	};
 	assert.throws(() => validateFramescaperProjectTimelineImage(TIMELINE_PROFILE, candidate), /exactly one video track owner/u);
 });
+
+test('validating a large timeline selection does not search the clip inventory once per selection', (context) => {
+	const base = programme(12, 144);
+	const project = { ...base, selection: { ...base.selection, clipIds: base.clips.map(({ id }) => id) } };
+	const some = Array.prototype.some;
+	let scans = 0;
+	context.after(() => { Array.prototype.some = some; });
+	Array.prototype.some = function (this: readonly unknown[], ...args: Parameters<typeof some>) {
+		if (this.length === base.clips.length && this[0] === base.clips[0]) scans += 1;
+		return Reflect.apply(some, this, args);
+	};
+	assert.equal(validateFramescaperProjectTimelineImage(TIMELINE_PROFILE, base), true);
+	const unselectedScans = scans;
+	scans = 0;
+	assert.equal(validateFramescaperProjectTimelineImage(TIMELINE_PROFILE, project), true);
+	assert.equal(scans - unselectedScans, 0);
+});
