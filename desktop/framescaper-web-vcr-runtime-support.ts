@@ -117,19 +117,21 @@ export async function finishFramescaperWebVcrBrowserDataClearV1(
 		replace(): Promise<Readonly<WebVcrSnapshot> | null>;
 	}>,
 ): Promise<Readonly<WebVcrDispatchResultV1>> {
-	const superseded = () => Object.freeze({ version: 1 as const, kind: 'data-clear-superseded' as const, snapshot: options.closed() });
+	const superseded = (storageCleared: boolean) => Object.freeze({
+		version: 1 as const, kind: 'data-clear-superseded' as const, snapshot: options.closed(), storageCleared,
+	});
 	try { await clearing; }
 	catch (error) {
-		if (!options.isCurrent()) return superseded();
+		if (!options.isCurrent()) return superseded(false);
 		options.emitClosed(options.closed());
 		throw error;
 	}
-	if (!options.isCurrent()) return superseded();
+	if (!options.isCurrent()) return superseded(true);
 	try {
 		const replacement = await options.replace();
-		return replacement && options.isCurrent() ? framescaperWebVcrSnapshotResult(replacement) : superseded();
+		return replacement && options.isCurrent() ? framescaperWebVcrSnapshotResult(replacement) : superseded(true);
 	} catch (error) {
-		if (!options.isCurrent()) return superseded();
+		if (!options.isCurrent()) return superseded(true);
 		throw error;
 	}
 }

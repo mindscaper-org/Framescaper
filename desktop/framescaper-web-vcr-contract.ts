@@ -64,7 +64,12 @@ export type WebVcrCaptureStateRequestV1 =
 
 export type WebVcrDispatchResultV1 =
 	| Readonly<{ readonly version: 1; readonly kind: 'snapshot'; readonly snapshot: Readonly<WebVcrSnapshot> }>
-	| Readonly<{ readonly version: 1; readonly kind: 'data-clear-superseded'; readonly snapshot: Readonly<WebVcrSnapshot> }>
+	| Readonly<{
+		readonly version: 1;
+		readonly kind: 'data-clear-superseded';
+		readonly snapshot: Readonly<WebVcrSnapshot>;
+		readonly storageCleared: boolean;
+	}>
 	| Readonly<{
 		readonly version: 1;
 		readonly kind: 'data-clear-confirmation';
@@ -205,13 +210,15 @@ export function validateWebVcrDispatchResultV1(value: unknown): Readonly<WebVcrD
 		? (value as Readonly<{ kind?: unknown }>).kind
 		: undefined;
 	if (kind === 'snapshot' || kind === 'data-clear-superseded') {
-		const record = closedRecord(value, ['version', 'kind', 'snapshot'], 'Web VCR dispatch result');
+		const fields = kind === 'snapshot' ? ['version', 'kind', 'snapshot'] : ['version', 'kind', 'snapshot', 'storageCleared'];
+		const record = closedRecord(value, fields, 'Web VCR dispatch result');
 		if (record.version !== 1) throw new TypeError('Web VCR dispatch result version is invalid.');
 		const snapshot = validateWebVcrSnapshotV1(record.snapshot);
-		if (kind === 'data-clear-superseded' && (snapshot.phase !== 'closed' || snapshot.sessionId !== null)) {
-			throw new TypeError('A superseded Web VCR browser-data clear must identify a closed guest.');
+		if (kind === 'snapshot') return Object.freeze({ version: 1, kind, snapshot });
+		if (snapshot.phase !== 'closed' || snapshot.sessionId !== null || typeof record.storageCleared !== 'boolean') {
+			throw new TypeError('A superseded Web VCR browser-data clear requires a closed guest and a storage outcome.');
 		}
-		return Object.freeze({ version: 1, kind, snapshot });
+		return Object.freeze({ version: 1, kind, snapshot, storageCleared: record.storageCleared });
 	}
 	if (kind === 'data-clear-confirmation') {
 		const record = closedRecord(value, [
