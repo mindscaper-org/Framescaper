@@ -257,18 +257,23 @@ test('verified proxy previews an offline linked original but video delivery wait
 	await selectDesktopLinkedVideoChoice(page, 'exact');
 	await dialog.getByRole('button', { name: 'Relink original', exact: true }).click();
 	await expect(proxyFeedback(dialog)).toContainText('Original video relinked.', { timeout: 30_000 });
-	const exactLoadsBeforeRefresh = await page.evaluate(() => globalThis.__videoProxyDesktopFixture.loads.filter(
+	const exactOriginalLoads = () => page.evaluate(() => globalThis.__videoProxyDesktopFixture.loads.filter(
 		({ locatorId, playback }) => locatorId === '2'.repeat(64) && playback === false,
 	).length);
+	await expect.poll(exactOriginalLoads).toBeGreaterThan(0);
+	const exactLoadsBeforeRefresh = await exactOriginalLoads();
 	await dialog.getByRole('combobox', { name: 'Preview media', exact: true }).selectOption('proxy');
 	await expect(proxyFeedback(dialog)).toContainText('Preview mode updated and proxy trust refreshed.');
 	await expect(proxyStatus(dialog)).toContainText(
 		'The attached proxy bodies and timing are verified for this session.',
 	);
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-	await expect.poll(() => page.evaluate(() => globalThis.__videoProxyDesktopFixture.loads.filter(
-		({ locatorId, playback }) => locatorId === '2'.repeat(64) && playback === false,
-	).length)).toBeGreaterThan(exactLoadsBeforeRefresh);
+	await editor.getByRole('button', { name: 'Hide video', exact: true }).click();
+	await expect(previewClip).toHaveCount(0);
+	await editor.getByRole('button', { name: 'Show video', exact: true }).click();
+	await expect(previewClip).toHaveAttribute('src', /^blob:/u);
+	await expect.poll(() => previewClip.evaluate((video) => video.readyState)).toBeGreaterThan(1);
+	await expect.poll(exactOriginalLoads).toBe(exactLoadsBeforeRefresh);
 });
 
 async function selectSmallMp4Export(page, dialog) {

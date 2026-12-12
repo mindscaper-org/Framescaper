@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { deferred, waitFor } from './helpers/async-test-control.ts';
 
 import {
 	createVideoTimingAssetPublication,
@@ -105,7 +106,7 @@ interface HarnessSetup {
 	readonly pressures: readonly Pressure[];
 	readonly owned: unknown;
 	readonly ownedThrows: boolean;
-	readonly linked: (() => Readonly<{ blob: unknown }> | null) | null;
+	readonly linked: (() => Readonly<{ blob: unknown }> | null | Promise<Readonly<{ blob: unknown }> | null>) | null;
 	readonly sourceTimingIndex: VideoTimingIndex | null;
 	readonly signal: AbortSignal;
 	readonly canPreviewProxy: (attachment: unknown) => boolean;
@@ -213,10 +214,46 @@ test('a verified attachment resolves to a frozen proxy body in forced proxy mode
 	assert.equal(Object.isFrozen(media), true);
 	assert.deepEqual(rig.state.loads, [PROXY_KEY, TIMING_KEY]);
 	assert.deepEqual(rig.state.loadSignals, [undefined, undefined]);
-	assert.deepEqual(rig.state.originalLoads, ['media/source-1']);
-	assert.deepEqual(rig.state.originalSignals, [undefined]);
+	assert.deepEqual(rig.state.originalLoads, []);
+	assert.deepEqual(rig.state.originalSignals, []);
 	assert.deepEqual(rig.state.modeIds, ['source-1']);
 	assert.deepEqual(rig.state.trust, ['unverified', 'verified']);
+});
+
+test('explicit Proxy preview completes independently of the linked original body', async () => {
+	const original = deferred<null>();
+	let openedOriginal = false;
+	const rig = harness({ mode: 'proxy', owned: null, linked() {
+		openedOriginal = true;
+		return original.promise;
+	} });
+	const work = rig.resolve();
+	try {
+		await waitFor(() => openedOriginal || rig.state.loads.length > 0, 'preview starts media custody');
+		assert.equal(openedOriginal, false);
+		assert.deepEqual(rig.state.originalLoads, []);
+		const media = await work;
+		assert.equal(media?.mediaKind, 'proxy');
+		assert.ok(media);
+		assert.deepEqual(new Uint8Array(await media.body.arrayBuffer()), PROXY_BYTES);
+	} finally {
+		original.resolve(null);
+		await work;
+	}
+});
+
+test('preview authenticates its retained timing body using one byte read', async context => {
+	assert.notEqual(PROXY_TIMING.bytes.byteLength, PROXY_BYTES.byteLength);
+	const readArrayBuffer = Blob.prototype.arrayBuffer;
+	let timingReads = 0;
+	context.mock.method(Blob.prototype, 'arrayBuffer', function (this: Blob) {
+		if (this.size === PROXY_TIMING.bytes.byteLength) timingReads++;
+		return readArrayBuffer.call(this);
+	});
+	const rig = harness({ mode: 'auto', pressures: [PRESSURE, PRESSURE] });
+	const media = await rig.resolve();
+	assert.equal(media?.mediaKind, 'proxy');
+	assert.equal(timingReads, 1);
 });
 
 test('an unsupported native ProRes proxy keeps Auto on the original and refuses strict Proxy', async () => {
@@ -398,6 +435,15 @@ test('a timing body of the wrong length is refused before it is decoded', async 
 	assert.deepEqual(rig.state.loads, [PROXY_KEY, TIMING_KEY]);
 });
 
+test('a same-size timing body still must match its immutable digest and MIME', async () => {
+	const corrupted = new Blob([PROXY_TIMING.bytes.slice().fill(9)], { type: VIDEO_TIMING_ASSET_MIME_TYPE });
+	const retyped = new Blob([PROXY_TIMING.bytes.slice()], { type: 'application/octet-stream' });
+	for (const body of [corrupted, retyped]) {
+		const rig = harness({ mode: 'proxy', bodies: bodies({ [TIMING_KEY]: body }) });
+		await assert.rejects(() => rig.resolve(), unavailable('verification-failed', /immutable (?:digest|MIME) binding/u));
+	}
+});
+
 test('proxy timing that does not own the original boundaries fails conformance', async () => {
 	const rate = { num: 30, den: 1 };
 	const rebased = harness({
@@ -499,5 +545,5 @@ test('an aborted preview rethrows the abort reason instead of reporting the prox
 	await assert.rejects(() => running.resolve(), (error: unknown) => error === lateReason);
 	assert.deepEqual(running.state.trust, ['unverified']);
 	assert.deepEqual(running.state.loadSignals, [late.signal, late.signal]);
-	assert.deepEqual(running.state.originalSignals, [late.signal]);
+	assert.deepEqual(running.state.originalSignals, []);
 });

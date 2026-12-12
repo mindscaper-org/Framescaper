@@ -142,23 +142,20 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			if (mode === 'proxy') throw createNativeProResProxyPreviewUnavailableError();
 			return null;
 		}
-		const originalAvailable = await hasOriginal(options.originalStore, request);
-		const provisional = resolveFramescaperVideoProxyUseRetime({
+		const originalAvailable = mode !== 'proxy' && await hasOriginal(options.originalStore, request);
+		if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
 			purpose: 'preview', mode, originalAvailable, proxyTrust: 'verified',
 			pressure: options.getPressure(sourceId),
-		});
-		if (provisional.kind !== 'proxy') return null;
+		}).kind !== 'proxy') return null;
 		try {
 			const body = await verifyProxy(options, request, attachment);
 			reportTrust(options, sourceId, attachmentValue, 'verified');
-			const selection = resolveFramescaperVideoProxyUseRetime({
+			if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
 				purpose: 'preview', mode, originalAvailable,
 				proxyTrust: originalAvailable ? 'verified' : 'offline-verified',
 				pressure: options.getPressure(sourceId),
-			});
-			return selection.kind === 'proxy'
-				? Object.freeze({ body, mediaKind: 'proxy' as const })
-				: null;
+			}).kind !== 'proxy') return null;
+			return Object.freeze({ body, mediaKind: 'proxy' as const });
 		} catch (error) {
 			if (request.signal?.aborted) throw error;
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
@@ -222,12 +219,14 @@ async function verifyProxy(
 		await assertBody(proxy, request.signal);
 		const timing = await acquire(bodyRequest(request, timingExpected(attachment)));
 		leases.push(timing);
-		await assertBody(timing, request.signal);
-		const proxyIndex = validateVideoTimingAssetBytes(
-			attachment.timingAsset,
-			new Uint8Array(await timing.body.arrayBuffer()),
-		);
+		timing.assertCurrent();
+		if (timing.body.type !== timing.identity.mimeType) {
+			throw new Error('The Framescaper editorial proxy timing body failed its immutable MIME binding.');
+		}
+		const timingBytes = new Uint8Array(await timing.body.arrayBuffer());
 		throwIfAborted(request.signal);
+		timing.assertCurrent();
+		const proxyIndex = validateVideoTimingAssetBytes(attachment.timingAsset, timingBytes);
 		proveVideoProxyTimingConformance(
 			originalTiming(request),
 			proxyTiming(request.source, attachment, proxyIndex),
