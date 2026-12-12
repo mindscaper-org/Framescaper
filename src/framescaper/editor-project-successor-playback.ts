@@ -6,7 +6,7 @@ import { createFramescaperPlaybackProjectService } from './editor-project-playba
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-profile.ts';
 import { normalizeFramescaperSuccessorProject, type FramescaperSuccessorProject } from './editor-project-successor.ts';
 import { framescaperSuccessorBaselineProject } from './editor-project-successor-commands.ts';
-import { resolveFramescaperCompositionSource } from './editor-composition-link-source.ts';
+import { createFramescaperCompositionSourceResolver } from './editor-composition-link-source.ts';
 import { framescaperSuccessorOpaqueProject } from './editor-project-successor-opaque.ts';
 import { opaqueFramescaperPlaybackProjection } from './editor-project-playback-projection.ts';
 const CANONICAL = new WeakMap<object, FramescaperSuccessorProject>();
@@ -25,17 +25,28 @@ export function createFramescaperSuccessorPlayback(media: AudioEditorProjectStor
 	return Object.freeze({
 		async prepareProjectForActivation(value: object, options: { signal?: AbortSignal } = {}) {
 			options.signal?.throwIfAborted(); if (framescaperSuccessorOpaqueProject(value)) return;
-			const canonical = normalizeFramescaperSuccessorProject(value); const baseline = project(canonical); const timing = new Map<string, Blob>();
-			for (const link of canonical.compositionLinks) {
-				options.signal?.throwIfAborted(); const source = baseline.sources.find(entry => entry.id === link.sourceId)!;
-				const resolved = resolveFramescaperCompositionSource(canonical, source)!;
-				registerVideoTimingIndex(source, resolved.timing.index);
-				timing.set(resolved.timing.reference.storageKey, new Blob([new Uint8Array(resolved.timing.bytes)]));
-			}
+			const resolver = createFramescaperCompositionSourceResolver(value);
+			const canonical = resolver.project; const baseline = project(canonical);
+			const sourceById = new Map(baseline.sources.map(source => [source.id, source]));
+			const linkedTiming = canonical.compositionLinks.map((link) => {
+				options.signal?.throwIfAborted(); const source = sourceById.get(link.sourceId)!;
+				const resolved = resolver.picture(source)!;
+				return { source, timing: resolved.timing };
+			});
+			const timing = new Map<string, { bytes: Uint8Array; body?: Blob }>(linkedTiming.map(({ timing }) => [
+				timing.reference.storageKey, { bytes: timing.bytes },
+			]));
 			const preparation = createFramescaperPlaybackProjectService(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, { timingStore: {
-				loadMediaAsset: (key: string, readOptions?: { signal?: AbortSignal }) => timing.get(key) ?? media.loadMediaAsset(key, readOptions),
+				loadMediaAsset(key: string, readOptions?: { signal?: AbortSignal }) {
+					const linked = timing.get(key);
+					if (!linked) return media.loadMediaAsset(key, readOptions);
+					linked.body ??= new Blob([new Uint8Array(linked.bytes)]);
+					return linked.body;
+				},
 			} });
 			await preparation.prepareProjectForActivation?.(baseline, options);
+			options.signal?.throwIfAborted();
+			for (const { source, timing } of linkedTiming) registerVideoTimingIndex(source, timing.index);
 		},
 		projectForActivationAdmission: (value: object) => projected(value, () => ordinary.projectForActivationAdmission!(project(value))),
 		projectForPlayback: (value: object) => projected(value, () => ordinary.projectForPlayback(project(value))),
