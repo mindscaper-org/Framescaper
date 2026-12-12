@@ -4,7 +4,7 @@ import { isDesktopScapeArchiveByteSource } from '../common/editor/desktop-scape-
 import { readScapeArchiveEnvelope, type ScapeArchiveEnvelope } from '../common/editor/scape-archive-envelope.ts';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../common/media/bytes.ts';
 import { verifyScapeAssetBytes } from '../common/scape/asset-bytes.ts';
-import { indexScapeProjectAssets, indexScapeProjectTimingAssets } from '../common/editor/scape-project-assets.ts';
+import { indexScapeProjectAssets, indexScapeProjectTimingAssets, indexScapeTimingReferences } from '../common/editor/scape-project-assets.ts';
 import { framescaperSuccessorPortableAssets } from './editor-project-successor-portable-assets.ts';
 import { createFramescaperLinkedAssetDescriptor, MOTION_LINKED_ARCHIVE_ASSET_KIND } from './editor-project-successor-link-assets.ts';
 import { createFramescaperScapeProjectAssetExtension } from './editor-scape-assets.ts';
@@ -16,8 +16,9 @@ export function admitFramescaperSuccessorPortableEnvelope(envelope: ScapeArchive
 	if (envelope.manifest.project.schemaFamily !== 'framescaper' || envelope.manifest.project.schemaVersion !== 2) throw new RangeError('Portable successor archive requires Framescaper schema2.');
 	const closure = framescaperSuccessorPortableAssets(JSON.parse(envelope.projectText) as unknown);
 	const extensionValidation = closure.extension.validateImportAssets(closure.baseline, envelope.manifest);
-	const ordinaryTiming = new Set(closure.ordinary.sources.flatMap(source => source.kind === 'video' && source.timingAsset ? [String(Reflect.get(source.timingAsset as object, 'storageKey'))] : []));
-	const ordinaryManifest = { ...envelope.manifest, assets: envelope.manifest.assets.filter(asset => asset.kind !== MOTION_LINKED_ARCHIVE_ASSET_KIND && (asset.kind !== 'video-timing' || ordinaryTiming.has(asset.sourceId))) };
+	const timingReferences = indexScapeTimingReferences(closure.baseline.sources);
+	const ordinaryTimingKeys = new Set(closure.ordinary.sources.flatMap(source => source.kind === 'video' && source.timingAsset ? [source.timingAsset.storageKey] : []));
+	const ordinaryManifest = { ...envelope.manifest, assets: envelope.manifest.assets.filter(asset => asset.kind !== MOTION_LINKED_ARCHIVE_ASSET_KIND && (asset.kind !== 'video-timing' || ordinaryTimingKeys.has(asset.sourceId))) };
 	const ordinaryAssets = indexScapeProjectAssets(closure.ordinary, ordinaryManifest, { currentProjectSchemaFamily: 'framescaper', currentProjectSchemaVersion: 1, additionalSourceKinds: closure.extension.sourceKinds });
 	const timing = indexScapeProjectTimingAssets(closure.baseline, envelope.manifest);
 	for (const [key, asset] of closure.timing) {
@@ -25,12 +26,13 @@ export function admitFramescaperSuccessorPortableEnvelope(envelope: ScapeArchive
 	}
 	const linked = envelope.manifest.assets.filter(asset => asset.kind === MOTION_LINKED_ARCHIVE_ASSET_KIND);
 	if (linked.length !== closure.linked.length) throw new RangeError('Successor linked inventory is incomplete or includes unowned originals.');
+	const linkedBySourceId = new Map(linked.map(asset => [asset.sourceId, asset]));
 	for (const asset of closure.linked) {
-		const expected = createFramescaperLinkedAssetDescriptor(asset); const actual = linked.find(value => value.sourceId === expected.sourceId);
+		const expected = createFramescaperLinkedAssetDescriptor(asset); const actual = linkedBySourceId.get(expected.sourceId);
 		if (!actual || Object.keys(actual).length !== Object.keys(expected).length || Object.entries(expected).some(([key, value]) => actual[key] !== value)) throw new RangeError('Successor linked descriptor differs from its retained snapshot.');
 	}
 	if (envelope.manifest.assets.some(asset => asset.encoding === 'external-file-v1')) throw new RangeError('Successor portable archive requires complete original media bytes.');
-	return { ...closure, extensionValidation, ordinaryAssets, ordinaryManifest };
+	return { ...closure, extensionValidation, ordinaryAssets, ordinaryManifest, timingReferences };
 }
 
 /** Bounded digest checks cover unused originals too. Callers may reuse the admitted inventory inside this reader lifetime. */

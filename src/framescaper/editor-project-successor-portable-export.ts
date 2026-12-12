@@ -8,6 +8,7 @@ import { SCAPE_ARCHIVE_LIMITS } from '../common/scape/archive-limits.ts';
 import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION } from '../common/scape/archive-envelope.ts';
 import { type ScapeManifest } from '../common/editor/scape-archive-envelope.ts';
 import { assertScapeExportBlob, prepareScapeExport, completeScapeExportAsset, serializeScapeExportManifest, type ScapeExportPlan, type PlannedScapeExportAsset } from '../common/editor/scape-export-plan.ts';
+import { sameScapeTimingBodyReference } from '../common/editor/scape-project-assets.ts';
 import { maximumScapeStoreArchiveBytes, resolveScapeBlobMaximumBytes } from '../common/editor/scape-export-estimate.ts';
 import { awaitScapeReadOperation } from '../common/scape/abort.ts';
 import { createScapeExportDestination } from '../common/editor/scape-export-destination.ts';
@@ -41,10 +42,20 @@ export async function exportFramescaperSuccessorPortableArchive(value: unknown, 
 	const byDigest = new Map(closure.linked.map(asset => [asset.sha256, asset]));
 	const linked: PlannedScapeExportAsset[] = closure.linked.map(asset => ({ ...createFramescaperLinkedAssetDescriptor(asset), source: {}, storageKey: asset.sha256, expectedSha256: asset.sha256, mimeType: 'application/octet-stream' }));
 	const assets = [...ordinary.assets]; const entries = new Set(assets.map(asset => asset.entry));
+	const assetsBySourceId = new Map(assets.map(asset => [asset.sourceId, asset]));
 	for (const asset of [...closure.timing.values(), ...linked]) {
-		const prior = assets.find(candidate => candidate.sourceId === asset.sourceId);
-		if (prior) { if (asset.kind !== 'video-timing' || JSON.stringify(prior.timingReference) !== JSON.stringify(asset.timingReference)) throw new RangeError('Successor portable asset ownership collides.'); continue; }
-		if (entries.has(asset.entry)) throw new RangeError('Successor portable entry ownership collides.'); entries.add(asset.entry); assets.push(asset);
+		const prior = assetsBySourceId.get(asset.sourceId);
+		if (prior) {
+			if (asset.kind !== 'video-timing' || prior.kind !== 'video-timing' || !prior.timingReference
+				|| !asset.timingReference || !sameScapeTimingBodyReference(prior.timingReference, asset.timingReference)) {
+				throw new RangeError('Successor portable asset ownership collides.');
+			}
+			continue;
+		}
+		if (entries.has(asset.entry)) throw new RangeError('Successor portable entry ownership collides.');
+		entries.add(asset.entry);
+		assetsBySourceId.set(asset.sourceId, asset);
+		assets.push(asset);
 	}
 	const projectBytes = new TextEncoder().encode(JSON.stringify(closure.project));
 	const projectDescriptor = { entry: 'project.json', mimeType: 'application/json', schemaFamily: 'framescaper' as const, schemaVersion: 2, size: projectBytes.length, sha256: digestScapeBytes(projectBytes) };

@@ -4,7 +4,7 @@ import type { ScapeArchiveEnvelope } from '../common/editor/scape-archive-envelo
 import { ScapeImportTransaction } from '../common/editor/scape-import-transaction.ts';
 import { ScapeAudioChunkBudget } from '../common/editor/scape-expanded-byte-budget.ts';
 import { indexScapeProjectTimingAssets } from '../common/editor/scape-project-assets.ts';
-import { normalizeVideoTimingAssetReference, validateVideoTimingAssetBytes } from '../common/editor/video-timing-asset.ts';
+import { validateVideoTimingAssetBytes } from '../common/editor/video-timing-asset.ts';
 import type { admitFramescaperSuccessorPortableEnvelope } from './editor-project-successor-portable-inspect.ts';
 import { hydrateFramescaperSuccessorMediaBody, hydrateFramescaperSuccessorAudioBody, successorHydrationStore } from './editor-project-successor-hydration-media.ts';
 import { createFramescaperSuccessorHistory } from './editor-project-successor-history.ts';
@@ -21,8 +21,7 @@ export async function hydrateFramescaperSuccessorPortableMedia(envelope: ScapeAr
 		const request = { ...envelope, archiveProject: closure.baseline, project: target.baseline, validation: closure.extensionValidation,
 			sourceIdMap, store, transaction, signal };
 		for (const [storageKey, asset] of indexScapeProjectTimingAssets(closure.ordinary, closure.ordinaryManifest)) {
-			const source = closure.ordinary.sources.find(value => typeof value.timingAsset === 'object' && value.timingAsset !== null && Reflect.get(value.timingAsset, 'storageKey') === storageKey)!;
-			const reference = normalizeVideoTimingAssetReference(source.timingAsset);
+			const reference = closure.timingReferences.get(storageKey);
 			await hydrateFramescaperSuccessorMediaBody(storageKey, { name: `${asset.sha256}.scti`, mimeType: 'application/vnd.soundscaper.video-timing', kind: 'video-timing' }, asset, request);
 			const body = await media.loadMediaAsset(storageKey, { signal }); if (!body) throw new RangeError('Ordinary source timing body is unavailable.');
 			validateVideoTimingAssetBytes(reference, new Uint8Array(await body.arrayBuffer()));

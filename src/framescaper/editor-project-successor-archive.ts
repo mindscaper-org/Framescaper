@@ -8,7 +8,7 @@ import { readScapeArchiveEnvelope } from '../common/editor/scape-archive-envelop
 import { type ScapeArchiveEntry, type ScapeDescriptor } from '../common/scape/archive-envelope.ts';
 import { EXTERNAL_MEDIA_ENCODING } from '../common/editor/desktop-external-media.ts';
 import { verifyScapeAssetBytes } from '../common/scape/asset-bytes.ts';
-import { indexScapeProjectAssets, indexScapeProjectTimingAssets } from '../common/editor/scape-project-assets.ts';
+import { indexScapeProjectAssets, indexScapeTimingReferences } from '../common/editor/scape-project-assets.ts';
 import { cloneFramescaperProject, type FramescaperProject } from './editor-project.ts';
 import { createFramescaperScapeProjectAssetExtension } from './editor-scape-assets.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-profile.ts';
@@ -41,7 +41,7 @@ export async function inspectFramescaperMigrationArchive(blob: ScapeProjectInput
 		const project = cloneFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, JSON.parse(envelope.projectText) as unknown);
 		extension.validateImportAssets(project, envelope.manifest);
 		indexScapeProjectAssets(project, envelope.manifest, { currentProjectSchemaFamily: 'framescaper', currentProjectSchemaVersion: 1, additionalSourceKinds: extension.sourceKinds });
-		indexScapeProjectTimingAssets(project, envelope.manifest);
+		indexScapeTimingReferences(project.sources);
 		if (envelope.manifest.assets.some(({ encoding }) => encoding === EXTERNAL_MEDIA_ENCODING)) throw new RangeError('Migration requires a complete portable archive with all media bytes.');
 		for (const asset of envelope.manifest.assets) await verifyEntry(envelope.entryByName.get(asset.entry)!, asset, signal);
 		return project;

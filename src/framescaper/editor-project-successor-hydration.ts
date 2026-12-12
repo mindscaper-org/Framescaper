@@ -8,12 +8,11 @@ import { createFramescaperSuccessorHistory } from './editor-project-successor-hi
 import { framescaperSuccessorMediaRootDocument } from './editor-project-successor-media-roots.ts';
 import { withScapeProjectInput } from '../common/editor/scape-project-input.ts';
 import { readScapeArchiveEnvelope } from '../common/editor/scape-archive-envelope.ts';
-import { indexScapeProjectAssets, indexScapeProjectTimingAssets } from '../common/editor/scape-project-assets.ts';
+import { indexScapeProjectAssets, indexScapeProjectTimingAssets, indexScapeTimingReferences } from '../common/editor/scape-project-assets.ts';
 import { ScapeImportTransaction } from '../common/editor/scape-import-transaction.ts';
 import { hydrateFramescaperSuccessorMediaBody, hydrateFramescaperSuccessorAudioBody, successorHydrationStore } from './editor-project-successor-hydration-media.ts';
 import { ScapeAudioChunkBudget } from '../common/editor/scape-expanded-byte-budget.ts';
 import { validateVideoTimingAssetBytes } from '../common/editor/video-timing-asset.ts';
-import { normalizeVideoTimingAssetReference } from '../common/editor/video-timing-asset-reference.ts';
 
 /** Restore authenticated original bytes under their exact identities; canonical project publication stays in the owner repository. */
 export async function hydrateFramescaperSuccessorArchive(record: FramescaperMigrationRecord, media: AudioEditorProjectStore, signal?: AbortSignal): Promise<void> {
@@ -30,9 +29,9 @@ export async function hydrateFramescaperSuccessorArchive(record: FramescaperMigr
 				sourceIdMap: new Map(project.sources.map(source => [source.id, source.id])), store, transaction, signal };
 			const assets = indexScapeProjectAssets(project, envelope.manifest, { currentProjectSchemaFamily: 'framescaper', currentProjectSchemaVersion: 1, additionalSourceKinds: extension.sourceKinds });
 			const timing = indexScapeProjectTimingAssets(project, envelope.manifest);
+			const timingReferences = indexScapeTimingReferences(project.sources);
 			for (const [storageKey, asset] of timing) {
-				const source = project.sources.find(value => typeof value.timingAsset === 'object' && value.timingAsset !== null && Reflect.get(value.timingAsset, 'storageKey') === storageKey)!;
-				const reference = normalizeVideoTimingAssetReference(source.timingAsset);
+				const reference = timingReferences.get(storageKey);
 				await hydrateFramescaperSuccessorMediaBody(storageKey, { name: `${asset.sha256}.scti`, mimeType: 'application/vnd.soundscaper.video-timing', kind: 'video-timing' }, asset, request);
 				const body = await media.loadMediaAsset(storageKey, { signal }); if (!body) throw new Error('Successor timing body is unavailable.');
 				validateVideoTimingAssetBytes(reference, new Uint8Array(await body.arrayBuffer()));
