@@ -10,6 +10,7 @@ import { createFramescaperBaselineImageFixture } from './helpers/framescaper-bas
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { normalizeVideoColorContextV1 } from '../src/common/editor/video-color-management-v27.ts';
 import { normalizeFramescaperImageClipV1 } from '../src/common/editor/timeline-image-model.ts';
+import { normalizeVideoGeneratorClipV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 
 for (const rate of [25, 30, 60]) test(`moving a ${rate}fps secondary title to30fps preserves five seconds`, async context => {
@@ -81,9 +82,7 @@ test('a generated title moves into a different sequence on a picture track added
 		{ type: 'clip/move', clipId: 'title', trackId: 'new-target', timelineStartFrame: 48_000 },
 	] });
 	assert.deepEqual(result.tracks.find(track => track.id === 'new-target')?.clipIds, ['title']);
-	const placed = result.clips.find(item => item.id === 'title');
-	assert.ok(placed);
-	assert.equal(placed.kind, 'generator');
+	const placed = normalizeVideoGeneratorClipV1(result.clips.find(item => item.id === 'title'));
 	assert.equal(placed.sequenceId, 'main');
 	assert.equal(placed.sequenceStartFrame, 30);
 	assert.equal(placed.sequenceFrameCount, 150);
