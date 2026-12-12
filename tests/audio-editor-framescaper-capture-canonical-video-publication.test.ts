@@ -8,6 +8,8 @@ import {
 	type FramescaperCaptureCanonicalStore,
 	type FramescaperCaptureVideoProbeResult,
 } from '../src/common/editor/controller/capture/internal/framescaper-capture-canonical-assets.ts';
+import { createFramescaperCaptureCanonicalPublicationService } from
+	'../src/common/editor/controller/capture/internal/framescaper-capture-canonical-publication.ts';
 import { createFramescaperCaptureDurableSessionCoordinator } from
 	'../src/common/editor/controller/capture/internal/framescaper-capture-durable-session.ts';
 import { createFramescaperCaptureAssetStreams } from
@@ -86,6 +88,36 @@ test('reconciliation refuses a missing timing asset without discarding a retaine
 	assert.equal(await published.discardIfCurrent(), true);
 });
 
+test('an already cancelled publication leaves the sealed recovery decision available', async (context) => {
+	const fixture = await captureFixture(context);
+	const cancellation = new DOMException('Publication cancelled', 'AbortError');
+	const signal = AbortSignal.abort(cancellation);
+	const cancelled = createFramescaperCaptureCanonicalPublicationService({
+		...fixture.options,
+		manifests: fixture.manifests,
+		assertProjectFence() { assert.fail('an already cancelled publication must avoid the project fence'); },
+		commitAtomic() { assert.fail('an already cancelled publication must avoid commit'); },
+		recordRetryableRecovery() { assert.fail('no project commit was attempted'); },
+		now: () => 101,
+	});
+
+	await assert.rejects(cancelled.publish({
+		manifest: fixture.manifest,
+		recoveryProvenance: 'recovered',
+		destination: 'timeline',
+		recordStartFrame: 0,
+		projectSampleRate: 48_000,
+		sequence: { id: 'main-sequence', rate: { num: 30, den: 1 } },
+		trackInsertionIndex: 0,
+		streams: [fixture.stream],
+		createId: (prefix) => prefix,
+		signal,
+	}), cancellation);
+	const stored = await fixture.manifests.load(PROJECT_ID, fixture.manifest.sessionId);
+	assert.equal(stored?.state, 'sealed');
+	assert.equal(stored?.recoveryDecision, null);
+});
+
 async function captureFixture(context: TestContext) {
 	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		indexedDB: null,
@@ -133,7 +165,7 @@ async function captureFixture(context: TestContext) {
 	const stream = createFramescaperCaptureAssetStreams(manifest, [], 48_000)[0]!;
 	const options = { store: captureStore(store), encodedSpools, rawPcmSpools, probeVideo: () => VIDEO_PROBE };
 	return {
-		store, options, manifest, streamManifest, stream,
+		store, options, manifests, manifest, streamManifest, stream,
 		publish: (mode: 'publish' | 'reconcile-only' = 'publish') => publishFramescaperCaptureCanonicalAsset(
 			options, manifest, streamManifest, stream, 48_000, null, mode,
 		),
