@@ -5,7 +5,7 @@ import cyrillicUrl from '@fontsource-variable/inter/files/inter-cyrillic-wght-no
 import latinExtUrl from '@fontsource/inter/files/inter-latin-ext-600-normal.woff2';
 import latinUrl from '@fontsource/inter/files/inter-latin-600-normal.woff2';
 import {
-	VIDEO_BURN_IN_SIDE_MARGIN_FRACTION, videoBurnInFontSubsetIds,
+	VIDEO_BURN_IN_SIDE_MARGIN_FRACTION, videoBurnInCueBoxHeight, videoBurnInFontSubsetIds,
 	type VideoBurnInStage,
 } from '../common/editor/video-caption-burn-in.ts';
 import { raceAbortableRead } from '../common/foundation/abort-race.ts';
@@ -37,7 +37,7 @@ export async function createFramescaperCaptionRaster(
 	const cues = stage.cues.map((cue) => {
 		const missing = new Set(cue.undrawable);
 		const lines = Array.from(cue.text, (character) => missing.has(character) ? ' ' : character).join('').split('\n');
-		return { ...cue, lines, height: lines.length * lineHeight + 2 * boxBorderPx, widest: undefined as number | undefined };
+		return { ...cue, lines, height: videoBurnInCueBoxHeight(lines.length, stage), widest: undefined as number | undefined };
 	});
 	const timeline = createCaptionTimeline(cues);
 	canvas.width = width;

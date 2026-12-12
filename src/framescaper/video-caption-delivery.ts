@@ -8,6 +8,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import {
 	videoBurnInFontSubsetIds,
 	resolveVideoBurnInStage,
+	type VideoBurnInLayoutOptions,
 	type VideoBurnInStage,
 } from '../common/editor/video-caption-burn-in.ts';
 import { reportFramescaperCaptionBurnInLosses } from './video-caption-burn-in-losses.ts';
@@ -192,16 +193,16 @@ export function resolveFramescaperCaptionBurnInStage(
 	canvas: FramescaperCaptionDeliveryContext['canvas'],
 	sampleRate: number,
 ): VideoBurnInStage {
-	const stage = burnInTrack(deliveredTrack(track, range), canvas, sampleRate);
+	const stage = burnInTrack(deliveredTrack(track, range), canvas, sampleRate, { stackOverlappingCues: true });
 	if (!stage) throw new RangeError('The selected Framescaper caption track has no drawable cues in the delivered range.');
 	return stage;
 }
 
 function burnInTrack(track: VideoCaptionTrackV1, canvas: FramescaperCaptionDeliveryContext['canvas'],
-	sampleRate: number): VideoBurnInStage | null {
+	sampleRate: number, options?: VideoBurnInLayoutOptions): VideoBurnInStage | null {
 	return resolveVideoBurnInStage(track.cues.map(({ startFrame, endFrame, text }) => ({
 		startFrame, endFrame, title: text,
-	})), canvas, sampleRate);
+	})), canvas, sampleRate, options);
 }
 
 function deliveredTrack(
