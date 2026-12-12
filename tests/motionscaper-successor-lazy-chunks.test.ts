@@ -122,11 +122,43 @@ test('eager successor inspection keeps the actual archive ZIP imports behind arc
 		[input]: `export async function withScapeProjectInput(value, signal, action) { return action(await (await import('${reader}')).read(value, signal)); }`,
 		[reader]: `import { ZipReader } from '${zip}'; export const read = value => new ZipReader(value);`,
 		[zip]: `globalThis.zipLoaded = ${JSON.stringify('zip-codecs '.repeat(3_000))}; export class ZipWriter {} export class ZipReader {} export class BlobWriter {} export class TextReader {}`,
-		[shared]: 'export const sha256 = {}, bytesToHex = globalThis.bytesToHex, createBlobScapeArchiveByteSource = globalThis.byteSource, assertScapeArchiveByteSource = globalThis.assertByteSource, readScapeArchiveByteRange = globalThis.byteRange, copyScapeArchiveEntry = globalThis.copyEntry, readScapeArchiveEnvelope = globalThis.envelope, EXTERNAL_MEDIA_ENCODING = "external", verifyScapeAssetBytes = globalThis.verifyAsset, indexScapeProjectAssets = globalThis.indexAssets, indexScapeProjectTimingAssets = globalThis.indexTiming, cloneFramescaperProject = globalThis.cloneProject, createFramescaperScapeProjectAssetExtension = globalThis.assetExtension, FRAMESCAPER_PROJECT_RUNTIME_PROFILE = {}, normalizeFramescaperSuccessorProject = globalThis.normalizeProject;',
+		[shared]: 'export const FRAMESCAPER_ARCHIVE_CHUNK_BYTES = 4 * 1024 * 1024; export const sha256 = {}, bytesToHex = globalThis.bytesToHex, createBlobScapeArchiveByteSource = globalThis.byteSource, assertScapeArchiveByteSource = globalThis.assertByteSource, readScapeArchiveByteRange = globalThis.byteRange, copyScapeArchiveEntry = globalThis.copyEntry, readScapeArchiveEnvelope = globalThis.envelope, EXTERNAL_MEDIA_ENCODING = "external", verifyScapeAssetBytes = globalThis.verifyAsset, indexScapeProjectAssets = globalThis.indexAssets, indexScapeProjectTimingAssets = globalThis.indexTiming, cloneFramescaperProject = globalThis.cloneProject, createFramescaperScapeProjectAssetExtension = globalThis.assetExtension, FRAMESCAPER_PROJECT_RUNTIME_PROFILE = {}, normalizeFramescaperSuccessorProject = globalThis.normalizeProject;',
 	};
 	const chunks = await generate(modules, main), eager = reached(chunks, main);
 	assert.ok(eager.has(writer), 'the real inspection API remains synchronously importable');
 	assert.equal(eager.has(zip), false, 'ZIP must load only when inspection or export actually begins');
 	assert.ok(reached(chunks, reader).has(zip), 'archive reading retains its actual ZIP dependency');
 	assert.ok(chunks.some(chunk => Object.hasOwn(chunk.modules, zip)), 'the deferred ZIP implementation remains emitted');
+});
+
+void test('opening the successor environment keeps legacy archive hydration behind its recovery lookup', async () => {
+	const main = '/fixture/src/main.jsx';
+	const environment = '/fixture/src/framescaper/editor-project-successor-environment.ts';
+	const hydration = '/fixture/src/framescaper/editor-project-successor-hydration.ts';
+	const portable = '/fixture/src/framescaper/editor-project-successor-portable-import.ts';
+	const transaction = '/fixture/src/common/editor/scape-import-transaction.ts';
+	const contracts = '/fixture/contracts.js';
+	const source = await readFile(resolve(import.meta.dirname, `../${environment.slice('/fixture/'.length)}`), 'utf8');
+	const compiled = transpileModule(source, { compilerOptions: { target: ScriptTarget.ESNext, module: ModuleKind.ESNext } }).outputText;
+	const code = compiled.replace(/(?:from\s*|import\()(['"])([^'"]+)\1/gu, (match: string, quote: string, specifier: string) => {
+		const target = specifier.endsWith('/editor-project-successor-hydration.ts') ? hydration
+			: specifier.endsWith('/editor-project-successor-portable-import.ts') ? portable : contracts;
+		return match.replace(`${quote}${specifier}${quote}`, `${quote}${target}${quote}`);
+	});
+	const modules = {
+		[main]: `import { createFramescaperSuccessorEnvironment } from '${environment}'; globalThis.open = createFramescaperSuccessorEnvironment;`,
+		[environment]: code,
+		[hydration]: `import { begin } from '${transaction}'; export const hydrateFramescaperSuccessorArchive = () => begin()`,
+		[portable]: 'export const restoreFramescaperSuccessorPortableCustody = () => globalThis.restoreArchive()',
+		[transaction]: 'export const begin = () => globalThis.beginArchiveTransaction()',
+		[contracts]: ['AudioEditorProjectStore', 'assertFramescaperSuccessorLine', 'createFramescaperSuccessorRuntime',
+			'FRAMESCAPER_SUCCESSOR_MEDIA_STORAGE_PROFILE', 'openFramescaperCompositionLinkOwnerRepository',
+			'openFramescaperSuccessorRepository', 'createFramescaperSuccessorStoreAdapter', 'createFramescaperSuccessorPlayback']
+			.map(id => `export const ${id} = globalThis.${id};`).join('\n'),
+	};
+	const chunks = await generate(modules, main);
+	const eager = reached(chunks, main);
+	assert.equal(eager.has(hydration), false);
+	assert.equal(eager.has(transaction), false);
+	assert.ok(reached(chunks, hydration).has(transaction));
 });
