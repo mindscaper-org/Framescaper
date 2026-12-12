@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
@@ -57,4 +58,44 @@ test('live noise preview paints each output frame once and matches exact seeded 
 			mode: 'color', grainSize: 1, seed: 123, width: 8, height: 8, outputOrdinal,
 		}).pixels);
 	preview.dispose();
+});
+
+test('1080p noise paints complete seeded frames without another RGBA allocation', (t) => {
+	const width = 1920;
+	const height = 1080;
+	const originalImageData = Object.getOwnPropertyDescriptor(globalThis, 'ImageData');
+	const NativeClampedArray = globalThis.Uint8ClampedArray;
+	let clampedCopyBytes = 0;
+	globalThis.Uint8ClampedArray = new Proxy(NativeClampedArray, {
+		construct(target, args) {
+			const source: unknown = args[0];
+			if (ArrayBuffer.isView(source)) clampedCopyBytes += source.byteLength;
+			return Reflect.construct(target, args);
+		},
+	});
+	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: class {
+		constructor(readonly data: Uint8ClampedArray) {}
+	} });
+	t.after(() => {
+		globalThis.Uint8ClampedArray = NativeClampedArray;
+		if (originalImageData) Object.defineProperty(globalThis, 'ImageData', originalImageData);
+		else Reflect.deleteProperty(globalThis, 'ImageData');
+	});
+	const digest = (pixels: Uint8Array | Uint8ClampedArray) => createHash('sha256').update(pixels).digest('hex');
+	const painted: string[] = [];
+	const canvas = { getContext: () => ({ putImageData(image: Readonly<{ data: Uint8ClampedArray }>) {
+		assert.equal(image.data.byteLength, width * height * 4);
+		painted.push(digest(image.data));
+	} }) } as unknown as HTMLCanvasElement;
+	const preview = createSelectedFinishingNoisePreview({
+		drawables: new Map([[entry.modelId, { drawable: canvas, videoWidth: width, videoHeight: height }]]),
+		signal: new AbortController().signal,
+	});
+	t.after(preview.dispose);
+	const ordinals = [0, 1, 2, 3];
+	for (const ordinal of ordinals) preview.update(entry, ordinal);
+	assert.deepEqual(painted, ordinals.map(outputOrdinal => digest(renderVideoNoiseRgba({
+		mode: 'color', grainSize: 1, seed: 123, width, height, outputOrdinal,
+	}).pixels)));
+	assert.equal(clampedCopyBytes, 0);
 });

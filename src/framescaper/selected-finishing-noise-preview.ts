@@ -48,7 +48,8 @@ export function createSelectedFinishingNoisePreview(options: Readonly<{
 				frame.pixels[index * 4 + 3] = Math.round(frame.pixels[index * 4 + 3]! * mask[index]! / 255);
 			}
 		}
-		context.putImageData(new ImageData(new Uint8ClampedArray(frame.pixels), frame.width, frame.height), 0, 0);
+		const pixels = new Uint8ClampedArray(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
+		context.putImageData(new ImageData(pixels, frame.width, frame.height), 0, 0);
 		paintedOrdinals.set(entry.modelId, outputOrdinal);
 	}
 
