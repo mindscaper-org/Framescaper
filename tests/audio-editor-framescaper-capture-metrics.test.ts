@@ -41,6 +41,30 @@ test('capture metrics aggregate exact PCM drops and shared-clock drift', () => {
 	}]);
 });
 
+test('live microphone metrics publish one new row per packet and retain unchanged streams across meter refreshes', () => {
+	const metrics = createFramescaperCaptureMetrics([
+		{ streamId: 'camera-stream', role: 'camera' }, { streamId: 'microphone-stream', role: 'microphone' },
+		{ streamId: 'display-stream', role: 'display' }, { streamId: 'system-stream', role: 'system-audio' },
+	]);
+	const published = new Set([metrics.snapshot]);
+	const rows = new Set(metrics.snapshot);
+	for (let sequence = 0; sequence < 240; sequence += 1) {
+		const packet = pcmPacket({ sequence, presentationTimeUs: sequence * 10_000 });
+		const updated = metrics.observe(packet, (sequence + 1) * 10_000);
+		rows.add(updated);
+		for (let meterTick = 0; meterTick < 3; meterTick += 1) {
+			const snapshot = metrics.snapshot;
+			published.add(snapshot);
+			for (const stream of snapshot) rows.add(stream);
+		}
+	}
+	assert.deepEqual({ publications: published.size, rows: rows.size, microphonePackets: metrics.snapshot[1]?.packetCount },
+		{ publications: 241, rows: 244, microphonePackets: 240 });
+	assert.equal(metrics.snapshot[1]?.currentDriftUs.value, 0);
+	assert.equal(metrics.snapshot[1]?.capturedDurationUs, 2_400_000);
+	assert.equal(metrics.snapshot[0]?.droppedUnits.confidence, 'unavailable');
+});
+
 test('capture metrics reject foreign, duplicated, and non-contiguous packet evidence', () => {
 	const metrics = createFramescaperCaptureMetrics([
 		{ streamId: 'microphone-stream', role: 'microphone' },
