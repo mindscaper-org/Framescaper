@@ -7,6 +7,10 @@ import {
 	createBrowserFramescaperCaptureLevelMonitor,
 	createBrowserFramescaperCapturePreviewSurface,
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-capture-preview.ts';
+import {
+	createFramescaperCapturePreviewResources, disposeCapturePreviewOwnership,
+} from '../src/common/editor/controller/capture/internal/framescaper-capture-preview-resources.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('browser video preview uses the live stream and owns no synthetic object URL', async () => {
 	const stream = { id: 'camera-stream' };
@@ -105,4 +109,41 @@ test('stereo capture preview measures channel energy without opposite-polarity c
 	await monitor.dispose();
 	assert.equal(splitterDisconnects, 1);
 	assert.equal(analyserDisconnects, 2);
+});
+
+test('capture preview teardown joins concurrent callers and releases every resource after a synchronous failure', async () => {
+	const failure = new Error('video preview release failed');
+	const audioRelease = deferred<void>();
+	const audioReleasing = deferred<void>();
+	const resources = await createFramescaperCapturePreviewResources([
+		{ sourceId: 'camera', role: 'camera', stream: {}, track: {}, settings: {}, capabilities: {} },
+		{ sourceId: 'microphone', role: 'microphone', stream: {}, track: {}, settings: {}, capabilities: {} },
+	], {
+		createPreviewSurface: () => ({ url: null, dispose() { throw failure; } }),
+		createLevelMonitor: () => ({
+			level: null,
+			dispose() { audioReleasing.resolve(); return audioRelease.promise; },
+		}),
+		onLevel() {},
+	});
+
+	const first = resources.dispose();
+	const second = resources.dispose();
+	const rejected = assert.rejects(first, { errors: [failure] });
+	assert.equal(first, second);
+	await audioReleasing.promise;
+	audioRelease.resolve();
+	await rejected;
+});
+
+test('capture preview ownership releases source tracks when aggregate preview disposal throws', async () => {
+	const failure = new Error('preview resources failed');
+	let leaseReleases = 0;
+	await assert.rejects(disposeCapturePreviewOwnership({
+		sources: [], async dispose() { leaseReleases += 1; },
+	}, {
+		surfaces: new Map(), levelMonitors: new Map(),
+		dispose() { throw failure; },
+	}), { errors: [failure] });
+	assert.equal(leaseReleases, 1);
 });

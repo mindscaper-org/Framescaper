@@ -83,6 +83,47 @@ test('main admits an unchanged verified body without receiving its bytes again',
 	assert.deepEqual(result.bodies, [body]);
 });
 
+test('main stages a managed body from exact sequential chunks and reopens its bytes', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-streamed-body-'));
+	const handshake = createFramescaperDesktopProjectLibraryHandshake();
+	const main = await FramescaperDesktopProjectLibraryMain.start({
+		appDataPath: root, handshake,
+		owner: { product: 'framescaper', processId: process.pid, instanceId: 'streamed-body' },
+		onLeaseLost: () => undefined, testControl: null,
+	});
+	context.after(async () => {
+		try { await main.close(); } finally { await rm(root, { recursive: true, force: true }); }
+	});
+	const session = main.openSession(handshake);
+	const bytes = Uint8Array.of(3, 5, 8, 13, 21, 34, 55);
+	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const storageKey = `media-sha256:${sha256}`;
+	const source = createVideoSource({
+		id: 'video-source', name: 'video.mp4', storageKey, mimeType: 'video/mp4',
+		contentSha256: sha256, sampleFrameCount: 48_000, sourceFrameCount: 30,
+		frameRate: { num: 30, den: 1 }, width: 640, height: 360, videoCodec: 'h264',
+	});
+	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
+		id: 'streamed-body-project', title: 'Streamed body',
+		now: '2026-08-31T10:00:00.000Z', sources: [source],
+	});
+	const body = Object.freeze({
+		kind: 'video-original', encoding: 'framescaper-video-original-v1',
+		sourceId: storageKey, storageKey, mimeType: 'video/mp4', byteLength: bytes.byteLength, sha256,
+	});
+	await session.beginPublication({
+		publicationId: PUBLICATION_ID, expectedMetadataRevision: 0, expectedProject: null,
+		project, bodies: [body],
+	});
+	for (let offset = 0; offset < bytes.byteLength; offset += 3) {
+		await session.writePublicationChunk({
+			publicationId: PUBLICATION_ID, bodyIndex: 0, offset, bytes: bytes.subarray(offset, offset + 3),
+		});
+	}
+	await session.finishPublication({ publicationId: PUBLICATION_ID });
+	assert.deepEqual(await session.readBodyChunk({ body, offset: 0, length: bytes.byteLength }), bytes);
+});
+
 test('renderer neither reloads nor uploads a body retained by main', async (context) => {
 	const root = await mkdtemp(join(tmpdir(), 'framescaper-retained-renderer-body-'));
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();

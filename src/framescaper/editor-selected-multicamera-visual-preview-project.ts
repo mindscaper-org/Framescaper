@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { framescaperProjectForRuntimeConsumersTimelineImage } from './editor-project-timeline-image-runtime.ts';
+import { reconcileFramescaperProjectFeatureRequirementsTimelineImage } from './editor-project-feature-requirements-timeline-image.ts';
 import type { FramescaperMulticameraGroupSequence } from './editor-project-sequence-multicam.ts';
 import {
 	validateFramescaperProjectTimelineImage,
@@ -34,6 +35,10 @@ export function materializeFramescaperSelectedMulticameraVisualPreviewProject(
 			sourceFrameCount: active.sourceFrameCount,
 		};
 	});
+	// The projected clip ranges are already in active-camera frames. Downstream
+	// validators and runtime consumers must no longer interpret them as group time.
+	draft.multicameraGroups = [];
+	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsTimelineImage(profile, draft);
 	validateFramescaperProjectTimelineImage(profile, draft);
 	return draft as unknown as FramescaperProjectTimelineImage;
 }

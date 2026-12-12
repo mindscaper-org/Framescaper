@@ -310,6 +310,53 @@ test('unsupported processor construction falls back to the AudioWorklet controll
 	assert.deepEqual(delegateCalls, ['start:undefined', 'pause', 'resume', 'stop', 'detach']);
 });
 
+test('a failed interruption observer installation releases the worklet and owned audio context', async () => {
+	const failure = new Error('Cannot observe audio context');
+	const calls: string[] = [];
+	const context = {
+		sampleRate: 44_100, resume() {},
+		close() { calls.push('close'); },
+	};
+	await assert.rejects(createFramescaperBrowserAudioRecorder({
+		role: 'microphone', track: audioTrack(44_100), stream: {},
+		MediaStreamTrackProcessor: null, context: { sampleRate: 48_000 },
+		createAudioContext: () => context,
+		observeInput() { throw failure; },
+		recordingControllerFactory: () => ({
+			start() {}, pause: () => true, resume: () => true,
+			stop() { calls.push('stop'); }, detach() { calls.push('detach'); },
+		}),
+		onChunk() {},
+	}), failure);
+	assert.deepEqual(calls, ['stop', 'detach', 'close']);
+});
+
+test('a failed interruption observer teardown still stops and releases the worklet once', async () => {
+	const failure = new Error('Cannot detach audio context observer');
+	const calls: string[] = [];
+	const context = {
+		sampleRate: 44_100, resume() {},
+		close() { calls.push('close'); },
+	};
+	const recorder = await createFramescaperBrowserAudioRecorder({
+		role: 'microphone', track: audioTrack(44_100), stream: {},
+		MediaStreamTrackProcessor: null, context: { sampleRate: 48_000 },
+		createAudioContext: () => context,
+		observeInput: () => () => { calls.push('unobserve'); throw failure; },
+		recordingControllerFactory: () => ({
+			start() {}, pause: () => true, resume: () => true,
+			stop() { calls.push('stop'); }, detach() { calls.push('detach'); },
+		}),
+		onChunk() {},
+	});
+
+	await recorder.start();
+	await assert.rejects(async () => recorder.stop(), failure);
+	await assert.rejects(async () => recorder.dispose(), failure);
+	assert.equal(recorder.state, 'disposed');
+	assert.deepEqual(calls, ['unobserve', 'stop', 'detach', 'close']);
+});
+
 test('processor construction fallback preserves the AudioWorklet track sample-rate invariant', async () => {
 	const harness = createProcessorHarness({ constructError: new DOMException('unsupported', 'NotSupportedError') });
 	let factoryCalls = 0;

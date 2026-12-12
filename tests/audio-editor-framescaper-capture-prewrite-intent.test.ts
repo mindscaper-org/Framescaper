@@ -205,6 +205,58 @@ test('manifest-success intent deletion acknowledgement is idempotent before the 
 	);
 });
 
+test('capture retains an exact pause or seal manifest that landed before its acknowledgement was lost', async () => {
+	const fixture = fallbackFixture();
+	const encoded = new EncodedCaptureSpoolRepository(fixture.values, fixture.media);
+	const raw = new RawPcmSpoolRepository(fixture.values, new SourceRecordRepository(fixture.port));
+	const manifests = new FramescaperCaptureSessionManifestRepository(fixture.values);
+	const expected = initialManifest(
+		await createEncoded(encoded, 'pause-seal-ack', 'project-ack', 'session-ack'),
+		await createRaw(raw, 'pause-seal-ack', 'project-ack', 'session-ack'),
+	);
+	await manifests.create(expected);
+	const coordinator = createFramescaperCaptureDurableSessionCoordinator({
+		encodedSpools: encoded, rawPcmSpools: raw, manifests, now: () => 10,
+	});
+	const session = await coordinator.load('project-ack', 'session-ack');
+	assert.ok(session);
+	const replace = manifests.replace.bind(manifests);
+	manifests.replace = async (before, after) => {
+		await replace(before, after);
+		throw new Error('Manifest acknowledgement lost');
+	};
+
+	const span = { startMicroseconds: 1, endMicroseconds: 2 };
+	assert.deepEqual((await session.addPauseSpan(span)).clock.pauseSpans, [span]);
+	assert.equal((await session.seal()).state, 'sealed');
+	assert.deepEqual(session.manifest, await manifests.load('project-ack', 'session-ack'));
+});
+
+test('capture can retry a pause manifest write when storage proves it never landed', async () => {
+	const fixture = fallbackFixture();
+	const encoded = new EncodedCaptureSpoolRepository(fixture.values, fixture.media);
+	const raw = new RawPcmSpoolRepository(fixture.values, new SourceRecordRepository(fixture.port));
+	const manifests = new FramescaperCaptureSessionManifestRepository(fixture.values);
+	await manifests.create(initialManifest(
+		await createEncoded(encoded, 'pause-retry', 'project-retry', 'session-retry'),
+		await createRaw(raw, 'pause-retry', 'project-retry', 'session-retry'),
+	));
+	const coordinator = createFramescaperCaptureDurableSessionCoordinator({
+		encodedSpools: encoded, rawPcmSpools: raw, manifests, now: () => 10,
+	});
+	const session = await coordinator.load('project-retry', 'session-retry');
+	assert.ok(session);
+	const replace = manifests.replace.bind(manifests);
+	const failure = new Error('Temporary manifest write failure');
+	manifests.replace = async () => { throw failure; };
+
+	const span = { startMicroseconds: 1, endMicroseconds: 2 };
+	await assert.rejects(session.addPauseSpan(span), failure);
+	assert.deepEqual(session.manifest.clock.pauseSpans, []);
+	manifests.replace = replace;
+	assert.deepEqual((await session.addPauseSpan(span)).clock.pauseSpans, [span]);
+});
+
 test('passive encoded and raw scans wait for live physical writes and concurrent appends cannot steal their intents', async () => {
 	await assertLiveEncodedScanWaits();
 	await assertLiveRawScanWaits();

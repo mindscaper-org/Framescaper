@@ -83,7 +83,7 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 				target.entry, target.timelineSample, target.outputOrdinal, options.signal,
 			);
 		} catch (cause) {
-			settleFailure(state, cause);
+			settleFailure(state, target, cause);
 			return;
 		}
 		void pending.then((window) => {
@@ -96,15 +96,16 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 				state.windowSample = target.timelineSample;
 				paint(state);
 			}
-			if (current.timelineSample !== target.timelineSample) request(state);
+			if (current !== target) request(state);
 		}).catch((cause: unknown) => {
-			settleFailure(state, cause);
+			settleFailure(state, target, cause);
 		});
 	}
 
-	function settleFailure(state: State, cause: unknown): void {
+	function settleFailure(state: State, target: Target, cause: unknown): void {
 		state.pending = false;
 		if (disposed || options.signal.aborted) return;
+		if (state.target !== target) { request(state); return; }
 		state.failure = cause instanceof Error ? cause : new Error(String(cause));
 	}
 

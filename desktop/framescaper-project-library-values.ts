@@ -5,15 +5,15 @@ import { createHash } from 'node:crypto';
 const DIGEST = /^[a-f0-9]{64}$/u;
 const PUBLICATION_ID = /^[a-f0-9]{48}$/u;
 
-export function concatenateFramescaperDesktopProjectLibraryChunks(
+export function digestFramescaperDesktopProjectLibraryChunks(
 	chunks: readonly Uint8Array[],
 	byteLength: number,
-): Uint8Array {
-	const output = new Uint8Array(byteLength);
+): string {
+	const hash = createHash('sha256');
 	let offset = 0;
-	for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength; }
+	for (const chunk of chunks) { hash.update(chunk); offset += chunk.byteLength; }
 	if (offset !== byteLength) throw new Error('Framescaper 1.0 body byte length changed');
-	return output;
+	return hash.digest('hex');
 }
 
 export function framescaperDesktopProjectLibraryBinary(value: unknown): Uint8Array {

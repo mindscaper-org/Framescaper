@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { AudioEditorProjectStore } from '../common/editor/storage.js';
+import { sequenceFrameAtSample } from '../common/editor/sequence-frame-navigation.ts';
+import { createFramescaperImageTimelineTickMapperV1 } from '../common/editor/timeline-image-model.ts';
 import { createTimelineImageNativePreviewCompanions } from './timeline-image-native-preview-companions.ts';
 import type { FramescaperSelectedOpenFxExecutionNativeMedia } from './selected-native-media-openfx-exact-planes.ts';
 import type {
@@ -9,16 +11,16 @@ import type {
 } from '../common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import {
 	framescaperImageSourceForClipTimelineImage,
-	mapFramescaperImageFrameAtSampleTimelineImage,
+	fitFramescaperImagePreviewSizeTimelineImage,
 	scaleFramescaperImageRgbaTimelineImage,
 	throwIfFramescaperImagePreviewAbortedTimelineImage,
 	type FramescaperImageClipV1,
-	type FramescaperCurrentImageSourceTimelineImage,
 	framescaperImageDimensionsTimelineImage,
 } from './editor-selected-timeline-image-image-frame-source.ts';
 import {
 	admitFramescaperImageTimelineFilmstripResourcesTimelineImage,
 	assertFramescaperImagePreviewReaderMetadataTimelineImage,
+	type FramescaperImagePreviewResourceContextTimelineImage,
 } from './editor-selected-timeline-image-image-preview-resources.ts';
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectFinishingFoundationShapeNativeMedia } from './editor-project-native-media-foundation.ts';
@@ -28,6 +30,8 @@ import {
 } from './editor-project-timeline-image.ts';
 
 import { openFramescaperCurrentImageFrameSource, type FramescaperCurrentImageFrameReader } from './timeline-image-current-frame-source.ts';
+import { settleSelectedPreviewBorrower } from './selected-preview-borrower-settlement.ts';
+import { retireFramescaperNativeImageCurrentV1 } from './internal/timeline-image-native-pack-owner-current-v1.ts';
 
 export interface FramescaperSelectedTimelineFilmstripOptionsTimelineImage
 	extends ProductVideoTimelineFilmstripRequest {
@@ -40,12 +44,14 @@ export interface FramescaperSelectedTimelineFilmstripOptionsTimelineImage
 	readonly cloneProject?: (profile: unknown, project: unknown) => ReturnType<typeof cloneFramescaperProjectTimelineImage>;
 }
 
+interface ImageFilmstripClip extends FramescaperImagePreviewResourceContextTimelineImage {
+	readonly sourceTicksAtSample: (sample: number) => bigint;
+}
+
 interface ImageFilmstripContextTimelineImage {
 	readonly index: number;
 	readonly request: ProductVideoTimelineFilmstripRequest['frames'][number];
-	readonly clip: FramescaperImageClipV1;
-	readonly source: FramescaperCurrentImageSourceTimelineImage;
-	readonly sequenceRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly plan: ImageFilmstripClip;
 }
 
 /** Resolve image filmstrip cells directly and retain finishing execution for inherited media cells. */
@@ -63,6 +69,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 	const inheritedRequests: typeof frames = [];
 	const inheritedIndexes: number[] = [];
 	const images: ImageFilmstripContextTimelineImage[] = [];
+	const plannedClips = new Map<string, ImageFilmstripClip>();
 	for (const [index, request] of frames.entries()) {
 		const clip = imageClips.get(request.clipId);
 		if (!clip) {
@@ -73,25 +80,33 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 		if (clip.sourceId !== request.sourceId) {
 			throw new Error(`timelineImage timeline filmstrip clip ${clip.id} changed source authority.`);
 		}
-		const source = framescaperImageSourceForClipTimelineImage(project.sources, clip);
-		const sequence = project.sequences.find(({ id }) => id === clip.sequenceId);
-		if (!sequence) throw new ReferenceError(`timelineImage image sequence ${clip.sequenceId} is unavailable.`);
-		images.push({ index, request, clip, source, sequenceRate: sequence.rate });
+		let plan = plannedClips.get(clip.id);
+		if (!plan) {
+			const source = framescaperImageSourceForClipTimelineImage(project.sources, clip);
+			const sequence = project.sequences.find(({ id }) => id === clip.sequenceId);
+			if (!sequence) throw new ReferenceError(`timelineImage image sequence ${clip.sequenceId} is unavailable.`);
+			const sourceTicksAt = createFramescaperImageTimelineTickMapperV1(clip, sequence.rate);
+			plan = {
+				source,
+				...fitFramescaperImagePreviewSizeTimelineImage(source, width, height),
+				sourceTicksAtSample: sample => sourceTicksAt(sequenceFrameAtSample(sample, sequence.rate, project.sampleRate)),
+			};
+			plannedClips.set(clip.id, plan);
+		}
+		images.push({ index, request, plan });
 	}
-	admitFramescaperImageTimelineFilmstripResourcesTimelineImage(images.map(({ source }) => ({
-		source, width, height,
-	})));
+	admitFramescaperImageTimelineFilmstripResourcesTimelineImage(images.map(({ plan }) => plan));
 	const output = new Array<ProductVideoTimelineFilmstripFrame>(frames.length);
 	const inheritedFactory = options.createInheritedFilmstrip ?? ((request) => (
 		createDefaultInheritedFilmstrip(request, options.store, options.openFxExecute)
 	));
 	const inheritedPromise = inheritedRequests.length === 0 ? Promise.resolve(Object.freeze([]))
 		: Promise.resolve().then(() => inheritedFactory({ ...options, project, frames: inheritedRequests }));
-	const readers = new Map<string, Promise<FramescaperCurrentImageFrameReader>>();
+	const readers = new Map<string, FramescaperCurrentImageFrameReader>();
 	const scaledFrames = new Map<string, Uint8Array<ArrayBuffer>>();
 	let inheritedOutput: readonly ProductVideoTimelineFilmstripFrame[] | null = null;
-	let published = false;
-	try {
+	const abandon = () => { disposeUnpublishedOutputs(output, inheritedOutput); };
+	return settleSelectedPreviewBorrower(async () => {
 		const [imageResult, inheritedResult] = await Promise.allSettled([
 			materializeImages(), inheritedPromise,
 		]);
@@ -106,53 +121,50 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 		if (imageResult.status === 'rejected') throw imageResult.reason;
 		if (inheritedResult.status === 'rejected') throw inheritedResult.reason;
 		const inherited = inheritedResult.value;
-		if (inherited === null) return null;
+		if (inherited === null) { abandon(); return null; }
 		if (inherited.length !== inheritedIndexes.length) {
 			throw new Error('The inherited timelineImage timeline filmstrip returned an incomplete frame set.');
 		}
 		for (let index = 0; index < inherited.length; index += 1) {
-			output[inheritedIndexes[index]!] = inherited[index]!;
+			const frame = inherited[index];
+			const request = inheritedRequests[index]!;
+			if (!frame || frame.key !== request.key || frame.timelineSample !== request.timelineSample) {
+				throw new Error('The inherited timelineImage filmstrip changed a requested cell.');
+			}
+			output[inheritedIndexes[index]!] = frame;
 		}
-		if (output.some((frame) => frame === undefined)) {
-			throw new Error('The timelineImage timeline filmstrip omitted a requested frame.');
-		}
-		published = true;
 		return Object.freeze(output);
-	} finally {
-		for (const pixels of scaledFrames.values()) pixels.fill(0);
+	}, async () => {
 		scaledFrames.clear();
-		await Promise.allSettled([...readers.values()].map(async reader => { await (await reader).closeAndJoin(); }));
-		readers.clear();
-		if (!published) disposeUnpublishedOutputs(output, inheritedOutput);
-		images.length = 0;
-	}
+		await retireFramescaperNativeImageCurrentV1(undefined, [
+			...[...readers.values()].map(reader => () => reader.closeAndJoin()),
+			() => { throwIfFramescaperImagePreviewAbortedTimelineImage(options.signal); },
+		]);
+	}, abandon);
 
 	async function materializeImages(): Promise<void> {
 		for (const context of images) {
 			throwIfFramescaperImagePreviewAbortedTimelineImage(options.signal);
-			let readerPromise = readers.get(context.source.id);
-			if (!readerPromise) {
-				readerPromise = openFramescaperCurrentImageFrameSource(
-					options.store, context.source, options.signal, (byteLength) => {
-						assertFramescaperImagePreviewReaderMetadataTimelineImage(context.source, byteLength);
+			const { source, width, height, sourceTicksAtSample } = context.plan;
+			const sourceTicks = sourceTicksAtSample(context.request.timelineSample);
+			let reader = readers.get(source.id);
+			if (!reader) {
+				reader = await openFramescaperCurrentImageFrameSource(
+					options.store, source, options.signal, (byteLength) => {
+						assertFramescaperImagePreviewReaderMetadataTimelineImage(source, byteLength);
 					},
 				);
-				readers.set(context.source.id, readerPromise);
+				readers.set(source.id, reader);
 			}
-			const reader = await readerPromise;
-			const address = mapFramescaperImageFrameAtSampleTimelineImage(
-				reader, context.clip, context.request.timelineSample,
-				context.sequenceRate, project.sampleRate,
-			);
-			const cacheKey = `${context.source.id}:${String(address.frameIndex)}`;
+			const frameIndex = reader.frameIndexAtTicks(sourceTicks);
+			const cacheKey = `${source.id}:${String(frameIndex)}`;
 			let pixels = scaledFrames.get(cacheKey);
-			if (!pixels) {
-				const raw = await reader.readFrame(address.frameIndex, options.signal);
+			if (pixels) pixels = pixels.slice();
+			else {
+				const raw = await reader.readFrame(frameIndex, options.signal);
 				try {
-					pixels = scaleFramescaperImageRgbaTimelineImage(
-						raw, framescaperImageDimensionsTimelineImage(context.source).width, framescaperImageDimensionsTimelineImage(context.source).height,
-						width, height, options.signal,
-					);
+					const natural = framescaperImageDimensionsTimelineImage(source);
+					pixels = scaleFramescaperImageRgbaTimelineImage(raw, natural.width, natural.height, width, height, options.signal);
 				} finally { raw.fill(0); }
 				scaledFrames.set(cacheKey, pixels);
 			}
@@ -161,7 +173,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 				timelineSample: context.request.timelineSample,
 				width,
 				height,
-				pixels: pixels.slice() as Uint8Array<ArrayBuffer>,
+				pixels,
 			});
 		}
 	}

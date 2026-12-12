@@ -124,3 +124,32 @@ test('PCM packetizer rejects malformed, overlapping, and wrong-format chunks', (
 		frameStart: 11, frames: 2, channels: [new Float32Array(2), new Float32Array(2)],
 	}), /overlap/iu);
 });
+
+test('a pause without an input gap does not hide a later real drop', () => {
+	const packetizer = createFramescaperCapturePcmPacketizer({
+		sessionId: 'session', streamId: 'microphone', role: 'microphone',
+		sampleRate: 1_000, channelCount: 1,
+	});
+	const pcm = { frames: 2, channels: [new Float32Array(2)] };
+	packetizer.packet({ ...pcm, frameStart: 0 });
+	packetizer.expectPauseGap(2);
+	packetizer.packet({ ...pcm, frameStart: 2 });
+	const dropped = packetizer.packet({ ...pcm, frameStart: 6 });
+	assert.deepEqual(dropped.droppedBefore, { value: 2, confidence: 'exact' });
+	assert.equal(dropped.presentationTimeUs, 6_000);
+});
+
+test('an invalid PCM receipt leaves the pause boundary available for a valid retry', () => {
+	const packetizer = createFramescaperCapturePcmPacketizer({
+		sessionId: 'session', streamId: 'microphone', role: 'microphone',
+		sampleRate: 1_000, channelCount: 1,
+	});
+	const pcm = { frames: 2, channels: [new Float32Array(2)] };
+	packetizer.packet({ ...pcm, frameStart: 0 });
+	packetizer.expectPauseGap(2);
+	assert.throws(() => packetizer.packet({ ...pcm, frameStart: 50, receiptTimeMs: Number.NaN }), /receipt time/u);
+	const retried = packetizer.packet({ ...pcm, frameStart: 50, receiptTimeMs: 52 });
+	assert.equal(retried.sequence, 1);
+	assert.equal(retried.presentationTimeUs, 2_000);
+	assert.equal(packetizer.frameCount, 4);
+});

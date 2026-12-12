@@ -163,7 +163,7 @@ async function runSession(
 		? new Uint8Array(0) as Uint8Array<ArrayBuffer>
 		: await receiveInput(port, request.inputBinding, signal);
 	const inputs = request.inputs.map((input) => {
-		const rgba = bytes.slice(input.offset, input.offset + input.byteLength);
+		const rgba = bytes.subarray(input.offset, input.offset + input.byteLength);
 		if (sha256(rgba) !== input.sha256) throw new Error('An OpenFX named plane changed within its bound frame set.');
 		return Object.freeze({
 			name: input.name, sourceRef: input.sourceRef, width: input.width, height: input.height,

@@ -5,12 +5,13 @@ import { normalizeVideoGeneratorClipV1, normalizeVideoStillClipV1, type VideoGen
 import { prepareTimelineGeneratorTrim, prepareTimelineStillTrim } from '../common/editor/timeline-generator-trim.ts';
 import type { FramescaperProjectTimelineImage } from './editor-project-timeline-image.ts';
 import type { FramescaperProjectCommandTimelineImage, FramescaperProjectCommandBatchTimelineImage } from './editor-project-timeline-image-commands.ts';
-import type { FramescaperVideoVisualClipSetCommandVisual } from './editor-project-visual-visual-command.ts';
+import type { FramescaperVideoVisualClipSetCommandVisual, FramescaperVideoVisualSourceSetCommandVisual } from './editor-project-visual-visual-command.ts';
 
 /** Translate generated and frozen picture edge trims before inherited allocation. */
 export function prepareTimelineGeneratorTrimCommand(project: FramescaperProjectTimelineImage,
 	command: FramescaperProjectCommandTimelineImage): FramescaperProjectCommandTimelineImage {
 	const clips = new Map<string, VideoGeneratorClipV1 | VideoStillClipV1>();
+	const sources = new Map<string, Readonly<Record<string, unknown>>>(project.sources.map(source => [source.id, source]));
 	for (const clip of project.clips as readonly Readonly<Record<string, unknown>>[]) {
 		if (clip.kind === 'generator') clips.set(String(clip.id), normalizeVideoGeneratorClipV1(clip));
 		else if (clip.kind === 'still') clips.set(String(clip.id), normalizeVideoStillClipV1(clip));
@@ -28,11 +29,16 @@ export function prepareTimelineGeneratorTrimCommand(project: FramescaperProjectT
 			} else { clips.delete(mutation.clipId); owners.delete(mutation.clipId); }
 			return value;
 		}
+		if (value.type === 'video-visual-source/set') {
+			const { sourceId, source } = value as FramescaperVideoVisualSourceSetCommandVisual;
+			if (source) sources.set(sourceId, { ...source }); else sources.delete(sourceId);
+			return value;
+		}
 		if (value.type !== 'clip/trim') return value;
 		const trim = value as Extract<AudioEditorCommand, { type: 'clip/trim' }>;
 		const expectedClip = clips.get(trim.clipId);
 		if (!expectedClip) return value;
-		const source = project.sources.find(item => item.id === expectedClip.sourceId) as Readonly<Record<string, unknown>> | undefined;
+		const source = sources.get(expectedClip.sourceId);
 		if (source?.kind !== expectedClip.kind || (expectedClip.kind === 'generator' && typeof source.frameCount !== 'number')) {
 			throw new ReferenceError('A visual trim requires its native source.');
 		}

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 
 import {
 	publishFramescaperCaptureCanonicalAsset,
@@ -13,11 +13,12 @@ import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
 
-test('canonical PCM publication materializes an exact internal hole without shifting captured samples', async () => {
+async function capturePcmFixture(context: TestContext) {
 	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		indexedDB: null,
 		preferOpfs: false,
 	});
+	context.after(async () => { await store.clear(); await store.close(); });
 	const encodedSpools = store.encodedCaptureSpoolRepository;
 	const rawPcmSpools = store.rawPcmSpoolRepository;
 	const manifests = store.framescaperCaptureManifestRepository;
@@ -61,12 +62,20 @@ test('canonical PCM publication materializes an exact internal hole without shif
 	const [stream] = createFramescaperCaptureAssetStreams(manifest, [], 48_000);
 	assert.ok(stream);
 
-	const publication = await publishFramescaperCaptureCanonicalAsset({
+	const options = {
 		store: canonicalStore(store),
 		encodedSpools,
 		rawPcmSpools,
 		probeVideo: () => { throw new Error('PCM publication cannot probe video.'); },
-	}, manifest, streamManifest, stream, 48_000, null, 'publish');
+	};
+	return { store, options, manifest, streamManifest, stream };
+}
+
+test('canonical PCM publication materializes an exact internal hole without shifting captured samples', async (context) => {
+	const { store, options, manifest, streamManifest, stream } = await capturePcmFixture(context);
+	const publication = await publishFramescaperCaptureCanonicalAsset(
+		options, manifest, streamManifest, stream, 48_000, null, 'publish',
+	);
 
 	assert.equal(stream.startOffsetFrames, 4_800);
 	assert.equal(stream.presentationEndOffsetFrames, 4_842);
@@ -87,6 +96,34 @@ test('canonical PCM publication materializes an exact internal hole without shif
 		[0.25, 0.5, 0, 0, 0, 0.75, 1],
 		[-0.25, -0.5, 0, 0, 0, -0.75, -1],
 	]);
+});
+
+test('PCM cancellation during inspection closes its chunk reader without opening a source writer', async (context) => {
+	const { store, options, manifest, streamManifest, stream } = await capturePcmFixture(context);
+	const controller = new AbortController();
+	const cancelled = new DOMException('Capture save was cancelled', 'AbortError');
+	let chunksRead = 0;
+	let readerClosed = false;
+	const rawPcmSpools = {
+		load: options.rawPcmSpools.load.bind(options.rawPcmSpools),
+		async *chunks(spool: Parameters<typeof options.rawPcmSpools.chunks>[0]) {
+			try {
+				for await (const chunk of options.rawPcmSpools.chunks(spool)) {
+					chunksRead += 1;
+					controller.abort(cancelled);
+					yield chunk;
+				}
+			} finally { readerClosed = true; }
+		},
+	};
+	await assert.rejects(publishFramescaperCaptureCanonicalAsset({
+		...options,
+		rawPcmSpools,
+		store: { ...options.store, beginSourceWrite() { assert.fail('an aborted scan must not start a source writer'); } },
+	}, manifest, streamManifest, stream, 48_000, controller.signal, 'publish'), cancelled);
+	assert.equal(chunksRead, 1);
+	assert.equal(readerClosed, true);
+	assert.equal(await store.getSourceMetadata('microphone-source'), null);
 });
 
 function canonicalStore(store: AudioEditorProjectStore): FramescaperCaptureCanonicalStore {

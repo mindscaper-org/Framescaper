@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { IMAGE_IMPORT_LIMITS } from '../common/imaging/image-import-admission.ts';
+import { raceAbortableRead } from '../common/foundation/abort-race.ts';
 import { confirmImageImportGesture } from '../common/editor/image-import-size-warnings.ts';
 import type { FileSizeWarningOptions } from '../common/editor/controller/shared/file-size-warning.ts';
 import type { FramescaperBrowserNativeImageDecodeResultV1 } from '../common/editor/timeline-image-native-decode-v1.ts';
@@ -71,7 +72,6 @@ export interface FramescaperTimelineImageImportResultTimelineImage {
 
 interface PreparedImage {
 	readonly index: number;
-	readonly file: FramescaperImageImportFileTimelineImage;
 	readonly fileName: string;
 	readonly mimeTypeHint: string | null;
 	readonly decoded: FramescaperBrowserNativeImageDecodeResultV1;
@@ -108,16 +108,21 @@ export async function importFramescaperTimelineImagesTimelineImage(
 	const sequenceId = request.sequenceId ?? request.project.primarySequenceId;
 	const sequence = request.project.sequences.find(({ id }) => id === sequenceId);
 	if (!sequence) throw new ReferenceError('Timeline image import requires its destination sequence.');
+	let preparationCancelled = false;
 	for (let index = 0; index < request.files.length; index += 1) {
 		const file = request.files[index]!;
 		const fileName = safeFileName(file.name);
 		if (request.signal?.aborted) {
+			preparationCancelled = true;
 			appendCancelled(request.files.slice(index), results, index);
 			break;
 		}
 		try {
+			request.assertCurrent?.();
 			if (file.size === 0) throw new RangeError('The selected image is empty.');
-			const buffer = await file.arrayBuffer();
+			const buffer = await raceAbortableRead(() => file.arrayBuffer(), request.signal);
+			request.signal?.throwIfAborted();
+			request.assertCurrent?.();
 			const bytes = new Uint8Array(buffer);
 			if (bytes.byteLength !== file.size) throw new Error('The selected image changed while it was read.');
 			const signal = decodeSignal(request.signal);
@@ -128,7 +133,6 @@ export async function importFramescaperTimelineImagesTimelineImage(
 			});
 			prepared.push(Object.freeze({
 				index,
-				file,
 				fileName,
 				mimeTypeHint: mimeHint(file.type),
 				decoded,
@@ -138,19 +142,16 @@ export async function importFramescaperTimelineImagesTimelineImage(
 			}));
 		} catch (error) {
 			if (request.signal?.aborted || isAbort(error)) {
+				preparationCancelled = true;
 				appendCancelled(request.files.slice(index), results, index);
 				break;
 			}
 			results.set(index, fileResult(fileName, 'failed', null, null, [], message(error)));
 		}
 	}
-	if (prepared.length === 0 || request.signal?.aborted) {
-		if (request.signal?.aborted) {
-			for (const item of prepared) {
-				results.set(item.index, fileResult(
-					item.fileName, 'cancelled', null, null, [], 'Import cancelled.',
-				));
-			}
+	if (prepared.length === 0 || preparationCancelled || request.signal?.aborted) {
+		for (const item of prepared) {
+			results.set(item.index, fileResult(item.fileName, 'cancelled', null, null, [], 'Import cancelled.'));
 		}
 		return Object.freeze({ project: request.project, files: orderedResults(results) });
 	}
@@ -176,11 +177,13 @@ export async function importFramescaperTimelineImagesTimelineImage(
 		const clip = imageClip(item, placement.sequenceId, cursor);
 		const command = imageCommand(source, clip, placement.trackId, trackReady ? null : placement.trackCommand);
 		try {
+			request.assertCurrent?.();
+			const bytes = item.decoded.publication.bytes;
+			const bodyPart = bytes.buffer instanceof ArrayBuffer
+				? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : Uint8Array.from(bytes);
 			project = await request.publisher.publish({
 				project, source, clip,
-				body: new Blob([item.decoded.publication.bytes.slice()], {
-					type: FRAMESCAPER_IMAGE_ASSET_MIME_TYPE,
-				}),
+				body: new Blob([bodyPart], { type: FRAMESCAPER_IMAGE_ASSET_MIME_TYPE }),
 				command,
 				...(request.signal ? { signal: request.signal } : {}),
 			});

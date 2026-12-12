@@ -134,15 +134,27 @@ async function importCurrentSequence(
 	});
 	const sourceId = stableId(mintId(), 'source ID');
 	const projectBinClipId = stableId(mintId(), 'Project Bin clip ID');
+	const isCurrent = () => {
+		const current = options.owner.project as FramescaperProjectNativeMedia | null;
+		return sameActivation(options, activation) && current?.id === projectId && current.revision === project.revision;
+	};
 	let cancelled = false;
 	await composeFramescaperImageSequenceImport({
 		profile: options.profile,
 		project,
 		select: async () => {
+			if (!isCurrent()) {
+				cancelled = true;
+				return null;
+			}
 			const selected = await selectFramescaperDesktopImageSequenceProfessionalMedia({
 				bridge, sourceId, projectBinClipId, frameRate: request.frameRate,
 			});
-			cancelled = selected === null;
+			if (selected === null || !isCurrent()) {
+				cancelled = true;
+				await selected?.release();
+				return null;
+			}
 			return selected;
 		},
 		ports,

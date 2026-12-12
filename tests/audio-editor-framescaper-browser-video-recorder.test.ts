@@ -125,6 +125,30 @@ test('queue pressure pauses the recorder and reports one bounded backpressure ev
 	assert.equal(writes, 2);
 });
 
+test('queued encoder events after the backpressure boundary cannot grow the pending FIFO', async () => {
+	let releaseWrites!: () => void;
+	const firstWrite = new Promise<void>((resolve) => { releaseWrites = resolve; });
+	const bytes: number[] = [];
+	const pressure: number[] = [];
+	const errors: unknown[] = [];
+	const recorder = createFramescaperBrowserVideoRecorder({
+		MediaRecorder: FakeMediaRecorder,
+		stream: {}, sessionId: 'session', streamId: 'camera', role: 'camera',
+		selectedMimeType: 'video/webm', maximumPendingEvents: 1,
+		async onPacket(packet) { bytes.push(...packet.bytes); await firstWrite; },
+		onBackpressure(pending) { pressure.push(pending); },
+		onError(error) { errors.push(error); },
+	});
+
+	recorder.start();
+	for (const byte of [1, 2, 3, 4]) recorder.mediaRecorder.emit(new Blob([Uint8Array.of(byte)]), byte);
+	releaseWrites();
+	await assert.rejects(recorder.stop(), /pending video events/u);
+	assert.deepEqual(bytes, [1, 2]);
+	assert.deepEqual(pressure, [2]);
+	assert.equal(errors.length, 1);
+});
+
 test('packet write failure rejects stop and reports the encoder failure', async () => {
 	const failure = new Error('storage failed');
 	const errors: unknown[] = [];
@@ -139,4 +163,56 @@ test('packet write failure rejects stop and reports the encoder failure', async 
 	recorder.mediaRecorder.emit(new Blob([new Uint8Array([1])]), 1);
 	await assert.rejects(recorder.stop(), failure);
 	assert.deepEqual(errors, [failure]);
+});
+
+test('stop joins the encoder tail when the browser is already inactive', async () => {
+	const bytes: number[] = [];
+	const recorder = createFramescaperBrowserVideoRecorder({
+		MediaRecorder: FakeMediaRecorder,
+		stream: {}, sessionId: 'session-1', streamId: 'camera-1', role: 'camera',
+		selectedMimeType: 'video/webm',
+		onPacket: (packet) => { bytes.push(...packet.bytes); },
+	});
+	recorder.start();
+	recorder.mediaRecorder.state = 'inactive';
+	const stopped = recorder.stop();
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	recorder.mediaRecorder.emit(new Blob([Uint8Array.of(9)]), 10);
+	recorder.mediaRecorder.onstop?.();
+	await stopped;
+	assert.deepEqual(bytes, [9]);
+});
+
+test('an unexpected native stop notifies the capture session once', async () => {
+	const errors: unknown[] = [];
+	const recorder = createFramescaperBrowserVideoRecorder({
+		MediaRecorder: FakeMediaRecorder,
+		stream: {}, sessionId: 'session-1', streamId: 'camera-1', role: 'camera',
+		selectedMimeType: 'video/webm', onPacket() {},
+		onError: (error) => { errors.push(error); },
+	});
+	recorder.start();
+	recorder.mediaRecorder.stop();
+	await new Promise<void>((resolve) => setImmediate(resolve));
+	assert.equal(recorder.state, 'failed');
+	await assert.rejects(recorder.dispose(), /ended unexpectedly/u);
+	assert.equal(errors.length, 1);
+	assert.equal(recorder.state, 'disposed');
+});
+
+test('invalid receipt timing follows recorder failure and can be joined', async () => {
+	const errors: unknown[] = [];
+	let receiptTime = 0;
+	const recorder = createFramescaperBrowserVideoRecorder({
+		MediaRecorder: FakeMediaRecorder,
+		stream: {}, sessionId: 'session-1', streamId: 'camera-1', role: 'camera',
+		selectedMimeType: 'video/webm', onPacket() {},
+		receiptTime: () => receiptTime,
+		onError: (error) => { errors.push(error); },
+	});
+	recorder.start();
+	receiptTime = Number.NaN;
+	recorder.mediaRecorder.emit(new Blob([Uint8Array.of(1)]), 1);
+	await assert.rejects(recorder.stop(), /receipt time/u);
+	assert.equal(errors.length, 1);
 });

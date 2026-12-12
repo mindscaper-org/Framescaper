@@ -27,6 +27,7 @@ import {
 	normalizeVideoVisualPresentationV1,
 } from '../common/editor/video-visual-presentation-v27.ts';
 import {
+	assertDissolveMovePreservesFollowingOverlap,
 	assertFramescaperSelectedVisualAuthoringFenceFinishing,
 	createFramescaperMaskNodeFinishing,
 	createFramescaperSelectedVisualAuthoringModelFinishing,
@@ -132,6 +133,7 @@ function dissolveCommand(project: Data, request: Data): unknown {
 	const targetFrame = operation === 'remove' ? outgoingEnd : outgoingEnd - duration;
 	const oldFrame = nonNegativeInteger(incoming.sequenceStartFrame, 'incoming start');
 	if (targetFrame === oldFrame) throw new Error('The selected dissolve already has that duration.');
+	assertDissolveMovePreservesFollowingOverlap(project, pair.trackId, incoming, oldFrame, targetFrame);
 	const videoMove: Record<string, unknown> = {
 		type: 'clip/move', clipId: pair.incomingClipId, trackId: pair.trackId,
 		timelineStartFrame: videoFrameToSampleFrame(targetFrame, rate, sampleRate),
@@ -168,8 +170,9 @@ function maskCommand(project: Data, request: Data): unknown {
 		const presentation = normalizeVideoVisualPresentationV1({ ...currentPresentation,
 			maskMatteIds: currentPresentation.maskMatteIds.filter((id) => id !== requestedMaskId) });
 		const referencedElsewhere = records(project.videoVisualPresentations, 'visual presentations')
-			.some((value) => value.id !== currentPresentation.id && Array.isArray(value.maskMatteIds)
-				&& value.maskMatteIds.includes(requestedMaskId));
+			.filter(({ id }) => id !== currentPresentation.id).map(normalizeVideoVisualPresentationV1)
+			.some(({ owner, maskMatteIds }) => maskMatteIds.includes(requestedMaskId)
+				|| (owner.kind === 'mask-matte' && owner.id === requestedMaskId));
 		return batch([presentationSet(currentPresentation, presentation),
 			...(referencedElsewhere ? [] : [{ type: 'video-mask-matte/set', maskMatteId: requestedMaskId,
 				expectedMaskMatte: mask, maskMatte: null }]),

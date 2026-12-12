@@ -88,7 +88,7 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 	return left.byteLength === right.byteLength && left.every((value, index) => value === right[index]);
 }
 
-/** Capture the exact scaled-cache and output copies the image route creates. */
+/** Capture the scaled output allocations the image route creates. */
 function captureImageCopies(
 	t: TestContext,
 	expected: readonly Uint8Array[],
@@ -169,6 +169,62 @@ test('mixed image and inherited cells preserve request order, keys, samples, and
 	assert.ok(Object.isFrozen(rendered));
 });
 
+test('repeated image cells share one resize and each receive independently owned pixels', async (t) => {
+	const fixture = imageFixture('image-source', WIDTH, HEIGHT);
+	const pattern = imagePixels(0);
+	const copies = captureImageCopies(t, [pattern]);
+	const rendered = await render([
+		frame('first-image', 'image-clip', fixture.source.id, 0),
+		frame('repeated-image', 'image-clip', fixture.source.id, 1),
+	], scene({ fixtures: [fixture], clips: [imageClip('image-clip', fixture.source.id)] }),
+	async () => { throw new Error('an image cell cannot use the inherited route'); });
+
+	assert.ok(rendered);
+	assert.equal(copies.length, 2, 'only the two published pixel arrays need backing buffers');
+	assert.notEqual(rendered[0]!.pixels.buffer, rendered[1]!.pixels.buffer);
+	rendered[0]!.pixels.fill(0);
+	assert.deepEqual(rendered[1]!.pixels, pattern);
+});
+
+test('a portrait source keeps its aspect ratio in a square filmstrip box', async () => {
+	const fixture = imageFixture('portrait', 1, 2);
+	const rendered = await render([frame('portrait', 'image-clip', fixture.source.id, 0)],
+		scene({ fixtures: [fixture], clips: [imageClip('image-clip', fixture.source.id)] }),
+		async () => { throw new Error('an image cell cannot use the inherited route'); });
+
+	assert.ok(rendered);
+	assert.deepEqual([rendered[0]!.width, rendered[0]!.height], [1, 2]);
+	assert.deepEqual([...rendered[0]!.pixels], [37, 38, 39, 255, 41, 42, 43, 255]);
+});
+
+test('image filmstrip reuses one clip timing mapper for a batch of cells', async () => {
+	const fixture = imageFixture('image-source', WIDTH, HEIGHT);
+	let clipReads = 0;
+	const clip = new Proxy(imageClip('image-clip', fixture.source.id), {
+		ownKeys(target) { clipReads++; return Reflect.ownKeys(target); },
+	});
+	const clipScene = scene({ fixtures: [fixture], clips: [clip] });
+	const run = (cells: number) => render(
+		Array.from({ length: cells }, (_, index) => frame(`image-${String(index)}`, clip.id, fixture.source.id, index)),
+		clipScene, async () => { throw new Error('an image cell cannot use the inherited route'); },
+	);
+
+	await run(1);
+	const oneCellReads = clipReads;
+	assert.ok(oneCellReads > 0, 'the clip is admitted when preparing its mapper');
+	clipReads = 0;
+	assert.equal((await run(20))?.length, 20);
+	assert.equal(clipReads, oneCellReads);
+});
+
+test('a filmstrip refuses a wrong-sample inherited result and erases its pixels', async () => {
+	const pixels = solidPixels(17, 34, 51);
+	await assert.rejects(() => render([frame('video-cell', 'video-clip', 'video-source', 24_000)],
+		scene(), async (request) => [inheritedFrame({ ...request.frames[0]!, timelineSample: 0 }, pixels)]),
+	/inherited .*filmstrip.*requested cell/u);
+	assertZeroized([pixels], 'a wrong-sample result cannot be published');
+});
+
 test('the allocation observer tracks native copy and slice backings while excluding borrowed views', (t) => {
 	const pattern = imagePixels(0);
 	const copies = captureImageCopies(t, [pattern]);
@@ -207,7 +263,7 @@ test('an image-route failure zeroizes earlier image copies and every inherited o
 		message: /image frame pack unavailable-source is unavailable/u,
 	});
 
-	assert.equal(imageCopies.length, 2, 'the scaled cache and unpublished image output are both observed');
+	assert.equal(imageCopies.length, 1, 'the scaled picture owns the unpublished output');
 	assertZeroized(imageCopies, 'an image failure must erase every earlier image copy');
 	assertZeroized([inheritedPixels], 'an image failure must erase inherited output that cannot be published');
 });
@@ -225,7 +281,7 @@ test('an inherited-route failure waits for and zeroizes every image output', asy
 		clips: [imageClip('image-clip', fixture.source.id)],
 	}), async () => { throw failure; }), (error: unknown) => error === failure);
 
-	assert.equal(imageCopies.length, 2, 'the scaled cache and unpublished image output are both observed');
+	assert.equal(imageCopies.length, 1, 'the scaled picture owns the unpublished output');
 	assertZeroized(imageCopies, 'an inherited failure must erase every completed image copy');
 });
 
@@ -241,6 +297,35 @@ test('a filmstrip cancelled while waiting for rendered video erases its unpublis
 		return [inheritedFrame(request.frames[0]!, pixels)];
 	}), (error: unknown) => error === reason);
 	assertZeroized([pixels], 'retired inherited frames are released');
+});
+
+for (const mode of ['cancellation', 'failure'] as const) test(`image reader retirement ${mode} discards the finished filmstrip`, async (t) => {
+	const fixture = imageFixture('image-source', WIDTH, HEIGHT);
+	const controller = new AbortController();
+	const reason = new Error('The image filmstrip was replaced during retirement.');
+	const constructor = Uint8Array;
+	const pattern = imagePixels(0);
+	let output: Uint8Array | undefined;
+	t.after(() => { globalThis.Uint8Array = constructor; });
+	globalThis.Uint8Array = new Proxy(constructor, {
+		construct(target, args) {
+			const view = Reflect.construct(target, args) as Uint8Array;
+			if (output && args[0] instanceof ArrayBuffer && view.byteLength === fixture.bytes.byteLength) {
+				if (mode === 'failure') throw reason;
+				controller.abort(reason);
+			}
+			if (args[0] instanceof constructor && sameBytes(view, pattern)) output = view;
+			return view;
+		},
+	});
+
+	await assert.rejects(() => render([frame('image-cell', 'image-clip', fixture.source.id, 0)], {
+		...scene({ fixtures: [fixture], clips: [imageClip('image-clip', fixture.source.id)] }),
+		signal: controller.signal,
+	}, async () => { throw new Error('an image cell cannot use the inherited route'); }),
+	error => error === reason);
+	assert.ok(output, 'the image finished before its reader retired');
+	assertZeroized([output], 'the cancellation prevents publication and releases the output');
 });
 
 test('simultaneous image and inherited failures retain both causes and erase prior image work', async (t) => {
@@ -269,6 +354,6 @@ test('simultaneous image and inherited failures retain both causes and erase pri
 		return true;
 	});
 
-	assert.equal(imageCopies.length, 2, 'the image route completed one cell before its failure');
+	assert.equal(imageCopies.length, 1, 'the image route completed one cell before its failure');
 	assertZeroized(imageCopies, 'a combined route failure must erase every earlier image copy');
 });

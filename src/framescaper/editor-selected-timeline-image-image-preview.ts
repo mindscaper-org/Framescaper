@@ -21,13 +21,14 @@ import type {
 	ProductVideoVisualProjectBinThumbnail,
 	ProductVideoVisualProjectBinThumbnailRequest,
 } from '../common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
-import type { VideoCanvasFit } from '../common/editor/video-canvas-fit.ts';
+import { resolveVideoCanvasPlacement, type VideoCanvasFit } from '../common/editor/video-canvas-fit.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
 import { resolveVideoRenderDescription } from '../common/editor/video-render-description.ts';
 import { indexVisibleFramescaperImageTracks } from './editor-timeline-image-track-index.ts';
 import { createFramescaperImageClipIndex } from './editor-timeline-image-clip-index.ts';
 import {
 	fitFramescaperImagePreviewSizeTimelineImage,
+	framescaperImageDimensionsTimelineImage,
 	framescaperImageSourceForClipTimelineImage,
 	throwIfFramescaperImagePreviewAbortedTimelineImage,
 	type FramescaperImageClipV1,
@@ -209,8 +210,12 @@ export async function createFramescaperSelectedProjectBinThumbnailTimelineImage(
 	}
 	const clip = clipValue as FramescaperImageClipV1;
 	const source = framescaperImageSourceForClipTimelineImage(project.sources, clip);
-	const width = positiveDimension(options.width, 'timelineImage Project Bin thumbnail width');
-	const height = positiveDimension(options.height, 'timelineImage Project Bin thumbnail height');
+	const maximumWidth = positiveDimension(options.width, 'timelineImage Project Bin thumbnail width');
+	const maximumHeight = positiveDimension(options.height, 'timelineImage Project Bin thumbnail height');
+	const natural = framescaperImageDimensionsTimelineImage(source);
+	const { fittedWidth: width, fittedHeight: height } = resolveVideoCanvasPlacement(
+		'contain', maximumWidth, maximumHeight, natural.width, natural.height,
+	);
 	admitFramescaperImageProjectBinThumbnailResourcesTimelineImage(source, width, height);
 	const pixels = await materializeFramescaperCurrentImageThumbnail(options.store, source, BigInt(clip.sourceStartTicks), width, height, options.signal,
 		(byteLength) => { assertFramescaperImagePreviewReaderMetadataTimelineImage(source, byteLength); });
@@ -393,7 +398,7 @@ function createCanvasDrawable(request: Readonly<{
 		video,
 		present(rgba: Uint8Array<ArrayBuffer>) {
 			context.putImageData(new ImageData(
-				new Uint8ClampedArray(rgba), request.width, request.height,
+				new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length), request.width, request.height,
 			), 0, 0);
 			revision += 1;
 		},

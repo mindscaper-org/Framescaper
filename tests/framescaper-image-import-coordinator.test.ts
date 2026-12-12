@@ -13,6 +13,7 @@ import {
 	createFramescaperProjectTimelineImage,
 } from '../src/framescaper/editor-project-timeline-image.ts';
 import { IMAGE_IMPORT_LIMITS } from '../src/common/imaging/image-import-admission.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -26,6 +27,17 @@ function file(name = 'shot.png', size = 8): Data {
 		size,
 		type: 'image/png',
 		arrayBuffer: async () => new Uint8Array(size).buffer,
+	};
+}
+
+function decodedImage(bytes: Uint8Array = Uint8Array.of(1, 2, 3)): Data {
+	return {
+		recognizedFormat: 'png', canonicalMimeType: 'image/png', notices: [],
+		publication: {
+			bytes, durationTicks: '1000000', contentSha256: '1'.repeat(64), assetByteLength: bytes.byteLength,
+			originalSha256: '2'.repeat(64), originalByteLength: 8, conversionReceiptSha256: '3'.repeat(64),
+			width: 1, height: 1, hasAlpha: false, frameCount: 1, timingMode: 'fallback',
+		},
 	};
 }
 
@@ -131,6 +143,83 @@ test('an import cancelled after decoding still reports every prepared file', asy
 		{ fileName: 'first.png', status: 'cancelled' },
 		{ fileName: 'second.png', status: 'cancelled' },
 	]);
+});
+
+test('cancellation settles a held image read without decoding its late bytes', async () => {
+	const controller = new AbortController();
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
+	let decodes = 0;
+	const importing = run({
+		files: [{ ...file(), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		signal: controller.signal,
+		decode: () => { decodes += 1; throw new Error('Unexpected image decode'); },
+	});
+	await reading.promise;
+	controller.abort();
+	const result = await Promise.race([importing, new Promise<null>(resolve => setImmediate(() => resolve(null)))]);
+	read.resolve(new ArrayBuffer(8));
+	await importing;
+	assert.ok(result, 'The operation settles while the read is held');
+	assert.equal((result.files as Data[])[0]?.status, 'cancelled');
+	assert.equal(decodes, 0);
+});
+
+test('a retired image import never hands bytes from an in-flight read to the decoder', async () => {
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
+	let current = true;
+	let decodes = 0;
+	const importing = run({
+		files: [{ ...file(), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		assertCurrent: () => { if (!current) throw new DOMException('The project closed', 'AbortError'); },
+		decode: () => { decodes += 1; throw new Error('Unexpected image decode'); },
+	});
+	await reading.promise;
+	current = false;
+	read.resolve(new ArrayBuffer(8));
+	assert.equal(((await importing).files as Data[])[0]?.status, 'cancelled');
+	assert.equal(decodes, 0);
+});
+
+test('a project switch while reading the second image prevents publication of the already decoded first image', async () => {
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
+	const originalProject = project();
+	let current = true;
+	let publications = 0;
+	const importing = run({
+		project: originalProject,
+		files: [file('first.png'), { ...file('second.png'), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
+		sequenceStartFrame: 0,
+		assertCurrent: () => { if (!current) throw new DOMException('The project closed', 'AbortError'); },
+		decode: () => decodedImage(),
+		publisher: { publish: () => { publications += 1; return originalProject; } },
+	});
+	await reading.promise;
+	current = false;
+	read.resolve(new ArrayBuffer(8));
+	assert.deepEqual(((await importing).files as Data[]).map(entry => entry.status), ['cancelled', 'cancelled']);
+	assert.equal(publications, 0);
+});
+
+test('image publication snapshots only the canonical byte range without copying it before Blob construction', async () => {
+	const storage = Uint8Array.of(99, 1, 2, 3, 99);
+	const bytes = storage.subarray(1, 4);
+	let extraCopies = 0;
+	bytes.slice = (...args) => { extraCopies += 1; return Uint8Array.prototype.slice.apply(bytes, args); };
+	const originalProject = project();
+	const result = await run({
+		project: originalProject, files: [file()], sequenceStartFrame: 0,
+		decode: () => decodedImage(bytes),
+		publisher: { publish: async ({ body }: { body: Blob }) => {
+			storage.fill(0);
+			assert.deepEqual(new Uint8Array(await body.arrayBuffer()), Uint8Array.of(1, 2, 3));
+			return originalProject;
+		} },
+	});
+	assert.equal((result.files as Data[])[0]?.status, 'imported');
+	assert.equal(extraCopies, 0);
 });
 
 test('an import returns the project alongside its per-file results', async () => {

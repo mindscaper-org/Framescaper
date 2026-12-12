@@ -13,6 +13,7 @@ import { cloneFramescaperProject, type FramescaperProject } from './editor-proje
 import { createFramescaperScapeProjectAssetExtension } from './editor-scape-assets.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-profile.ts';
 import { normalizeFramescaperSuccessorProject, type FramescaperSuccessorProject } from './editor-project-successor.ts';
+import { FRAMESCAPER_ARCHIVE_CHUNK_BYTES } from './editor-project-successor-archive-record.ts';
 
 export interface FramescaperMigrationRecord {
 	readonly id: string; readonly archiveDigest: string; readonly originalArchive: ScapeProjectInput;
@@ -21,9 +22,11 @@ export interface FramescaperMigrationRecord {
 export async function digestFramescaperMigrationArchive(blob: ScapeProjectInput, signal?: AbortSignal): Promise<string> {
 	const digest = sha256.create();
 	const source = blob instanceof Blob ? createBlobScapeArchiveByteSource(blob) : blob; assertScapeArchiveByteSource(source);
-	for (let offset = 0; offset < source.size; offset += 1024 * 1024) {
+	for (let offset = 0; offset < source.size; offset += FRAMESCAPER_ARCHIVE_CHUNK_BYTES) {
 		signal?.throwIfAborted();
-		digest.update(await readScapeArchiveByteRange(source, { offset, length: Math.min(1024 * 1024, source.size - offset), signal }));
+		digest.update(await readScapeArchiveByteRange(source, {
+			offset, length: Math.min(FRAMESCAPER_ARCHIVE_CHUNK_BYTES, source.size - offset), signal,
+		}));
 	}
 	signal?.throwIfAborted();
 	return bytesToHex(digest.digest());

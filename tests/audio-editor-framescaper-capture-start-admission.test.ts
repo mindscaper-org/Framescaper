@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createFramescaperCaptureOriginGuard } from '../src/common/editor/controller/capture/framescaper-capture-origin-guard.ts';
+import { createFramescaperCaptureRecorderStartFence } from '../src/common/editor/controller/capture/internal/framescaper-capture-recorder-start.ts';
 import { createFramescaperCaptureSessionService } from '../src/common/editor/controller/capture/internal/framescaper-capture-session-service.ts';
 import type {
 	FramescaperCaptureDurablePort,
@@ -124,8 +125,43 @@ test('startup does not start another recorder after the capture enters recovery'
 	assert.equal(harness.events.includes('recorder:start:microphone'), false);
 });
 
+test('stop while the first recorder factory is pending allocates no later recorders or spools', async () => {
+	const cameraFactory = deferred<void>();
+	const harness = startHarness({ factoryGate: { role: 'camera', promise: cameraFactory.promise } });
+	await harness.preparePreview();
+	const starting = harness.service.actions.start();
+	await waitForEvent(harness.events, 'recorder:create:camera');
+	const stopping = harness.service.actions.stop();
+	cameraFactory.resolve();
+	await Promise.all([starting, stopping]);
+	assert.equal(harness.service.snapshot.phase, 'inactive');
+	assert.equal(harness.events.includes('recorder:create:microphone'), false);
+	assert.equal(harness.events.includes('durable:prepare'), false);
+	assert.ok(harness.events.includes('recorder:dispose:camera'));
+});
+
+test('recorder startup rechecks ownership at the queued encoder call', async () => {
+	const fence = createFramescaperCaptureRecorderStartFence();
+	let isActive = true;
+	let starts = 0;
+	const recorder: FramescaperCaptureRecorder = {
+		format: { kind: 'encoded-media', mimeType: 'video/webm' },
+		start() { starts += 1; },
+		pause: () => true,
+		resume: () => true,
+		stop() {},
+		dispose() {},
+	};
+	const pending = fence.start([{ recorder }], 0, () => isActive);
+	isActive = false;
+	await assert.rejects(pending, { name: 'AbortError' });
+	assert.equal(starts, 0);
+	await fence.waitForPendingStart();
+});
+
 function startHarness(options: Readonly<{
 	factoryFailureRole?: CaptureSourceRole;
+	factoryGate?: Readonly<{ role: CaptureSourceRole; promise: Promise<void> }>;
 	failureDuringStartRole?: CaptureSourceRole;
 	immediatePacketRole?: CaptureSourceRole;
 	startGate?: Readonly<{ role: CaptureSourceRole; promise: Promise<void> }>;
@@ -177,11 +213,12 @@ function startHarness(options: Readonly<{
 			projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
 			origin: { sequenceId: 'sequence-a', playheadMicroseconds: 2_000_000, destination: 'both' },
 		}),
-		createRecorder(request: FramescaperCaptureRecorderRequest): FramescaperCaptureRecorder {
+		async createRecorder(request: FramescaperCaptureRecorderRequest): Promise<FramescaperCaptureRecorder> {
 			const role = request.source.role;
 			requests.set(role, request);
 			events.push(`recorder:create:${role}`);
 			if (role === options.factoryFailureRole) throw new Error(`${role} factory failed`);
+			if (role === options.factoryGate?.role) await options.factoryGate.promise;
 			return {
 				format: role === 'camera'
 					? { kind: 'encoded-media', mimeType: 'video/webm' }

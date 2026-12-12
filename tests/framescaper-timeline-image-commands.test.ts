@@ -76,6 +76,73 @@ test('renaming a track bypasses picture editing scans during allocation and comm
 	assert.equal(pictureScans, 0);
 });
 
+test('adding unrelated tracks does not rescan all image ownership on each track', (t) => {
+	const project = imageProject();
+	const filter = Array.prototype.filter;
+	let ownershipScans = 0;
+	t.after(() => { Array.prototype.filter = filter; });
+	Array.prototype.filter = function (this: unknown[], ...args: Parameters<typeof filter>) {
+		if (Array.isArray(this[0]) && this[0][0] === 'image-clip' && this[0][1] === 'video-track') ownershipScans++;
+		return filter.apply(this, args);
+	};
+	const work = (trackCount: number) => applyFramescaperProjectCommandTimelineImage(PROFILE, project, {
+		type: 'batch', commands: Array.from({ length: trackCount }, (_, index) => ({
+			type: 'track/add', track: { type: 'video', id: `new-${String(index)}`, name: 'New', clipIds: [] },
+		})),
+	}, { now: NOW });
+	work(1);
+	const oneTrackScans = ownershipScans;
+	ownershipScans = 0;
+	const updated = work(20);
+	assert.deepEqual(updated.tracks.find(track => track.id === 'video-track')?.clipIds, ['video-clip', 'image-clip']);
+	assert.equal(ownershipScans, oneTrackScans);
+});
+
+for (const edit of ['split', 'trim'] as const) test(`an image can be published and ${edit} in the same history entry`, () => {
+	const published = imageProject();
+	const project = createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never);
+	const source = published.sources.find(item => item.id === 'image-source')!;
+	const clip = published.clips.find(item => item.id === 'image-clip')!;
+	const command = {
+		type: 'batch' as const,
+		commands: [
+			{ type: 'image-source/set' as const, sourceId: source.id, expectedSource: null, source },
+			{ type: 'image-clip/set' as const, clipId: clip.id, expectedClip: null, expectedPlacement: null, clip,
+				placement: { scope: 'timeline' as const, trackId: 'video-track' } },
+			edit === 'split' ? { type: 'clip/split' as const, clipId: clip.id, rightClipId: 'image-right', atFrame: 24_000 }
+				: { type: 'clip/trim' as const, clipId: clip.id, durationFrames: 24_000 },
+		],
+	};
+	const prepared = prepareFramescaperVideoTransitionAllocationsTimelineImage(PROFILE, project, command as never,
+		() => { throw new Error('This image operation requires no transition ID'); });
+	const updated = applyFramescaperProjectCommandTimelineImage(PROFILE, project, prepared, { now: NOW });
+	const images = updated.clips.filter(item => item.kind === 'image');
+	assert.equal(updated.revision, project.revision + 1);
+	assert.equal(project.clips.some(item => item.id === clip.id), false);
+	assert.deepEqual(images.map(item => [item.id, item.sequenceStartFrame, item.sequenceFrameCount, item.sourceStartTicks]),
+		edit === 'split' ? [['image-clip', 0, 5, '0'], ['image-right', 5, 5, '500000']]
+			: [['image-clip', 0, 5, '0']]);
+});
+
+test('a visual source introduced in a batch can be trimmed along with its new generator clip', () => {
+	const project = createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never);
+	const source = { schemaVersion: 1, kind: 'generator', id: 'new-generator', name: 'Generator',
+		width: 128, height: 72, frameRate: { num: 10, den: 1 }, frameCount: 10,
+		generator: { kind: 'solid', color: '#ffffffff' } };
+	const clip = { schemaVersion: 1, kind: 'generator', id: 'new-generator-clip', sourceId: source.id,
+		sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 };
+	const updated = applyFramescaperProjectCommandTimelineImage(PROFILE, project, { type: 'batch', commands: [
+		{ type: 'video-visual-source/set', sourceId: source.id, expectedSource: null, source },
+		{ type: 'video-visual-clip/set', clipId: clip.id, expectedClip: null, expectedPlacement: null, clip,
+			placement: { scope: 'timeline', trackId: 'video-track' } },
+		{ type: 'clip/trim', clipId: clip.id, durationFrames: 24_000 },
+	] }, { now: NOW });
+	assert.equal(updated.revision, project.revision + 1);
+	assert.deepEqual(updated.clips.find(item => item.id === clip.id), {
+		...clip, sequenceFrameCount: 5, sourceFrameCount: 5,
+	});
+});
+
 function imageProject() {
 	let project = createFramescaperProjectTimelineImage(
 		PROFILE,

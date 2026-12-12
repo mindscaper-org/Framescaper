@@ -56,6 +56,25 @@ test('a recorded recovery decision still rejects a retry that changes it', async
 	assert.equal(resumed.recoveryDecision, 'recover');
 });
 
+test('capture publication refuses stream timing that changed with the same spool counts', async () => {
+	for (const state of ['sealed', 'finalizing'] as const) {
+		const expected = manifest(state);
+		const stored = normalizeFramescaperCaptureSessionManifest({
+			...expected,
+			streams: expected.streams.map(stream => ({
+				...stream,
+				timing: { firstPresentationMicroseconds: 1_000, lastPresentationEndMicroseconds: 2_000 },
+			})),
+		});
+		const store = manifestStore(stored);
+		const lifecycle = createFramescaperCapturePublicationLifecycle(store, { now: () => 2 });
+		const operation = state === 'sealed' ? lifecycle.begin(expected, 'recovered') : lifecycle.commit(expected);
+
+		await assert.rejects(operation, /manifest evidence changed/u);
+		assert.equal(store.current, stored);
+	}
+});
+
 function manifestStore(initial: FramescaperCaptureSessionManifestV1) {
 	let current = initial;
 	return {

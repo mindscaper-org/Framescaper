@@ -10,6 +10,7 @@ import { createFramescaperBaselineImageFixture } from './helpers/framescaper-bas
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { normalizeVideoColorContextV1 } from '../src/common/editor/video-color-management-v27.ts';
 import { normalizeFramescaperImageClipV1 } from '../src/common/editor/timeline-image-model.ts';
+import { normalizeVideoGeneratorClipV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 
 for (const rate of [25, 30, 60]) test(`moving a ${rate}fps secondary title to30fps preserves five seconds`, async context => {
@@ -65,4 +66,41 @@ test('an animated image move preserves physical duration and exact source phase 
 	assert.deepEqual(clip.sourceStartFraction, { num: '1', den: '3' });
 	assert.deepEqual(moved.sources, project.sources);
 	assert.equal(project.clips.find(value => value.id === fixture.clip.id)?.sequenceFrameCount, 150);
+});
+
+test('a generated title moves into a different sequence on a picture track added by the same batch', () => {
+	const project = createFramescaperProject(PROFILE, { id: 'add-destination', visualModel: { generatorSources: [{
+		schemaVersion: 1, kind: 'generator', id: 'title-source', name: 'Title', width: 1920, height: 1080,
+		frameRate: { num: 25, den: 1 }, frameCount: 125, generator: { kind: 'solid', color: '#ffffffff' },
+	}] }, clips: [{ schemaVersion: 1, kind: 'generator', id: 'title', sourceId: 'title-source', sequenceId: 'cut',
+		sequenceStartFrame: 0, sequenceFrameCount: 125, sourceInFrame: 0, sourceFrameCount: 125 }],
+	tracks: [{ id: 'pictures', type: 'video', clipIds: ['title'] }],
+	sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: [] },
+		{ id: 'cut', rate: { num: 25, den: 1 }, trackIds: ['pictures'] }], primarySequenceId: 'main' });
+	const result = applyFramescaperProjectCommand(PROFILE, project, { type: 'batch', commands: [
+		{ type: 'track/add', track: { type: 'video', id: 'new-target', name: 'Main destination', clipIds: [] }, sequenceId: 'main' },
+		{ type: 'clip/move', clipId: 'title', trackId: 'new-target', timelineStartFrame: 48_000 },
+	] });
+	assert.deepEqual(result.tracks.find(track => track.id === 'new-target')?.clipIds, ['title']);
+	const placed = normalizeVideoGeneratorClipV1(result.clips.find(item => item.id === 'title'));
+	assert.equal(placed.sequenceId, 'main');
+	assert.equal(placed.sequenceStartFrame, 30);
+	assert.equal(placed.sequenceFrameCount, 150);
+});
+
+test('a visual clip at an NTSC half frame conforms directly between sequence grids', () => {
+	const fixture = createFramescaperBaselineImageFixture({ imageOnly: true });
+	const project = cloneFramescaperProject(PROFILE, {
+		...fixture.project,
+		clips: fixture.project.clips.map(clip => clip.id === fixture.clip.id
+			? { ...clip, sequenceStartFrame: 3, sequenceFrameCount: 8 } : clip),
+		sequences: fixture.project.sequences.map(sequence => ({ ...sequence, rate: { num: 60_000, den: 1001 } })),
+	});
+	const result = applyFramescaperProjectCommand(PROFILE, project, {
+		type: 'sequence/update', sequenceId: project.primarySequenceId, changes: { rate: { num: 30_000, den: 1001 } },
+	});
+	const clip = normalizeFramescaperImageClipV1(result.clips.find(item => item.id === fixture.clip.id));
+	assert.equal(clip.sequenceStartFrame, 2, 'frame 3 at 59.94 is exactly 1.5 frames at 29.97');
+	assert.equal(clip.sequenceFrameCount, 4, 'both authored endpoints use the same exact rounding');
+	assert.equal(clip.sourceStartTicks, fixture.clip.sourceStartTicks);
 });

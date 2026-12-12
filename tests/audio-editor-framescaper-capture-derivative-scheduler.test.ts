@@ -58,7 +58,7 @@ function createFixture(options: FixtureOptions = {}) {
 		sources: Object.freeze([audio, video]),
 	});
 	const media = new Blob([Uint8Array.of(1, 2, 3)], { type: 'video/webm' });
-	const request = derivativeRequest();
+	const request = derivativeRequest(audio, video);
 	const schedulerOptions: FramescaperCaptureDerivativeSchedulerOptions = {
 		getOriginProject(projectId) {
 			calls.push(`get-origin:${projectId}`);
@@ -172,6 +172,30 @@ test('capture derivative admission checks a stored media body before browser dec
 	assert.equal(fixture.calls.includes('extractor:create'), false);
 });
 
+test('capture derivatives skip a replacement video that now uses the committed source ID', async () => {
+	const fixture = createFixture();
+	const replacement = { ...fixture.video, contentSha256: 'be'.repeat(32) };
+	const schedule = createFramescaperCaptureDerivativeScheduler({
+		...fixture.schedulerOptions,
+		getOriginProject: () => ({ ...fixture.project, revision: 8, sources: [fixture.audio, replacement] }),
+	});
+
+	await assert.rejects(schedule(fixture.request), AggregateError);
+	assert.deepEqual(fixture.calls, ['metadata:microphone-storage', 'activate:microphone-source:microphone-storage']);
+});
+
+test('capture independently activates a video source after poster extractor setup fails', async () => {
+	const fixture = createFixture();
+	const schedule = createFramescaperCaptureDerivativeScheduler({
+		...fixture.schedulerOptions,
+		createVideoFrameExtractor() { throw new Error('Image decoder unavailable'); },
+	});
+
+	await assert.rejects(schedule(fixture.request), AggregateError);
+	assert.ok(fixture.calls.includes('activate-video:camera-source'));
+	assert.match(fixture.calls.at(-1) ?? '', /^proxy:capture-session:camera-source:/u);
+});
+
 test('capture derivatives activate audio peaks and create retained-video poster and filmstrip records', async () => {
 	const fixture = createFixture({ proxy: 'success' });
 
@@ -263,6 +287,12 @@ test('proxy scheduling runs once for every captured video and never for audio', 
 		]),
 		plan: Object.freeze({
 			...fixture.request.plan,
+			command: Object.freeze({
+				type: 'batch' as const,
+				commands: Object.freeze([...fixture.request.plan.command.commands, {
+					type: 'source/add' as const, source: secondVideo,
+				}]),
+			}),
 			entries: Object.freeze([
 				...fixture.request.plan.entries,
 				publicationEntry('display-stream', 'display', secondVideo.id),
@@ -345,14 +375,20 @@ test('a failing poster and failing cleanup each report once while filmstrip work
 	assert.equal(fixture.calls.filter((call) => call === 'extractor:dispose').length, 1);
 });
 
-function derivativeRequest(): FramescaperCaptureDerivativeRequest {
+function derivativeRequest(
+	audio: Readonly<{ id: string; storageKey: string; kind: 'audio' }>,
+	video: Readonly<{ id: string; storageKey: string; kind: 'video'; contentSha256: string }>,
+): FramescaperCaptureDerivativeRequest {
 	const entries = Object.freeze([
 		publicationEntry('microphone-stream', 'microphone', 'microphone-source'),
 		publicationEntry('camera-stream', 'camera', 'camera-source'),
 	]);
 	const plan: FramescaperCapturePublicationPlan = Object.freeze({
 		destination: 'both',
-		command: Object.freeze({ type: 'batch', commands: Object.freeze([]) }),
+		command: Object.freeze({
+			type: 'batch',
+			commands: Object.freeze([audio, video].map(source => ({ type: 'source/add' as const, source }))),
+		}),
 		entries,
 	});
 	return Object.freeze({

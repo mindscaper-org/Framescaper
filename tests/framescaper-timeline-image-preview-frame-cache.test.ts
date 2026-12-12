@@ -9,7 +9,7 @@ import {
 	createFramescaperImagePreviewPrefetchTimelineImage,
 } from '../src/framescaper/editor-selected-timeline-image-image-preview-frames.ts';
 import { admitFramescaperImageTimelinePreviewResourcesTimelineImage } from '../src/framescaper/editor-selected-timeline-image-image-preview-resources.ts';
-import { assetStore, imageFixture } from './helpers/framescaper-timeline-image-preview-fixture.ts';
+import { assetStore, imageFixture, installCanvasRuntime, openSession, scene } from './helpers/framescaper-timeline-image-preview-fixture.ts';
 
 test('the preview retains two pictures per source and replaces older prefetch after a seek', async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
@@ -58,4 +58,22 @@ test('timeline preview budgets per-source cache slots and independently backed d
 	assert.throws(() => admitFramescaperImageTimelinePreviewResourcesTimelineImage([
 		{ source, width: 8_192, height: 8_192 },
 	]), /at most 33554432 pixels/u);
+});
+
+test('the preview canvas reads the cached RGBA backing synchronously without another pixel copy', async (t) => {
+	let borrowed: Uint8ClampedArray | undefined;
+	const painted: number[] = [];
+	t.after(installCanvasRuntime({
+		putImageData({ data }: { data: Uint8ClampedArray }) {
+			borrowed = data;
+			painted.push(...data);
+		},
+		clearRect() {},
+	}));
+	const session = await openSession({ ...scene(), createImageDrawable: undefined });
+	try { session.resolve(0); }
+	finally { session.dispose(); }
+
+	assert.deepEqual(painted, [37, 38, 39, 255, 41, 42, 43, 255]);
+	assert.deepEqual(borrowed, new Uint8ClampedArray(8), 'cache retirement wipes the same backing passed to ImageData');
 });

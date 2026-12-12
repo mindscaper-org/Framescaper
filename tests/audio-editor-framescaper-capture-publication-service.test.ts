@@ -96,6 +96,33 @@ test('a failed second stream rolls back the first owned asset before project com
 	]);
 });
 
+test('cancellation at the final fence rolls back assets before any project commit', async () => {
+	const controller = new AbortController();
+	const cancellation = new DOMException('Finalization cancelled', 'AbortError');
+	const assets = new Map<string, FramescaperOwnedCaptureAssetPublication>();
+	const events: string[] = [];
+	const service = createFramescaperCapturePublicationService({
+		assertProjectFence(_fence, { phase }) {
+			if (phase === 'before-commit') controller.abort(cancellation);
+		},
+		publishAsset(stream) {
+			const publication = ownedAsset(stream.streamId, assets, events);
+			assets.set(stream.streamId, publication);
+			return publication;
+		},
+		commitAtomic() {
+			assert.fail('cancellation must prevent project commit');
+		},
+		recordRetryableRecovery() {
+			assert.fail('cancellation before commit has a determinate rollback');
+		},
+	});
+
+	await assert.rejects(service.publish({ ...REQUEST, signal: controller.signal }), cancellation);
+	assert.equal(assets.size, 0);
+	assert.deepEqual(events, ['discard:microphone-stream', 'discard:camera-stream']);
+});
+
 for (const commitLanded of [false, true]) {
 	test(`an uncertain ${commitLanded ? 'landed' : 'unlanded'} project commit recovers without losing capture media`, async () => {
 		const acknowledgementFailure = new Error('project commit acknowledgement lost');

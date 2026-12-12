@@ -80,11 +80,7 @@ export function admitFramescaperImageProjectBinThumbnailResourcesTimelineImage(
 	});
 }
 
-/**
- * Admit every requested filmstrip output and a conservative unique-frame cache.
- * Frame indexes require authenticated pack timings, so preflight treats every
- * request as a distinct cache entry in order to finish before the first read.
- */
+/** The filmstrip caches references to its own output pixels while building the batch. */
 export function admitFramescaperImageTimelineFilmstripResourcesTimelineImage(
 	contexts: readonly FramescaperImagePreviewResourceContextTimelineImage[],
 ): FramescaperImagePreviewResourceBudgetTimelineImage {
@@ -95,7 +91,7 @@ export function admitFramescaperImageTimelineFilmstripResourcesTimelineImage(
 		retainedFrameBytes: 0n,
 		drawableBackingBytes: 0n,
 		requestOutputBytes,
-		uniqueFrameCacheBytes: requestOutputBytes,
+		uniqueFrameCacheBytes: 0n,
 		transientScaledFrameBytes: 0n,
 	});
 }

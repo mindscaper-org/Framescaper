@@ -15,7 +15,7 @@ import { createVideoKeyframeRenderStateProviderV2 } from '../common/editor/video
 import { hasSelectedCubeLutPictureV2 } from './selected-preview-resource-policy.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
 import { resolveVideoSourceDisplaySize } from '../common/editor/video-source-presentation.ts';
-import { resolveActiveVideoLayers } from '../common/editor/video-timeline.js';
+import { createVideoTimelineResolver } from '../common/editor/video-timeline.js';
 import { createFramescaperSelectedVisualPreviewSessionFinishing } from './editor-selected-finishing-visual-preview.ts';
 import type { CreateFramescaperOpenFxExactExecutionNativeMedia } from './video-export-exact-execution-finishing.ts';
 import type { CreateFramescaperOpenFxExactExecutionV16 } from './video-export-exact-execution-v16.ts';
@@ -66,7 +66,7 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 	}
 	const width = evenDimension(options.width, 'timeline filmstrip width');
 	const height = evenDimension(options.height, 'timeline filmstrip height');
-	const runtimeProject = resolveRuntimeProjectProjection(options.project as RuntimeClipProject);
+	const timeline = createVideoTimelineResolver(resolveRuntimeProjectProjection(options.project as RuntimeClipProject));
 	const keyframeState = hasSelectedCubeLutPictureV2(options.project as FramescaperProjectFinishing)
 		? createVideoKeyframeRenderStateProviderV2() : createVideoKeyframeRenderStateProvider();
 	const session = await createFramescaperSelectedVisualPreviewSessionFinishing({
@@ -92,7 +92,7 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 		for (const frame of frames) {
 			throwIfAborted(signal);
 			const active = activeFilmstripEntry(
-				runtimeProject, frame, { width, height }, keyframeState,
+				timeline, frame, { width, height }, keyframeState,
 			);
 			const decoded = frame.sourceAuthority === 'product-generated' ? null : await decode(frame.sourceUrl, width, height, signal);
 			await settleSelectedPreviewBorrower(async () => {
@@ -120,12 +120,12 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 }
 
 function activeFilmstripEntry(
-	project: ReturnType<typeof resolveRuntimeProjectProjection>,
+	timeline: ReturnType<typeof createVideoTimelineResolver>,
 	frame: ProductVideoTimelineFilmstripRequest['frames'][number],
 	canvas: Readonly<{ width: number; height: number }>,
 	keyframeState: ReturnType<typeof createVideoKeyframeRenderStateProvider> | ReturnType<typeof createVideoKeyframeRenderStateProviderV2>,
 ): Readonly<{ layer: Data; clip: Data }> {
-	const layers = resolveActiveVideoLayers(project, frame.timelineSample, {
+	const layers = timeline.resolveActiveVideoLayers(frame.timelineSample, {
 		renderCanvas: canvas,
 		resolveClipRenderState: (request: Parameters<typeof resolveVideoKeyframePreviewStateCurrent>[1]) => (
 			resolveVideoKeyframePreviewStateCurrent(keyframeState, request)

@@ -136,21 +136,19 @@ export async function verifyFramescaperOpenFxHostBuildResult(options) {
 	if (JSON.stringify(inventory) !== JSON.stringify(expectedInventory)) {
 		throw new Error('The OpenFX build-result file inventory is not exact.');
 	}
+	const architectures = new Map(receipt.architectures.map((entry, index) => [
+		entry.path, { expected: entry.architecture, role: architectureRole(index) },
+	]));
 	for (const descriptor of descriptors) {
 		const bytes = await canonicalFile(resolve(buildResultRoot, ...descriptor.path.split('/')),
 			`OpenFX build-result artifact ${descriptor.path}`);
 		verifyDescriptor(bytes, descriptor, descriptor.path);
-	}
-	for (const [index, entry] of receipt.architectures.entries()) {
-		const descriptor = descriptors.find(({ path }) => path === entry.path);
-		if (!descriptor) throw new TypeError('An OpenFX architecture receipt names no artifact.');
-		const bytes = await canonicalFile(resolve(buildResultRoot, ...entry.path.split('/')),
-			`OpenFX architecture artifact ${entry.path}`);
-		const actual = assertFramescaperOpenFxBinaryArchitecture(
-			bytes, receipt.target, architectureRole(index),
-		);
-		if (JSON.stringify(actual) !== JSON.stringify(entry.architecture)) {
-			throw new Error(`The OpenFX architecture receipt drifted for ${entry.path}.`);
+		const architecture = architectures.get(descriptor.path);
+		if (architecture) {
+			const actual = assertFramescaperOpenFxBinaryArchitecture(bytes, receipt.target, architecture.role);
+			if (JSON.stringify(actual) !== JSON.stringify(architecture.expected)) {
+				throw new Error(`The OpenFX architecture receipt drifted for ${descriptor.path}.`);
+			}
 		}
 	}
 	return deepFreeze({
@@ -234,8 +232,9 @@ export async function stageFramescaperOpenFxHostBuildResult(options, dependencie
 		configTemporary = `${configPath}.openfx-result-${process.pid}`;
 		await writeFile(sourceTemporary, updatedSourceBytes, { flag: 'wx', mode: 0o644 });
 		await writeFile(configTemporary, updatedConfigBytes, { flag: 'wx', mode: 0o644 });
-		if (!(await canonicalFile(sourcePath, 'OpenFX source manifest')).equals(sourceBytes)
-			|| await resolveRevision(repositoryRoot) !== verified.receipt.sourceRevision) {
+		if (await resolveRevision(repositoryRoot) !== verified.receipt.sourceRevision
+			|| !(await canonicalFile(sourcePath, 'OpenFX source manifest')).equals(sourceBytes)
+			|| !(await canonicalFile(configPath, 'OpenFX payload manifest')).equals(configBytes)) {
 			throw new Error('The checkout changed while the OpenFX build result was staged.');
 		}
 		await rename(configTemporary, configPath);
