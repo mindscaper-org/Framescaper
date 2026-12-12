@@ -198,6 +198,27 @@ test('every requested cell is rendered through the exact preview session at its 
 	assert.ok(Object.isFrozen(rendered));
 });
 
+test('adjacent exact filmstrip cells share the decode of an identical derivative', async (t) => {
+	installDom(t);
+	const seen: string[] = [];
+	const disposals: string[] = [];
+	const frames = Array.from({ length: 12 }, (_, index) => frame({
+		key: `cell-${String(index)}`, timelineSample: index * 2_000, sourceUrl: 'blob:nearest-poster',
+	}));
+	const rendered = await cells({
+		frames: [...frames, frame({ key: 'other', timelineSample: 24_000, sourceUrl: 'blob:other' })],
+		decodeSource: (url: string) => {
+			seen.push(url);
+			return Promise.resolve(decoded(disposals));
+		},
+	});
+	assert.deepEqual(rendered.map(({ key, timelineSample }) => [key, timelineSample]), [
+		...frames.map(({ key, timelineSample }) => [key, timelineSample]), ['other', 24_000],
+	]);
+	assert.deepEqual(seen, ['blob:nearest-poster', 'blob:other']);
+	assert.deepEqual(disposals, ['8x4', '8x4']);
+});
+
 test('long imported videos render thumbnails beyond the export output-count boundary', async (t) => {
 	installDom(t);
 	const options = pictureOptions();
@@ -475,4 +496,25 @@ test('cancelling while the plate image decodes rejects with the caller reason an
 	);
 	assert.equal(dom.images.length, 1);
 	assert.equal(dom.images[0]!.src, '', 'an abandoned load releases the object URL it was given');
+});
+
+test('cancelling after the plate image loads skips a bitmap acquisition', async (t) => {
+	const controller = new AbortController();
+	const signal = controller.signal;
+	const reason = new Error('Filmstrip retired before bitmap acquisition');
+	const dom = installDom(t, { bitmap: { width: 128, height: 72 } });
+	const remove = signal.removeEventListener.bind(signal);
+	Object.defineProperty(signal, 'removeEventListener', { value: (...args: Parameters<AbortSignal['removeEventListener']>) => {
+		remove(...args);
+		queueMicrotask(() => controller.abort(reason));
+	} });
+	let bitmapCalls = 0;
+	const createBitmap = globalThis.createImageBitmap;
+	globalThis.createImageBitmap = (image) => {
+		bitmapCalls += 1;
+		return createBitmap(image);
+	};
+	await assert.rejects(() => strip({ signal }), error => error === reason);
+	assert.equal(dom.images.length, 1);
+	assert.equal(bitmapCalls, 0);
 });

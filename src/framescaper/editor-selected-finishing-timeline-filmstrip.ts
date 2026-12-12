@@ -85,7 +85,13 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 	if (session === null) return null;
 	const decode = options.decodeSource ?? decodeFilmstripSource;
 	const output: ProductVideoTimelineFilmstripFrame[] = [];
-	return settleSelectedPreviewBorrower(async () => {
+	let plate: Readonly<{ url: string; decoded: DecodedFilmstripSourceFinishing }> | null = null;
+	const retirePlate = (): unknown => {
+		const prior = plate;
+		plate = null;
+		return prior?.decoded.dispose();
+	};
+	return settleSelectedPreviewBorrower(() => settleSelectedPreviewBorrower(async () => {
 		throwIfAborted(signal);
 		const renderExact = session.renderExact;
 		if (typeof renderExact !== 'function') throw new Error('Selected finishing timeline thumbnails require exact preview execution.');
@@ -94,26 +100,29 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 			const active = activeFilmstripEntry(
 				timeline, frame, { width, height }, keyframeState,
 			);
-			const decoded = frame.sourceAuthority === 'product-generated' ? null : await decode(frame.sourceUrl, width, height, signal);
-			await settleSelectedPreviewBorrower(async () => {
+			const url = frame.sourceAuthority === 'product-generated' ? undefined : frame.sourceUrl;
+			if (url !== plate?.url) {
+				await retirePlate();
 				throwIfAborted(signal);
-				const rendered = await Reflect.apply(renderExact, session, [{
-					signal,
-					timelineSample: frame.timelineSample,
-					mediaLayers: [mediaLayer(active, decoded)],
-				}]) as Awaited<ReturnType<typeof renderExact>>;
-				const pixels = readExactOutput(rendered.layers, signal);
-				output.push(Object.freeze({
-					key: frame.key,
-					timelineSample: frame.timelineSample,
-					width: pixels.width,
-					height: pixels.height,
-					pixels: pixels.pixels,
-				}));
-			}, () => decoded?.dispose(), () => undefined);
+				if (url !== undefined) plate = { url, decoded: await decode(url, width, height, signal) };
+			}
+			throwIfAborted(signal);
+			const rendered = await Reflect.apply(renderExact, session, [{
+				signal,
+				timelineSample: frame.timelineSample,
+				mediaLayers: [mediaLayer(active, plate?.decoded ?? null)],
+			}]) as Awaited<ReturnType<typeof renderExact>>;
+			const pixels = readExactOutput(rendered.layers, signal);
+			output.push(Object.freeze({
+				key: frame.key,
+				timelineSample: frame.timelineSample,
+				width: pixels.width,
+				height: pixels.height,
+				pixels: pixels.pixels,
+			}));
 		}
 		return Object.freeze(output);
-	}, async () => {
+	}, retirePlate, () => undefined), async () => {
 		if (session.close) await session.close(); else session.dispose();
 		throwIfAborted(signal);
 	}, () => { for (const frame of output) Reflect.apply(FILL, frame.pixels, [0]); });
@@ -219,7 +228,9 @@ async function decodeFilmstripSource(
 	if (typeof globalThis.createImageBitmap !== 'function' || !globalThis.document?.createElement) {
 		throw new Error('Selected finishing timeline thumbnail decode requires a browser image runtime.');
 	}
-	const bitmap = await globalThis.createImageBitmap(await loadFilmstripImage(url, signal));
+	const image = await loadFilmstripImage(url, signal);
+	throwIfAborted(signal);
+	const bitmap = await globalThis.createImageBitmap(image);
 	try {
 		throwIfAborted(signal);
 		const scale = Math.min(1, maximumWidth / bitmap.width, maximumHeight / bitmap.height);
