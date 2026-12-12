@@ -8,6 +8,9 @@ import {
 	createFramescaperCapturePublicationIdFactory,
 	createFramescaperCaptureVideoProbe,
 } from '../src/common/editor/controller/capture/framescaper-capture-app-composition.ts';
+import { deferred } from './helpers/async-test-control.ts';
+import { createFixture, encodedOnlySessionRequest, encodedPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
+import { testStartAdmission, webVcrBridge } from './helpers/framescaper-capture-composition-web-vcr-fixture.ts';
 
 const SHA = 'ab'.repeat(32);
 
@@ -155,6 +158,51 @@ test('Web VCR page audio remains available without desktop OS loopback', async (
 		await harness.value.dispose();
 		restoreAudioContext();
 	}
+});
+
+test('composition disposal during recovery origin startup skips Web VCR handshake', async () => {
+	const fixture = createFixture();
+	const capture = await restartedCoordinator(fixture).create(encodedOnlySessionRequest());
+	await capture.append(encodedPacket());
+	await capture.seal();
+	const originStarted = deferred<void>();
+	const originFinished = deferred<void>();
+	const webEvents: string[] = [];
+	const harness = compositionHarness({
+		store: { ...captureStore(() => {}), framescaperCaptureManifestRepository: fixture.manifests,
+			encodedCaptureSpoolRepository: fixture.encodedSpools, rawPcmSpoolRepository: fixture.rawPcmSpools,
+		},
+		recoveryProjectIds: () => [capture.manifest.projectFence.projectId],
+		async prepareRecoveryOrigin() { originStarted.resolve(); await originFinished.promise; },
+		webVcrBridge: webVcrBridge(webEvents), webVcrEnabled: true, startAdmission: testStartAdmission(),
+		MediaStreamTrackGenerator: class {}, VideoFrame: class {},
+	});
+	const initialization = harness.value.initialize();
+	await originStarted.promise;
+	const disposal = harness.value.dispose();
+	originFinished.resolve();
+	await Promise.all([initialization, disposal]);
+
+	assert.deepEqual(webEvents, []);
+	assert.equal(harness.value.snapshot.phase, 'inactive');
+	assert.ok(await fixture.manifests.load(capture.manifest.projectFence.projectId, capture.manifest.sessionId));
+});
+
+test('composition disposal before queued startup avoids a runtime failure report', async () => {
+	const warnings: unknown[] = [];
+	const webEvents: string[] = [];
+	const harness = compositionHarness({
+		onWarning: (error: unknown) => { warnings.push(error); },
+		webVcrBridge: webVcrBridge(webEvents), webVcrEnabled: true, startAdmission: testStartAdmission(),
+		MediaStreamTrackGenerator: class {}, VideoFrame: class {},
+	});
+	const initialization = harness.value.initialize();
+	await Promise.all([initialization, harness.value.dispose()]);
+
+	assert.deepEqual(warnings, []);
+	assert.deepEqual(webEvents, []);
+	assert.equal(harness.manifestLists, 0);
+	assert.equal(harness.value.snapshot.availability.status, 'checking');
 });
 
 test('an unavailable Web VCR handshake never augments ordinary source roles', async () => {
@@ -406,60 +454,6 @@ function desktopBridge(events: string[], systemAudio: 'windows-loopback' | 'none
 			return { grantId: 'b'.repeat(32), generation: request.generation, expiresAtMs: 15_000, roles: request.roles };
 		},
 		async teardown(generation: number) { events.push(`teardown:${String(generation)}`); return true; },
-	};
-}
-
-function webVcrBridge(events: string[]) {
-	const snapshot = {
-		version: 1 as const, sessionId: 'c'.repeat(32), generation: 1, phase: 'ready' as const,
-		capability: { status: 'available' as const, resolutions: ['720p', '1080p'] as const },
-		resolution: '1080p' as const, aspect: 'free' as const,
-		crop: { x: 0, y: 0, width: 1, height: 1 }, autoCrop: false,
-		monitorMuted: false, autoStop: false, visible: true,
-		navigation: {
-			generation: 1, url: 'about:blank', canGoBack: false, canGoForward: false, isLoading: false,
-		},
-		target: null, targetEndedRecordingToken: null,
-		captureSurface: { width: 1_920, height: 1_080 },
-		outputSize: { width: 1_920, height: 1_080 }, metrics: null, failure: null,
-	};
-	return {
-		async handshake() {
-			events.push('handshake');
-			return { version: 1 as const, capability: snapshot.capability, captureGrantTtlMs: 15_000 };
-		},
-		async open({ resolution }: Readonly<{ resolution: string }>) {
-			events.push(`open:${resolution}`);
-			return snapshot;
-		},
-		async dispatch(command: Readonly<{ readonly kind?: string; readonly resolution?: string }>) {
-			const next = command.kind === 'set-resolution' && command.resolution === '720p'
-				? { ...snapshot, resolution: '720p' as const,
-					captureSurface: { width: 1_280, height: 720 }, outputSize: { width: 1_280, height: 720 } }
-				: snapshot;
-			return { version: 1 as const, kind: 'snapshot' as const, snapshot: next };
-		},
-		async prepareCapture(reference: Readonly<{ sessionId: string; generation: number }>) {
-			events.push(`prepare:${reference.sessionId}:${String(reference.generation)}`);
-		},
-		async setCaptureState() { return true; },
-		subscribe() { return () => {}; },
-		async dispose() { events.push('dispose'); return true; },
-	};
-}
-
-function testStartAdmission() {
-	return {
-		begin() {
-			return {
-				captured: {
-					projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
-					origin: { sequenceId: 'sequence-a', playheadMicroseconds: 0, destination: 'both' as const },
-				},
-				async prepare() {},
-				release: () => true,
-			};
-		},
 	};
 }
 

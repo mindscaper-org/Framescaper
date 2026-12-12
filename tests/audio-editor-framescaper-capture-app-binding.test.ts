@@ -15,6 +15,7 @@ import { createFramescaperCaptureAdminInterlock } from '../src/common/editor/con
 import { FramescaperCaptureOriginProtectedError } from '../src/common/editor/controller/capture/framescaper-capture-origin-guard.ts';
 import { framescaperCaptureProjectFence } from '../src/common/editor/controller/capture/internal/framescaper-capture-project-publication-port.ts';
 import { completeFramescaperCaptureRuntimeProbe } from '../src/common/editor/controller/capture/internal/framescaper-capture-runtime-probe.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import type { FramescaperCaptureSessionManifestV1 } from '../src/common/editor/framescaper-capture-session-manifest.ts';
 
 test('the app binding exists only for the exact Framescaper v1 identity', () => {
@@ -170,6 +171,23 @@ test('closed recovery origins open as inactive history owners before recovery is
 	assert.deepEqual(tabs.map(({ projectId }) => projectId), [active.id, recovered.id]);
 	assert.equal(openings[0]?.activate, false);
 	assert.equal(openings[0]?.readOnly, false);
+});
+
+test('an aborted recovery-origin load cannot open a background project tab', async () => {
+	const stored = deferred<FramescaperCaptureAppProject>();
+	const recovered = project(7, 'project-recovered');
+	const opened: string[] = [];
+	const aborted = new AbortController();
+	const opening = ensureFramescaperCaptureRecoveryOrigin({ schemaFamily: 'framescaper', schemaVersion: 1,
+		sessionController: {
+			getSnapshot: () => ({ tabs: [] }),
+			openProject(value: FramescaperCaptureAppProject) { opened.push(value.id); },
+		}, projectRuntime: { createHistory: history },
+	} as never, { load: () => stored.promise, saveIfCurrent: async () => null }, recovered.id, aborted.signal);
+	aborted.abort(new DOMException('Capture controller disposed.', 'AbortError'));
+	stored.resolve(recovered);
+	await assert.rejects(opening, { name: 'AbortError' });
+	assert.deepEqual(opened, []);
 });
 
 test('binding initialization is media-cold and start reserves one writable origin across flush', async () => {

@@ -73,7 +73,7 @@ test('desktop source-list authority never chooses a display and grants non-displ
 	await harness.service.initialize();
 	await assert.rejects(
 		harness.service.actions.requestPreview(['display']),
-		/choose a display source/iu,
+		/choose a screen or window/iu,
 	);
 	assert.equal(harness.service.snapshot.phase, 'inactive');
 	assert.equal(harness.events.some((event) => event.startsWith('preview:')), false);
@@ -86,6 +86,9 @@ test('desktop source-list authority never chooses a display and grants non-displ
 	assert.deepEqual(grants[0], { generation: 1, roles: ['display', 'camera'], sourceToken: 'window-token-1' });
 	assert.deepEqual(harness.service.snapshot.displaySources, []);
 	assert.equal(harness.service.snapshot.selectedDisplaySourceToken, null);
+	await assert.rejects(harness.service.actions.selectDevice('camera', 'camera-b'), /choose a screen or window/iu);
+	assert.equal(grants.length, 1);
+	harness.service.actions.selectDisplaySource('window-token-2');
 	await harness.service.actions.selectDevice('camera', 'camera-b');
 	assert.deepEqual(grants[1], { generation: 2, roles: ['display', 'camera'], sourceToken: 'window-token-2' });
 	await harness.service.actions.release();
@@ -333,10 +336,29 @@ test('concurrent disposal joins initialization before resolving once', async () 
 	assert.equal(await remainsPending(first), true);
 	probed.resolve();
 	await Promise.all([initialization, first, second]);
-	assert.deepEqual(harness.events.slice(0, 4), [
-		'probe', 'runtime-prerequisites', 'recovery-inventory', 'change',
-	]);
+	assert.deepEqual(harness.events, ['probe']);
 });
+
+for (const stage of ['inventory', 'origin'] as const) {
+	test(`disposing startup prevents recovery activation while its ${stage} is pending`, async () => {
+		const held = deferred<void>();
+		const harness = serviceHarness({ recovery: recoverySession(),
+			...(stage === 'inventory' ? { recoveryGate: held.promise } : { recoveryPreparationGate: held.promise }),
+		});
+		const initialization = harness.service.initialize();
+		await waitForEvent(harness.events, stage === 'inventory' ? 'recovery-inventory' : 'prepare-recovery:project-a');
+		const disposing = harness.service.dispose();
+		assert.equal(await remainsPending(disposing), true);
+		held.resolve();
+		await Promise.all([initialization, disposing]);
+
+		assert.equal(harness.service.snapshot.phase, 'inactive');
+		assert.equal(harness.origin.snapshot('project-a').active, false);
+		assert.equal(harness.events.includes('prepare-recovery:project-a'), stage === 'origin');
+		assert.equal(harness.events.includes('change'), false);
+		assert.equal(harness.events.includes('durable:discard'), false);
+	});
+}
 
 test('startup scans inactive projects and restores exactly one foreign-origin recovery', async () => {
 	const harness = serviceHarness({
