@@ -128,8 +128,8 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 				jobId: 'cd'.repeat(20), rootPath: root,
 				volumeIdentity: `device:${rootDetails.dev.toString(16)}`,
 				directoryIdentity: `device:${rootDetails.dev.toString(16)}:inode:${rootDetails.ino.toString(16)}`,
-				relativeDestination: 'proxies/video-source.mov',
-				temporaryRelativePath: 'proxies/video-source.mov.cdcdcdcdcdcdcdcd.partial',
+				relativeDestination: '..video-source.mov',
+				temporaryRelativePath: '..video-source.mov.cdcdcdcdcdcdcdcd.partial',
 			},
 			onProgress: () => undefined,
 		});

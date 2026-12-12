@@ -7,7 +7,7 @@ import {
 	link, lstat, open, realpath, rename, rm, unlink,
 } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { assertNativeMediaRelativeDestination } from '../src/common/editor/native-media-atomic-publication.ts';
 import {
@@ -173,7 +173,7 @@ async function grantedPath(
 	const relativeDestination = publicationRelativePath(relativePath);
 	const target = resolve(grant.rootPath, ...relativeDestination.split('/'));
 	const child = relative(grant.rootPath, target);
-	if (!child || child.startsWith('..') || isAbsolute(child)) {
+	if (!child || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child)) {
 		throw new Error('A native media path escaped its durable root.');
 	}
 	const parts = relativeDestination.split('/');

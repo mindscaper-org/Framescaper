@@ -139,6 +139,20 @@ test('file publication falls back to same-filesystem rename when hard links are 
 	assert.equal(await publication.inspect(temporary), null);
 });
 
+test('native publication accepts a dot-prefixed name within the selected root', async (t) => {
+	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-dot-output-'));
+	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
+	const selection = await ports.selectRoot();
+	assert.ok(selection);
+	const destination = '..preview.mov';
+	const temporary = `${destination}.${'a'.repeat(16)}.partial`;
+	await writeFile(join(rootPath, temporary), 'finished');
+	const publication = ports.publicationPortFor({ ...selection, revokedAtMs: null });
+	await publication.renameTemporarySibling(temporary, destination);
+	assert.equal(await readFile(join(rootPath, destination), 'utf8'), 'finished');
+});
+
 test('watch locator registration keeps the path main-private and rejects post-registration tamper', async (t) => {
 	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-watch-locator-'));
 	t.after(() => rm(temporary, { recursive: true, force: true }));

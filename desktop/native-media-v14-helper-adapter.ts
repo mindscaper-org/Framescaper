@@ -8,7 +8,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { lstat, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, normalize, relative, resolve } from 'node:path';
+import { isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 
 import {
 	assertNativeMediaRelativeDestination,
@@ -548,7 +548,7 @@ async function mkdirParents(root: string, finalPath: string): Promise<void> {
 function inside(root: string, relativePath: string): string {
 	const value = resolve(root, ...relativePath.split('/'));
 	const child = relative(root, value);
-	if (!child || child.startsWith('..') || isAbsolute(child)) throw new Error('A selected V14 output escaped its root.');
+	if (!child || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child)) throw new Error('A selected V14 output escaped its root.');
 	return value;
 }
 function absolutePath(value: unknown, label: string): string {
