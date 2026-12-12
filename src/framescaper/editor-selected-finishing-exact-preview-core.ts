@@ -49,6 +49,7 @@ export interface FramescaperSelectedExactPreviewFinishing {
 	}>): Promise<Readonly<{
 		readonly frame: ProductVideoVisualPreviewFrame;
 		readonly cpuFrame?: Readonly<{ width: number; height: number; pixels: Uint8Array<ArrayBuffer>; encoding: 'srgb'; alphaMode: 'straight' }>;
+		readonly includesOutputBackground: true;
 		readonly layers: readonly Data[];
 		readonly renderedEffectIds: readonly string[];
 		readonly openFxDispositions: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
@@ -202,6 +203,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 						width: options.plan.output.canvas.width, height: options.plan.output.canvas.height,
 						pixels: display === target ? display.slice() : display, encoding: 'srgb' as const, alphaMode: 'straight' as const,
 					}) } : {}),
+					includesOutputBackground: true as const,
 					layers: publishedLayers,
 					renderedEffectIds: collectProductVideoVisualPreviewEffectIds(layers, request.frame),
 					openFxDispositions: result.openFxDispositions,

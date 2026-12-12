@@ -48,6 +48,7 @@ export async function createTimelineImageResourcePreviewV16(options: Framescaper
 	return createFramescaperSelectedVisualPreviewSessionFinishing({
 		project: foundation, profile: FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE,
 		store, width: options.width, height: options.height, ...(options.fit ? { fit: options.fit } : {}),
+		...(options.backgroundColor === undefined ? {} : { backgroundColor: options.backgroundColor }),
 		...(options.signal ? { signal: options.signal } : {}),
 		...(createOpenFxExecutionV16 ? { createOpenFxExecutionV16 } : {}),
 		assertCurrentV16() { assertCurrent(currentSignal); },

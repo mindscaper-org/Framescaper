@@ -14,7 +14,7 @@ type Data = Readonly<Record<string, unknown>>;
 export function createSelectedPreviewPlan(
 	profile: unknown,
 	project: Data,
-	canvas: Readonly<{ width: number; height: number; fit?: VideoCanvasFit }>,
+	canvas: Readonly<{ width: number; height: number; fit?: VideoCanvasFit; backgroundColor?: string }>,
 	timingViews: ReadonlyMap<string, VideoSourceTimingView>,
 	resourcePicture: boolean,
 ): UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16 {
@@ -42,7 +42,7 @@ export function createSelectedPreviewPlan(
 			...canvas,
 			fit: canvas.fit ?? 'contain',
 			pixelFormat: 'yuv420p',
-			backgroundColor: '#000000',
+			backgroundColor: canvas.backgroundColor ?? '#000000',
 		},
 		quality: 'balanced',
 		includeAudio: false,

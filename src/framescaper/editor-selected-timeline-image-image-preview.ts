@@ -127,7 +127,9 @@ export async function createFramescaperSelectedVisualPreviewSessionTimelineImage
 	const inheritedFactory = options.createInheritedSession ?? ((request) => (
 		createDefaultInheritedSession(request, options.store, options.openFxExecute)
 	));
-	const inheritedPromise = Promise.resolve().then(() => inheritedFactory({ project, ...canvas, signal: options.signal }));
+	const inheritedPromise = Promise.resolve().then(() => inheritedFactory({ project, ...canvas, signal: options.signal,
+		...(options.backgroundColor === undefined ? {} : { backgroundColor: options.backgroundColor }),
+	}));
 	const imagePromise = openFramescaperImagePreviewFramesTimelineImage(
 		options.store, [...plannedSources.values()], options.signal,
 	);

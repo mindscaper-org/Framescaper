@@ -82,6 +82,27 @@ function solidProgrammeOptions(finishing: Data, overlays: readonly Data[] = [], 
 	};
 }
 
+test('exact Programme Preview paints the export background through the contain bars', async (t) => {
+	useDom(t);
+	const options = solidProgrammeOptions({});
+	const square = generatorSource({ width: 2, height: 2, generator: { kind: 'solid', color: '#00ff00ff' } });
+	const project = createFramescaperProjectFinishing(PROFILE, {
+		...options, visualModel: { ...options.visualModel, generatorSources: [square] },
+	} as never);
+	for (const [backgroundColor, alpha] of [['#0000ff', 255], ['#0000ff80', 128]] as const) {
+		let row: number[] = [];
+		const session = await createSession({ profile: PROFILE, project, store: store(), width: 4, height: 2,
+			fit: 'contain', backgroundColor,
+			createOutput: () => ({ drawable: {}, write: pixels => { row = [...pixels.subarray(0, 16)]; }, dispose() {} }),
+		});
+		assert.ok(session?.renderExact);
+		t.after(() => session.close?.());
+		const result = await session.renderExact({ timelineSample: 0, mediaLayers: [] });
+		assert.equal(result.includesOutputBackground, true);
+		assert.deepEqual(row, [0, 0, 255, alpha, 0, 255, 0, 255, 0, 255, 0, 255, 0, 0, 255, alpha]);
+	}
+});
+
 test('a valid additive finishing presentation uses its exact blend over another solid', async (t) => {
 	useDom(t);
 	const options = solidProgrammeOptions({ visualPresentations: [presentation({ blendMode: 'add' })] }, [

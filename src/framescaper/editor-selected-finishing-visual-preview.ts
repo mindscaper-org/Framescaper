@@ -108,7 +108,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	const resourcePicture = createSupplemental !== undefined || hasSelectedCubeLutPictureV2(project);
 	const createOpenFx = options.createOpenFxExecution, createOpenFxV16 = options.createOpenFxExecutionV16;
 	if (resourcePicture && createOpenFx && !createOpenFxV16) throw new Error('A named resource-capable OpenFX companion adapter is required.');
-	const plan = createSelectedPreviewPlan(options.profile, project, canvas, timingViews, resourcePicture);
+	const plan = createSelectedPreviewPlan(options.profile, project, { ...canvas, backgroundColor: options.backgroundColor }, timingViews, resourcePicture);
 	const consumerOptions = { allowExternalGenerators: createOpenFx !== undefined || createOpenFxV16 !== undefined };
 	const boundTimingViews = previewTimingSidecars(project, timingViews);
 	const consumer = plan.version === 16 ? createUnifiedExactRenderVisualPreviewConsumerV16(plan, boundTimingViews, consumerOptions)
