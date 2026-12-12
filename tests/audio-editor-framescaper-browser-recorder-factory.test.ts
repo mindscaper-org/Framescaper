@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	createFramescaperBrowserRecorderFactory,
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-recorder-factory.ts';
+import type { CapturePcmChunk } from '../src/common/editor/controller/capture/internal/framescaper-capture-pcm-packetizer.ts';
 import type { CapturePacket } from '../src/common/editor/framescaper-capture-domain.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 
@@ -124,6 +125,41 @@ test('factory fences queued pre-pause drops from the actual pause gap', async ()
 	await recorder.stop();
 
 	assert.deepEqual(packets.map(({ droppedBefore }) => droppedBefore.value), [0, 3, 0]);
+});
+
+test('two pauses preserve their individual PCM boundaries while the first write is held', async () => {
+	const packets: CapturePacket[] = [];
+	const firstWrite = deferred<void>();
+	let emit!: (chunk: CapturePcmChunk) => PromiseLike<void> | void;
+	const createRecorder = createFramescaperBrowserRecorderFactory({
+		MediaRecorder: null, MediaStreamTrackProcessor: null,
+		getAudioContext: () => ({ sampleRate: 48_000 }),
+		recordingControllerFactory: options => {
+			emit = options.onChunk;
+			return { start() {}, pause: () => true, resume: () => true, stop() {} };
+		},
+	});
+	const recorder = await createRecorder({ ...request('microphone', packets), async onPacket(packet: CapturePacket) {
+		packets.push(packet);
+		if (packets.length === 1) await firstWrite.promise;
+	} });
+	const pcm = { frames: 2, channels: [Float32Array.of(0.25, 0.5)] };
+	try {
+		await recorder.start();
+		const first = emit({ ...pcm, frameStart: 0 });
+		await waitFor(() => packets.length === 1, 'first PCM write to be held');
+		assert.equal(await recorder.pause(), true);
+		assert.equal(await recorder.resume(), true);
+		const betweenPauses = emit({ ...pcm, frameStart: 100_000 });
+		assert.equal(await recorder.pause(), true);
+		assert.equal(await recorder.resume(), true);
+		const afterSecondPause = emit({ ...pcm, frameStart: 300_000 });
+		firstWrite.resolve();
+		await Promise.all([first, betweenPauses, afterSecondPause]);
+		await recorder.stop();
+		assert.deepEqual(packets.map(({ presentationTimeUs, droppedBefore }) => [presentationTimeUs, droppedBefore.value]),
+			[[0, 0], [42, 0], [83, 0]]);
+	} finally { firstWrite.resolve(); await recorder.dispose(); }
 });
 
 function request(role: 'camera' | 'microphone', packets: CapturePacket[]) {
