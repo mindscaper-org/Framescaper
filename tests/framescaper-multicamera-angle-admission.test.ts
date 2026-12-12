@@ -7,6 +7,7 @@ import { createFramescaperMulticameraMenuItems } from '../src/common/editor/ui/f
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { validateFramescaperMulticameraGroupsSequence } from '../src/framescaper/editor-project-sequence-multicam.ts';
 import { framescaperBaselineOptions } from './helpers/framescaper-baseline-model-fixture.ts';
 
 const copy = { multicamera: 'Multicamera', createMulticamera: 'Create from video sources', switchMulticamera: 'Switch camera',
@@ -36,7 +37,9 @@ function authoring(alternates: readonly ReturnType<typeof angle>[], sourceInFram
 			return item;
 		},
 		group() {
-			const group = project.multicameraGroups[0];
+			const groups = validateFramescaperMulticameraGroupsSequence(PROFILE, project, project.multicameraGroups);
+			assert.deepEqual(project.multicameraGroups, groups);
+			const group = groups[0];
 			assert.ok(group);
 			return group;
 		},
