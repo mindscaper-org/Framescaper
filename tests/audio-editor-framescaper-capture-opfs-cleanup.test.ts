@@ -20,6 +20,42 @@ import { SourceRecordRepository } from '../src/common/editor/storage/source-reco
 
 const REFERENCE_KEY_PREFIX = 'framescaper-capture-opfs-chunk-v1:';
 
+for (const committed of [false, true]) test(`an OPFS chunk reference failure ${committed ? 'recovers the committed body' : 'removes its unadopted body'}`, async () => {
+	const fixture = opfsFixture();
+	const primary = new Error('OPFS chunk metadata write refused');
+	let rejectNextReference = true;
+	const values = {
+		get: fixture.values.get.bind(fixture.values),
+		putIfAbsentWhenCurrent: fixture.values.putIfAbsentWhenCurrent.bind(fixture.values),
+		replaceIfCurrent: fixture.values.replaceIfCurrent.bind(fixture.values),
+		replaceIfCurrentWhenCurrent: fixture.values.replaceIfCurrentWhenCurrent.bind(fixture.values),
+		listByPrefix: fixture.values.listByPrefix.bind(fixture.values),
+		deleteIfCurrent: fixture.values.deleteIfCurrent.bind(fixture.values),
+		async putIfAbsent(key: string, value: unknown) {
+			if (!rejectNextReference || !key.startsWith(REFERENCE_KEY_PREFIX)) return fixture.values.putIfAbsent(key, value);
+			rejectNextReference = false;
+			if (committed) assert.equal(await fixture.values.putIfAbsent(key, value), true);
+			throw primary;
+		},
+	};
+	const repository = new EncodedCaptureSpoolRepository(values, fixture.chunks(values, fixture.directory), { createId: () => 'reference-opfs' });
+	let spool = await createSpool(repository, 'reference');
+	if (committed) {
+		spool = await append(repository, spool, 0);
+		assert.equal(fixture.files.size, 1);
+	} else {
+		await assert.rejects(append(repository, spool, 0), error => error === primary);
+		assert.equal(fixture.files.size, 0);
+		const reopened = await repository.load('project-reference', 'spool-reference');
+		assert.ok(reopened);
+		spool = await append(repository, reopened, 0);
+	}
+	spool = await acknowledge(repository, spool);
+	assert.equal((await collect(repository.read(spool))).length, 1);
+	await repository.delete(spool);
+	assert.equal(fixture.files.size, 0);
+});
+
 test('OPFS terminal deletion resumes after a reference CAS commits without acknowledgement', async () => {
 	const fixture = opfsFixture();
 	let rejectReferenceAcknowledgement = true;
