@@ -21,8 +21,7 @@ export function createFramescaperNativeDeliverySession() {
 			if (disposed || closing) throw new Error('Frame native delivery session is closed.');
 			if (pending || state.cleanupRequired) throw new Error('Complete the active Frame native output and its cleanup before starting another export.');
 			const controller = new AbortController(); abort = controller; primaryFailure = null;
-			publish({ working: true, cleanupRequired: false, cancelled: false, failure: null, receipt: null });
-			pending = (async () => {
+			const execution = (async () => {
 				await Promise.resolve();
 				try {
 					const receipt = await operation(controller.signal);
@@ -35,14 +34,16 @@ export function createFramescaperNativeDeliverySession() {
 					state = { ...state, cleanupRequired, cancelled, failure: cancelled ? null : failure };
 				} finally { pending = null; abort = null; publish({ ...state, working: false }); }
 			})();
-			await pending;
+			pending = execution;
+			publish({ working: true, cleanupRequired: false, cancelled: false, failure: null, receipt: null });
+			await execution;
 		},
 		async retryCleanup(): Promise<void> {
 			if (pending) { await pending; return; }
 			const capabilities = pendingMotionDeliveryCleanup(primaryFailure);
 			if (!capabilities.length) return;
-			publish({ ...state, working: true });
-			pending = (async () => {
+			const execution = (async () => {
+				await Promise.resolve();
 				try {
 					const results = await Promise.allSettled(capabilities.map(value => value.retryCleanup()));
 					const failures = results.filter((value): value is PromiseRejectedResult => value.status === 'rejected').map(value => value.reason as unknown);
@@ -50,7 +51,9 @@ export function createFramescaperNativeDeliverySession() {
 						failure: failures.length ? new AggregateError([primaryFailure, ...failures], 'Frame native output cleanup remains incomplete.') : primaryFailure };
 				} finally { pending = null; publish({ ...state, working: false }); }
 			})();
-			await pending;
+			pending = execution;
+			publish({ ...state, working: true });
+			await execution;
 		},
 		async dispose(): Promise<void> {
 			closing = true;
