@@ -22,19 +22,22 @@ export function createCaptionTimeline<Cue extends CaptionInterval>(cues: readonl
 	const empty: readonly Cue[] = [];
 	const active = new Set<number>();
 	let cursor = 0;
+	let activeHeight = 0;
 	let visible = empty;
-	return { maximumHeight, at };
+	return { maximumHeight, at, get activeHeight() { return activeHeight; } };
 
 	function at(seconds: number): readonly Cue[] {
 		if (Number.isNaN(seconds)) return empty;
 		const previous = cursor;
 		while (cursor < boundaries.length && boundaries[cursor]!.seconds <= seconds) {
-			const { index, starts } = boundaries[cursor++]!;
+			const { index, starts, heightChange } = boundaries[cursor++]!;
+			activeHeight += heightChange;
 			if (starts) active.add(index);
 			else active.delete(index);
 		}
 		while (cursor > 0 && boundaries[cursor - 1]!.seconds > seconds) {
-			const { index, starts } = boundaries[--cursor]!;
+			const { index, starts, heightChange } = boundaries[--cursor]!;
+			activeHeight -= heightChange;
 			if (starts) active.delete(index);
 			else active.add(index);
 		}

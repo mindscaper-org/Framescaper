@@ -53,8 +53,7 @@ export async function createFramescaperCaptionRaster(
 		draw(rgba, seconds) {
 			const active = timeline.at(seconds);
 			if (!active.length) return;
-			const stackHeight = active.reduce((sum, cue) => sum + cue.height, 0);
-			const bandHeight = Math.min(canvas.height, bottomMarginPx + stackHeight);
+			const bandHeight = Math.min(canvas.height, bottomMarginPx + timeline.activeHeight);
 			const bandTop = canvas.height - bandHeight;
 			const pixels = new Uint8ClampedArray(rgba.buffer,
 				rgba.byteOffset + (height - bandHeight) * rowBytes, bandHeight * rowBytes);
