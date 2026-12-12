@@ -8,8 +8,12 @@ import {
 	createFramescaperCapturePublicationIdFactory,
 	createFramescaperCaptureVideoProbe,
 } from '../src/common/editor/controller/capture/framescaper-capture-app-composition.ts';
+import { createFramescaperCaptureDurableSessionCoordinator } from '../src/common/editor/controller/capture/internal/framescaper-capture-durable-session.ts';
+import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
+import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { deferred } from './helpers/async-test-control.ts';
-import { createFixture, encodedOnlySessionRequest, encodedPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
+import { createFixture, encodedOnlySessionRequest, encodedPacket, rawOnlySessionRequest, rawPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
+import { captureStore, incompleteCaptureStore } from './helpers/framescaper-capture-composition-store-fixture.ts';
 import { testStartAdmission, webVcrBridge } from './helpers/framescaper-capture-composition-web-vcr-fixture.ts';
 
 const SHA = 'ab'.repeat(32);
@@ -186,6 +190,54 @@ test('composition disposal during recovery origin startup skips Web VCR handshak
 	assert.deepEqual(webEvents, []);
 	assert.equal(harness.value.snapshot.phase, 'inactive');
 	assert.ok(await fixture.manifests.load(capture.manifest.projectFence.projectId, capture.manifest.sessionId));
+});
+
+test('recovery of a committed take retires storage even when the original project revision is unavailable', async context => {
+	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, { indexedDB: null, preferOpfs: false });
+	context.after(async () => { await store.clear(); await store.close(); });
+	const manifests = store.framescaperCaptureManifestRepository;
+	const encodedSpools = store.encodedCaptureSpoolRepository;
+	const rawPcmSpools = store.rawPcmSpoolRepository;
+	assert.ok(manifests && encodedSpools && rawPcmSpools);
+	const coordinator = createFramescaperCaptureDurableSessionCoordinator({ manifests, encodedSpools, rawPcmSpools });
+	const take = await coordinator.create(rawOnlySessionRequest());
+	await take.append(rawPacket());
+	await take.seal();
+	const { sessionId, projectFence: { projectId } } = take.manifest;
+	const lost = new Error('The committed capture manifest acknowledgement was lost.');
+	const replace = manifests.replace.bind(manifests);
+	context.mock.method(manifests, 'replace', async (...args: Parameters<typeof replace>) => {
+		const written = await replace(...args);
+		if (written.state === 'committed') throw lost;
+		return written;
+	});
+	let contextRequests = 0;
+	let projectWrites = 0;
+	const harness = compositionHarness({
+		store, recoveryProjectIds: () => [projectId],
+		capturePublicationContext() {
+			if (++contextRequests > 1) throw new Error('Framescaper capture origin base revision is unavailable.');
+			return { recordStartFrame: 96_000, projectSampleRate: 48_000,
+				sequence: { id: 'sequence-capture', rate: { num: 30, den: 1 } }, trackInsertionIndex: 0 };
+		},
+		projectPublication: {
+			assertProjectFence() {}, commitAtomic() { projectWrites++; return { status: 'committed' as const }; },
+		},
+	});
+	try {
+		await harness.value.initialize();
+		assert.equal(harness.value.snapshot.phase, 'recovery');
+		await assert.rejects(harness.value.actions.recover(), (error: unknown) => error instanceof Error && error.cause === lost);
+		assert.equal((await manifests.load(projectId, sessionId))?.state, 'committed');
+		assert.equal(harness.value.snapshot.phase, 'recovery');
+		assert.equal(projectWrites, 1);
+		await harness.value.actions.recover();
+		assert.equal(contextRequests, 1);
+		assert.equal(projectWrites, 1);
+		assert.equal(await manifests.load(projectId, sessionId), null);
+		assert.equal(await rawPcmSpools.load(projectId, 'microphone-spool'), null);
+		assert.equal(harness.value.snapshot.phase, 'inactive');
+	} finally { await harness.value.dispose(); }
 });
 
 test('composition disposal before queued startup avoids a runtime failure report', async () => {
@@ -388,48 +440,6 @@ function compositionHarness(changes: Readonly<Record<string, unknown>> = {}) {
 		get mediaOpens() { return mediaOpens; },
 		get manifestLists() { return manifestLists; },
 	};
-}
-
-function captureStore(onManifestList: () => void) {
-	return {
-		framescaperCaptureManifestRepository: {
-			async create(value: unknown) { return value; },
-			async load() { return null; },
-			async listProject() { onManifestList(); return []; },
-			async replace(_expected: unknown, next: unknown) { return next; },
-			async remove() {},
-			async createCreation(value: unknown) { return value; },
-			async listProjectCreations() { return []; }, async listCreations() { return []; },
-			async loadCreation() { return null; },
-			async publishCreation(_expected: unknown, value: unknown) { return value; },
-			async replaceCreation(_expected: unknown, next: unknown) { return next; },
-			async removeCreation() {},
-		},
-		encodedCaptureSpoolRepository: {
-			async create() { throw new Error('not reached'); }, async load() { return null; },
-			async append() { throw new Error('not reached'); }, async seal() { throw new Error('not reached'); },
-			async delete() {}, async releaseAdopted() {},
-			async reconcileAppend(current: unknown) { return current; },
-			async restoreAcknowledgedPrefix() { throw new Error('not reached'); }, async *read() {},
-		},
-		rawPcmSpoolRepository: {
-			async create() { throw new Error('not reached'); },
-			async createFramescaper() { throw new Error('not reached'); }, async load() { return null; },
-			async append() { throw new Error('not reached'); }, async seal() { throw new Error('not reached'); },
-			async remove() { return true; },
-			async releaseReservation() { return true; }, async reconcileAppend(current: unknown) { return current; },
-			async restoreAcknowledgedPrefix() { throw new Error('not reached'); }, async *chunks() {},
-		},
-		async getSourceMetadata() { return null; }, async beginSourceWrite() { throw new Error('not reached'); },
-		async discardSourceIfCurrent() { return true; }, async getMediaAssetMetadata() { return null; },
-		async beginMediaAssetWrite() { throw new Error('not reached'); }, async loadMediaAsset() { return null; },
-	};
-}
-
-function incompleteCaptureStore() {
-	const store = captureStore(() => {});
-	delete (store.rawPcmSpoolRepository as unknown as Record<string, unknown>).reconcileAppend;
-	return store;
 }
 
 function desktopBridge(events: string[], systemAudio: 'windows-loopback' | 'none' = 'windows-loopback') {
