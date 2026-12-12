@@ -3,6 +3,9 @@
 import { normalizeVideoEffectsV2 } from '../common/editor/video-effects-v2.ts';
 import type { UnifiedExactRenderPlanV13 } from '../common/editor/unified-exact-render-plan.ts';
 import type { UnifiedExactRenderPlanV16 } from '../common/editor/unified-exact-render-plan-v16.ts';
+import { videoMaskMatteUsesCurrentFrameV1 } from '../common/editor/video-mask-luminance-range-v1.ts';
+import type { VideoMaskMatteGraphV1 } from '../common/editor/video-mask-matte-v24.ts';
+import type { VideoVisualPresentationV1 } from '../common/editor/video-visual-presentation-v27.ts';
 
 /** Select the named successor from a completely admitted current document.
  * Disabled/null envelopes still require V2 admission and retain their custody. */
@@ -19,4 +22,17 @@ export function requiresSelectedExactPlaying(plan: UnifiedExactRenderPlanV13 | U
 	return plan.nodes.some(node => node.kind === 'clip'
 		? node.pictureState.videoEffects.some(effect => effect.enabled && effect.type === 'cube-lut-profile-v1' && effect.params.lut !== null)
 		: node.kind === 'finishing' && node.visualPresentations.some(presentation => presentation.enabled && presentation.grade?.lut != null));
+}
+
+/** These authored presentation operations need the complete exact canvas. */
+export function requiresExactFinishingPresentationPreview(
+	visualPresentations: unknown,
+	maskMattes: unknown,
+): boolean {
+	if (!Array.isArray(visualPresentations)) return false;
+	const enabled = visualPresentations.filter((presentation: VideoVisualPresentationV1) => presentation.enabled) as VideoVisualPresentationV1[];
+	if (enabled.some(({ blendMode }) => blendMode === 'add')) return true;
+	const maskIds = new Set(enabled.flatMap(({ maskMatteIds }) => maskMatteIds));
+	return maskIds.size > 0 && Array.isArray(maskMattes)
+		&& maskMattes.some((graph: VideoMaskMatteGraphV1) => maskIds.has(graph.id) && videoMaskMatteUsesCurrentFrameV1(graph));
 }

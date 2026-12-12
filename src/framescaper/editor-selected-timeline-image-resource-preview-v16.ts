@@ -5,7 +5,7 @@ import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE, FRAMESCAPER_NATIVE_MEDIA
 import { cloneFramescaperProjectTimelineImage, type FramescaperProjectTimelineImage } from './editor-project-timeline-image.ts';
 import { framescaperProjectFinishingFoundationShapeNativeMedia } from './editor-project-native-media-foundation.ts';
 import { createTimelineImagePictureCarrier } from './timeline-image-picture-carrier.ts';
-import { hasSelectedCubeLutPictureV2 } from './selected-preview-resource-policy.ts';
+import { hasSelectedCubeLutPictureV2, requiresExactFinishingPresentationPreview } from './selected-preview-resource-policy.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing } from './editor-selected-finishing-visual-preview.ts';
 import { createFramescaperVideoExportImageExecutionTimelineImageV16 } from './video-export-image-execution-timeline-image-v16.ts';
 import { createFramescaperOpenFxExecutionForResourceFoundationV16 } from './selected-native-media-openfx-resource-v16.ts';
@@ -16,7 +16,9 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 /** The owning TimelineImage admission runs before this pure capability choice. */
 export function requiresTimelineImageResourcePreviewV16(project: FramescaperProjectTimelineImage): boolean {
 	return project.sources.some(source => source.kind === 'image' && source.schemaVersion !== 1) || hasSelectedCubeLutPictureV2(project) || (Array.isArray(project.videoVisualPresentations)
-		&& project.videoVisualPresentations.some((row: Readonly<{ enabled?: boolean; grade?: Readonly<{ lut?: unknown }> }>) => row.enabled && row.grade?.lut != null));
+		&& project.videoVisualPresentations.some((row: Readonly<{ enabled?: boolean; grade?: Readonly<{ lut?: unknown }> }>) => row.enabled && row.grade?.lut != null))
+		|| (project.clips.some(clip => clip.kind === 'image')
+			&& requiresExactFinishingPresentationPreview(project.videoVisualPresentations, project.videoMaskMattes));
 }
 
 /** Preserve original track order with transparent placeholder nodes and scoped

@@ -51,6 +51,7 @@ export function composeTimelineImagePreviewSession(options: TimelineImagePreview
 		[() => inheritedClose.call(inherited), options.disposeImages],
 	) : undefined;
 	return Object.freeze({
+		...(inherited?.exactPlaying === true ? { exactPlaying: true as const } : {}),
 		resolve(timelineSample: number): ProductVideoVisualPreviewFrame {
 			assertOpen();
 			const sample = options.timelinePosition(timelineSample);

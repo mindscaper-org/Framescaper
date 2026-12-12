@@ -4,7 +4,7 @@ import { createUnifiedExactRenderVisualPreviewConsumerV16 } from '../common/edit
 import type { UnifiedExactRenderPlanV16 } from '../common/editor/unified-exact-render-plan-v16.ts';
 import { createFramescaperSelectedExactPreviewV16, createFramescaperSelectedExactPreviewJoinedV13 } from './editor-selected-finishing-exact-preview-v16.ts';
 import { createSelectedPreviewPlan } from './selected-preview-plan.ts';
-import { hasSelectedCubeLutPictureV2, requiresSelectedExactPlaying } from './selected-preview-resource-policy.ts';
+import { hasSelectedCubeLutPictureV2, requiresExactFinishingPresentationPreview, requiresSelectedExactPlaying } from './selected-preview-resource-policy.ts';
 import { createSelectedPreviewRetirement } from './selected-preview-retirement.ts';
 import type { AudioEditorProjectStore } from '../common/editor/storage.js';
 import { multiplyDivideRationals } from '../common/editor/timeline-time.ts';
@@ -37,6 +37,7 @@ import type {
 	ProductVideoVisualPreviewSession,
 } from '../common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { normalizeVideoMaskMatteGraphV1 } from '../common/editor/video-mask-matte-v24.ts';
+import { videoMaskMatteUsesCurrentFrameV1 } from '../common/editor/video-mask-luminance-range-v1.ts';
 import { normalizeVideoVisualPresentationV1 } from '../common/editor/video-visual-presentation-v27.ts';
 import {
 	normalizeVideoGeneratorClipV1,
@@ -153,12 +154,14 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 		&& node.modelKind === 'noise' && node.placement !== null)
 		? createSelectedFinishingNoisePreview({ drawables, signal }) : null;
 	const effectsById = exactEffectsById(plan);
+	const finishing = plan.nodes.find((node) => node.kind === 'finishing');
 	let disposed = false;
 	const close = createSelectedPreviewRetirement(() => {
 		disposed = true;
 		abort.abort(new DOMException('The selected preview session was retired.', 'AbortError'));
 	}, [() => exact.close(), () => soundPreview?.dispose(), () => noisePreview?.dispose(), () => disposeDrawables(drawables)]);
-	const exactPlaying = createSupplemental !== undefined || requiresSelectedExactPlaying(plan);
+	const exactPlaying = createSupplemental !== undefined || requiresSelectedExactPlaying(plan)
+		|| (finishing?.kind === 'finishing' && requiresExactFinishingPresentationPreview(finishing.visualPresentations, project.videoMaskMattes));
 	let cachedSample = -1;
 	let cached: ReturnType<typeof consumer.resolveFrame> | null = null;
 	const resolve = (timelineSample: number) => {
@@ -180,10 +183,12 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 				layers: Object.freeze(frame.layers.flatMap((layer) => layer.entries.map((entry) => {
 					const video = drawables.get(entry.modelId);
 					if (!video) throw new ReferenceError(`V13 visual drawable ${entry.modelId} is unavailable.`);
-					if (soundPreview && entry.modelKind === 'sound-visualizer') {
-						soundPreview.update(entry, timelineSample, outputOrdinal);
+					if (!entry.masks.some(videoMaskMatteUsesCurrentFrameV1)) {
+						if (soundPreview && entry.modelKind === 'sound-visualizer') {
+							soundPreview.update(entry, timelineSample, outputOrdinal);
+						}
+						noisePreview?.update(entry, outputOrdinal);
 					}
-					noisePreview?.update(entry, outputOrdinal);
 					return Object.freeze({
 						trackId: layer.trackId,
 						trackIndex: layer.sequenceOrder,

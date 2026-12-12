@@ -45,7 +45,8 @@ export function resolveFramescaperVisualPlacementFinishing(
 		renderDescription: resolveVideoRenderDescription({
 			composition: Object.freeze({
 				...DEFAULT_VIDEO_CLIP_COMPOSITION,
-				blendMode: entry.blendMode,
+				// Additive finishing uses the visual layer's exact blending stage.
+				blendMode: entry.blendMode === 'add' ? 'normal' : entry.blendMode,
 			}),
 			sourceDisplaySize: { width, height },
 			canvas,

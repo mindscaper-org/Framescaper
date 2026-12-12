@@ -6,6 +6,8 @@ import type { UnifiedExactRenderPlanV16 } from '../common/editor/unified-exact-r
 import type { createUnifiedExactRenderVisualPreviewConsumerV16 } from '../common/editor/unified-exact-render-visual-consumers-v16.ts';
 import type { createUnifiedExactRenderVisualPreviewConsumerV13, UnifiedExactRenderVisualFrameEntryV13 } from '../common/editor/unified-exact-render-visual-consumers-v13.ts';
 import { materializeUnifiedExactRenderVisualEntryV13, type UnifiedExactRenderVisualRgbaV13 } from '../common/editor/unified-exact-render-visual-materializer-v13.ts';
+import { videoMaskMatteUsesCurrentFrameV1 } from '../common/editor/video-mask-luminance-range-v1.ts';
+import type { VideoStillSourceV1 } from '../common/editor/video-visual-model-v24.ts';
 import { resolveFramescaperVisualPlacementFinishing } from './visual-placement-finishing.ts';
 
 export interface DrawableVideo {
@@ -40,6 +42,17 @@ export async function materializeDrawables(
 		pendingByStart.set(start, pending);
 	}
 	const resolved = new Map<string, UnifiedExactRenderVisualFrameEntryV13>();
+	const stillCache: { last?: Readonly<{ storageKey: string; digest: string; frame: UnifiedExactRenderVisualRgbaV13 }> } = {};
+	const decode = async (source: VideoStillSourceV1): Promise<UnifiedExactRenderVisualRgbaV13> => {
+		const { storageKey, contentSha256: digest } = source;
+		const last = stillCache.last;
+		if (last?.storageKey === storageKey && last.digest === digest) return last.frame;
+		last?.frame.pixels.fill(0);
+		delete stillCache.last;
+		const frame = await decodeStill(store, storageKey, digest, signal);
+		stillCache.last = { storageKey, digest, frame };
+		return frame;
+	};
 	try {
 		for (const [modelId, start] of startById) {
 			signal.throwIfAborted();
@@ -64,16 +77,19 @@ export async function materializeDrawables(
 			}
 			const frame = entry.modelKind === 'external-generator' ? Object.freeze({
 				width: size.width, height: size.height, pixels: new Uint8Array(size.width * size.height * 4),
-			}) : await materializeUnifiedExactRenderVisualEntryV13(entry, {
+			}) : await materializeUnifiedExactRenderVisualEntryV13({
+				...entry, masks: entry.masks.filter(graph => !videoMaskMatteUsesCurrentFrameV1(graph)),
+			}, {
 				targetWidth: size.width,
 				targetHeight: size.height,
-				decodeStill: (source) => decodeStill(store, source.storageKey, source.contentSha256, signal),
+				decodeStill: decode,
 				signal,
 			});
 			drawables.set(modelId, rgbaDrawable(frame));
 		}
 		return drawables;
 	} catch (error) { disposeDrawables(drawables); throw error; }
+	finally { stillCache.last?.frame.pixels.fill(0); }
 }
 
 export async function decodeStill(
