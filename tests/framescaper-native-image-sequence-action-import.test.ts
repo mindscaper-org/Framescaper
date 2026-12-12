@@ -22,6 +22,7 @@ import {
 	createFramescaperProjectNativeMedia,
 } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -426,8 +427,8 @@ test('a cancelled picker imports nothing and never opens a transaction', async (
 
 test('a project switch during the capability probe leaves the native picker closed', async () => {
 	const fixture = harness();
-	const probing = Promise.withResolvers<void>();
-	const allowProbe = Promise.withResolvers<void>();
+	const probing = deferred<void>();
+	const allowProbe = deferred<void>();
 	fixture.state.onCapabilities = () => { probing.resolve(); return allowProbe.promise; };
 	const running = fixture.run(fixture.runtime());
 	await probing.promise;
@@ -440,8 +441,8 @@ test('a project switch during the capability probe leaves the native picker clos
 
 test('a selection returned after its project closes is released without reading any selected frame', async () => {
 	const fixture = harness();
-	const picking = Promise.withResolvers<void>();
-	const allowSelection = Promise.withResolvers<void>();
+	const picking = deferred<void>();
+	const allowSelection = deferred<void>();
 	fixture.state.onSelect = () => { picking.resolve(); return allowSelection.promise; };
 	const running = fixture.run(fixture.runtime());
 	await picking.promise;

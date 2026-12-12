@@ -13,6 +13,7 @@ import {
 	createFramescaperProjectTimelineImage,
 } from '../src/framescaper/editor-project-timeline-image.ts';
 import { IMAGE_IMPORT_LIMITS } from '../src/common/imaging/image-import-admission.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -146,8 +147,8 @@ test('an import cancelled after decoding still reports every prepared file', asy
 
 test('cancellation settles a held image read without decoding its late bytes', async () => {
 	const controller = new AbortController();
-	const reading = Promise.withResolvers<void>();
-	const read = Promise.withResolvers<ArrayBuffer>();
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
 	let decodes = 0;
 	const importing = run({
 		files: [{ ...file(), arrayBuffer: () => { reading.resolve(); return read.promise; } }],
@@ -165,8 +166,8 @@ test('cancellation settles a held image read without decoding its late bytes', a
 });
 
 test('a retired image import never hands bytes from an in-flight read to the decoder', async () => {
-	const reading = Promise.withResolvers<void>();
-	const read = Promise.withResolvers<ArrayBuffer>();
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
 	let current = true;
 	let decodes = 0;
 	const importing = run({
@@ -182,8 +183,8 @@ test('a retired image import never hands bytes from an in-flight read to the dec
 });
 
 test('a project switch while reading the second image prevents publication of the already decoded first image', async () => {
-	const reading = Promise.withResolvers<void>();
-	const read = Promise.withResolvers<ArrayBuffer>();
+	const reading = deferred<void>();
+	const read = deferred<ArrayBuffer>();
 	const originalProject = project();
 	let current = true;
 	let publications = 0;
