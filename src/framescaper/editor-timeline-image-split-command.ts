@@ -6,13 +6,14 @@ import { advanceTimelineImageSourcePhase } from '../common/editor/timeline-image
 import { sampleFrameToVideoFrame } from '../common/editor/timeline-time.ts';
 import type { FramescaperProjectTimelineImage } from './editor-project-timeline-image.ts';
 import type { FramescaperProjectCommandTimelineImage } from './editor-project-timeline-image-commands.ts';
-import type { FramescaperImageClipSetCommandTimelineImage } from './editor-project-timeline-image-image-command.ts';
+import type { FramescaperImageClipSetCommandTimelineImage, FramescaperImageSourceSetCommandTimelineImage } from './editor-project-timeline-image-image-command.ts';
 
 /** Split images on the sequence clock before native A/V segmentation omits them. */
 export function prepareTimelineImageSplitCommand(project: FramescaperProjectTimelineImage,
 	command: FramescaperProjectCommandTimelineImage): FramescaperProjectCommandTimelineImage {
 	const clips = new Map(project.clips.filter(clip => clip.kind === 'image')
 		.map(clip => [clip.id, normalizeFramescaperImageClipV1(clip)]));
+	const imageSources = new Set(project.sources.filter(source => source.kind === 'image').map(source => source.id));
 	const owners = new Map<string, string>(project.tracks.flatMap(track => (Array.isArray(track.clipIds)
 		? track.clipIds : []).map(clipId => [clipId, track.id] as const)));
 	return visit(command);
@@ -30,13 +31,17 @@ export function prepareTimelineImageSplitCommand(project: FramescaperProjectTime
 			} else { clips.delete(mutation.clipId); owners.delete(mutation.clipId); }
 			return value;
 		}
+		if (value.type === 'image-source/set') {
+			const { sourceId, source } = value as FramescaperImageSourceSetCommandTimelineImage;
+			if (source) imageSources.add(sourceId); else imageSources.delete(sourceId);
+			return value;
+		}
 		if (value.type !== 'clip/split') return value;
 		const split = value as Extract<AudioEditorCommand, { type: 'clip/split' }>;
 		const expectedClip = clips.get(split.clipId);
 		if (!expectedClip) return value;
 		const sequence = project.sequences.find(item => item.id === expectedClip.sequenceId)!;
-		const source = project.sources.find(item => item.id === expectedClip.sourceId);
-		if (source?.kind !== 'image') throw new ReferenceError('An image split requires its exact source.');
+		if (!imageSources.has(expectedClip.sourceId)) throw new ReferenceError('An image split requires its exact source.');
 		const boundary = sampleFrameToVideoFrame(split.atFrame, sequence.rate, project.sampleRate);
 		const leftCount = boundary - expectedClip.sequenceStartFrame;
 		if (leftCount <= 0 || leftCount >= expectedClip.sequenceFrameCount) {

@@ -279,10 +279,15 @@ function restoreImages(
 	project.clips = [...records(project.clips, 'clips'), ...structuredClone(timelineClips)];
 	const bin = record(project.projectBin, 'projectBin');
 	bin.clips = [...records(bin.clips, 'projectBin.clips'), ...structuredClone(images.binClips)];
+	const imageIdsByTrack = new Map<string, string[]>();
+	for (const [clipId, trackId] of images.trackByClip) {
+		const owned = imageIdsByTrack.get(trackId);
+		if (owned) owned.push(clipId);
+		else imageIdsByTrack.set(trackId, [clipId]);
+	}
 	project.tracks = records(project.tracks, 'tracks').map((track) => {
-		const owned = [...images.trackByClip].filter(([, trackId]) => trackId === String(track.id))
-			.map(([clipId]) => clipId);
-		return Array.isArray(track.clipIds)
+		const owned = imageIdsByTrack.get(String(track.id));
+		return owned && Array.isArray(track.clipIds)
 			? { ...track, clipIds: [...track.clipIds, ...owned] }
 			: track;
 	});
