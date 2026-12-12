@@ -107,14 +107,24 @@ function validateImageModels(project: Record<string, unknown>): void {
 			(scope === 'timeline' ? timelineImageIds : binImageIds).add(normalized.id);
 		}
 	}
+	const imageTrackByClipId = new Map<string, Record<string, unknown> | null>();
+	if (timelineImageIds.size > 0 || binImageIds.size > 0) {
+		for (const track of tracks) {
+			if (!Array.isArray(track.clipIds)) continue;
+			for (const clipId of track.clipIds) {
+				if (typeof clipId !== 'string' || (!timelineImageIds.has(clipId) && !binImageIds.has(clipId))) continue;
+				const owner = imageTrackByClipId.get(clipId);
+				if (owner !== track) imageTrackByClipId.set(clipId, owner === undefined ? track : null);
+			}
+		}
+	}
 	for (const clipId of timelineImageIds) {
-		const owners = tracks.filter((track) => Array.isArray(track.clipIds) && track.clipIds.includes(clipId));
-		if (owners.length !== 1 || owners[0]!.type !== 'video') {
+		if (imageTrackByClipId.get(clipId)?.type !== 'video') {
 			throw new RangeError(`Timeline image clip ${clipId} requires exactly one video track owner.`);
 		}
 	}
 	for (const clipId of binImageIds) {
-		if (tracks.some((track) => Array.isArray(track.clipIds) && track.clipIds.includes(clipId))) {
+		if (imageTrackByClipId.has(clipId)) {
 			throw new RangeError(`Project Bin image clip ${clipId} cannot have a timeline track owner.`);
 		}
 	}
