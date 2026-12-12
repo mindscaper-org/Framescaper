@@ -94,6 +94,7 @@ export async function prepareFramescaperSelectedVisualAuthoringFinishing(input: 
 	readonly request: FramescaperSelectedVisualAuthoringRequestFinishing | unknown;
 	readonly capture?: FramescaperSelectedFreezeCaptureFinishing | null;
 	readonly freezeRuntimeProject?: unknown;
+	readonly assertCurrent?: () => void;
 }>): Promise<Readonly<FramescaperSelectedPreparedVisualAuthoringFinishing>> {
 	assertFramescaperProjectIdentity(input.project);
 	const project = record(input.project, 'selected visual authoring project');
@@ -107,7 +108,7 @@ export async function prepareFramescaperSelectedVisualAuthoringFinishing(input: 
 	if (input.surface === 'video-adjustment-layer') return prepared(adjustmentCommand(project, request));
 	if (input.surface === 'video-visual-preset') return prepared(visualPresetCommand(project, request));
 	if (input.surface === 'video-freeze') {
-		return prepareFreeze(project, input.store, request, input.capture ?? null, input.freezeRuntimeProject ?? project);
+		return prepareFreeze(project, input.store, request, input.capture ?? null, input.freezeRuntimeProject ?? project, input.assertCurrent);
 	}
 	throw new RangeError(`Selected visual authoring does not support ${input.surface}.`);
 }
@@ -317,6 +318,7 @@ async function prepareFreeze(
 	request: Data,
 	capture: FramescaperSelectedFreezeCaptureFinishing | null,
 	runtimeProject: unknown,
+	assertCurrent?: () => void,
 ): Promise<Readonly<FramescaperSelectedPreparedVisualAuthoringFinishing>> {
 	oneOf(request.operation, ['create'] as const, 'freeze operation');
 	const clip = selectedVideoClip(project, request);
@@ -347,6 +349,7 @@ async function prepareFreeze(
 		sourceId: stableId(source.id, 'selected video source ID'),
 		sourceOrdinal: picture.sourceOrdinal,
 	});
+	assertCurrent?.();
 	if (!(body.blob instanceof Blob) || body.blob.type !== 'image/png') {
 		throw new TypeError('Exact freeze capture must return a PNG Blob.');
 	}
@@ -357,6 +360,7 @@ async function prepareFreeze(
 	const trackId = createStableId('freeze-track');
 	const duration = positiveInteger(request.durationFrames, 'freeze duration');
 	const contentSha256 = await digestMediaContent(body.blob);
+	assertCurrent?.();
 	await store.writeMediaAsset(sourceId, body.blob, {
 		name: derivedVideoVisualSourceName(safeName(source.name ?? 'Video', 'video source name'), ' Freeze'),
 		mimeType: 'image/png', width, height,

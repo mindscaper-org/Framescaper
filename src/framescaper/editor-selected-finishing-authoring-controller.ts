@@ -127,6 +127,17 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 				});
 				const commands = await import('./editor-selected-finishing-visual-authoring-commands.ts');
 				const captures = await import('./editor-selected-finishing-freeze-capture.ts');
+				const assertCurrent = (): void => {
+					const current = runtimeState(controller);
+					model.assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing({
+						project: current.project,
+						fence: request.fence,
+						selectedClipId: current.selectedClipId,
+						playheadSample: current.playheadSample,
+						requiresPlayhead,
+					});
+				};
+				if (requiresPlayhead) assertCurrent();
 				const prepared = await commands.prepareFramescaperSelectedVisualAuthoringFinishing({
 					surface,
 					project: state.project,
@@ -136,17 +147,9 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 					capture: captures.framescaperSelectedFreezeCaptureFinishingFor(
 						VISUAL_CAPTURE_OWNERS.get(controller as object) ?? controller,
 					),
+					assertCurrent,
 				});
-				await commitWithRollback(controller, prepared, () => {
-					const current = runtimeState(controller);
-					model.assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing({
-						project: current.project,
-						fence: request.fence,
-						selectedClipId: current.selectedClipId,
-						playheadSample: current.playheadSample,
-						requiresPlayhead,
-					});
-				});
+				await commitWithRollback(controller, prepared, assertCurrent);
 			});
 		},
 	});

@@ -18,7 +18,7 @@ function deferred() {
 	return { promise, resolve };
 }
 
-test('a normally completed Freeze retains its media, but stale capture releases its unpublished media', async context => {
+for (const held of ['capture', 'write'] as const) test(`Freeze checks a stale ${held} while a completed picture retains its media`, async context => {
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
@@ -32,11 +32,11 @@ test('a normally completed Freeze retains its media, but stale capture releases 
 	assert.equal(controller.project?.id, project.id);
 	const runtime = framescaperSelectedVisualAuthoringRuntimeFor(controller);
 	assert.ok(runtime);
-	const captureStarted = deferred();
-	const captureRelease = deferred();
-	let holdCapture = false;
+	const staleStarted = deferred();
+	const staleRelease = deferred();
+	let stall = false;
 	const unbind = bindFramescaperSelectedFreezeCaptureFinishing(controller, { capture: async () => {
-		if (holdCapture) { captureStarted.resolve(); await captureRelease.promise; }
+		if (stall && held === 'capture') { staleStarted.resolve(); await staleRelease.promise; }
 		return { blob: new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }), width: 64, height: 36 };
 	} });
 	context.after(unbind);
@@ -45,6 +45,7 @@ test('a normally completed Freeze retains its media, but stale capture releases 
 	environment.store.writeMediaAsset = async (sourceId, input, metadata, options) => {
 		const result = await writeMedia(sourceId, input, metadata, options);
 		writes.push(sourceId);
+		if (stall && held === 'write') { staleStarted.resolve(); await staleRelease.promise; }
 		return result;
 	};
 	const freeze = () => {
@@ -61,16 +62,19 @@ test('a normally completed Freeze retains its media, but stale capture releases 
 	controller.actions.edit.undo();
 	controller.actions.timeline.selectClip('video-clip');
 	controller.actions.transport.seek(7_200);
-	holdCapture = true;
+	stall = true;
 	const refusal = assert.rejects(freeze(), /playhead is stale/u);
-	await captureStarted.promise;
+	await staleStarted.promise;
 	// The menu-opened dialog allows Close during encoding, then the surviving
 	// transport admits an ordinary playhead change before the capture completes.
 	controller.actions.transport.seek(8_000);
-	captureRelease.resolve();
+	staleRelease.resolve();
 	await refusal;
-	assert.equal(writes.length, 2, 'the real media repository completed the stale PNG write');
-	assert.equal(await environment.store.loadMediaAsset(writes[1]!), null,
-		'the refused Freeze must release its unpublished stored PNG');
+	if (held === 'capture') assert.equal(writes.length, 1, 'a capture that is already stale performs no additional write');
+	else {
+		assert.equal(writes.length, 2, 'the repository completed the write before the Freeze became stale');
+		assert.equal(await environment.store.loadMediaAsset(writes[1]!), null,
+			'the refused Freeze must release its unpublished stored PNG');
+	}
 	assert.ok(await environment.store.loadMediaAsset(writes[0]!), 'the healthy undoable Freeze retains its media');
 });
