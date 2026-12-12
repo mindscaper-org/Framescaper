@@ -102,34 +102,40 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	if (resourcePicture && createOpenFx && !createOpenFxV16) throw new Error('A named resource-capable OpenFX companion adapter is required.');
 	const plan = createSelectedPreviewPlan(options.profile, project, canvas, timingViews, resourcePicture);
 	const consumerOptions = { allowExternalGenerators: createOpenFx !== undefined || createOpenFxV16 !== undefined };
-	const consumer = plan.version === 16 ? createUnifiedExactRenderVisualPreviewConsumerV16(plan, previewTimingSidecars(project, timingViews), consumerOptions)
-		: createUnifiedExactRenderVisualPreviewConsumerV13(plan, previewTimingSidecars(project, timingViews), consumerOptions);
+	const boundTimingViews = previewTimingSidecars(project, timingViews);
+	const consumer = plan.version === 16 ? createUnifiedExactRenderVisualPreviewConsumerV16(plan, boundTimingViews, consumerOptions)
+		: createUnifiedExactRenderVisualPreviewConsumerV13(plan, boundTimingViews, consumerOptions);
 	const abort = new AbortController();
 	const signal = options.signal ? AbortSignal.any([options.signal, abort.signal]) : abort.signal;
 	const drawables = await materializeDrawables(
 		plan, consumer, options.store, canvas, signal, options.supplementalClipIds,
 	);
-	const exactOptions = {
-		profile: options.profile,
-		project: options.project as never, plan, store: options.store, timingViews,
-		boundTimingViews: previewTimingSidecars(project, timingViews), signal,
-		assertCurrent() {
-			Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
-			if (plan.version === 16 && assertCurrentV16) try { Reflect.apply(assertCurrentV16, options, []); }
-			catch (error) { Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []); throw error; }
-			Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
-		},
-		...(createSupplemental ? { createSupplementalPictureExecution: createSupplemental } : {}),
-		...(options.compositionFrames ? { compositionFrames: options.compositionFrames } : {}),
-		...(options.createOutput ? { createOutput: options.createOutput } : {}),
-		...(options.createSupplementalPictureExecution ? { createLegacySupplementalPictureExecution: options.createSupplementalPictureExecution } : {}),
-		...(plan.version === 16 && createOpenFxV16 ? { openFx: Reflect.apply(createOpenFxV16, options, [{ foundationPlan: plan, timingViews }]) as ReturnType<typeof createOpenFxV16> }
-			: plan.version === 13 && createOpenFx ? { openFx: Reflect.apply(createOpenFx, options, [{ foundationPlan: plan, timingViews }]) as ReturnType<typeof createOpenFx> } : {}),
-	};
-	const exact = await (plan.version === 16
-		? createFramescaperSelectedExactPreviewV16({ ...exactOptions, plan })
-		: createFramescaperSelectedExactPreviewJoinedV13({ ...exactOptions, plan }))
-		.catch((error: unknown) => { abort.abort(error); disposeDrawables(drawables); throw error; });
+	let exact: Awaited<ReturnType<typeof createFramescaperSelectedExactPreviewV16>>;
+	try {
+		const exactOptions = {
+			profile: options.profile,
+			project: options.project as never, plan, store: options.store, timingViews, boundTimingViews, signal,
+			assertCurrent() {
+				Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
+				if (plan.version === 16 && assertCurrentV16) try { Reflect.apply(assertCurrentV16, options, []); }
+				catch (error) { Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []); throw error; }
+				Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
+			},
+			...(createSupplemental ? { createSupplementalPictureExecution: createSupplemental } : {}),
+			...(options.compositionFrames ? { compositionFrames: options.compositionFrames } : {}),
+			...(options.createOutput ? { createOutput: options.createOutput } : {}),
+			...(options.createSupplementalPictureExecution ? { createLegacySupplementalPictureExecution: options.createSupplementalPictureExecution } : {}),
+			...(plan.version === 16 && createOpenFxV16 ? { openFx: Reflect.apply(createOpenFxV16, options, [{ foundationPlan: plan, timingViews }]) as ReturnType<typeof createOpenFxV16> }
+				: plan.version === 13 && createOpenFx ? { openFx: Reflect.apply(createOpenFx, options, [{ foundationPlan: plan, timingViews }]) as ReturnType<typeof createOpenFx> } : {}),
+		};
+		exact = await (plan.version === 16
+			? createFramescaperSelectedExactPreviewV16({ ...exactOptions, plan })
+			: createFramescaperSelectedExactPreviewJoinedV13({ ...exactOptions, plan }));
+	} catch (error) {
+		abort.abort(error);
+		disposeDrawables(drawables);
+		throw error;
+	}
 	const soundPreview = plan.nodes.some((node) => node.kind === 'visual'
 		&& node.modelKind === 'sound-visualizer' && node.placement !== null)
 		? createSelectedFinishingSoundVisualizerPreview({
@@ -150,6 +156,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	let cached: ReturnType<typeof consumer.resolveFrame> | null = null;
 	const resolve = (timelineSample: number) => {
 		if (disposed) throw new Error('The selected finishing visual preview session is disposed.');
+		Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
 		const sample = timelinePosition(timelineSample);
 		if (sample !== cachedSample) {
 			cached = consumer.resolveFrame({
@@ -207,6 +214,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 			readonly mediaLayers: readonly unknown[];
 			readonly signal?: AbortSignal;
 		}>) {
+			if (request.signal) Reflect.apply(AbortSignal.prototype.throwIfAborted, request.signal, []);
 			const frame = publish(request.timelineSample);
 			return exact.render({ ...request, frame });
 		},

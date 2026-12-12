@@ -127,7 +127,10 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 				resolve: request => owned.resolve(request),
 				dispose: () => owned.dispose(),
 			};
-			throwIfAborted(options.signal); assertCurrent();
+		}
+		if (joined || (options.plan.version === 13 && options.createLegacySupplementalPictureExecution)) {
+			throwIfAborted(options.signal);
+			assertCurrent();
 		}
 		const project = options.project as unknown as Data;
 		const clips = new Map(records(project.clips, 'Selected finishing preview clips')

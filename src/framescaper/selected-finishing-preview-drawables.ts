@@ -4,7 +4,7 @@ import { digestMediaContent } from '../common/media/content-digest.ts';
 import type { UnifiedExactRenderPlanV13 } from '../common/editor/unified-exact-render-plan.ts';
 import type { UnifiedExactRenderPlanV16 } from '../common/editor/unified-exact-render-plan-v16.ts';
 import type { createUnifiedExactRenderVisualPreviewConsumerV16 } from '../common/editor/unified-exact-render-visual-consumers-v16.ts';
-import type { createUnifiedExactRenderVisualPreviewConsumerV13 } from '../common/editor/unified-exact-render-visual-consumers-v13.ts';
+import type { createUnifiedExactRenderVisualPreviewConsumerV13, UnifiedExactRenderVisualFrameEntryV13 } from '../common/editor/unified-exact-render-visual-consumers-v13.ts';
 import { materializeUnifiedExactRenderVisualEntryV13, type UnifiedExactRenderVisualRgbaV13 } from '../common/editor/unified-exact-render-visual-materializer-v13.ts';
 import { resolveFramescaperVisualPlacementFinishing } from './visual-placement-finishing.ts';
 
@@ -26,22 +26,40 @@ export async function materializeDrawables(
 	supplementalClipIds?: ReadonlySet<string>,
 ): Promise<Map<string, DrawableVideo>> {
 	const drawables = new Map<string, DrawableVideo>();
+	const soloed = plan.tracks.some(({ solo }) => solo);
+	const visibleTracks = new Set(plan.tracks.filter(({ solo, hidden }) => soloed ? solo : !hidden).map(({ trackId }) => trackId));
+	const startById = new Map<string, number>();
+	const pendingByStart = new Map<number, Set<string>>();
+	for (const node of plan.nodes) {
+		if (node.kind !== 'visual' || node.placement === null || !('source' in node.authoredState)
+			|| !visibleTracks.has(node.placement.trackId)) continue;
+		const start = node.authoredState.clip.sequenceStartFrame;
+		startById.set(node.modelId, start);
+		const pending = pendingByStart.get(start) ?? new Set<string>();
+		pending.add(node.modelId);
+		pendingByStart.set(start, pending);
+	}
+	const resolved = new Map<string, UnifiedExactRenderVisualFrameEntryV13>();
 	try {
-		for (const node of plan.nodes) {
-			if (node.kind !== 'visual' || node.placement === null || !('source' in node.authoredState)) continue;
-			const track = plan.tracks.find(({ trackId }) => trackId === node.placement?.trackId);
-			const soloed = plan.tracks.some(({ solo }) => solo);
-			if (!track || (soloed ? !track.solo : track.hidden)) continue;
-			const entry = consumer.resolveFrame({ sequencePosition: node.authoredState.clip.sequenceStartFrame })
-				.layers.flatMap(({ entries }) => entries).find(({ modelId }) => modelId === node.modelId);
-			if (!entry) throw new ReferenceError(`Active V13 visual ${node.modelId} was not resolved.`);
+		for (const [modelId, start] of startById) {
+			signal.throwIfAborted();
+			const pending = pendingByStart.get(start);
+			if (pending) {
+				for (const { entries } of consumer.resolveFrame({ sequencePosition: start }).layers) {
+					for (const entry of entries) if (pending.has(entry.modelId)) resolved.set(entry.modelId, entry);
+				}
+				pendingByStart.delete(start);
+			}
+			const entry = resolved.get(modelId);
+			if (!entry) throw new ReferenceError(`Active V13 visual ${modelId} was not resolved.`);
+			resolved.delete(modelId);
 			const size = resolveFramescaperVisualPlacementFinishing(entry, canvas);
-			if (supplementalClipIds?.has(node.modelId)) {
+			if (supplementalClipIds?.has(modelId)) {
 				// Exact supplemental execution owns the real pixels and its admission.
 				// Logical diagnostics need only the declared geometry, never another
 				// full-size canvas per image occurrence before that admission succeeds.
 				const placeholder = rgbaDrawable({ width: 1, height: 1, pixels: new Uint8Array(4) });
-				drawables.set(node.modelId, Object.freeze({ ...placeholder, videoWidth: size.width, videoHeight: size.height }));
+				drawables.set(modelId, Object.freeze({ ...placeholder, videoWidth: size.width, videoHeight: size.height }));
 				continue;
 			}
 			const frame = entry.modelKind === 'external-generator' ? Object.freeze({
@@ -52,7 +70,7 @@ export async function materializeDrawables(
 				decodeStill: (source) => decodeStill(store, source.storageKey, source.contentSha256, signal),
 				signal,
 			});
-			drawables.set(node.modelId, rgbaDrawable(frame));
+			drawables.set(modelId, rgbaDrawable(frame));
 		}
 		return drawables;
 	} catch (error) { disposeDrawables(drawables); throw error; }
