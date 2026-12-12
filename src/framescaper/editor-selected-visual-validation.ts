@@ -16,3 +16,13 @@ export function boundedVisualAuthoringValue(value: unknown, minimum: number, max
 	}
 	return Object.is(value, -0) ? 0 : value;
 }
+
+export function positiveVisualAuthoringInteger(value: unknown, name: string): number {
+	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	return Number(value);
+}
+
+export function nonNegativeVisualAuthoringInteger(value: unknown, name: string): number {
+	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	return Number(value);
+}

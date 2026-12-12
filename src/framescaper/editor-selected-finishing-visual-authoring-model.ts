@@ -271,6 +271,7 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 		const ordered = pictures.filter(({ kind }) => kind === 'video');
 		const transitions = Array.isArray(track.videoTransitions)
 			? records(track.videoTransitions, 'track transitions') : [];
+		const transitionsByOutgoing = new Map(transitions.map(transition => [transition.outgoingClipId, transition]));
 		for (let index = 1; index < ordered.length; index += 1) {
 			const outgoing = ordered[index - 1]!;
 			const incoming = ordered[index]!;
@@ -282,8 +283,9 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 			const incomingCount = positiveInteger(incoming.sequenceFrameCount, 'incoming duration');
 			const outgoingStart = nonNegativeInteger(outgoing.sequenceStartFrame, 'outgoing start');
 			nonNegativeInteger(incoming.sequenceStartFrame, 'incoming start');
-			const existing = transitions.find((transition) => transition.outgoingClipId === outgoing.id
-				&& transition.incomingClipId === incoming.id);
+			const prior = transitionsByOutgoing.get(outgoing.id);
+			const existing = prior?.incomingClipId === incoming.id ? prior : undefined;
+			if (existing && existing.type !== 'dissolve') continue;
 			if (!existing && picturePositions.get(incoming)! - picturePositions.get(outgoing)! !== 1) continue;
 			const existingDuration = existing ? positiveInteger(existing.durationFrames, 'transition duration') : 0;
 			const preceding = ordered[index - 2];

@@ -29,11 +29,11 @@ function timeline(starts: readonly number[], authoring: Data = {}): FramescaperP
 	return createFramescaperProject(PROFILE, { ...options, ...authoring, clips: [...videos, ...generated, ...clips] });
 }
 
-function transitions(outgoing: number, incoming: number, duration: number): Data {
-	return { videoTransitionsByTrackId: { 'video-track': [createDefaultDissolveVideoTransitionV1({
+function transitions(outgoing: number, incoming: number, duration: number, type = 'dissolve'): Data {
+	return { videoTransitionsByTrackId: { 'video-track': [{ ...createDefaultDissolveVideoTransitionV1({
 		id: 'transition-1', outgoingClipId: `clip-${String(outgoing)}`,
 		incomingClipId: `clip-${String(incoming)}`, durationFrames: duration,
-	})] } };
+	}), type }] } };
 }
 
 function dissolveModel(project: FramescaperProject) {
@@ -81,8 +81,26 @@ test('applying a dissolve refuses a move that would shorten a different dissolve
 		/would change the overlap with clip-3/u);
 });
 
-test('detaching a mask retains the graph and its independently authored presentation', async () => {
-	const project = timeline([0], {
+test('the dissolve editor preserves an unregistered authored transition', async () => {
+	const project = timeline([0, 7], transitions(1, 2, 3, 'unregistered-wipe'));
+	for (const operation of ['apply', 'remove']) {
+		await assert.rejects(() => dissolve(project, operation, 2), /dissolve pair is stale/u);
+	}
+	assert.deepEqual(dissolveModel(project).transitionPairs, []);
+});
+
+test('removing a dissolve uses its persisted geometry even with an invalid apply draft', async () => {
+	const project = timeline([0, 7], transitions(1, 2, 3));
+	const { command } = await dissolve(project, 'remove', 999);
+	const edited = applyFramescaperProjectCommand(PROFILE, project, command);
+	const clip = edited.clips.find(({ id }) => id === 'clip-2');
+	assert.ok(clip && 'sequenceStartFrame' in clip);
+	assert.equal(clip.sequenceStartFrame, 10);
+	assert.deepEqual(edited.tracks.find(({ id }) => id === 'video-track')?.videoTransitions, []);
+});
+
+function projectWithMask(): FramescaperProject {
+	return timeline([0], {
 		visualModel: { maskMattes: [{
 			schemaVersion: 1, id: 'mask-1', kind: 'mask', inputs: [], outputNodeId: 'node-1',
 			nodes: [{ id: 'node-1', kind: 'vector-shape', shape: 'rectangle', x: 0.25, y: 0.25, width: 0.5, height: 0.5 }],
@@ -94,6 +112,10 @@ test('detaching a mask retains the graph and its independently authored presenta
 				opacity: 0.5, blendMode: 'normal', grade: null, processorStackId: null, maskMatteIds: [] },
 		] },
 	});
+}
+
+test('detaching a mask retains the graph and its independently authored presentation', async () => {
+	const project = projectWithMask();
 	const model = createModel({ surface: 'video-mask-matte', project, selectedClipId: 'clip-1', playheadSample: 0 });
 	const { command } = await prepare({ project, store, surface: 'video-mask-matte', request: {
 		fence: model.fence, clipId: 'clip-1', operation: 'remove', maskId: 'mask-1',
@@ -106,4 +128,39 @@ test('detaching a mask retains the graph and its independently authored presenta
 	assert.deepEqual(masks.map(({ id }) => id), ['mask-1']);
 	assert.deepEqual(presentations.find(({ id }) => id === 'clip-style')?.maskMatteIds, []);
 	assert.equal(presentations.find(({ id }) => id === 'mask-style')?.opacity, 0.5);
+});
+
+test('a locked picture track cannot edit or detach its selected clip mask', async () => {
+	const unlocked = projectWithMask();
+	const project = applyFramescaperProjectCommand(PROFILE, unlocked, {
+		type: 'track/update', trackId: 'video-track', changes: { locked: true },
+	});
+	const model = createModel({ surface: 'video-mask-matte', project, selectedClipId: 'clip-1', playheadSample: 0 });
+	assert.equal(model.selectedClipEditable, false);
+	for (const operation of ['apply', 'remove']) {
+		await assert.rejects(() => prepare({ project, store, surface: 'video-mask-matte', request: {
+			fence: model.fence, clipId: 'clip-1', operation, maskId: 'mask-1', shape: 'ellipse', width: 0.5, height: 0.5,
+		} }), /unlocked track owner/u);
+	}
+});
+
+test('authoring enumerates existing dissolve pairs with bounded transition reads', () => {
+	const overlapCount = 100;
+	const project = timeline(Array.from({ length: overlapCount + 1 }, (_value, index) => index * 8), {
+		videoTransitionsByTrackId: { 'video-track': Array.from({ length: overlapCount }, (_value, index) =>
+			createDefaultDissolveVideoTransitionV1({ id: `transition-${String(index)}`,
+				outgoingClipId: `clip-${String(index + 1)}`, incomingClipId: `clip-${String(index + 2)}`, durationFrames: 2 })) },
+	});
+	let reads = 0;
+	const tracks = project.tracks.map(track => track.type === 'video' && Array.isArray(track.videoTransitions)
+		? { ...track, videoTransitions: track.videoTransitions.map(transition => new Proxy(transition, {
+			get(target, key, receiver) {
+				if (key === 'outgoingClipId') reads += 1;
+				return Reflect.get(target, key, receiver) as unknown;
+			},
+		})) } : track);
+	const model = createModel({ surface: 'video-transition-dissolve', project: { ...project, tracks }, playheadSample: 0 });
+	assert.deepEqual(model.transitionPairs.map(({ transitionId }) => transitionId),
+		Array.from({ length: overlapCount }, (_value, index) => `transition-${String(index)}`));
+	assert.ok(reads <= 2 * overlapCount, `read outgoing IDs ${String(reads)} times`);
 });

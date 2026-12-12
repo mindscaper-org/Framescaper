@@ -10,6 +10,7 @@ import {
 	importFiles,
 } from './audio-editor-test-helpers.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
+import { chooseTrackMenuAction } from './helpers/track-menu.js';
 
 const UI_TIMEOUT = 60_000;
 const UI_OPTIONS = { timeout: UI_TIMEOUT };
@@ -139,6 +140,17 @@ test.describe('Framescaper selected authoring coverage', () => {
 		const maskId = await attached.inputValue();
 		expect(maskId).toBeTruthy();
 		await page.keyboard.press('Escape');
+		const pictureTrack = solids.first().locator('xpath=ancestor::div[@data-track-row][1]');
+		await chooseTrackMenuAction(page, editor, pictureTrack, 'Lock track');
+		await solids.first().press('Enter');
+		await chooseNestedCommandAction(page, editor, 'Effect', [
+			EDITOR_ENGLISH_COPY['ui.framescaperMenus.editVideoMaskMatte'],
+		], UI_OPTIONS);
+		await expect(attached).toHaveValue(maskId, UI_OPTIONS);
+		await expect(dialog.getByRole('button', { name: 'Update attached mask', exact: true })).toBeDisabled(UI_OPTIONS);
+		await expect(dialog.getByRole('button', { name: 'Remove attachment', exact: true })).toBeDisabled(UI_OPTIONS);
+		await page.keyboard.press('Escape');
+		await chooseTrackMenuAction(page, editor, pictureTrack, 'Unlock track');
 
 		await addSolid();
 		solids = editor.getByRole('group', { name: 'Video clip: Solid', exact: true });

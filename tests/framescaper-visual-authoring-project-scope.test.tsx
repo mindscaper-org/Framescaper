@@ -73,3 +73,40 @@ test('a moving playhead does not make the selected clip adjustment stale', async
 	await runtime.run(surface, { fence: model.fence, operation: 'apply', clipId: 'video-clip', brightness: 0.3 });
 	assert.ok(Array.isArray(project.videoAdjustmentLayers) && project.videoAdjustmentLayers.length === 1);
 });
+
+test('the open mask dialog follows its selected picture track lock', async context => {
+	const dom = installReactTestDom();
+	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
+	const previousReact = globals.React;
+	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	globals.React = React;
+	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const root = createRoot(dom.container as unknown as Element);
+	let project = createFramescaperProject(PROFILE, framescaperBaselineOptions());
+	const selectedClipId = 'video-clip';
+	const controller = {
+		get project() { return project; },
+		getSnapshot: () => ({ selectedClipId }),
+		getTelemetrySnapshot: () => ({ positionFrame: 0 }),
+		actions: { edit: { commit: () => assert.fail('Locked picture mask changed.') } },
+	};
+	bindFramescaperSelectedAuthoringController({ controller, store: createMemoryProjectStore(context, 'mask-lock') });
+	const render = () => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-mask-matte"
+		project={project} controller={controller} selectedClipId={selectedClipId} playheadSample={0}
+		editingBlocked={false} readOnly={false} run={operation => operation()} onClose={() => undefined} />);
+	try {
+		await act(async () => { render(); });
+		assert.equal(reactProps(dom.one('fieldset')).disabled, false);
+		project = applyFramescaperProjectCommand(PROFILE, project, {
+			type: 'track/update', trackId: 'video-track', changes: { locked: true },
+		});
+		await act(async () => { render(); });
+		assert.equal(reactProps(dom.one('fieldset')).disabled, true);
+		await act(async () => { reactProps(dom.one('[data-framescaper-authoring-apply]')).onClick(); });
+	} finally {
+		await act(async () => { root.unmount(); });
+		dom.restore();
+		globals.React = previousReact;
+		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+	}
+});

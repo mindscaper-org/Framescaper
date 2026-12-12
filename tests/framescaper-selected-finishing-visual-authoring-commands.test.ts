@@ -70,7 +70,7 @@ function dissolvedPair(): Data {
 		tracks: [{
 			id: 'video-track', type: 'video', clipIds: ['clip-1', 'clip-2'],
 			videoTransitions: [{
-				id: 'transition-1', outgoingClipId: 'clip-1',
+				id: 'transition-1', type: 'dissolve', outgoingClipId: 'clip-1',
 				incomingClipId: 'clip-2', durationFrames: 3,
 			}],
 		}],

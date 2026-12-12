@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { boundedVisualAuthoringValue as bounded } from './editor-selected-visual-validation.ts';
+import {
+	boundedVisualAuthoringValue as bounded,
+	nonNegativeVisualAuthoringInteger as nonNegativeInteger,
+	positiveVisualAuthoringInteger as positiveInteger,
+} from './editor-selected-visual-validation.ts';
 import { exportSequenceProject } from '../common/editor/export-sequence-project.ts';
 import { derivedVideoVisualSourceName } from '../common/editor/video-visual-source-name.ts';
 import {
@@ -118,9 +122,11 @@ function dissolveCommand(project: Data, request: Data): unknown {
 	});
 	const pair = model.transitionPairs.find(({ id }) => id === pairId);
 	if (!pair) throw new Error('The selected dissolve pair is stale. Reopen the dialog.');
-	const duration = positiveInteger(request.durationFrames, 'dissolve duration');
-	if (duration > pair.maximumDurationFrames) throw new RangeError('The dissolve duration exceeds the selected pair.');
-	if (operation === 'remove' && pair.transitionId === null) throw new Error('The selected pair has no dissolve to remove.');
+	let duration = 0;
+	if (operation === 'apply') {
+		duration = positiveInteger(request.durationFrames, 'dissolve duration');
+		if (duration > pair.maximumDurationFrames) throw new RangeError('The dissolve duration exceeds the selected pair.');
+	} else if (pair.transitionId === null) throw new Error('The selected pair has no dissolve to remove.');
 	const clips = records(project.clips, 'project clips');
 	const outgoing = requireById(clips, pair.outgoingClipId, 'outgoing video clip');
 	const incoming = requireById(clips, pair.incomingClipId, 'incoming video clip');
@@ -130,7 +136,7 @@ function dissolveCommand(project: Data, request: Data): unknown {
 	const sampleRate = positiveInteger(project.sampleRate, 'project sample rate');
 	const outgoingEnd = nonNegativeInteger(outgoing.sequenceStartFrame, 'outgoing start')
 		+ positiveInteger(outgoing.sequenceFrameCount, 'outgoing duration');
-	const targetFrame = operation === 'remove' ? outgoingEnd : outgoingEnd - duration;
+	const targetFrame = outgoingEnd - duration;
 	const oldFrame = nonNegativeInteger(incoming.sequenceStartFrame, 'incoming start');
 	if (targetFrame === oldFrame) throw new Error('The selected dissolve already has that duration.');
 	assertDissolveMovePreservesFollowingOverlap(project, pair.trackId, incoming, oldFrame, targetFrame);
@@ -160,7 +166,9 @@ function dissolveCommand(project: Data, request: Data): unknown {
 function maskCommand(project: Data, request: Data): unknown {
 	const operation = oneOf(request.operation, ['apply', 'remove'] as const, 'mask operation');
 	const clip = selectedVisualClip(project, request);
-	const currentPresentation = clipPresentation(project, stableId(clip.id, 'selected clip ID'));
+	const clipId = stableId(clip.id, 'selected clip ID');
+	clipOwner(project, clipId);
+	const currentPresentation = clipPresentation(project, clipId);
 	const requestedMaskId = optionalId(request.maskId, 'mask ID');
 	if (operation === 'remove') {
 		if (!requestedMaskId || !currentPresentation?.maskMatteIds.includes(requestedMaskId)) {
@@ -190,7 +198,7 @@ function maskCommand(project: Data, request: Data): unknown {
 			: { schemaVersion: 1, id: maskId, kind: 'mask', inputs: [], nodes: [node], outputNodeId: nodeId });
 	const presentation = currentPresentation
 		? normalizeVideoVisualPresentationV1({ ...currentPresentation, maskMatteIds: [...new Set([...currentPresentation.maskMatteIds, maskId])] })
-		: defaultPresentation(stableId(clip.id, 'selected clip ID'), [maskId]);
+		: defaultPresentation(clipId, [maskId]);
 	return batch([
 		{ type: 'video-mask-matte/set', maskMatteId: maskId, expectedMaskMatte: currentMask, maskMatte: mask },
 		...(currentPresentation?.maskMatteIds.includes(maskId) ? [] : [presentationSet(currentPresentation, presentation)]),
@@ -520,16 +528,6 @@ function stableId(value: unknown, name: string): string {
 
 function optionalId(value: unknown, name: string): string | null {
 	return value === null || value === undefined ? null : stableId(value, name);
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
-	return Number(value);
-}
-
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
-	return Number(value);
 }
 
 function safeName(value: unknown, name: string): string {
