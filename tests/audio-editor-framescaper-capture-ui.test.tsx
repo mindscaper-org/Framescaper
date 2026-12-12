@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -319,6 +320,27 @@ test('recording setup exposes only permission-returned devices and supported sou
 	assert.match(markup, />Channels</u);
 	assert.match(markup, /aria-valuetext="38%"/u);
 	assert.doesNotMatch(markup, /System or tab audio device/u);
+});
+
+test('recording setup keeps the device choice empty when the current device is absent from the returned list', context => {
+	const markup = render(<RecordingSetupPanel
+		controller={controller([])}
+		snapshot={{ productId: 'framescaper', capture: {
+			...capture('previewing'),
+			requestedRoles: ['camera'],
+			selectedDeviceIds: { camera: 'current-camera' },
+			devices: [{ id: 'alternate-camera', kind: 'camera', label: 'Alternate camera' }],
+			sources: [{ sourceId: 'camera-track', role: 'camera', label: 'Current camera', settings: { deviceId: 'current-camera' } }],
+		} }}
+		copy={ENGLISH_COPY} locale="en" run={operation => operation()}
+	/>);
+	const document = new JSDOM(markup);
+	context.after(() => { document.window.close(); });
+	const device = document.window.document.querySelector<HTMLSelectElement>('select[aria-label="Camera device"]');
+	assert.ok(device);
+	assert.equal(device.value, '');
+	assert.equal(device.selectedOptions[0]?.disabled, true);
+	assert.equal(device.options[1]?.value, 'alternate-camera');
 });
 
 test('desktop screen inventory requires an explicit pathless source choice', () => {
