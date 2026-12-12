@@ -5,7 +5,8 @@ import { normalizeVideoTransitionV1 } from '../common/editor/video-transition-v1
 import { normalizeVideoAdjustmentLayerV1, type VideoAdjustmentLayerV1 } from '../common/editor/video-visual-model-v24.ts';
 import type { VideoVisualPresentationV1 } from '../common/editor/video-visual-presentation-v27.ts';
 import { retimeFramescaperVideoTransition } from './editor-project-transition-duration.ts';
-import { nestedPictureFrameInteger } from './editor-project-sequence-nested-picture.ts';
+import { materializeFramescaperNestedPictureClipSequence } from './editor-project-sequence-nested-picture.ts';
+import { nestedPictureFrameInteger } from './editor-project-sequence-nested-retime.ts';
 import type { FramescaperNestedClipOriginsSequence, FramescaperNestedSequenceWindow, FramescaperNestedVisualPlaybackSequence } from './editor-project-sequence-nested-sequence.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
 
@@ -41,6 +42,7 @@ export function createNestedFinishingVisualPlayback(project: FramescaperProjectF
 	return {
 		authoredAdjustments, authoredClipIds: new Set(authoredClips.map(({ id }) => id)), authoredTracks, origins: new Map(),
 		clipsByTrackId, placedClips: [], clipIdsByTrackId: new Map(), sequencesWithAdjustments,
+		materializeClip: materializeFramescaperNestedPictureClipSequence,
 	};
 }
 

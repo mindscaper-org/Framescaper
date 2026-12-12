@@ -48,6 +48,7 @@ export interface FramescaperNestedVisualPlaybackSequence {
 	readonly placedClips: ClipRecord[];
 	readonly clipIdsByTrackId: Map<string, readonly string[]>;
 	readonly sequencesWithAdjustments: ReadonlyMap<string, { readonly count: number; readonly windows: FramescaperNestedSequenceWindow[] }>;
+	materializeClip(source: ClipRecord, occurrence: FramescaperFlattenedSequenceClipSequence, sequenceId: string, clipId: string): ClipRecord;
 }
 
 export interface FramescaperNestedSequenceWindow {

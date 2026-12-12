@@ -19,7 +19,7 @@ import {
 	type FramescaperNestedClipOriginsSequence,
 	type FramescaperNestedVisualPlaybackSequence,
 } from './editor-project-sequence-nested-sequence.ts';
-import { materializeFramescaperNestedPictureClipSequence } from './editor-project-sequence-nested-picture.ts';
+import { materializeFramescaperNestedVideoClipSequence } from './editor-project-sequence-nested-retime.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 
 const TEXT_ENCODER = new TextEncoder();
@@ -86,6 +86,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 		byTrackId,
 		bySequenceId,
 		trackIdentities,
+		visuals,
 	));
 	const visibleVideoTracks = new Set(project.sequences.flatMap(({ trackIds }) => {
 		const tracks = trackIds.map((id) => byTrackId.get(id)!);
@@ -159,6 +160,7 @@ function materializeClipOccurrence(
 	byTrackId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	bySequenceId: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	trackIdentities: Map<string, string>,
+	visuals?: FramescaperNestedVisualPlaybackSequence,
 ): MaterializedClipOccurrence {
 	const sourceClip = byClipId.get(occurrence.clipId);
 	const sourceTrack = byTrackId.get(occurrence.trackId);
@@ -167,9 +169,9 @@ function materializeClipOccurrence(
 	const clipId = `${ID_PREFIX}-clip-${identity}`;
 	const transientTrackId = trackOccurrenceIdentity(occurrence, trackIdentities);
 	let clip: Readonly<Record<string, unknown>>;
-	if (occurrence.kind !== 'audio') {
-		clip = materializeFramescaperNestedPictureClipSequence(sourceClip, occurrence, project.primarySequenceId, clipId);
-	} else {
+	if (occurrence.kind === 'video') {
+		clip = materializeFramescaperNestedVideoClipSequence(sourceClip, occurrence, project.primarySequenceId, clipId);
+	} else if (occurrence.kind === 'audio') {
 		clip = materializeAudioClip(
 			project,
 			sourceClip,
@@ -180,6 +182,9 @@ function materializeClipOccurrence(
 			occurrence.startFrame,
 			occurrence.endFrame,
 		);
+	} else {
+		if (!visuals) throw new TypeError('Nested visual materialization requires finishing playback authority.');
+		clip = visuals.materializeClip(sourceClip, occurrence, project.primarySequenceId, clipId);
 	}
 	return Object.freeze({
 		clip,

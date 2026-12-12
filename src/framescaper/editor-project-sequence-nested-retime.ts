@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { FRAME_VIDEO_KEYFRAME_CARRIERS_V2 } from '../common/editor/commands/video-keyframe-carrier-v2.ts';
+import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../common/editor/video-clip-composition.ts';
 import {
 	compileVideoRetimeCurveV16,
 	normalizeVideoRetimeCurveV16,
@@ -11,6 +13,10 @@ import {
 	type VideoRetimeCurveRational,
 	type VideoRetimeCurveSegment,
 } from '../common/editor/video-retime-curve.ts';
+import type { FramescaperExactSequenceFrameSequence, FramescaperFlattenedSequenceClipSequence } from './editor-project-sequence-nested-sequence.ts';
+
+type Clip = Readonly<Record<string, unknown>>;
+type SourceSlice = Omit<FramescaperNestedVideoRetimeRequestSequence, 'retimeMap' | 'materializedOuterFrameCount'>;
 
 export interface FramescaperNestedVideoRetimeRequestSequence {
 	readonly retimeMap: unknown;
@@ -20,6 +26,75 @@ export interface FramescaperNestedVideoRetimeRequestSequence {
 	readonly visibleStartOuterFrame: number;
 	readonly visibleEndOuterFrame: number;
 	readonly materializedOuterFrameCount: number;
+}
+
+/** Materialize ordinary video for programme playback and cross-product handoff. */
+export function materializeFramescaperNestedVideoClipSequence(
+	source: Clip, occurrence: FramescaperFlattenedSequenceClipSequence, sequenceId: string, id: string,
+): Clip {
+	const placement = nestedPicturePlacement(occurrence, sequenceId, id);
+	const { slice, leafStart, leafEnd } = nestedPictureSlice(source, occurrence);
+	const wholeClip = slice.visibleStartOuterFrame === 0 && slice.visibleEndOuterFrame === slice.authoredOuterFrameCount;
+	const visible = wholeClip ? source : FRAME_VIDEO_KEYFRAME_CARRIERS_V2.trimVideoKeyframeCarrierToSequenceRange({ ...source },
+		{ videoComposition: DEFAULT_VIDEO_CLIP_COMPOSITION, videoEffects: [], ...source }, leafStart, leafEnd);
+	const retimeMap = materializeFramescaperNestedVideoRetimeSequence({
+		...slice, retimeMap: source.retimeMap, materializedOuterFrameCount: placement.sequenceFrameCount,
+	});
+	const placed = { ...visible, ...placement, retimeMap, avLinkId: null };
+	return Object.freeze(retimeMap === null ? { ...placed, ...nestedLinearPictureSourceWindow(slice) } : placed);
+}
+
+export function nestedPicturePlacement(occurrence: FramescaperFlattenedSequenceClipSequence, sequenceId: string, id: string) {
+	const sequenceStartFrame = nestedPictureFrameInteger(occurrence.startFrame, 'primary-sequence start');
+	const sequenceEndFrame = nestedPictureFrameInteger(occurrence.endFrame, 'primary-sequence end');
+	const sequenceFrameCount = sequenceEndFrame - sequenceStartFrame;
+	if (sequenceFrameCount < 1) throw new RangeError('A nested playback occurrence must have positive duration.');
+	return { id, sequenceId, sequenceStartFrame, sequenceFrameCount };
+}
+
+export function nestedPictureSlice(source: Clip, occurrence: FramescaperFlattenedSequenceClipSequence): {
+	readonly slice: SourceSlice; readonly leafStart: number; readonly leafEnd: number;
+} {
+	const leafStart = nestedPictureFrameInteger(occurrence.leafStartFrame, 'leaf-sequence start');
+	const leafEnd = nestedPictureFrameInteger(occurrence.leafEndFrame, 'leaf-sequence end');
+	const sourceInFrame = nonNegativeInteger(source.sourceInFrame, 'source clip in frame');
+	const sourceFrameCount = positiveInteger(source.sourceFrameCount, 'source clip frame count');
+	const clipStart = nonNegativeInteger(source.sequenceStartFrame, 'source clip sequence start');
+	const authoredOuterFrameCount = positiveInteger(source.sequenceFrameCount, 'source clip sequence frame count');
+	const clipEnd = clipStart + authoredOuterFrameCount;
+	if (!Number.isSafeInteger(clipEnd)) throw new RangeError('Source clip sequence range exceeds the safe-integer range.');
+	if (leafStart < clipStart || leafEnd > clipEnd) {
+		throw new RangeError('A flattened picture occurrence lies outside its canonical leaf clip.');
+	}
+	return { leafStart, leafEnd, slice: { sourceInFrame, sourceFrameCount, authoredOuterFrameCount,
+		visibleStartOuterFrame: leafStart - clipStart, visibleEndOuterFrame: leafEnd - clipStart } };
+}
+
+export function nestedLinearPictureSourceWindow(slice: SourceSlice): { sourceInFrame: number; sourceFrameCount: number } {
+	const { sourceInFrame, sourceFrameCount, authoredOuterFrameCount, visibleStartOuterFrame, visibleEndOuterFrame } = slice;
+	const mappedStart = exactAffineInteger(sourceInFrame, visibleStartOuterFrame, sourceFrameCount, authoredOuterFrameCount);
+	const mappedEnd = exactAffineInteger(sourceInFrame, visibleEndOuterFrame, sourceFrameCount, authoredOuterFrameCount);
+	if (mappedEnd <= mappedStart) throw new RangeError('Nested picture source material must retain a positive frame range.');
+	return { sourceInFrame: mappedStart, sourceFrameCount: mappedEnd - mappedStart };
+}
+
+function exactAffineInteger(base: number, left: number, right: number, denominator: number): number {
+	const numerator = BigInt(base) * BigInt(denominator) + BigInt(left) * BigInt(right);
+	const divisor = BigInt(denominator);
+	if (numerator % divisor !== 0n) throw new RangeError('Nested material does not align exactly to its source frame grid.');
+	const result = numerator / divisor;
+	if (result < 0n || result > BigInt(Number.MAX_SAFE_INTEGER)) {
+		throw new RangeError('Nested materialized source coordinates exceed the safe-integer range.');
+	}
+	return Number(result);
+}
+
+export function nestedPictureFrameInteger(value: FramescaperExactSequenceFrameSequence, name: string): number {
+	if (value.denominator !== 1n) throw new RangeError(`Nested ${name} does not align exactly to the primary frame grid.`);
+	if (value.numerator < 0n || value.numerator > BigInt(Number.MAX_SAFE_INTEGER)) {
+		throw new RangeError(`Nested ${name} exceeds the safe-integer range.`);
+	}
+	return Number(value.numerator);
 }
 
 /** Slice one exact leaf curve and reparameterize it onto an exact root occurrence grid. */
