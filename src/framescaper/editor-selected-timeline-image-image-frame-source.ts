@@ -134,11 +134,11 @@ export function fitFramescaperImagePreviewSizeTimelineImage(
 }
 
 export function framescaperImageSourceForClipTimelineImage(
-	sources: readonly unknown[],
+	sources: readonly unknown[] | ReadonlyMap<string, unknown>,
 	clipValue: unknown,
 ): FramescaperCurrentImageSourceTimelineImage {
 	const clip = normalizeFramescaperImageClipV1(clipValue);
-	const source = sources.find((candidate) => (
+	const source = 'get' in sources ? sources.get(clip.sourceId) : sources.find((candidate) => (
 		candidate && typeof candidate === 'object'
 		&& !Array.isArray(candidate)
 		&& (candidate as Readonly<Record<string, unknown>>).id === clip.sourceId

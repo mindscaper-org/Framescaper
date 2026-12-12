@@ -357,3 +357,32 @@ test('simultaneous image and inherited failures retain both causes and erase pri
 	assert.equal(imageCopies.length, 1, 'the image route completed one cell before its failure');
 	assertZeroized(imageCopies, 'a combined route failure must erase every earlier image copy');
 });
+
+test('one multi-clip filmstrip indexes project sources and sequences before resolving cells', async (context) => {
+	const count = 24;
+	const fixtures = Array.from({ length: count }, (_, index) => imageFixture(`indexed-picture-${index}`, WIDTH, HEIGHT));
+	const clips = fixtures.map(({ source }, index) => imageClip(`indexed-cut-${index}`, source.id, { sequenceId: `part-${index}` }));
+	const calls: string[] = [];
+	const imageScene = scene({ fixtures, clips, calls });
+	const project = imageScene.project as Data;
+	let sourceReads = 0;
+	let sequenceReads = 0;
+	project.sources = fixtures.map(({ source }) => new Proxy(source, {
+		get(target, property, receiver) {
+			if (property === 'id') sourceReads++;
+			return Reflect.get(target, property, receiver);
+		},
+	}));
+	project.sequences = clips.map(({ sequenceId }) => ({
+		get id() { sequenceReads++; return sequenceId; },
+		rate: { num: 10, den: 1 },
+	}));
+	const requests = clips.map(({ id, sourceId }, index) => frame(`cell-${index}`, id, sourceId, 0));
+	const rendered = await render(requests, imageScene, async () => { throw new Error('an image cell cannot use inherited video'); });
+	context.diagnostic(`Source and sequence identity reads for ${count} still cells: ${sourceReads}, ${sequenceReads}`);
+	assert.ok(sourceReads <= count * 2);
+	assert.equal(sequenceReads, count);
+	assert.ok(rendered);
+	assert.deepEqual(calls, fixtures.map(({ source }) => source.storageKey));
+	assert.deepEqual(rendered.map(firstPixel), requests.map(() => [37, 38, 39, 255]));
+});

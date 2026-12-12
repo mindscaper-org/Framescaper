@@ -70,6 +70,8 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 	const inheritedIndexes: number[] = [];
 	const images: ImageFilmstripContextTimelineImage[] = [];
 	const plannedClips = new Map<string, ImageFilmstripClip>();
+	let sources: ReadonlyMap<string, typeof project.sources[number]> | undefined;
+	let sequences: ReadonlyMap<string, typeof project.sequences[number]> | undefined;
 	for (const [index, request] of frames.entries()) {
 		const clip = imageClips.get(request.clipId);
 		if (!clip) {
@@ -82,8 +84,10 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 		}
 		let plan = plannedClips.get(clip.id);
 		if (!plan) {
-			const source = framescaperImageSourceForClipTimelineImage(project.sources, clip);
-			const sequence = project.sequences.find(({ id }) => id === clip.sequenceId);
+			sources ??= new Map(project.sources.map(source => [source.id, source]));
+			sequences ??= new Map(project.sequences.map(sequence => [sequence.id, sequence]));
+			const source = framescaperImageSourceForClipTimelineImage(sources, clip);
+			const sequence = sequences.get(clip.sequenceId);
 			if (!sequence) throw new ReferenceError(`timelineImage image sequence ${clip.sequenceId} is unavailable.`);
 			const sourceTicksAt = createFramescaperImageTimelineTickMapperV1(clip, sequence.rate);
 			plan = {
