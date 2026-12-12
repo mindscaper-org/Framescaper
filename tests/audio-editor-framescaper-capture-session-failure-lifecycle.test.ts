@@ -84,3 +84,54 @@ for (const cameraTail of [false, true]) {
 		assert.equal(harness.events.includes('finalize:live'), cameraTail);
 	});
 }
+
+test('Stop during sequential recorder startup drains the started camera before settling the capture', async () => {
+	const microphoneStarted = deferred<void>();
+	const missingDisplay = new Error('Required display stream did not produce media');
+	const harness = serviceHarness({
+		microphoneStartGate: microphoneStarted.promise, cameraTail: true, liveFinalizeFailure: missingDisplay,
+	});
+	await harness.service.initialize();
+	await harness.service.actions.requestPreview(['camera', 'microphone', 'display']);
+	harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
+	const starting = harness.service.actions.start();
+	await waitForEvent(harness.events, 'recorder:start:microphone');
+	const stopping = assert.rejects(harness.service.actions.stop(), missingDisplay);
+	microphoneStarted.resolve();
+	await Promise.all([starting, stopping]);
+
+	assert.equal(harness.service.snapshot.phase, 'recovery');
+	assert.equal(harness.origin.snapshot('project-a').editBlocked, true);
+	assert.equal(harness.events.includes('recorder:start:display'), false);
+	assert.equal(harness.events.includes('durable:discard'), false);
+	assert.equal(harness.events.filter((event) => event === 'durable:append').length, 1);
+	assert.ok(harness.events.indexOf('durable:append') < harness.events.indexOf('durable:seal'));
+	assert.ok(harness.events.indexOf('durable:seal') < harness.events.indexOf('finalize:live'));
+	await harness.service.actions.importAsIs();
+	assert.equal(harness.origin.snapshot('project-a').editBlocked, false);
+});
+
+test('a retired recorder failure cannot interrupt a later active capture', async () => {
+	const harness = serviceHarness({ cameraTail: true });
+	await harness.service.initialize();
+	async function startCamera(): Promise<void> {
+		await harness.service.actions.requestPreview(['camera']);
+		harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
+		await harness.service.actions.start();
+	}
+	await startCamera();
+	const retiredFailure = harness.recorderFailure('camera');
+	await harness.service.actions.stop();
+	await startCamera();
+
+	retiredFailure(new Error('retired recorder failed'));
+	await harness.service.settled();
+	assert.equal(harness.service.snapshot.phase, 'recording');
+	assert.equal(harness.events.filter((event) => event === 'durable:seal').length, 1);
+
+	harness.failRecorder('camera', new Error('current recorder failed'));
+	await harness.service.settled();
+	assert.equal(harness.service.snapshot.failure?.message, 'current recorder failed');
+	assert.equal(harness.service.snapshot.phase, 'recovery');
+	await harness.service.actions.discard();
+});

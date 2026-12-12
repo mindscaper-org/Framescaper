@@ -29,6 +29,7 @@ export function serviceHarness(options: Readonly<{
 	replacementFailure?: Error;
 	authorizationFailure?: Error;
 	stopFailure?: Error;
+	microphoneStartGate?: Promise<void>;
 	cameraTail?: boolean;
 	disposeFailure?: Error;
 	sealGate?: Promise<void>;
@@ -36,6 +37,7 @@ export function serviceHarness(options: Readonly<{
 	probeGate?: Promise<void>;
 	recoveryGate?: Promise<void>;
 	recoveryPreparationGate?: Promise<void>;
+	liveFinalizeFailure?: Error;
 	finalizeGates?: Readonly<Partial<Record<'live' | 'recovered' | 'import-as-is', Promise<void>>>>;
 }> = {}) {
 	const events: string[] = [];
@@ -117,7 +119,10 @@ export function serviceHarness(options: Readonly<{
 				format: role === 'camera' || role === 'display'
 					? { kind: 'encoded-media', mimeType: 'video/webm' }
 					: { kind: 'raw-pcm', sampleRate: 48_000, channelCount: 1, chunkFrames: 480 },
-				start() { events.push(`recorder:start:${role}`); },
+				start() {
+					events.push(`recorder:start:${role}`);
+					if (role === 'microphone') return options.microphoneStartGate;
+				},
 				pause() { events.push(`recorder:pause:${role}`); return true; },
 				resume() { events.push(`recorder:resume:${role}`); return true; },
 				async stop() {
@@ -142,6 +147,7 @@ export function serviceHarness(options: Readonly<{
 		},
 		async finalize({ provenance }) {
 			events.push(`finalize:${provenance}`);
+			if (provenance === 'live' && options.liveFinalizeFailure) throw options.liveFinalizeFailure;
 			await options.finalizeGates?.[provenance];
 			events.push(`finalize:settled:${provenance}`);
 		},
