@@ -261,7 +261,9 @@ test('repeating an effected child clip preserves its keyframes and gives each ad
 		const adjustment = session.resolve(frame * frameSamples).adjustments[0];
 		assert.deepEqual(normalizeVideoEffectsV2(adjustment?.effects).map(({ id }) => id), [ids[index]]);
 	}
-	const authoredClip = project.clips.find(({ id }) => id === 'child-clip');
+	assert.ok(Array.isArray(project.clips));
+	const authoredClips: Readonly<Record<string, unknown>>[] = project.clips;
+	const authoredClip = authoredClips.find(({ id }) => id === 'child-clip');
 	assert.ok(authoredClip && 'videoEffects' in authoredClip);
 	assert.deepEqual(normalizeVideoEffectsV2(authoredClip.videoEffects).map(({ id }) => id), ['child-pixelate']);
 });
