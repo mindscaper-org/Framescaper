@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
 import {
@@ -30,11 +31,12 @@ const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((settle) => { resolve = settle; });
-	return { promise, resolve };
+	let reject!: (reason: unknown) => void;
+	const promise = new Promise<T>((accept, refuse) => { resolve = accept; reject = refuse; });
+	return { promise, resolve, reject };
 }
 
-test('live visualizer preview paints idle immediately and discards an old seek result', async (t) => {
+function drawableFor(t: TestContext, painted: Uint8Array[]) {
 	const root = globalThis as unknown as Record<string, unknown>;
 	const previousImageData = root.ImageData;
 	root.ImageData = class {
@@ -44,7 +46,6 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 		if (previousImageData === undefined) delete root.ImageData;
 		else root.ImageData = previousImageData;
 	});
-	const painted: Uint8Array[] = [];
 	const canvas = {
 		getContext: () => ({
 			putImageData: (image: Readonly<{ data: Uint8ClampedArray }>) => {
@@ -52,6 +53,11 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 			},
 		}),
 	} as unknown as HTMLCanvasElement;
+	return new Map([[entry.modelId, { drawable: canvas, videoWidth: 32, videoHeight: 24 }]]);
+}
+
+test('live visualizer preview paints idle immediately and discards an old seek result', async (t) => {
+	const painted: Uint8Array[] = [];
 	const reads = [deferred<{ channels: readonly Float32Array[] | null; sampleRate: number;
 		windowStartFrame: number; timelineFrame: number }>(), deferred<{ channels: readonly Float32Array[] | null;
 		sampleRate: number; windowStartFrame: number; timelineFrame: number }>()];
@@ -62,7 +68,7 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 	};
 	const preview = createSelectedFinishingSoundVisualizerPreview({
 		reader,
-		drawables: new Map([[entry.modelId, { drawable: canvas, videoWidth: 32, videoHeight: 24 }]]),
+		drawables: drawableFor(t, painted),
 		sampleRate: 1_024,
 		signal: new AbortController().signal,
 	});
@@ -88,4 +94,26 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 	assert.deepEqual([...active.subarray(waveformPixel, waveformPixel + 4)],
 		[102, 211, 197, 255], 'matching PCM paints the authored teal waveform');
 	preview.dispose();
+});
+
+test('an obsolete PCM rejection cannot poison the latest visualizer seek', async (t) => {
+	const old = deferred<{ channels: null; sampleRate: number; windowStartFrame: number; timelineFrame: number }>();
+	const requested: number[] = [];
+	const painted: Uint8Array[] = [];
+	const preview = createSelectedFinishingSoundVisualizerPreview({
+		reader: { window(_entry, sample, ordinal) {
+			requested.push(sample);
+			if (ordinal === 0) return old.promise;
+			return Promise.resolve({ channels: null, sampleRate: 1_024, windowStartFrame: sample, timelineFrame: ordinal });
+		}, dispose() {} },
+		drawables: drawableFor(t, painted), sampleRate: 1_024, signal: new AbortController().signal,
+	});
+	t.after(() => preview.dispose());
+	preview.update(entry, 0, 0);
+	preview.update(entry, 1_024, 1);
+	old.reject(new Error('The previous PCM window was replaced'));
+	await setImmediate();
+	assert.deepEqual(requested, [0, 1_024]);
+	assert.doesNotThrow(() => preview.update(entry, 2_048, 2));
+	assert.deepEqual(requested, [0, 1_024, 2_048]);
 });
