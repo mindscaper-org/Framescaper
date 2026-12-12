@@ -58,6 +58,7 @@ import { createFramescaperSoundVisualizerWindowReader } from './sound-visualizer
 import { createSelectedFinishingSoundVisualizerPreview } from './selected-finishing-sound-visualizer-preview.ts';
 import { createSelectedFinishingNoisePreview } from './selected-finishing-noise-preview.ts';
 import { resolveFramescaperVisualPlacementFinishing } from './visual-placement-finishing.ts';
+import { selectedNestedPreviewProject } from './selected-nested-preview-project.ts';
 import type { FramescaperCompositionFrameSource } from './editor-composition-link-frame-source.ts';
 
 import { materializeDrawables, decodeStill, disposeDrawables, type DrawableVideo } from './selected-finishing-preview-drawables.ts';
@@ -91,13 +92,14 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 ): Promise<ProductVideoVisualPreviewSession | null> {
 	assertFramescaperProjectFinishingProfile(options?.profile);
 	validateFramescaperProjectFinishing(options.profile, options?.project);
-	const project = record(options.project, 'Selected finishing visual preview project');
-	if (!hasExecutableVisualState(project)) return null;
+	const authored = options.project as FramescaperProjectFinishing;
+	if (!hasExecutableVisualState(authored)) return null;
+	const project = selectedNestedPreviewProject(options.profile, authored);
 	const canvas = previewCanvas(options.width, options.height, options.fit);
 	const timingViews = await previewTimingViews(project, options.store, options.signal);
 	const createSupplemental = options.createSupplementalPictureExecutionV16;
 	const assertCurrentV16 = options.assertCurrentV16;
-	const resourcePicture = createSupplemental !== undefined || hasSelectedCubeLutPictureV2(options.project as FramescaperProjectFinishing);
+	const resourcePicture = createSupplemental !== undefined || hasSelectedCubeLutPictureV2(project);
 	const createOpenFx = options.createOpenFxExecution, createOpenFxV16 = options.createOpenFxExecutionV16;
 	if (resourcePicture && createOpenFx && !createOpenFxV16) throw new Error('A named resource-capable OpenFX companion adapter is required.');
 	const plan = createSelectedPreviewPlan(options.profile, project, canvas, timingViews, resourcePicture);
@@ -114,7 +116,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 	try {
 		const exactOptions = {
 			profile: options.profile,
-			project: options.project as never, plan, store: options.store, timingViews, boundTimingViews, signal,
+			project, plan, store: options.store, timingViews, boundTimingViews, signal,
 			assertCurrent() {
 				Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
 				if (plan.version === 16 && assertCurrentV16) try { Reflect.apply(assertCurrentV16, options, []); }
