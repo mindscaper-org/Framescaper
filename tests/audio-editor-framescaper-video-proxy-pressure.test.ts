@@ -75,3 +75,28 @@ test('proxy-use policy accepts verified trust', () => {
 	assert.equal(resolveFramescaperVideoProxyUseRetime(request).kind, 'proxy');
 
 });
+
+test('automatic preview measures replaced media by its own decoded frames', async () => {
+	const counters: FramescaperVideoProxyPressureCounters = new Map();
+	let url = 'blob:original';
+	let total = 90;
+	let dropped = 0;
+	const video = {
+		get currentSrc() { return url; },
+		getVideoPlaybackQuality: () => ({ totalVideoFrames: total, droppedVideoFrames: dropped }),
+	} as unknown as HTMLVideoElement;
+	const entries = [{ clipId: 'clip', sourceId: 'source' }];
+	const videos = new Map([['clip', video]]);
+	const observed: { ratio: number; kind: string }[] = [];
+	const report = () => reportFramescaperVideoProxyPreviewPressure((_source, pressure) => {
+		observed.push({ ratio: pressure.droppedFrameRatio, kind: resolveFramescaperVideoProxyUseRetime({
+			purpose: 'preview', mode: 'auto', originalAvailable: true, proxyTrust: 'verified', pressure,
+		}).kind });
+	}, entries, videos, VIEWPORT, counters);
+	await report();
+	url = 'blob:replacement';
+	total = 100;
+	dropped = 1;
+	await report();
+	assert.deepEqual(observed, [{ ratio: 0, kind: 'original' }, { ratio: 0.01, kind: 'original' }]);
+});
