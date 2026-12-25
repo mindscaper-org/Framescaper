@@ -70,14 +70,14 @@ const asPlan = (value: Data) => value as unknown as UnifiedExactRenderPlanV14;
 function v14(overrides: Data = {}): UnifiedExactRenderPlanV14 {
 	return asPlan({
 		version: 14, deliveryProfile: 'encode-mov-prores-422-hq',
-		timebase: { sampleStart: 0, sampleDuration: 48_000 },
+		timebase: { sampleRate: 48_000, sampleStart: 0, sampleDuration: 48_000 },
 		format: { container: 'mov', extension: 'mov', mimeType: 'video/quicktime' },
 		codecs: {
 			video: 'prores', videoEncoder: 'prores_ks',
 			audio: null, audioEncoder: null, pixelFormat: 'yuv422p10le',
 		},
 		output: {
-			frameRate: { num: 24, den: 1 }, frameCount: 2, quality: 'balanced',
+			frameRate: { num: 24, den: 1 }, frameCount: 24, quality: 'balanced',
 			canvas: {
 				width: 1_920, height: 1_080, fit: 'contain',
 				pixelFormat: 'yuv422p10le', backgroundColor: '#00ff00',
@@ -93,6 +93,7 @@ function inherited(overrides: Data = {}): ProductVideoExportPlan {
 	return {
 		version: 3, format: 'mp4', extension: 'mp4', mimeType: 'video/mp4',
 		range: { startFrame: 0, endFrame: 48_000, durationFrames: 48_000 },
+		outputFrameCount: 24,
 		canvas: {
 			width: 1_920, height: 1_080, frameRate: { num: 24, den: 1 },
 			fit: 'contain', backgroundColor: '#00FF00',
@@ -380,9 +381,13 @@ test('a V14 delivery tuple agrees with an inherited picture plan built from its 
 });
 
 test('the inherited picture cadence is the V14 output rate clamped to the carrier planning rate', () => {
-	const fast = v14({ output: { ...v14().output, frameRate: { num: 60, den: 1 } } });
+	const fast = v14({ output: { ...v14().output, frameRate: { num: 60, den: 1 }, frameCount: 60 } });
+	const clamped = inherited({
+		canvas: { ...inherited().canvas, frameRate: { num: 30, den: 1 } },
+		outputFrameCount: 30,
+	});
 
-	assert.doesNotThrow(() => assertParity(fast, withCanvas({ frameRate: { num: 30, den: 1 } })));
+	assert.doesNotThrow(() => assertParity(fast, clamped));
 	assert.throws(
 		() => assertParity(fast, withCanvas({ frameRate: { num: 60, den: 1 } })),
 		/diverges from immutable V14 output authority/u,
@@ -397,6 +402,8 @@ test('every inherited picture field that diverges from the V14 output authority 
 		['height', withCanvas({ height: 1_082 })],
 		['cadence numerator', withCanvas({ frameRate: { num: 25, den: 1 } })],
 		['cadence denominator', withCanvas({ frameRate: { num: 24, den: 2 } })],
+		['picture cadence', inherited({ pictureCadence: 'sequence-grid-v1' })],
+		['output frame count', inherited({ outputFrameCount: 23 })],
 		['fit', withCanvas({ fit: 'stretch' })],
 		['background', withCanvas({ backgroundColor: '#010101' })],
 		['quality', inherited({ quality: 'maximum' })],
