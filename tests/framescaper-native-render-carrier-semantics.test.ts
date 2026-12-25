@@ -383,7 +383,7 @@ test('a V14 delivery tuple agrees with an inherited picture plan built from its 
 test('the inherited picture cadence is the V14 output rate clamped to the carrier planning rate', () => {
 	const fast = v14({ output: { ...v14().output, frameRate: { num: 60, den: 1 }, frameCount: 60 } });
 	const clamped = inherited({
-		canvas: { ...inherited().canvas, frameRate: { num: 30, den: 1 } },
+		canvas: { ...(inherited().canvas as Data), frameRate: { num: 30, den: 1 } },
 		outputFrameCount: 30,
 	});
 
