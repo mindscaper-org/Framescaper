@@ -38,18 +38,23 @@ test('Source Monitor playback continues while selecting and renaming a programme
 	const originalTrackName = await trackName.innerText();
 	const sourceId = await monitor.getAttribute('data-source-monitor');
 	const media = await video.elementHandle();
-	await video.evaluate(element => {
-		// Give the native track edits and Pause time to reach the six-second fixture.
-		element.playbackRate = 0.25;
+	await media.evaluate(element => {
+		// Keep the short fixture playing across track edits on a loaded runner.
+		element.addEventListener('playing', () => {
+			element.loop = true;
+			element.defaultPlaybackRate = 0.25;
+			element.playbackRate = 0.25;
+		}, { once: true });
 		element.addEventListener('pause', () => { element.dataset.pausedDuringEdit = 'true'; }, { once: true });
 	});
 	await monitor.getByRole('button', { name: 'Play', exact: true }).click();
-	await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0.25);
+	await expect.poll(() => media.evaluate(element =>
+		element.loop && !element.paused && element.playbackRate === 0.25 && element.currentTime > 0.25)).toBe(true);
 	await trackName.click();
 	const pause = monitor.getByRole('button', { name: 'Pause', exact: true });
 	await expect(pause).toBeVisible();
-	const afterSelection = await video.evaluate(element => element.currentTime);
-	await expect.poll(() => video.evaluate(element => element.currentTime)).not.toBe(afterSelection);
+	const afterSelection = await media.evaluate(element => element.currentTime);
+	await expect.poll(() => media.evaluate((element, time) => !element.paused && element.currentTime !== time, afterSelection)).toBe(true);
 
 	await trackName.dblclick();
 	const rename = editor.getByRole('textbox', { name: `Track name: ${originalTrackName}`, exact: true });
@@ -57,14 +62,14 @@ test('Source Monitor playback continues while selecting and renaming a programme
 	await rename.press('Enter');
 	await expect(trackName).toHaveText('Programme picture');
 	await expect(pause).toBeVisible();
-	const afterRename = await video.evaluate(element => element.currentTime);
-	await expect.poll(() => video.evaluate(element => element.currentTime)).not.toBe(afterRename);
+	const afterRename = await media.evaluate(element => element.currentTime);
+	await expect.poll(() => media.evaluate((element, time) => !element.paused && element.currentTime !== time, afterRename)).toBe(true);
 	await expect(monitor).toHaveAttribute('data-source-monitor', sourceId);
 	expect(await media.evaluate(element => element.isConnected)).toBe(true);
 	await expect(video).not.toHaveAttribute('data-paused-during-edit', 'true');
 
-	await pause.click({ timeout: 3_000 });
-	await expect.poll(() => video.evaluate(element => element.paused && !element.ended)).toBe(true);
+	await pause.click();
+	await expect.poll(() => media.evaluate(element => element.paused && !element.ended)).toBe(true);
 	await expect(monitor.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
