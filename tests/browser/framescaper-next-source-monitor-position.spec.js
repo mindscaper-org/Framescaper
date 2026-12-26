@@ -39,7 +39,8 @@ test('Source Monitor playback continues while selecting and renaming a programme
 	const sourceId = await monitor.getAttribute('data-source-monitor');
 	const media = await video.elementHandle();
 	await video.evaluate(element => {
-		element.loop = true;
+		// Give the native track edits and Pause time to reach the six-second fixture.
+		element.playbackRate = 0.25;
 		element.addEventListener('pause', () => { element.dataset.pausedDuringEdit = 'true'; }, { once: true });
 	});
 	await monitor.getByRole('button', { name: 'Play', exact: true }).click();
@@ -62,8 +63,8 @@ test('Source Monitor playback continues while selecting and renaming a programme
 	expect(await media.evaluate(element => element.isConnected)).toBe(true);
 	await expect(video).not.toHaveAttribute('data-paused-during-edit', 'true');
 
-	await pause.click();
-	await expect.poll(() => video.evaluate(element => element.paused)).toBe(true);
+	await pause.click({ timeout: 3_000 });
+	await expect.poll(() => video.evaluate(element => element.paused && !element.ended)).toBe(true);
 	await expect(monitor.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
