@@ -1,5 +1,27 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { EditorProjectChangedError, type EditorProjectToken } from '../common/editor/controller/shared/lifecycle.ts';
+
+export interface VideoProxyProjectOwner {
+	readonly project: unknown;
+	captureProjectGeneration?(projectId: string): EditorProjectToken;
+	assertProjectGeneration?(token: EditorProjectToken): void;
+}
+
+/** Hold the active project across awaits while allowing its document revision to advance. */
+export function captureActiveVideoProxyProject(owner: VideoProxyProjectOwner, project: Readonly<Record<string, unknown>>) {
+	const projectId = identifier(project.id);
+	const token = owner.captureProjectGeneration?.(projectId);
+	return () => {
+		if (token) owner.assertProjectGeneration?.(token);
+		try {
+			const current = exactProject(owner.project);
+			if (current.id === projectId) return current;
+		} catch { /* The active document may have closed or changed format. */ }
+		throw new EditorProjectChangedError();
+	};
+}
+
 export function exactProject(value: unknown): Readonly<Record<string, unknown>> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (value as Readonly<Record<string, unknown>>).schemaFamily !== 'framescaper'

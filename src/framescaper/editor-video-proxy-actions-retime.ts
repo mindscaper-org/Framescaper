@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { FramescaperCapturedVideoProxyRequest } from '../common/editor/controller/capture/framescaper-capture-derivative-scheduler.ts';
-import { EditorProjectChangedError, type EditorProjectToken } from '../common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectChangedError } from '../common/editor/controller/shared/lifecycle.ts';
 import { raceAbortableRead } from '../common/foundation/abort-race.ts';
 import {
 	bindFramescaperVideoProxyActionRuntime,
@@ -32,15 +32,12 @@ import {
 } from './editor-video-proxy-pressure-retime.ts';
 import { createNativeProResProxyPreviewUnavailableError } from './editor-video-proxy-preview-media-retime.ts';
 import type { FramescaperProxyDetachPermit } from './editor-session-video-proxy-detach.ts';
-import { exactProject, identifier, linkedProjectBinClipId, videoSource } from './editor-video-proxy-action-project.ts';
+import { captureActiveVideoProxyProject, exactProject, identifier, linkedProjectBinClipId, videoSource, type VideoProxyProjectOwner } from './editor-video-proxy-action-project.ts';
 
 type SchedulerFactory = () => FramescaperCapturedVideoProxyScheduler;
 type ExistingSchedulerFactory = (candidate: Blob) => FramescaperCapturedVideoProxyScheduler;
 
-export interface FramescaperVideoProxyActionOwnerRetime {
-	readonly project: unknown;
-	captureProjectGeneration?(projectId: string): EditorProjectToken;
-	assertProjectGeneration?(token: EditorProjectToken): void;
+export interface FramescaperVideoProxyActionOwnerRetime extends VideoProxyProjectOwner {
 	readonly actions: Readonly<{
 		readonly edit: Readonly<{ commit(command: unknown): unknown; undo(): unknown }>;
 		readonly video: Readonly<{
@@ -279,7 +276,18 @@ export function createFramescaperVideoProxyActions(
 			return;
 		}
 		const expectedAttachment = normalizeVideoProxyAttachmentV18(source.proxyAttachment);
+		const requireCurrentProject = captureActiveVideoProxyProject(options.owner, before);
+		throwIfAborted(operationOptions.signal);
 		const cleanupClaim = await options.cleanup.prepareReplacement(before, sourceId);
+		try {
+			throwIfAborted(operationOptions.signal);
+			const current = videoSource(requireCurrentProject(), sourceId);
+			if (current.storageKey !== source.storageKey || current.contentSha256 !== source.contentSha256) {
+				throw new EditorProjectChangedError();
+			}
+		} catch (error) {
+			await cancelCleanupAfterFailedMutation(cleanupClaim, error);
+		}
 		try {
 			await publishCandidate(
 				sourceId, operationOptions, 'generating', options.createScheduler, expectedAttachment,
@@ -305,16 +313,15 @@ export function createFramescaperVideoProxyActions(
 		const project = exactProject(options.owner.project);
 		const source = videoSource(project, sourceId);
 		const clipId = linkedProjectBinClipId(project, sourceId);
-		const projectToken = options.owner.captureProjectGeneration?.(identifier(project.id));
+		const requireCurrentProject = captureActiveVideoProxyProject(options.owner, project);
 		const { signal } = relinkOptions;
 		const projectBin = options.owner.actions.projectBin;
 		const requireCurrentSource = () => {
-			if (projectToken) options.owner.assertProjectGeneration?.(projectToken);
+			const current = requireCurrentProject();
 			try {
-				const current = exactProject(options.owner.project);
 				if (current === project) return source;
 				const currentSource = videoSource(current, sourceId);
-				if (current.id === project.id && currentSource.storageKey === source.storageKey
+				if (currentSource.storageKey === source.storageKey
 					&& currentSource.contentSha256 === source.contentSha256
 					&& linkedProjectBinClipId(current, sourceId) === clipId) return currentSource;
 			} catch { /* The selected source or its Project Bin occurrence is gone. */ }

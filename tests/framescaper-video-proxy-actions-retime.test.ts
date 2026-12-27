@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import type { FramescaperCapturedVideoProxyRequest } from '../src/common/editor/controller/capture/framescaper-capture-derivative-scheduler.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { attachment, build, cleanupFixture, ownerFixture, relinkCandidate, scheduler, stubCleanup } from './helpers/framescaper-video-proxy-actions-fixture.ts';
 
 const PROXY_KEY = `video-proxy-sha256:${'34'.repeat(32)}`;
@@ -198,6 +199,35 @@ test('regenerating a source without a proxy generates one without a cleanup clai
 	assert.equal(requests[0]!.expectedProxyAttachment, undefined);
 	assert.equal(owner.refreshes, 1);
 });
+
+for (const activatedId of ['proxy-project', 'another-project']) {
+	test(`regeneration retires its journal claim when ${activatedId} activates during preflight`, async () => {
+		const owner = ownerFixture(attachment());
+		const generation = new EditorProjectGeneration();
+		generation.activate('proxy-project');
+		Object.assign(owner.owner, {
+			captureProjectGeneration: generation.capture.bind(generation),
+			assertProjectGeneration: generation.assertCurrent.bind(generation),
+		});
+		const claim = { id: 'outgoing-regeneration' };
+		const cancelled: unknown[] = [];
+		const requests: FramescaperCapturedVideoProxyRequest[] = [];
+		const runtime = build(owner, {
+			cleanup: stubCleanup({
+				prepareReplacement: async () => {
+					owner.advance(); owner.project.id = activatedId; generation.activate(activatedId);
+					return claim;
+				},
+				cancel: async (outgoing: unknown) => { cancelled.push(outgoing); },
+			}),
+			createScheduler: scheduler(async request => { requests.push(request); }),
+		});
+		await assert.rejects(runtime.regenerate('video-source'), { name: 'AbortError' });
+		assert.deepEqual(requests, []);
+		assert.deepEqual(cancelled, [claim]);
+		assert.equal(owner.refreshes, 0);
+	});
+}
 
 test('a regeneration that fails after the attachment changed reclaims the replaced bodies', async () => {
 	const owner = ownerFixture(attachment());
