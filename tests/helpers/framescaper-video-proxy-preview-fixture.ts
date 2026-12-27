@@ -91,7 +91,7 @@ interface HarnessSetup {
 	readonly bodies: Map<string, Blob>;
 	readonly pressures: readonly Pressure[];
 	readonly owned: unknown;
-	readonly ownedThrows: boolean;
+	readonly ownedThrows: boolean | Error;
 	readonly linked: (() => Readonly<{ blob: unknown }> | null | Promise<Readonly<{ blob: unknown }> | null>) | null;
 	readonly sourceTimingIndex: VideoTimingIndex | null;
 	readonly signal: AbortSignal;
@@ -147,6 +147,7 @@ export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 			async loadMediaAsset(storageKey, load) {
 				state.originalLoads.push(storageKey);
 				state.originalSignals.push(load?.signal);
+				if (setup.ownedThrows instanceof Error) throw setup.ownedThrows;
 				if (setup.ownedThrows) throw new Error('The retained original store is unreachable.');
 				return setup.owned === undefined ? new Blob(['original']) : setup.owned;
 			},

@@ -181,6 +181,17 @@ test('a resolvable linked original keeps auto mode on the original', async () =>
 	assert.equal((await unresolved.resolve())?.mediaKind, 'proxy');
 });
 
+test('a missing owned body still lets Auto find its linked original', async () => {
+	let linkedReads = 0;
+	const rig = harness({ mode: 'auto', ownedThrows: new DOMException('No owned copy', 'NotFoundError'), linked() {
+		linkedReads += 1;
+		return { blob: new Blob(['linked original']) };
+	} });
+	assert.equal(await rig.resolve(), null);
+	assert.equal(linkedReads, 1);
+	assert.deepEqual(rig.state.loads, []);
+});
+
 test('an original store that fails is read as offline rather than fatal', async () => {
 	const owned = harness({ mode: 'auto', ownedThrows: true });
 	const link = harness({

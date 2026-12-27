@@ -5,6 +5,7 @@ import type {
 	ProjectVideoPreviewMediaRequest,
 } from '../common/editor/controller/document/project-visual-service.ts';
 import type { ProjectVisualSource } from '../common/editor/controller/document/project-visual-types.ts';
+import { isMissingMediaAssetError } from '../common/editor/storage/media-asset-load-repository.ts';
 import { NATIVE_MEDIA_PROXY_RECIPE_ID, NATIVE_MEDIA_PROXY_RECIPE_VERSION } from '../common/editor/native-media-proxy-recipe.ts';
 import { VIDEO_PROXY_ADDITIONAL_COPY } from '../common/i18n/editor-video-proxy-additional-copy.ts';
 import { createLocalizedError } from '../common/i18n/presentation-message.ts';
@@ -251,8 +252,13 @@ async function hasOriginal(
 		const storageKey = String(request.source.storageKey || request.source.id);
 		const owned = await store.loadMediaAsset(storageKey, signalOptions(request.signal));
 		assertCurrent(request);
-		if (owned !== null) return true;
-		if (!store.resolveLinkedVideoOriginal) return false;
+		if (owned != null) return true;
+	} catch (error) {
+		assertCurrent(request);
+		if (!isMissingMediaAssetError(error)) return false;
+	}
+	if (!store.resolveLinkedVideoOriginal) return false;
+	try {
 		const linked = await store.resolveLinkedVideoOriginal(
 			request.project.id,
 			request.source,
