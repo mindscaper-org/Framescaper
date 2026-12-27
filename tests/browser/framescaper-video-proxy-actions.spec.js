@@ -107,9 +107,25 @@ test('publishes, cancels, verifies, and regenerates an existing video proxy', as
 	await expect(detach).toBeVisible();
 	await previewMode.selectOption('proxy');
 	await expect(proxyStatus(dialog)).toContainText('The attached proxy bodies and timing are verified for this session.');
+	await close.click();
+	const previewClip = editor.locator('[data-video-preview-clip]');
+	await expect(previewClip).toHaveAttribute('src', /^blob:/u);
+	const proxyUrl = await previewClip.getAttribute('src');
+	if (!proxyUrl) throw new Error('The active preview was missing its proxy URL.');
+	const redo = editor.getByRole('button', { name: 'Redo', exact: true });
+	await redo.click();
+	await expect(previewClip).toHaveCount(0, { timeout: 10_000 });
+	await openProxyDialog(page, card);
+	await expect(proxyStatus(dialog)).toContainText('No proxy is attached.');
+	await close.click();
+	await undo.click();
+	await expect(previewClip).toHaveAttribute('src', /^blob:/u);
+	await expect(previewClip).not.toHaveAttribute('src', proxyUrl);
+	await expect.poll(() => previewClip.evaluate((video) => video.readyState)).toBeGreaterThan(1);
+	await openProxyDialog(page, card);
 	await previewMode.selectOption('auto');
 	await close.click();
-	await editor.getByRole('button', { name: 'Redo', exact: true }).click();
+	await redo.click();
 	await expect(save).toHaveAttribute('data-state', 'saved');
 	await editor.getByRole('button', { name: `Close project: ${projectTitle}`, exact: true }).click();
 	await expect(editor).not.toHaveAttribute('data-project-id', projectId);
@@ -251,14 +267,6 @@ test('verified proxy previews an offline linked original but video delivery wait
 	await exportDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
 	await page.locator('[data-editor-toast="workspace-status-error"]')
 		.getByRole('button', { name: 'Close', exact: true }).click();
-	const proxyUrl = await previewClip.getAttribute('src');
-	if (!proxyUrl) throw new Error('The offline preview was missing its proxy URL.');
-	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
-	await expect(previewClip).toHaveCount(0, { timeout: 10_000 });
-	await editor.getByRole('button', { name: 'Redo', exact: true }).click();
-	await expect(previewClip).toHaveAttribute('src', /^blob:/u);
-	await expect(previewClip).not.toHaveAttribute('src', proxyUrl);
-	await expect.poll(() => previewClip.evaluate((video) => video.readyState)).toBeGreaterThan(1);
 
 	await openProxyDialog(page, card);
 	dialog = page.getByRole('dialog', { name: 'Video proxies', exact: true });
