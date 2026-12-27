@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { attachment, build, cleanupFixture, ownerFixture, relinkCandidate, stubCleanup, type RelinkCallOptions } from './helpers/framescaper-video-proxy-actions-fixture.ts';
 
@@ -105,6 +106,44 @@ test('a clip reassigned while journaling cannot relink another source or detach 
 	assert.deepEqual(owner.source().proxyAttachment, attachment());
 	assert.deepEqual((owner.project.sources as { proxyAttachment: unknown }[])[1]!.proxyAttachment, null);
 });
+
+for (const activation of ['during journaling', 'after publication'] as const) {
+	test(`reactivating the same project ${activation} retires the outgoing proxy relink work`, async () => {
+		const owner = ownerFixture(attachment());
+		owner.classify = 'changed-content';
+		const generation = new EditorProjectGeneration();
+		const { projectId } = generation.activate('proxy-project');
+		Object.assign(owner.owner, {
+			captureProjectGeneration: generation.capture.bind(generation),
+			assertProjectGeneration: generation.assertCurrent.bind(generation),
+		});
+		const events: string[] = [];
+		owner.commit = () => { owner.detachProxy(); };
+		owner.relink = async (_clipId, _file, _locator, options = {}) => {
+			options.changedContentProxyInvalidation?.commit();
+			events.push('published');
+			options.changedContentProxyInvalidation?.confirmBindingPublished();
+		};
+		const cleanup = stubCleanup({
+			prepareReplacement: async () => {
+				if (activation === 'during journaling') generation.activate(projectId);
+				return { id: 'activation-claim' };
+			},
+			cancel: async () => { events.push('cancel'); },
+			settle: async () => { events.push('settle'); generation.activate(projectId); },
+		});
+		const relinked = build(owner, { cleanup }).relinkOriginal('video-source', relinkCandidate(), CHANGED);
+		if (activation === 'during journaling') {
+			await assert.rejects(relinked, { name: 'AbortError' });
+			assert.deepEqual(events, ['cancel']);
+			assert.deepEqual(owner.source().proxyAttachment, attachment());
+		} else {
+			assert.equal(await relinked, 'relinked');
+			assert.deepEqual(events, ['published', 'settle']);
+		}
+		assert.equal(owner.refreshes, 0);
+	});
+}
 
 test('proxy relink reports locator transfer only after synchronous controller admission', async () => {
 	const owner = ownerFixture(null);
