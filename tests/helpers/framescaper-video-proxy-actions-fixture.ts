@@ -13,7 +13,7 @@ export function build(owner: ReturnType<typeof ownerFixture>, overrides: Readonl
 	return createFramescaperVideoProxyActions(optionsFixture(owner, overrides) as never);
 }
 
-export function optionsFixture(
+function optionsFixture(
 	owner: ReturnType<typeof ownerFixture>, overrides: Readonly<Record<string, unknown>> = {},
 ): Record<string, unknown> {
 	return { owner: owner.owner, cleanup: cleanupFixture(owner),

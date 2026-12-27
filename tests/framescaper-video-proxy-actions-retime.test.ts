@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import type { FramescaperCapturedVideoProxyRequest } from '../src/common/editor/controller/capture/framescaper-capture-derivative-scheduler.ts';
-import { createFramescaperVideoProxyActions } from '../src/framescaper/editor-video-proxy-actions-retime.ts';
-import { attachment, build, cleanupFixture, optionsFixture, ownerFixture, relinkCandidate, scheduler, stubCleanup } from './helpers/framescaper-video-proxy-actions-fixture.ts';
+import { attachment, build, cleanupFixture, ownerFixture, relinkCandidate, scheduler, stubCleanup } from './helpers/framescaper-video-proxy-actions-fixture.ts';
 
 const PROXY_KEY = `video-proxy-sha256:${'34'.repeat(32)}`;
 const TIMING_KEY = `video-timing-sha256:${'56'.repeat(32)}`;
