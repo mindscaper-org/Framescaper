@@ -114,6 +114,7 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 		const sourceId = String(request?.source?.id ?? '');
 		if (!sourceId || request.source.kind !== 'video'
 			|| !hasFramescaperProjectIdentity(request.project)) return null;
+		assertCurrent(request);
 		const mode = options.getMode(sourceId);
 		const attachmentValue = request.source.proxyAttachment;
 		if (attachmentValue == null) {
@@ -143,12 +144,14 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			return null;
 		}
 		const originalAvailable = mode !== 'proxy' && await hasOriginal(options.originalStore, request);
+		assertCurrent(request);
 		if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
 			purpose: 'preview', mode, originalAvailable, proxyTrust: 'verified',
 			pressure: options.getPressure(sourceId),
 		}).kind !== 'proxy') return null;
 		try {
 			const body = await verifyProxy(options, request, attachment);
+			assertCurrent(request);
 			reportTrust(options, sourceId, attachmentValue, 'verified');
 			if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
 				purpose: 'preview', mode, originalAvailable,
@@ -157,7 +160,7 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			}).kind !== 'proxy') return null;
 			return Object.freeze({ body, mediaKind: 'proxy' as const });
 		} catch (error) {
-			if (request.signal?.aborted) throw error;
+			assertCurrent(request);
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
 			return unavailable(mode, 'verification-failed', error);
 		}
@@ -244,10 +247,10 @@ async function hasOriginal(
 	request: Readonly<ProjectVideoPreviewMediaRequest>,
 ): Promise<boolean> {
 	try {
-		throwIfAborted(request.signal);
+		assertCurrent(request);
 		const storageKey = String(request.source.storageKey || request.source.id);
 		const owned = await store.loadMediaAsset(storageKey, signalOptions(request.signal));
-		throwIfAborted(request.signal);
+		assertCurrent(request);
 		if (owned !== null) return true;
 		if (!store.resolveLinkedVideoOriginal) return false;
 		const linked = await store.resolveLinkedVideoOriginal(
@@ -255,10 +258,10 @@ async function hasOriginal(
 			request.source,
 			signalOptions(request.signal),
 		);
-		throwIfAborted(request.signal);
+		assertCurrent(request);
 		return linked?.blob != null;
-	} catch (error) {
-		if (request.signal?.aborted) throw error;
+	} catch {
+		assertCurrent(request);
 		return false;
 	}
 }
