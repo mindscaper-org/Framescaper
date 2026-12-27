@@ -14,27 +14,20 @@ const VIEWPORT = Object.freeze({
 	width: 1_280, height: 720, referenceWidth: 1_280, referenceHeight: 720,
 });
 
-/** A video element that only answers the decode-quality question. */
-function element(total: number, dropped: number): HTMLVideoElement {
-	return {
-		getVideoPlaybackQuality: () => ({ totalVideoFrames: total, droppedVideoFrames: dropped }),
-	} as unknown as HTMLVideoElement;
-}
-
-async function report(
-	total: number,
-	dropped: number,
-	counters: FramescaperVideoProxyPressureCounters,
-): Promise<number> {
-	let ratio = -1;
-	await reportFramescaperVideoProxyPreviewPressure(
-		(_sourceId, pressure) => { ratio = pressure.droppedFrameRatio; },
-		[{ clipId: 'clip', sourceId: 'source' }],
-		new Map([['clip', element(total, dropped)]]),
-		VIEWPORT,
-		counters,
-	);
-	return ratio;
+/** A stable decoder whose quality counters advance between reports. */
+function pressureProbe() {
+	let quality = { totalVideoFrames: 0, droppedVideoFrames: 0 };
+	const video = { getVideoPlaybackQuality: () => quality } as unknown as HTMLVideoElement;
+	const videos = new Map([['clip', video]]);
+	const entries = [{ clipId: 'clip', sourceId: 'source' }];
+	const counters: FramescaperVideoProxyPressureCounters = new Map();
+	return async (totalVideoFrames: number, droppedVideoFrames: number): Promise<number> => {
+		quality = { totalVideoFrames, droppedVideoFrames };
+		let ratio = -1;
+		await reportFramescaperVideoProxyPreviewPressure((_sourceId, pressure) => { ratio = pressure.droppedFrameRatio; },
+			entries, videos, VIEWPORT, counters);
+		return ratio;
+	};
 }
 
 /**
@@ -44,27 +37,27 @@ async function report(
  * previous look.
  */
 test('proxy pressure reports the drop rate since the previous report', async () => {
-	const counters: FramescaperVideoProxyPressureCounters = new Map();
+	const report = pressureProbe();
 
-	assert.equal(await report(7_500, 0, counters), 0, 'a clean opening stretch reports no pressure');
+	assert.equal(await report(7_500, 0), 0, 'a clean opening stretch reports no pressure');
 
 	// 200 dropped frames out of the next 300 decoded: a visible stall.
-	const stalling = await report(7_800, 200, counters);
+	const stalling = await report(7_800, 200);
 	assert.ok(stalling > 0.5, `a stall must read as heavy pressure, got ${String(stalling)}`);
 
 	// Playback recovers: the next interval decodes cleanly.
 	assert.equal(
-		await report(8_100, 200, counters),
+		await report(8_100, 200),
 		0,
 		'recovery is visible immediately rather than decaying with lifetime totals',
 	);
 });
 
 test('a restarted decode counter does not report negative pressure', async () => {
-	const counters: FramescaperVideoProxyPressureCounters = new Map();
-	await report(5_000, 40, counters);
+	const report = pressureProbe();
+	await report(5_000, 40);
 
-	const restarted = await report(10, 1, counters);
+	const restarted = await report(10, 1);
 	assert.ok(restarted >= 0 && restarted <= 1, `ratio stays in range, got ${String(restarted)}`);
 });
 
@@ -113,4 +106,20 @@ test('automatic preview measures replaced media by its own decoded frames', asyn
 	dropped = 1;
 	await report();
 	assert.deepEqual(observed, [{ ratio: 0, kind: 'original' }, { ratio: 0.01, kind: 'original' }]);
+});
+
+test('a new decoder for the same object URL does not inherit the previous frame counters', async () => {
+	const counters: FramescaperVideoProxyPressureCounters = new Map();
+	const entries = [{ clipId: 'clip', sourceId: 'source' }];
+	const observed: number[] = [];
+	for (const [totalVideoFrames, droppedVideoFrames] of [[90, 0], [100, 1]] as const) {
+		const video = {
+			currentSrc: 'blob:camera',
+			getVideoPlaybackQuality: () => ({ totalVideoFrames, droppedVideoFrames }),
+		} as unknown as HTMLVideoElement;
+		await reportFramescaperVideoProxyPreviewPressure((_source, pressure) => {
+			observed.push(pressure.droppedFrameRatio);
+		}, entries, new Map([['clip', video]]), VIEWPORT, counters);
+	}
+	assert.deepEqual(observed, [0, 0.01]);
 });
