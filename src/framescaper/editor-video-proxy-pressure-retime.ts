@@ -1,29 +1,61 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import {
-	resolveFramescaperVideoProxyUseRetime,
-	type FramescaperVideoProxyPressureRetime,
-} from './editor-video-proxy-use-policy-retime.ts';
+export const FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME = Object.freeze({
+	minimumDroppedFrameRatio: 0.02,
+	minimumDecodeQueueDepth: 2,
+	maximumViewportScale: 0.5,
+});
+
+export interface FramescaperVideoProxyPressureRetime {
+	readonly droppedFrameRatio: number;
+	readonly decodeQueueDepth: number;
+	readonly viewportScale: number;
+}
+
+const PRESSURE_FIELDS = ['droppedFrameRatio', 'decodeQueueDepth', 'viewportScale'];
 
 export function snapshotFramescaperVideoProxyPressureRetime(
-	value: Readonly<FramescaperVideoProxyPressureRetime>,
+	value: unknown,
 ): Readonly<FramescaperVideoProxyPressureRetime> {
-	resolveFramescaperVideoProxyUseRetime({
-		purpose: 'preview', mode: 'auto', originalAvailable: true,
-		proxyTrust: 'verified', pressure: value,
-	});
-	return Object.freeze({
-		droppedFrameRatio: value.droppedFrameRatio,
-		decodeQueueDepth: value.decodeQueueDepth,
-		viewportScale: value.viewportScale,
-	});
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		throw new TypeError('Framescaper retime adaptive proxy pressure must be a record or null.');
+	}
+	const keys = Reflect.ownKeys(value);
+	if (keys.length !== PRESSURE_FIELDS.length || keys.some(key => typeof key !== 'string' || !PRESSURE_FIELDS.includes(key))) {
+		throw new TypeError('Framescaper retime adaptive proxy pressure must be closed.');
+	}
+	const droppedFrameRatio = finitePressureField(value, 'droppedFrameRatio', 'dropped-frame ratio');
+	const decodeQueueDepth = finitePressureField(value, 'decodeQueueDepth', 'decode queue depth');
+	const viewportScale = finitePressureField(value, 'viewportScale', 'viewport scale');
+	if (droppedFrameRatio < 0 || droppedFrameRatio > 1 || !Number.isSafeInteger(decodeQueueDepth)
+		|| decodeQueueDepth < 0 || viewportScale <= 0 || viewportScale > 1) {
+		throw new RangeError('Framescaper retime adaptive proxy pressure is outside its bounds.');
+	}
+	return Object.freeze({ droppedFrameRatio, decodeQueueDepth, viewportScale });
 }
 
 export function framescaperVideoProxyPressureSelectsProxyRetime(
 	value: Readonly<FramescaperVideoProxyPressureRetime> | null,
 ): boolean {
-	return resolveFramescaperVideoProxyUseRetime({
-		purpose: 'preview', mode: 'auto', originalAvailable: true,
-		proxyTrust: 'verified', pressure: value,
-	}).kind === 'proxy';
+	return value !== null && framescaperVideoProxyPressureExceedsThresholds(snapshotFramescaperVideoProxyPressureRetime(value));
+}
+
+export function framescaperVideoProxyPressureExceedsThresholds(pressure: FramescaperVideoProxyPressureRetime | null): boolean {
+	return pressure !== null && (
+		pressure.droppedFrameRatio >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDroppedFrameRatio
+		|| pressure.decodeQueueDepth >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDecodeQueueDepth
+		|| pressure.viewportScale <= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.maximumViewportScale
+	);
+}
+
+function finitePressureField(value: object, field: string, label: string): number {
+	const descriptor = Object.getOwnPropertyDescriptor(value, field);
+	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		throw new TypeError(`Framescaper retime adaptive proxy pressure.${field} must be an own data property.`);
+	}
+	const captured: unknown = descriptor.value;
+	if (typeof captured !== 'number' || !Number.isFinite(captured)) {
+		throw new TypeError(`Framescaper retime proxy ${label} must be finite.`);
+	}
+	return captured;
 }

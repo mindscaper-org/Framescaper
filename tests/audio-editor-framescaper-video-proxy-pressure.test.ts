@@ -8,6 +8,7 @@ import {
 	type FramescaperVideoProxyPressureCounters,
 } from '../src/common/editor/ui/workspace/framescaper-video-proxy-pressure.ts';
 import { resolveFramescaperVideoProxyUseRetime } from '../src/framescaper/editor-video-proxy-use-policy-retime.ts';
+import { snapshotFramescaperVideoProxyPressureRetime } from '../src/framescaper/editor-video-proxy-pressure-retime.ts';
 
 const VIEWPORT = Object.freeze({
 	width: 1_280, height: 720, referenceWidth: 1_280, referenceHeight: 720,
@@ -74,6 +75,19 @@ test('proxy-use policy accepts verified trust', () => {
 	} as const;
 	assert.equal(resolveFramescaperVideoProxyUseRetime(request).kind, 'proxy');
 
+});
+
+test('a pressure snapshot keeps the data values it validated', () => {
+	const sample = { droppedFrameRatio: 0.1, decodeQueueDepth: 0, viewportScale: 1 };
+	let ratioReads = 0;
+	const checked = snapshotFramescaperVideoProxyPressureRetime(new Proxy(sample, {
+		get(target, key, receiver) {
+			if (key === 'droppedFrameRatio' && ++ratioReads > 1) return Number.NaN;
+			return Reflect.get(target, key, receiver);
+		},
+	}));
+	assert.deepEqual(checked, sample);
+	assert.ok(Object.isFrozen(checked));
 });
 
 test('automatic preview measures replaced media by its own decoded frames', async () => {

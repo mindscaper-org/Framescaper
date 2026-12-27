@@ -1,20 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import {
+	framescaperVideoProxyPressureExceedsThresholds,
+	snapshotFramescaperVideoProxyPressureRetime,
+	type FramescaperVideoProxyPressureRetime,
+} from './editor-video-proxy-pressure-retime.ts';
+
+export { FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME } from './editor-video-proxy-pressure-retime.ts';
+export type { FramescaperVideoProxyPressureRetime } from './editor-video-proxy-pressure-retime.ts';
+
 export type FramescaperVideoProxyModeRetime = 'original' | 'proxy' | 'auto';
 export type FramescaperVideoProxyTrustRetime = 'unavailable' | 'verified' | 'offline-verified';
 export type FramescaperVideoProxyPurposeRetime = 'preview' | 'export' | 'delivery';
-
-export const FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME = Object.freeze({
-	minimumDroppedFrameRatio: 0.02,
-	minimumDecodeQueueDepth: 2,
-	maximumViewportScale: 0.5,
-});
-
-export interface FramescaperVideoProxyPressureRetime {
-	readonly droppedFrameRatio: number;
-	readonly decodeQueueDepth: number;
-	readonly viewportScale: number;
-}
 
 export interface FramescaperVideoProxyUseRequestRetime {
 	readonly purpose: FramescaperVideoProxyPurposeRetime;
@@ -61,7 +58,7 @@ export function resolveFramescaperVideoProxyUseRetime(
 			? { kind: 'proxy', reason: 'proxy-mode', offline }
 			: { kind: 'unavailable', reason: 'proxy-unavailable', offline });
 	}
-	if (proxyAvailable && (offline || underPressure(request.pressure))) {
+	if (proxyAvailable && (offline || framescaperVideoProxyPressureExceedsThresholds(request.pressure))) {
 		return Object.freeze({
 			kind: 'proxy',
 			reason: offline ? 'proxy-mode' : 'adaptive-pressure',
@@ -71,14 +68,6 @@ export function resolveFramescaperVideoProxyUseRetime(
 	return Object.freeze(request.originalAvailable
 		? { kind: 'original', reason: 'auto-original', offline }
 		: { kind: 'unavailable', reason: 'auto-unavailable', offline });
-}
-
-function underPressure(pressure: FramescaperVideoProxyPressureRetime | null): boolean {
-	return Boolean(pressure && (
-		pressure.droppedFrameRatio >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDroppedFrameRatio
-		|| pressure.decodeQueueDepth >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDecodeQueueDepth
-		|| pressure.viewportScale <= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.maximumViewportScale
-	));
 }
 
 function snapshotRequest(value: unknown): Readonly<FramescaperVideoProxyUseRequestRetime> {
@@ -101,31 +90,14 @@ function snapshotRequest(value: unknown): Readonly<FramescaperVideoProxyUseReque
 		&& record.proxyTrust !== 'offline-verified') {
 		throw new RangeError('The Framescaper retime proxy trust state is unsupported.');
 	}
+	const pressure = record.pressure;
 	return Object.freeze({
 		purpose: record.purpose,
 		mode: record.mode,
 		originalAvailable: record.originalAvailable,
 		proxyTrust: record.proxyTrust,
-		pressure: pressure(record.pressure),
+		pressure: pressure === null ? null : snapshotFramescaperVideoProxyPressureRetime(pressure),
 	});
-}
-
-function pressure(value: unknown): Readonly<FramescaperVideoProxyPressureRetime> | null {
-	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError('Framescaper retime adaptive proxy pressure must be a record or null.');
-	}
-	const record = value as Readonly<Record<string, unknown>>;
-	const fields = ['droppedFrameRatio', 'decodeQueueDepth', 'viewportScale'] as const;
-	assertClosed(record, fields, 'Framescaper retime adaptive proxy pressure');
-	const droppedFrameRatio = finite(record.droppedFrameRatio, 'dropped-frame ratio');
-	const decodeQueueDepth = finite(record.decodeQueueDepth, 'decode queue depth');
-	const viewportScale = finite(record.viewportScale, 'viewport scale');
-	if (droppedFrameRatio < 0 || droppedFrameRatio > 1 || !Number.isSafeInteger(decodeQueueDepth)
-		|| decodeQueueDepth < 0 || viewportScale <= 0 || viewportScale > 1) {
-		throw new RangeError('Framescaper retime adaptive proxy pressure is outside its bounds.');
-	}
-	return Object.freeze({ droppedFrameRatio, decodeQueueDepth, viewportScale });
 }
 
 function assertClosed(
@@ -144,11 +116,4 @@ function assertClosed(
 			throw new TypeError(`${name}.${field} must be an own data property.`);
 		}
 	}
-}
-
-function finite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
-		throw new TypeError(`Framescaper retime proxy ${name} must be finite.`);
-	}
-	return value;
 }

@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { FramescaperVideoProxyActionRuntime, FramescaperVideoProxyPreviewTrust } from './editor-video-proxy-action-runtime.ts';
-import type { FramescaperVideoProxyModeRetime, FramescaperVideoProxyPressureRetime } from './editor-video-proxy-use-policy-retime.ts';
+import type { FramescaperVideoProxyModeRetime } from './editor-video-proxy-use-policy-retime.ts';
 import {
-	framescaperVideoProxyPressureSelectsProxyRetime as pressureSelectsProxy,
+	framescaperVideoProxyPressureExceedsThresholds as pressureSelectsProxy,
 	snapshotFramescaperVideoProxyPressureRetime as snapshotPressure,
+	type FramescaperVideoProxyPressureRetime,
 } from './editor-video-proxy-pressure-retime.ts';
 import { createNativeProResProxyPreviewUnavailableError } from './editor-video-proxy-preview-media-retime.ts';
 import { exactProject, identifier, videoSource } from './editor-video-proxy-action-project.ts';
