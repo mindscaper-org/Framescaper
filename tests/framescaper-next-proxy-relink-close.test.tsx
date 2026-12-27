@@ -8,10 +8,28 @@ import FramescaperVideoProxyDialog from '../src/common/editor/ui/dialogs/Framesc
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createVideoSource, createVideoClip } from '../src/common/editor/project-media-factory.ts';
-import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyActionRuntime } from '../src/common/editor/framescaper-video-proxy-action-runtime-registry.ts';
+import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyActionRuntime, type FramescaperVideoProxyActionRuntime } from '../src/common/editor/framescaper-video-proxy-action-runtime-registry.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current'} proxy dialog owns its selected original`, async () => {
+const LOCATOR = Object.freeze({ locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) });
+const CHOICE = Object.freeze({ ...LOCATOR, file: new File(['video'], 'Selected.webm') });
+
+type RelinkOriginal = FramescaperVideoProxyActionRuntime['relinkOriginal'];
+
+async function withProxyDialog(
+	exercise: (fixture: {
+		click(label: string): Promise<void>;
+		close(): Promise<void>;
+		waitForOperation(): Promise<void>;
+		readonly released: readonly unknown[];
+		readonly relinks: readonly string[];
+	}) => Promise<void>,
+	{ choose = async () => CHOICE, relink = async () => 'relinked' }: {
+		choose?: (signal: AbortSignal | undefined) => Promise<typeof CHOICE | null>;
+		relink?: RelinkOriginal;
+	} = {},
+) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,40 +40,71 @@ for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current
 		projectBin: { clips: [createVideoClip({ id: 'bin', sourceId: source.id, durationFrames: 48_000 })] } });
 	const controller = {};
 	const relinks: string[] = [];
+	const released: unknown[] = [];
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
 		mode: () => 'auto', previewTrust: () => 'unavailable', pressure: () => null,
 		async setMode() {}, async reportPreviewPressure() {}, async generate() {}, async attachExisting() {}, async detach() {}, async regenerate() {},
-		async relinkOriginal(_sourceId, candidate) { relinks.push(candidate.file.name); return 'relinked'; },
+		async relinkOriginal(sourceId, candidate, options) {
+			relinks.push(candidate.file.name);
+			return await relink(sourceId, candidate, options);
+		},
 	}));
-	let release!: () => void;
-	const gate = new Promise<void>(resolve => { release = resolve; });
-	let started!: () => void;
-	const choosing = new Promise<void>(resolve => { started = resolve; });
-	let capturedSignal: AbortSignal | undefined;
-	const released: unknown[] = [];
+	let mounted = true;
 	let operation: Promise<unknown> = Promise.resolve();
+	const close = async () => {
+		if (mounted) await act(async () => root.unmount());
+		mounted = false;
+	};
 	try {
 		await act(async () => { root.render(<FramescaperVideoProxyDialog controller={controller} snapshot={{ project }}
 			editingBlocked={false} copy={{}} fileService={{ linkedVideoOriginalsAvailable: true,
 				async releaseLinkedVideoOriginal(locator: unknown) { released.push(locator); return true; },
-				async chooseLinkedVideoOriginal(request?: Readonly<{ signal?: AbortSignal }>) {
-					capturedSignal = request?.signal; started(); await gate;
-					return { file: new File(['video'], 'Selected.webm'), locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) };
-				} }} run={work => { operation = Promise.resolve(work()); return operation; }} onClose={() => undefined} />); });
-		const button = dom.container.querySelectorAll('button').find(node => node.textContent === 'Relink original');
-		assert.ok(button);
-		await act(async () => { reactProps(button).onClick?.(); await choosing; });
-		if (abandoned) await act(async () => root.unmount());
-		await act(async () => { release(); if (abandoned) await assert.rejects(operation, { name: 'AbortError' }); else await operation; });
-		assert.deepEqual(relinks, abandoned ? [] : ['Selected.webm'], 'an abandoned native picker must not start a fresh relink');
-		assert.deepEqual(released, abandoned ? [{ locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) }] : []);
-		if (abandoned) {
-			assert.ok(capturedSignal, 'forward close cancellation to native file materialization and locator cleanup');
-			assert.equal(capturedSignal.aborted, true);
-		}
+				chooseLinkedVideoOriginal: (request?: Readonly<{ signal?: AbortSignal }>) => choose(request?.signal),
+			}} run={work => { operation = Promise.resolve(work()); return operation; }} onClose={() => undefined} />); });
+		await exercise({
+			close, released, relinks,
+			async click(label) {
+				const button = dom.container.querySelectorAll('button').find(node => node.textContent === label);
+				assert.ok(button, `Missing button ${label}`);
+				await act(async () => { reactProps(button).onClick?.(); });
+			},
+			async waitForOperation() {
+				const pending = operation;
+				await act(async () => { await pending.catch(() => undefined); });
+				await pending;
+			},
+		});
 	} finally {
-		release();
-		if (!abandoned) await act(async () => root.unmount());
+		await close();
 		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
 	}
+}
+
+for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current'} proxy dialog owns its selected original`, async () => {
+	const picker = deferred<typeof CHOICE>();
+	const choosing = deferred<AbortSignal | undefined>();
+	await withProxyDialog(async ({ click, close, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		const capturedSignal = await choosing.promise;
+		if (abandoned) await close();
+		picker.resolve(CHOICE);
+		if (abandoned) await assert.rejects(waitForOperation(), { name: 'AbortError' });
+		else await waitForOperation();
+		assert.deepEqual(relinks, abandoned ? [] : ['Selected.webm'], 'an abandoned native picker must not start a fresh relink');
+		assert.deepEqual(released, abandoned ? [LOCATOR] : []);
+		assert.equal(capturedSignal?.aborted, abandoned);
+	}, { choose: (signal) => { choosing.resolve(signal); return picker.promise; } });
+});
+
+for (const dismiss of ['cancel', 'close'] as const) test(`a proxy relink confirmation releases its locator on ${dismiss}`, async () => {
+	await withProxyDialog(async ({ click, close, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		await waitForOperation();
+		assert.deepEqual(released, []);
+		if (dismiss === 'cancel') await click('Cancel');
+		else await close();
+		await waitForOperation();
+		assert.deepEqual(released, [LOCATOR]);
+		assert.deepEqual(relinks, ['Selected.webm']);
+	}, { relink: async () => 'confirmation-required' });
 });
