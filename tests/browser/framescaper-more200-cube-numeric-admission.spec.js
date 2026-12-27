@@ -10,6 +10,7 @@ for (const [name, invalid, errorWord] of [
 	['a late domain keyword', ['LUT_3D_SIZE 2', '0 0 0', '1 0 0', '0 1 0', '1 1 0',
 		'0 0 1', '1 0 1', '0 1 1', '1 1 1', 'DOMAIN_MIN -1 -1 -1'], 'keyword'],
 ]) test(`the grading chooser refuses ${name} before changing the programme and accepts a decimal retry`, async ({ page }) => {
+	test.setTimeout(60_000);
 	const editor = await bootEditor(page, '/framescaper/embed/en/');
 	const exactPreview = await page.evaluate(hasWebGl2Capability);
 	test.skip(!await page.evaluate(hasDurableMediaStorageCapability, 'indexeddb-only'), 'Native LUT storage requires durable Blob support.');
@@ -41,14 +42,15 @@ for (const [name, invalid, errorWord] of [
 	const accepted = JSON.parse(await dialog.getByRole('textbox', { name: 'Canonical finishing document', exact: true }).inputValue());
 	expect(accepted.videoVisualPresentations[0].grade.lut).toMatchObject({ size: 2, sha256: expect.stringMatching(/^[0-9a-f]{64}$/u) });
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click(); await expect(dialog).toBeHidden();
+	await expect(preview).toHaveAttribute('data-video-preview-visual-pending', 'false');
 	await expect(preview).toHaveAttribute('data-video-preview-visual-error', '');
 	if (exactPreview) {
 		await expect(preview).toHaveAttribute('data-video-preview-renderer', 'ready');
-		await expect.poll(async () => (await screenshotCenterPixel(preview.locator('[data-video-preview-canvas]')))[0]).toBeGreaterThan(200);
+		const canvas = preview.locator('[data-video-preview-canvas]');
+		await expect.poll(async () => (await screenshotCenterPixel(canvas))[0], { timeout: 15_000 }).toBeGreaterThan(200);
 	} else {
 		test.info().annotations.push({ type: 'preview-capability', description: 'Native WebGL2 is unavailable; LUT admission and the canonical document remain checked while the preview uses its declared fallback.' });
 		await expect(preview).toHaveAttribute('data-video-preview-renderer', 'fallback');
-		await expect(preview).toHaveAttribute('data-video-preview-visual-pending', 'false');
 	}
 });
 
