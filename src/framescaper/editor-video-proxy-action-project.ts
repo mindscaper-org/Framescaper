@@ -22,6 +22,22 @@ export function captureActiveVideoProxyProject(owner: VideoProxyProjectOwner, pr
 	};
 }
 
+export function captureActiveVideoProxySource(
+	owner: VideoProxyProjectOwner, project: Readonly<Record<string, unknown>>, source: ReturnType<typeof videoSource>,
+) {
+	const requireCurrentProject = captureActiveVideoProxyProject(owner, project);
+	const sourceId = identifier(source.id);
+	return () => {
+		const currentProject = requireCurrentProject();
+		if (currentProject === project) return source;
+		try {
+			const current = videoSource(currentProject, sourceId);
+			if (current.storageKey === source.storageKey && current.contentSha256 === source.contentSha256) return current;
+		} catch { /* The selected video may have been removed during the operation. */ }
+		throw new EditorProjectChangedError();
+	};
+}
+
 export function exactProject(value: unknown): Readonly<Record<string, unknown>> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (value as Readonly<Record<string, unknown>>).schemaFamily !== 'framescaper'

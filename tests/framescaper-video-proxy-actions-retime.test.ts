@@ -186,6 +186,25 @@ test('detaching without a command builder commits the default detach command onc
 	assert.equal(owner.refreshes, 1);
 });
 
+for (const operation of ['generate', 'detach'] as const) {
+	test(`published proxy ${operation} does not refresh the visual of a same-ID reactivation`, async () => {
+		const owner = ownerFixture(operation === 'detach' ? attachment() : null);
+		const generation = new EditorProjectGeneration();
+		generation.activate('proxy-project');
+		Object.assign(owner.owner, {
+			captureProjectGeneration: generation.capture.bind(generation),
+			assertProjectGeneration: generation.assertCurrent.bind(generation),
+		});
+		let publications = 0;
+		const reactivate = () => { publications += 1; generation.activate('proxy-project'); };
+		owner.commit = async () => { owner.detachProxy(); reactivate(); };
+		const runtime = build(owner, { createScheduler: scheduler(async () => { owner.replaceProxy(attachment()); reactivate(); }) });
+		await runtime[operation]('video-source');
+		assert.equal(publications, 1);
+		assert.equal(owner.refreshes, 0);
+	});
+}
+
 test('regenerating a source without a proxy generates one without a cleanup claim', async () => {
 	const owner = ownerFixture(null);
 	let claims = 0;
