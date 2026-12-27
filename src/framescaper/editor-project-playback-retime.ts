@@ -6,6 +6,7 @@ import type {
 	PlaybackProjectService,
 } from '../common/editor/controller/source/playback-project-service.ts';
 import { registerVideoTimingIndex } from '../common/editor/video-source-time.ts';
+import type { VideoTimingIndex } from '../common/editor/video-timing-asset.ts';
 import {
 	loadVideoTimingAsset,
 	type VideoTimingMediaStore,
@@ -63,6 +64,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 		const canonical = project as unknown as FramescaperProjectRetime;
 		const timingStore = options.timingStore!;
 		const sourceById = new Map(canonical.sources.map((source) => [source.id, source]));
+		const prepared: Array<{ source: FramescaperProjectRetime['sources'][number]; index: VideoTimingIndex }> = [];
 		for (const sourceId of multicameraMemberSourceIds(canonical)) {
 			throwIfAborted(prepareOptions.signal);
 			const source = sourceById.get(sourceId);
@@ -86,8 +88,9 @@ export function createFramescaperPlaybackProjectServiceRetime(
 			if (loaded.status !== 'available' || !loaded.index) {
 				throw new Error(`Multicamera source ${sourceId} timing asset is ${loaded.status}.`);
 			}
-			registerVideoTimingIndex(source, loaded.index);
+			prepared.push({ source, index: loaded.index });
 		}
+		for (const { source, index } of prepared) registerVideoTimingIndex(source, index);
 	}
 
 	function projectForActivationAdmission<Project extends object>(

@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
+import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
+import { acquireVideoTimingIndex, registeredVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { createFramescaperPlaybackProjectService } from '../src/framescaper/editor-project-playback.ts';
+import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+
+function exactCamera(id: string, digestDigit: string, middleTick: bigint) {
+	const contentSha256 = digestDigit.repeat(64);
+	const timing = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, middleTick, 80n], finalFrameDurationTicks: 40n,
+	});
+	const rate = { num: 25, den: 1 };
+	return { timing, source: createVideoSource({
+		id, name: id, storageKey: id, mimeType: 'video/mp4', contentSha256,
+		sampleFrameCount: 5_760, sourceFrameCount: 3, frameRate: rate, width: 320, height: 180,
+		timingAsset: timing.reference, timingDecision: { mode: 'exact', rate },
+	}) };
+}
+
+function fixture() {
+	const first = exactCamera('camera-a', 'a', 39n);
+	const second = exactCamera('camera-b', 'b', 42n);
+	const project = createFramescaperProject(PROFILE, {
+		id: 'programme', title: 'Programme', sources: [first.source, second.source],
+		clips: [{ kind: 'video', id: 'take', sourceId: first.source.id, sequenceId: 'main', title: 'Programme',
+			sequenceStartFrame: 0, sequenceFrameCount: 2, sourceInFrame: 0, sourceFrameCount: 2 }],
+		tracks: [{ type: 'video', id: 'picture', name: 'Picture', clipIds: ['take'] }],
+		sequences: [{ id: 'main', name: 'Main', rate: { num: 25, den: 1 }, trackIds: ['picture'] }],
+		primarySequenceId: 'main',
+		multicameraGroups: [{ id: 'group', projectId: 'programme', sequenceId: 'main', outputClipId: 'take',
+			activeMemberId: 'a', members: [
+				{ id: 'a', groupId: 'group', sourceId: first.source.id, syncOffsetSamples: 0 },
+				{ id: 'b', groupId: 'group', sourceId: second.source.id, syncOffsetSamples: 0 },
+			] }],
+	});
+	return { project, first, second };
+}
+
+for (const failure of ['missing', 'cancelled'] as const) {
+	test(`multicamera timing leaves existing playback alone when a later camera read is ${failure}`, async () => {
+		const { project, first, second } = fixture();
+		const controller = new AbortController();
+		const firstIndex = validateVideoTimingAssetBytes(first.timing.reference, first.timing.bytes);
+		const previous = acquireVideoTimingIndex(first.source, firstIndex);
+		const readKeys: string[] = [];
+		const playback = createFramescaperPlaybackProjectService(PROFILE, { timingStore: {
+			async loadMediaAsset(key: string) {
+				readKeys.push(key);
+				if (key === first.timing.reference.storageKey) return new Blob([Uint8Array.from(first.timing.bytes)]);
+				if (failure === 'cancelled') controller.abort();
+				return null;
+			},
+		} });
+		const prepare = playback.prepareProjectForActivation;
+		assert.ok(prepare);
+		try {
+			await assert.rejects(async () => prepare(project, { signal: controller.signal }),
+				failure === 'cancelled' ? { name: 'AbortError' } : /camera-b timing asset is missing/u);
+			assert.deepEqual(readKeys, [first.timing.reference.storageKey, second.timing.reference.storageKey]);
+			assert.equal(registeredVideoTimingIndex(first.source), firstIndex);
+			assert.equal(registeredVideoTimingIndex(second.source), undefined);
+			assert.equal(previous.release(), true);
+		} finally {
+			previous.release();
+			unregisterVideoTimingIndex(first.source);
+			unregisterVideoTimingIndex(second.source);
+		}
+	});
+}
