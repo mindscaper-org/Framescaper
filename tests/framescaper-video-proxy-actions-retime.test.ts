@@ -189,6 +189,36 @@ test('a pressure report is ignored outside Auto and withdrawn when it cannot lan
 	assert.equal(failingRuntime.pressure('video-source'), null);
 });
 
+test('a failed pressure refresh cannot restore an older failed sample', async () => {
+	const owner = ownerFixture(attachment());
+	const older = deferred<void>(), newer = deferred<void>();
+	let refreshes = 0;
+	owner.reload = () => ++refreshes === 1 ? older.promise : newer.promise;
+	const runtime = build(owner);
+	const first = assert.rejects(runtime.reportPreviewPressure('video-source', HEAVY), /older pressure failed/u);
+	const second = assert.rejects(runtime.reportPreviewPressure('video-source', {
+		droppedFrameRatio: 0, decodeQueueDepth: 0, viewportScale: 1,
+	}), /newer pressure failed/u);
+	older.reject(new Error('older pressure failed'));
+	await first;
+	newer.reject(new Error('newer pressure failed'));
+	await second;
+	assert.equal(runtime.pressure('video-source'), null);
+});
+
+test('samples in the same pressure range share their pending refresh failure', async () => {
+	const owner = ownerFixture(attachment());
+	const refresh = deferred<void>();
+	owner.reload = () => refresh.promise;
+	const runtime = build(owner);
+	const first = assert.rejects(runtime.reportPreviewPressure('video-source', HEAVY), /pressure refresh failed/u);
+	const repeated = assert.rejects(runtime.reportPreviewPressure('video-source', { ...HEAVY, droppedFrameRatio: 0.6 }), /pressure refresh failed/u);
+	refresh.reject(new Error('pressure refresh failed'));
+	await Promise.all([first, repeated]);
+	assert.equal(owner.refreshes, 1);
+	assert.equal(runtime.pressure('video-source'), null);
+});
+
 test('generation and existing-body attachment refuse a source that already carries a proxy', async () => {
 	const owner = ownerFixture(attachment());
 	let schedulers = 0;

@@ -18,23 +18,25 @@ interface VideoProxyPreviewPorts {
 
 type VideoProxyPreviewActions = Pick<FramescaperVideoProxyActionRuntime, 'mode' | 'setMode' | 'previewTrust' | 'pressure' | 'reportPreviewPressure'>;
 
-interface PreviewModeSelection {
-	readonly mode: FramescaperVideoProxyModeRetime;
+interface PreviewSelection<Value> {
+	readonly value: Value;
 	readonly operation: Promise<void>;
-	previous: PreviewModeSelection | undefined;
-	failed: boolean;
+	previous: PreviewSelection<Value> | undefined;
+	status: 'pending' | 'applied' | 'failed';
 }
 
+const APPLIED_SELECTION = Promise.resolve();
+
 export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPreviewPorts): VideoProxyPreviewActions {
-	const modes = new Map<string, PreviewModeSelection>();
-	const pressures = new Map<string, Readonly<FramescaperVideoProxyPressureRetime>>();
+	const modes = new Map<string, PreviewSelection<FramescaperVideoProxyModeRetime>>();
+	const pressures = new Map<string, PreviewSelection<Readonly<FramescaperVideoProxyPressureRetime>>>();
 	const previewKey = (sourceId: string): string => {
 		const projectId = (options.getProject() as Readonly<{ id?: unknown }> | null)?.id;
 		return `${typeof projectId === 'string' ? projectId : ''}\u0000${sourceId}`;
 	};
 	return {
 		mode(sourceId: string): FramescaperVideoProxyModeRetime {
-			return modes.get(previewKey(identifier(sourceId)))?.mode ?? 'auto';
+			return modes.get(previewKey(identifier(sourceId)))?.value ?? 'auto';
 		},
 		previewTrust(sourceIdValue: string): FramescaperVideoProxyPreviewTrust {
 			const sourceId = identifier(sourceIdValue);
@@ -49,36 +51,15 @@ export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPre
 			}
 			const key = previewKey(id);
 			const previous = modes.get(key);
-			if ((previous?.mode ?? 'auto') === mode) return previous?.operation;
+			if ((previous?.value ?? 'auto') === mode) return previous?.operation;
 			if (mode === 'proxy' && options.canPreviewProxy) {
 				const { proxyAttachment } = videoSource(exactProject(options.getProject()), id);
 				if (!options.canPreviewProxy(proxyAttachment)) throw createNativeProResProxyPreviewUnavailableError();
 			}
-			let resolve!: () => void;
-			let reject!: (error: unknown) => void;
-			const operation = new Promise<void>((complete, fail) => { resolve = complete; reject = fail; });
-			const selection: PreviewModeSelection = { mode, operation, previous, failed: false };
-			modes.set(key, selection);
-			const refresh = async () => {
-				try {
-					await options.refresh(id);
-					selection.previous = undefined;
-				} catch (error) {
-					selection.failed = true;
-					if (modes.get(key) === selection) {
-						let fallback = selection.previous;
-						while (fallback?.failed) fallback = fallback.previous;
-						if (fallback) modes.set(key, fallback);
-						else modes.delete(key);
-					}
-					throw error;
-				}
-			};
-			void refresh().then(resolve, reject);
-			return operation;
+			return recordPreviewSelection(modes, key, mode, () => options.refresh(id));
 		},
 		pressure(sourceId: string): Readonly<FramescaperVideoProxyPressureRetime> | null {
-			return pressures.get(previewKey(identifier(sourceId))) ?? null;
+			return pressures.get(previewKey(identifier(sourceId)))?.value ?? null;
 		},
 		async reportPreviewPressure(
 			sourceId: string,
@@ -88,20 +69,48 @@ export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPre
 			const key = previewKey(id);
 			const captured = snapshotPressure(value);
 			const previous = pressures.get(key);
-			const before = pressureSelectsProxy(previous ?? null);
-			pressures.set(key, captured);
-			try {
-				if ((modes.get(key)?.mode ?? 'auto') === 'auto' && before !== pressureSelectsProxy(captured)) {
+			const inAuto = (modes.get(key)?.value ?? 'auto') === 'auto';
+			if (inAuto && pressureSelectsProxy(previous?.value ?? null) !== pressureSelectsProxy(captured)) {
+				return recordPreviewSelection(pressures, key, captured, async () => {
 					const { proxyAttachment } = videoSource(exactProject(options.getProject()), id);
 					if (proxyAttachment !== null && options.canPreviewProxy?.(proxyAttachment) !== false) await options.refresh(id);
-				}
-			} catch (error) {
-				if (pressures.get(key) === captured) {
-					if (previous === undefined) pressures.delete(key);
-					else pressures.set(key, previous);
-				}
-				throw error;
+				});
 			}
+			const pending = inAuto && previous?.status === 'pending' ? previous.operation : undefined;
+			return recordPreviewSelection(pressures, key, captured, pending ? () => pending : undefined);
 		},
 	};
+}
+
+/** Hold the optimistic value until its visual refresh succeeds or its predecessor resumes. */
+function recordPreviewSelection<Value>(
+	selections: Map<string, PreviewSelection<Value>>, key: string, value: Value, apply?: () => Promise<void>,
+): Promise<void> {
+	if (!apply) {
+		selections.set(key, { value, operation: APPLIED_SELECTION, previous: undefined, status: 'applied' });
+		return APPLIED_SELECTION;
+	}
+	let resolve!: () => void;
+	let reject!: (error: unknown) => void;
+	const operation = new Promise<void>((complete, fail) => { resolve = complete; reject = fail; });
+	const selection: PreviewSelection<Value> = { value, operation, previous: selections.get(key), status: 'pending' };
+	selections.set(key, selection);
+	const execute = async () => {
+		try {
+			await apply();
+			selection.status = 'applied';
+			selection.previous = undefined;
+		} catch (error) {
+			selection.status = 'failed';
+			if (selections.get(key) === selection) {
+				let fallback = selection.previous;
+				while (fallback?.status === 'failed') fallback = fallback.previous;
+				if (fallback) selections.set(key, fallback);
+				else selections.delete(key);
+			}
+			throw error;
+		}
+	};
+	void execute().then(resolve, reject);
+	return operation;
 }
