@@ -2,6 +2,9 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createVideoPreviewOriginalReader } from '../../src/common/editor/controller/document/internal/video-preview-original-reader.ts';
+import { createProjectVisualService } from '../../src/common/editor/controller/document/project-visual-service.ts';
+import type { ProjectVisualStore } from '../../src/common/editor/controller/document/project-visual-types.ts';
 import { createVideoTimingAssetPublication, VIDEO_TIMING_ASSET_MIME_TYPE, type VideoTimingIndex } from '../../src/common/editor/video-timing-asset.ts';
 import type { FramescaperVideoProxyModeRetime, FramescaperVideoProxyPressureRetime } from '../../src/framescaper/editor-video-proxy-use-policy-retime.ts';
 import {
@@ -121,18 +124,35 @@ interface PreviewHarness {
 		assertCurrent(): void;
 	};
 	resolve(): ReturnType<FramescaperVideoProxyPreviewMediaResolverRetime>;
+	createVisualService(lease?: ProjectVisualStore['leaseLinkedVideoOriginalPlayback']): ReturnType<typeof createProjectVisualService>;
 }
 
 export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 	const source = setup.source ?? videoSource();
 	const project: Data = {
 		schemaFamily: 'framescaper', schemaVersion: 1, id: 'project-1', revision: 1, sources: [source],
+		clips: [], tracks: [],
 	};
 	const stored = setup.bodies ?? bodies();
 	const linked = setup.linked;
 	const state: HarnessState = {
 		project, publishedView: null, onLoad: null, pressureCalls: 0,
 		loads: [], loadSignals: [], originalLoads: [], originalSignals: [], trust: [], modeIds: [],
+	};
+	const originalStore: ProjectVisualStore = {
+		async loadMediaAsset(storageKey, load) {
+			state.originalLoads.push(storageKey);
+			state.originalSignals.push(load?.signal);
+			if (setup.ownedThrows instanceof Error) throw setup.ownedThrows;
+			if (setup.ownedThrows) throw new Error('The retained original store is unreachable.');
+			return setup.owned === undefined ? new Blob(['original']) : setup.owned;
+		},
+		...(linked ? { resolveLinkedVideoOriginal: async () => {
+			const media = await linked();
+			return media && { ...media, binding: null };
+		} } : {}),
+		listVideoDerivatives: async () => [],
+		loadVideoDerivative: async () => null,
 	};
 	const options: FramescaperVideoProxyPreviewMediaOptionsRetime = {
 		bodyStore: {
@@ -142,16 +162,6 @@ export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 				state.onLoad?.(storageKey);
 				return stored.get(storageKey) ?? null;
 			},
-		},
-		originalStore: {
-			async loadMediaAsset(storageKey, load) {
-				state.originalLoads.push(storageKey);
-				state.originalSignals.push(load?.signal);
-				if (setup.ownedThrows instanceof Error) throw setup.ownedThrows;
-				if (setup.ownedThrows) throw new Error('The retained original store is unreachable.');
-				return setup.owned === undefined ? new Blob(['original']) : setup.owned;
-			},
-			...(linked ? { resolveLinkedVideoOriginal: async () => linked() } : {}),
 		},
 		getProject: () => state.publishedView ?? state.project,
 		getMode: (sourceId) => {
@@ -176,7 +186,27 @@ export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 		...(setup.signal ? { signal: setup.signal } : {}),
 	};
 	const resolve = createFramescaperVideoProxyPreviewMediaResolverRetime(options);
-	return { state, request, resolve: () => resolve(request as unknown as PreviewRequest) };
+	return {
+		state, request,
+		resolve: () => {
+			const current = request as unknown as Omit<PreviewRequest, 'hasOriginal'>;
+			const original = createVideoPreviewOriginalReader({ store: originalStore, projectId: current.project.id,
+				source: current.source, options: { signal: current.signal },
+				isCurrent: () => { current.assertCurrent(); current.signal?.throwIfAborted(); return true; },
+			});
+			return resolve({ ...current, hasOriginal: original.hasOriginal });
+		},
+		createVisualService: (lease) => createProjectVisualService({
+			getProject: () => project as unknown as PreviewRequest['project'],
+			captureProject: () => project.id,
+			assertProject: request.assertCurrent,
+			resolveProductVideoPreviewMedia: resolve,
+			missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+			projectDurationFrames: () => 48_000,
+			store: { ...originalStore, leaseLinkedVideoOriginalPlayback: lease },
+			url: { createObjectURL: () => 'blob:preview', revokeObjectURL() {} },
+		}),
+	};
 }
 
 export function unavailable(reason: string, cause?: RegExp): (error: unknown) => boolean {

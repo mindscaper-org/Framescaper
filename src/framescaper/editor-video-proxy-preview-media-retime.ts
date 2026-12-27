@@ -5,7 +5,6 @@ import type {
 	ProjectVideoPreviewMediaRequest,
 } from '../common/editor/controller/document/project-visual-service.ts';
 import type { ProjectVisualSource } from '../common/editor/controller/document/project-visual-types.ts';
-import { isMissingMediaAssetError } from '../common/editor/storage/media-asset-load-repository.ts';
 import { NATIVE_MEDIA_PROXY_RECIPE_ID, NATIVE_MEDIA_PROXY_RECIPE_VERSION } from '../common/editor/native-media-proxy-recipe.ts';
 import { VIDEO_PROXY_ADDITIONAL_COPY } from '../common/i18n/editor-video-proxy-additional-copy.ts';
 import { createLocalizedError } from '../common/i18n/presentation-message.ts';
@@ -46,7 +45,6 @@ type Awaitable<Value> = PromiseLike<Value> | Value;
 
 export interface FramescaperVideoProxyPreviewMediaOptionsRetime {
 	readonly bodyStore: FramescaperVideoProxyBodyStoreSequence;
-	readonly originalStore: FramescaperVideoProxyOriginalStoreRetime;
 	getProject(): unknown;
 	getMode(sourceId: string): FramescaperVideoProxyModeRetime;
 	getPressure(sourceId: string): Readonly<FramescaperVideoProxyPressureRetime> | null;
@@ -56,18 +54,6 @@ export interface FramescaperVideoProxyPreviewMediaOptionsRetime {
 		attachment: unknown,
 		status: FramescaperVideoProxyPreviewTrust,
 	): void;
-}
-
-export interface FramescaperVideoProxyOriginalStoreRetime {
-	loadMediaAsset(
-		storageKey: string,
-		options?: Readonly<{ signal?: AbortSignal }>,
-	): PromiseLike<unknown>;
-	resolveLinkedVideoOriginal?(
-		projectId: string,
-		source: ProjectVisualSource,
-		options?: Readonly<{ signal?: AbortSignal }>,
-	): PromiseLike<Readonly<{ readonly blob: unknown }> | null>;
 }
 
 export type FramescaperVideoProxyPreviewMediaResolverRetime = (
@@ -145,7 +131,7 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			return null;
 		}
 		const prefersOriginal = () => mode === 'auto' && !framescaperVideoProxyPressureSelectsProxyRetime(options.getPressure(sourceId));
-		const originalAvailable = prefersOriginal() ? await hasOriginal(options.originalStore, request) : undefined;
+		const originalAvailable = prefersOriginal() ? await request.hasOriginal() : undefined;
 		assertCurrent(request);
 		if (originalAvailable && prefersOriginal()) return null;
 		try {
@@ -155,7 +141,7 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			if (originalAvailable !== false && prefersOriginal()) {
 				if (originalAvailable) return null;
 				// Pressure may have eased while verifying the proxy. Consult the original only now.
-				const available = await hasOriginal(options.originalStore, request);
+				const available = await request.hasOriginal();
 				assertCurrentProxyBinding(options, request, attachment);
 				if (available && prefersOriginal()) return null;
 			}
@@ -240,35 +226,6 @@ async function verifyProxy(
 		return proxy.body;
 	} finally {
 		for (const lease of [...leases].reverse()) await release(lease);
-	}
-}
-
-async function hasOriginal(
-	store: FramescaperVideoProxyOriginalStoreRetime,
-	request: Readonly<ProjectVideoPreviewMediaRequest>,
-): Promise<boolean> {
-	try {
-		assertCurrent(request);
-		const storageKey = String(request.source.storageKey || request.source.id);
-		const owned = await store.loadMediaAsset(storageKey, signalOptions(request.signal));
-		assertCurrent(request);
-		if (owned != null) return true;
-	} catch (error) {
-		assertCurrent(request);
-		if (!isMissingMediaAssetError(error)) return false;
-	}
-	if (!store.resolveLinkedVideoOriginal) return false;
-	try {
-		const linked = await store.resolveLinkedVideoOriginal(
-			request.project.id,
-			request.source,
-			signalOptions(request.signal),
-		);
-		assertCurrent(request);
-		return linked?.blob != null;
-	} catch {
-		assertCurrent(request);
-		return false;
 	}
 }
 
@@ -382,7 +339,7 @@ function assertCurrentProxyBinding(
 }
 
 function assertOptions(options: FramescaperVideoProxyPreviewMediaOptionsRetime): void {
-	if (!options?.bodyStore || !options.originalStore
+	if (!options?.bodyStore
 		|| typeof options.getProject !== 'function' || typeof options.getMode !== 'function'
 		|| typeof options.getPressure !== 'function'
 		|| (options.canPreviewProxy !== undefined && typeof options.canPreviewProxy !== 'function')
@@ -393,10 +350,6 @@ function assertOptions(options: FramescaperVideoProxyPreviewMediaOptionsRetime):
 
 async function release(lease: { release(): Awaitable<void> }): Promise<void> {
 	try { await lease.release(); } catch { /* the body is already unpinned */ }
-}
-
-function signalOptions(signal?: AbortSignal) {
-	return signal ? { signal } : undefined;
 }
 
 function throwIfAborted(signal?: AbortSignal): void {

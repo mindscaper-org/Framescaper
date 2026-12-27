@@ -17,7 +17,6 @@ const PROJECT: Data = Object.freeze({
 function options(overrides: Data = {}): never {
 	return {
 		bodyStore: {},
-		originalStore: {},
 		getProject: () => PROJECT,
 		getMode: () => 'auto',
 		getPressure: () => 'none',
@@ -31,7 +30,7 @@ function resolver(mode: string, overrides: Data = {}): (request: unknown) => Pro
 }
 
 function request(source: Data, project: Data = PROJECT): Data {
-	return { source, project };
+	return { source, project, assertCurrent() {}, hasOriginal: async () => false };
 }
 
 function isUnavailable(reason: string): (error: unknown) => boolean {

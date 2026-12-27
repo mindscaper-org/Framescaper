@@ -153,6 +153,54 @@ test('auto mode keeps an available original and never reads a proxy body', async
 	assert.deepEqual(rig.state.trust, ['unverified']);
 });
 
+test('Auto opens an available owned original once and hands it to playback', async () => {
+	const body = new Blob(['original']);
+	const rig = harness({ mode: 'auto', owned: body });
+	const service = rig.createVisualService();
+	try {
+		const media = await service.activateVideoSource(rig.request.source as unknown as Parameters<typeof service.activateVideoSource>[0]);
+		assert.equal(media?.mediaUrl, 'blob:preview');
+		assert.equal(service.getVideoSourceVisualData('source-1', { sourceMonitor: true })?.sourceMonitorBlob, body);
+		assert.deepEqual(rig.state.originalLoads, ['media/source-1']);
+		assert.deepEqual(rig.state.loads, []);
+	} finally { await service.dispose(); }
+});
+
+test('Auto chooses a ranged linked original without materializing another copy', async () => {
+	let materializations = 0;
+	let releases = 0;
+	const rig = harness({ mode: 'auto', owned: null, linked() {
+		materializations += 1;
+		return { blob: new Blob(['linked original']) };
+	} });
+	const service = rig.createVisualService(async () => ({
+		mediaUrl: 'linked:range', binding: null, release() { releases += 1; },
+	}));
+	try {
+		const media = await service.activateVideoSource(rig.request.source as unknown as Parameters<typeof service.activateVideoSource>[0]);
+		assert.equal(media?.mediaUrl, 'linked:range');
+		assert.equal(materializations, 0);
+		assert.equal(releases, 0);
+		assert.deepEqual(rig.state.originalLoads, ['media/source-1']);
+	} finally { await service.dispose(); }
+	assert.equal(releases, 1);
+});
+
+test('Auto releases its probed ranged original when pressure makes the proxy preferable', async () => {
+	let releases = 0;
+	const rig = harness({ mode: 'auto', owned: null, pressures: [CALM, PRESSURE, PRESSURE] });
+	const service = rig.createVisualService(async () => ({
+		mediaUrl: 'linked:range', binding: null, release() { releases += 1; },
+	}));
+	try {
+		const media = await service.activateVideoSource(rig.request.source as unknown as Parameters<typeof service.activateVideoSource>[0]);
+		assert.equal(media?.mediaKind, 'proxy');
+		assert.equal(media?.mediaUrl, 'blob:preview');
+		assert.equal(releases, 1);
+	} finally { await service.dispose(); }
+	assert.equal(releases, 1);
+});
+
 test('original mode declines the attachment before any store is consulted', async () => {
 	const rig = harness({ mode: 'original' });
 

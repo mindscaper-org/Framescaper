@@ -115,7 +115,6 @@ export function createFramescaperAudioEditorController(
 	const canPreviewProxy = createFramescaperProxyPreviewCapability(canPreviewNativeProResProxy);
 	const resolveProductVideoPreviewMedia = createFramescaperVideoProxyPreviewMediaResolverNativeMedia({
 		bodyStore: environment.store,
-		originalStore: environment.controllerStore,
 		getProject: () => controller?.project ?? null,
 		getMode: (sourceId) => proxyActions?.mode(sourceId) ?? 'auto',
 		getPressure: (sourceId) => proxyActions?.pressure(sourceId) ?? null,
