@@ -95,13 +95,17 @@ export function createFramescaperVideoProxyActions(
 	assertOptions(options);
 	const modes = new Map<string, FramescaperVideoProxyModeRetime>();
 	const pressures = new Map<string, Readonly<FramescaperVideoProxyPressureRetime>>();
+	const previewKey = (sourceId: string): string => {
+		const projectId = (options.owner.project as Readonly<{ id?: unknown }> | null)?.id;
+		return `${typeof projectId === 'string' ? projectId : ''}\u0000${sourceId}`;
+	};
 	const sessionId = (options.createSessionId ?? secureSessionId)();
 	if (!/^[\x21-\x7e]{1,256}$/u.test(sessionId)) {
 		throw new TypeError('The Framescaper editorial proxy session ID is invalid.');
 	}
 	const runtime = registerFramescaperVideoProxyActionRuntime(Object.freeze({
 		mode(sourceId: string): FramescaperVideoProxyModeRetime {
-			return modes.get(identifier(sourceId)) ?? 'auto';
+			return modes.get(previewKey(identifier(sourceId))) ?? 'auto';
 		},
 		previewTrust(sourceIdValue: string): FramescaperVideoProxyPreviewTrust {
 			const sourceId = identifier(sourceIdValue);
@@ -114,44 +118,46 @@ export function createFramescaperVideoProxyActions(
 			if (mode !== 'original' && mode !== 'proxy' && mode !== 'auto') {
 				throw new RangeError('The Framescaper video-proxy mode is unsupported.');
 			}
-			const previous = modes.get(id);
+			const key = previewKey(id);
+			const previous = modes.get(key);
 			if ((previous ?? 'auto') === mode) return;
 			if (mode === 'proxy' && options.canPreviewProxy) {
 				const { proxyAttachment } = videoSource(exactProject(options.owner.project), id);
 				if (!options.canPreviewProxy(proxyAttachment)) throw createNativeProResProxyPreviewUnavailableError();
 			}
-			modes.set(id, mode);
+			modes.set(key, mode);
 			try {
 				await refresh(id);
 			} catch (error) {
-				if (modes.get(id) === mode) {
-					if (previous === undefined) modes.delete(id);
-					else modes.set(id, previous);
+				if (modes.get(key) === mode) {
+					if (previous === undefined) modes.delete(key);
+					else modes.set(key, previous);
 				}
 				throw error;
 			}
 		},
 		pressure(sourceId: string): Readonly<FramescaperVideoProxyPressureRetime> | null {
-			return pressures.get(identifier(sourceId)) ?? null;
+			return pressures.get(previewKey(identifier(sourceId))) ?? null;
 		},
 		async reportPreviewPressure(
 			sourceId: string,
 			value: Readonly<FramescaperVideoProxyPressureRetime>,
 		): Promise<void> {
 			const id = identifier(sourceId);
+			const key = previewKey(id);
 			const captured = snapshotPressure(value);
-			const previous = pressures.get(id);
+			const previous = pressures.get(key);
 			const before = pressureSelectsProxy(previous ?? null);
-			pressures.set(id, captured);
+			pressures.set(key, captured);
 			try {
-				if ((modes.get(id) ?? 'auto') === 'auto' && before !== pressureSelectsProxy(captured)) {
+				if ((modes.get(key) ?? 'auto') === 'auto' && before !== pressureSelectsProxy(captured)) {
 					const { proxyAttachment } = videoSource(exactProject(options.owner.project), id);
 					if (proxyAttachment !== null && options.canPreviewProxy?.(proxyAttachment) !== false) await refresh(id);
 				}
 			} catch (error) {
-				if (pressures.get(id) === captured) {
-					if (previous === undefined) pressures.delete(id);
-					else pressures.set(id, previous);
+				if (pressures.get(key) === captured) {
+					if (previous === undefined) pressures.delete(key);
+					else pressures.set(key, previous);
 				}
 				throw error;
 			}

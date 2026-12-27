@@ -108,6 +108,19 @@ test('setMode skips an unchanged selection and withdraws a failed one', async ()
 	assert.equal(failingRuntime.mode('video-source'), 'auto', 'a failed first selection is withdrawn');
 });
 
+test('proxy preview mode and pressure follow their project when source IDs are shared', async () => {
+	const owner = ownerFixture(attachment());
+	const runtime = build(owner);
+	const firstProject = owner.project;
+	await runtime.setMode('video-source', 'original');
+	await runtime.reportPreviewPressure('video-source', HEAVY);
+	owner.advance(); owner.project.id = 'other-project';
+	assert.deepEqual([runtime.mode('video-source'), runtime.pressure('video-source')], ['auto', null]);
+	await runtime.setMode('video-source', 'proxy');
+	owner.project = firstProject;
+	assert.deepEqual([runtime.mode('video-source'), runtime.pressure('video-source')], ['original', HEAVY]);
+});
+
 test('preview trust reports unavailable without an attachment and unverified without a resolver', () => {
 	const owner = ownerFixture(null);
 	const runtime = build(owner);
