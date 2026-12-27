@@ -32,10 +32,12 @@ for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current
 	let started!: () => void;
 	const choosing = new Promise<void>(resolve => { started = resolve; });
 	let capturedSignal: AbortSignal | undefined;
+	const released: unknown[] = [];
 	let operation: Promise<unknown> = Promise.resolve();
 	try {
 		await act(async () => { root.render(<FramescaperVideoProxyDialog controller={controller} snapshot={{ project }}
 			editingBlocked={false} copy={{}} fileService={{ linkedVideoOriginalsAvailable: true,
+				async releaseLinkedVideoOriginal(locator: unknown) { released.push(locator); return true; },
 				async chooseLinkedVideoOriginal(request?: Readonly<{ signal?: AbortSignal }>) {
 					capturedSignal = request?.signal; started(); await gate;
 					return { file: new File(['video'], 'Selected.webm'), locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) };
@@ -46,6 +48,7 @@ for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current
 		if (abandoned) await act(async () => root.unmount());
 		await act(async () => { release(); if (abandoned) await assert.rejects(operation, { name: 'AbortError' }); else await operation; });
 		assert.deepEqual(relinks, abandoned ? [] : ['Selected.webm'], 'an abandoned native picker must not start a fresh relink');
+		assert.deepEqual(released, abandoned ? [{ locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) }] : []);
 		if (abandoned) {
 			assert.ok(capturedSignal, 'forward close cancellation to native file materialization and locator cleanup');
 			assert.equal(capturedSignal.aborted, true);
