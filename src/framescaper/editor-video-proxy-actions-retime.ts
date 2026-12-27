@@ -297,15 +297,27 @@ export function createFramescaperVideoProxyActions(
 	): Promise<'relinked' | 'confirmation-required'> {
 		const sourceId = identifier(sourceIdValue);
 		const project = exactProject(options.owner.project);
-		videoSource(project, sourceId);
+		const source = videoSource(project, sourceId);
 		const clipId = linkedProjectBinClipId(project, sourceId);
+		const requireCurrentSource = () => {
+			const current = exactProject(options.owner.project);
+			if (current === project) return source;
+			try {
+				const currentSource = videoSource(current, sourceId);
+				if (current.id === project.id && currentSource.contentSha256 === source.contentSha256
+					&& linkedProjectBinClipId(current, sourceId) === clipId) return currentSource;
+			} catch { /* The selected source or its Project Bin occurrence is gone. */ }
+			throw new DOMException('The video proxy relink target changed.', 'AbortError');
+		};
 		if (await options.owner.actions.projectBin.canRelinkLinkedVideo(clipId) !== true) {
 			throw new Error(`Source ${sourceId} is not an offline linked video original.`);
 		}
+		requireCurrentSource();
 		const classification = await options.owner.actions.projectBin.classifyLinkedVideoRelink(
 			clipId,
 			candidate.file,
 		);
+		const currentSource = requireCurrentSource();
 		if (classification === 'changed-content' && relinkOptions.allowChangedContent !== true) {
 			return 'confirmation-required';
 		}
@@ -316,15 +328,13 @@ export function createFramescaperVideoProxyActions(
 		let expectedProxyAttachment: Readonly<VideoProxyAttachmentV18> | null = null;
 		let invalidatedProject: unknown = null;
 		let bindingPublished = false;
-		const currentSource = videoSource(
-			exactProject(options.owner.project), sourceId,
-		);
 		if (classification === 'changed-content' && currentSource.proxyAttachment !== null) {
 			// Journal first; invalidation itself runs only at the binding CAS fence.
 			expectedProxyAttachment = normalizeVideoProxyAttachmentV18(currentSource.proxyAttachment);
 			cleanupClaim = await options.cleanup.prepareReplacement(options.owner.project, sourceId);
 		}
 		try {
+			requireCurrentSource();
 			await options.owner.actions.projectBin.relinkLinkedVideo(
 				clipId,
 				candidate.file,

@@ -294,6 +294,34 @@ test('changed-content relink of a proxy-less source skips the invalidation fence
 	assert.equal(owner.refreshes, 1);
 });
 
+test('a clip reassigned while journaling cannot relink another source or detach the old proxy', async () => {
+	const owner = ownerFixture(attachment());
+	owner.classify = 'changed-content';
+	const calls: string[] = [];
+	owner.commit = () => { owner.detachProxy(); };
+	owner.relink = async (clipId, _file, _locator, options = {}) => {
+		calls.push(clipId);
+		options.changedContentProxyInvalidation?.commit();
+		options.changedContentProxyInvalidation?.confirmBindingPublished();
+	};
+	const claim = { id: 'reassigned-clip' };
+	const cleanup = stubCleanup({
+		prepareReplacement: async () => {
+			owner.advance();
+			(owner.project.sources as unknown[]).push({ kind: 'video', id: 'other-video',
+				contentSha256: '23'.repeat(32), proxyAttachment: null });
+			owner.project.projectBin = { clips: [{ kind: 'video', id: 'bin-video', sourceId: 'other-video' }] };
+			return claim;
+		},
+		cancel: async (value: unknown) => { assert.equal(value, claim); calls.push('cancel'); },
+		settle: async () => { calls.push('settle'); },
+	});
+	await assert.rejects(build(owner, { cleanup }).relinkOriginal('video-source', relinkCandidate(), CHANGED), { name: 'AbortError' });
+	assert.deepEqual(calls, ['cancel']);
+	assert.deepEqual(owner.source().proxyAttachment, attachment());
+	assert.deepEqual((owner.project.sources as { proxyAttachment: unknown }[])[1]!.proxyAttachment, null);
+});
+
 test('a changed-content relink that never publishes its idempotent fence fails afterwards', async () => {
 	const failure = { message: 'Changed-content relink did not publish its proxy invalidation fence.' };
 	const untouched = ownerFixture(attachment());
