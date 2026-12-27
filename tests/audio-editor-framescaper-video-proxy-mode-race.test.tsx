@@ -342,7 +342,7 @@ test('Video Proxy > Attach Existing retires the chooser of an outgoing project',
 	}
 });
 
-test('Video Proxy never applies an outgoing queued preview mode to a replaced project', async () => {
+for (const repaint of [false, true]) test(`Video Proxy retires a queued preview mode ${repaint ? 'after redraw' : 'before a same-ID redraw'}`, async () => {
 	const dom = installTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -350,7 +350,8 @@ test('Video Proxy never applies an outgoing queued preview mode to a replaced pr
 	const first = deferred<void>();
 	const calls: string[] = [];
 	let projectId = 'outgoing';
-	const controller = {};
+	let generation = 1;
+	const controller = { captureProjectGeneration: () => ({ projectId, generation }) };
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
 		mode: () => 'auto', previewTrust: () => 'unverified', async setMode(_id, mode) {
 			calls.push(`${projectId}/${mode}`);
@@ -370,8 +371,11 @@ test('Video Proxy never applies an outgoing queued preview mode to a replaced pr
 		await change(dom.elements('select')[1]!, 'proxy');
 		await change(dom.elements('select')[1]!, 'original');
 		assert.deepEqual(calls, ['outgoing/proxy']);
-		projectId = 'incoming';
-		await act(async () => { render(); });
+		generation += 1;
+		if (repaint) {
+			projectId = 'incoming';
+			await act(async () => { render(); });
+		}
 		await act(async () => { first.resolve(); });
 		assert.deepEqual(calls, ['outgoing/proxy']);
 	} finally {
