@@ -32,7 +32,7 @@ import {
 } from './editor-video-proxy-pressure-retime.ts';
 import { createNativeProResProxyPreviewUnavailableError } from './editor-video-proxy-preview-media-retime.ts';
 import type { FramescaperProxyDetachPermit } from './editor-session-video-proxy-detach.ts';
-import { captureActiveVideoProxyProject, captureActiveVideoProxySource, exactProject, identifier, linkedProjectBinClipId, videoSource, type VideoProxyProjectOwner } from './editor-video-proxy-action-project.ts';
+import { captureActiveVideoProxyProject, captureActiveVideoProxySource, currentVideoProxyTarget, exactProject, identifier, linkedProjectBinClipId, videoSource, type VideoProxyProjectOwner } from './editor-video-proxy-action-project.ts';
 
 type SchedulerFactory = () => FramescaperCapturedVideoProxyScheduler;
 type ExistingSchedulerFactory = (candidate: Blob) => FramescaperCapturedVideoProxyScheduler;
@@ -217,7 +217,7 @@ export function createFramescaperVideoProxyActions(
 			throw new RangeError(`Source ${sourceId} already has a proxy; use Regenerate.`);
 		}
 		throwIfAborted(operationOptions.signal);
-		const requireCurrentSource = captureActiveVideoProxySource(options.owner, project, source);
+		const { requireSource } = captureActiveVideoProxySource(options.owner, project, source);
 		progress(operationOptions, 'queued', 0);
 		const scheduler = createScheduler();
 		let abortDisposal: Promise<void> | null = null;
@@ -231,7 +231,7 @@ export function createFramescaperVideoProxyActions(
 			await scheduler(proxyRequest(project, source, sessionId, expectedAttachment));
 			throwIfAborted(operationOptions.signal);
 			progress(operationOptions, 'publishing', 0);
-			await refreshIfCurrent(sourceId, requireCurrentSource);
+			await refreshIfCurrent(sourceId, requireSource);
 			progress(operationOptions, 'complete', 1);
 		} finally {
 			operationOptions.signal?.removeEventListener('abort', onAbort);
@@ -250,7 +250,7 @@ export function createFramescaperVideoProxyActions(
 		const project = exactProject(options.owner.project);
 		const source = videoSource(project, sourceId);
 		if (source.proxyAttachment === null) return;
-		const requireCurrentSource = captureActiveVideoProxySource(options.owner, project, source);
+		const { requireSource } = captureActiveVideoProxySource(options.owner, project, source);
 		const expectedAttachment = normalizeVideoProxyAttachmentV18(source.proxyAttachment);
 		const command = options.createDetachCommand
 			? options.createDetachCommand(sourceId, expectedAttachment)
@@ -263,7 +263,7 @@ export function createFramescaperVideoProxyActions(
 			permit?.rollback();
 			throw error;
 		}
-		await refreshIfCurrent(sourceId, requireCurrentSource);
+		await refreshIfCurrent(sourceId, requireSource);
 	}
 
 	async function regenerate(
@@ -278,12 +278,12 @@ export function createFramescaperVideoProxyActions(
 			return;
 		}
 		const expectedAttachment = normalizeVideoProxyAttachmentV18(source.proxyAttachment);
-		const requireCurrentSource = captureActiveVideoProxySource(options.owner, before, source);
+		const { requireProject, requireSource } = captureActiveVideoProxySource(options.owner, before, source);
 		throwIfAborted(operationOptions.signal);
 		const cleanupClaim = await options.cleanup.prepareReplacement(before, sourceId);
 		try {
 			throwIfAborted(operationOptions.signal);
-			requireCurrentSource();
+			requireSource();
 		} catch (error) {
 			await cancelCleanupAfterFailedMutation(cleanupClaim, error);
 		}
@@ -292,15 +292,13 @@ export function createFramescaperVideoProxyActions(
 				sourceId, operationOptions, 'generating', options.createScheduler, expectedAttachment,
 			);
 		} catch (error) {
-			const current = videoSource(
-				exactProject(options.owner.project), sourceId,
-			).proxyAttachment;
-			if (!sameAttachment(current, expectedAttachment)) {
-				await settleCleanupAfterCommittedMutation(cleanupClaim, error);
+			const current = currentVideoProxyTarget(requireSource);
+			if (current && sameAttachment(current.proxyAttachment, expectedAttachment)) {
+				await cancelCleanupAfterFailedMutation(cleanupClaim, error);
 			}
-			await cancelCleanupAfterFailedMutation(cleanupClaim, error);
+			await settleCleanupAfterFailedMutation(cleanupClaim, error, currentVideoProxyTarget(requireProject));
 		}
-		await options.cleanup.settle(cleanupClaim, options.owner.project);
+		await options.cleanup.settle(cleanupClaim, currentVideoProxyTarget(requireProject));
 	}
 
 	async function relinkOriginal(
@@ -313,6 +311,7 @@ export function createFramescaperVideoProxyActions(
 		const source = videoSource(project, sourceId);
 		const clipId = linkedProjectBinClipId(project, sourceId);
 		const requireCurrentProject = captureActiveVideoProxyProject(options.owner, project);
+		const cleanupProject = () => currentVideoProxyTarget(requireCurrentProject);
 		const { signal } = relinkOptions;
 		const projectBin = options.owner.actions.projectBin;
 		const requireCurrentSource = () => {
@@ -404,36 +403,31 @@ export function createFramescaperVideoProxyActions(
 							options.owner.actions.edit.undo();
 							await refresh(sourceId);
 						} catch (restoreError) {
-							await settleCleanupAfterCommittedMutation(cleanupClaim, new AggregateError(
+							await settleCleanupAfterFailedMutation(cleanupClaim, new AggregateError(
 								[error, restoreError], 'Original relink proxy restoration failed.', { cause: error },
-							));
+							), cleanupProject());
 						}
 						await cancelCleanupAfterFailedMutation(cleanupClaim, error);
 					}
-					await settleCleanupAfterCommittedMutation(cleanupClaim, error);
+					await settleCleanupAfterFailedMutation(cleanupClaim, error, cleanupProject());
 				}
-				if (bindingPublished) await settleCleanupAfterCommittedMutation(cleanupClaim, error);
+				if (bindingPublished) await settleCleanupAfterFailedMutation(cleanupClaim, error, cleanupProject());
 				await cancelCleanupAfterFailedMutation(cleanupClaim, error);
 			}
 			throw error;
 		}
 		if (cleanupClaim && (!invalidatedProject || !bindingPublished)) {
-			await settleCleanupAfterCommittedMutation(
-				cleanupClaim, new Error('Changed-content relink did not publish its proxy invalidation fence.'),
+			await settleCleanupAfterFailedMutation(
+				cleanupClaim, new Error('Changed-content relink did not publish its proxy invalidation fence.'), cleanupProject(),
 			);
 		}
-		if (cleanupClaim) await options.cleanup.settle(cleanupClaim, options.owner.project);
+		if (cleanupClaim) await options.cleanup.settle(cleanupClaim, cleanupProject());
 		await refreshIfCurrent(sourceId, requireCurrentSource);
 		return 'relinked';
 	}
 
 	async function refreshIfCurrent(sourceId: string, requireCurrentSource: () => unknown): Promise<void> {
-		try { requireCurrentSource(); }
-		catch (error) {
-			if (error instanceof EditorProjectChangedError) return;
-			throw error;
-		}
-		await refresh(sourceId);
+		if (currentVideoProxyTarget(requireCurrentSource) !== undefined) await refresh(sourceId);
 	}
 
 	async function cancelCleanupAfterFailedMutation(
@@ -452,12 +446,13 @@ export function createFramescaperVideoProxyActions(
 		throw mutationError;
 	}
 
-	async function settleCleanupAfterCommittedMutation(
+	async function settleCleanupAfterFailedMutation(
 		claim: Readonly<FramescaperVideoProxyCleanupClaimRetime>,
 		mutationError: unknown,
+		currentProject: unknown,
 	): Promise<never> {
 		try {
-			await options.cleanup.settle(claim, options.owner.project);
+			await options.cleanup.settle(claim, currentProject);
 		} catch (cleanupError) {
 			throw new AggregateError(
 				[mutationError, cleanupError],

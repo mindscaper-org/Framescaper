@@ -25,10 +25,10 @@ export function captureActiveVideoProxyProject(owner: VideoProxyProjectOwner, pr
 export function captureActiveVideoProxySource(
 	owner: VideoProxyProjectOwner, project: Readonly<Record<string, unknown>>, source: ReturnType<typeof videoSource>,
 ) {
-	const requireCurrentProject = captureActiveVideoProxyProject(owner, project);
+	const requireProject = captureActiveVideoProxyProject(owner, project);
 	const sourceId = identifier(source.id);
-	return () => {
-		const currentProject = requireCurrentProject();
+	const requireSource = () => {
+		const currentProject = requireProject();
 		if (currentProject === project) return source;
 		try {
 			const current = videoSource(currentProject, sourceId);
@@ -36,6 +36,15 @@ export function captureActiveVideoProxySource(
 		} catch { /* The selected video may have been removed during the operation. */ }
 		throw new EditorProjectChangedError();
 	};
+	return { requireProject, requireSource };
+}
+
+export function currentVideoProxyTarget<Value>(read: () => Value): Value | undefined {
+	try { return read(); }
+	catch (error) {
+		if (error instanceof EditorProjectChangedError) return undefined;
+		throw error;
+	}
 }
 
 export function exactProject(value: unknown): Readonly<Record<string, unknown>> {

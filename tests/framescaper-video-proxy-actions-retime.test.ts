@@ -261,6 +261,32 @@ test('a regeneration that fails after the attachment changed reclaims the replac
 	assert.deepEqual(deleted, [PROXY_KEY, TIMING_KEY]);
 });
 
+for (const departure of ['source removal', 'project close'] as const) {
+	test(`regeneration settles its journal after ${departure} and preserves the scheduler error`, async () => {
+		const owner = ownerFixture(attachment());
+		const failure = new Error('publication failed while retiring the source');
+		const claim = { id: 'retired-regeneration' };
+		const settlements: unknown[] = [];
+		const cancelled: unknown[] = [];
+		const runtime = build(owner, {
+			cleanup: stubCleanup({
+				prepareReplacement: async () => claim,
+				cancel: async (outgoing: unknown) => { cancelled.push(outgoing); },
+				settle: async (outgoing: unknown, project: unknown) => { settlements.push([outgoing, project]); },
+			}),
+			createScheduler: scheduler(async () => {
+				if (departure === 'source removal') {
+					owner.advance(); owner.project.sources = [];
+				} else Object.assign(owner, { project: null });
+				throw failure;
+			}),
+		});
+		await assert.rejects(runtime.regenerate('video-source'), error => error === failure);
+		assert.deepEqual(settlements, [[claim, departure === 'source removal' ? owner.project : undefined]]);
+		assert.deepEqual(cancelled, []);
+	});
+}
+
 test('a cleanup coordinator that cannot cancel or settle reports both failures together', async () => {
 	const mutation = new Error('planned publication failure');
 	const cancelFailure = new Error('planned cancellation failure');
