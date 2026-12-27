@@ -346,10 +346,16 @@ export function createFramescaperVideoProxyActions(
 				candidate.locator,
 				classification === 'changed-content' ? {
 					allowChangedContent: true,
-					...(cleanupClaim ? { changedContentProxyInvalidation: {
+					changedContentProxyInvalidation: {
 						commit(): void {
 							if (invalidatedProject) return;
 							const beforeInvalidation = options.owner.project;
+							if (expectedProxyAttachment === null) {
+								if (videoSource(exactProject(beforeInvalidation), sourceId).proxyAttachment !== null) {
+										throw new DOMException('A proxy was attached during original relink.', 'AbortError');
+								}
+								return;
+							}
 							let result: unknown;
 							try {
 								result = options.owner.actions.edit.commit(options.createDetachCommand
@@ -372,7 +378,7 @@ export function createFramescaperVideoProxyActions(
 							}
 						},
 						confirmBindingPublished(): void { bindingPublished = true; },
-					} } : {}),
+					},
 				} : {},
 			);
 			try { relinkOptions.onLocatorTransferred?.(); }

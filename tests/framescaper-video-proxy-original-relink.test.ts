@@ -44,19 +44,38 @@ test('relink requires exactly one Project Bin video occurrence for the source', 
 	}
 });
 
-test('changed-content relink of a proxy-less source skips the invalidation fence entirely', async () => {
+test('changed-content relink of a proxy-less source publishes without a cleanup claim', async () => {
 	const owner = ownerFixture(null);
 	owner.classify = 'changed-content';
 	let claims = 0;
 	const observed: RelinkCallOptions[] = [];
-	owner.relink = async (_clipId, _file, _locator, options = {}) => { observed.push(options); };
+	owner.relink = async (_clipId, _file, _locator, options = {}) => {
+		observed.push(options);
+		options.changedContentProxyInvalidation?.commit();
+		options.changedContentProxyInvalidation?.confirmBindingPublished();
+	};
 	const cleanup = stubCleanup({ prepareReplacement: async () => { claims += 1; return {}; } });
 	const runtime = build(owner, { cleanup });
 	assert.equal(await runtime.relinkOriginal('video-source', relinkCandidate(), CHANGED), 'relinked');
 	assert.equal(claims, 0);
 	assert.equal(observed[0]?.allowChangedContent, true);
-	assert.equal(observed[0]?.changedContentProxyInvalidation, undefined);
 	assert.equal(owner.refreshes, 1);
+});
+
+test('a proxy attached during changed-content relink prevents binding publication', async () => {
+	const owner = ownerFixture(null);
+	owner.classify = 'changed-content';
+	let publications = 0;
+	owner.relink = async (_clipId, _file, _locator, options = {}) => {
+		owner.replaceProxy(attachment());
+		options.changedContentProxyInvalidation?.commit();
+		publications += 1;
+		options.changedContentProxyInvalidation?.confirmBindingPublished();
+	};
+	await assert.rejects(build(owner).relinkOriginal('video-source', relinkCandidate(), CHANGED), { name: 'AbortError' });
+	assert.equal(publications, 0);
+	assert.deepEqual(owner.source().proxyAttachment, attachment());
+	assert.equal(owner.refreshes, 0);
 });
 
 test('a clip reassigned while journaling cannot relink another source or detach the old proxy', async () => {
