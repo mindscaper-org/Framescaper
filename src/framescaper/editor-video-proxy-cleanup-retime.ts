@@ -292,8 +292,10 @@ async function currentProjects(
 	if (currentProject !== undefined) {
 		const current = projectDocumentRecord(currentProject);
 		const index = projects.findIndex((candidate) => candidate.id === current.id);
-		if (index < 0) projects.push(current);
-		else projects[index] = current;
+		const saved = projects[index];
+		// A saved snapshot at the same or higher revision also owns proxy references.
+		if (saved && revisionValue(current.revision) > revisionValue(saved.revision)) projects[index] = current;
+		else if (current !== saved) projects.push(current);
 	}
 	return Object.freeze(projects);
 }

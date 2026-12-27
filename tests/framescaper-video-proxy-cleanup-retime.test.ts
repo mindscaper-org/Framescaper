@@ -323,6 +323,21 @@ test('settling treats the supplied current project as authoritative over the lis
 	assert.deepEqual(fixture.deleted, [PROXY_KEY, TIMING_KEY]);
 });
 
+for (const savedRevision of [6, 7]) test(`settling preserves saved proxy references at revision ${savedRevision} over a revision 6 snapshot`, async () => {
+	const claim = claimRecord('proxy-project', 'video-source', 5, [PROXY_KEY, TIMING_KEY]);
+	const fixture = harness({ journal: [claim], projects: [projectFixture(savedRevision, attachment())] });
+	await fixture.coordinator.settle(claim, projectFixture(6, null));
+	assert.deepEqual(fixture.deleted, []);
+	assert.deepEqual(fixture.journal(), []);
+});
+
+test('settling also preserves a body rooted by a live snapshot older than the saved document', async () => {
+	const claim = claimRecord('proxy-project', 'video-source', 5, [PROXY_KEY, TIMING_KEY]);
+	const fixture = harness({ journal: [claim], projects: [projectFixture(7, null)] });
+	await fixture.coordinator.settle(claim, projectFixture(6, attachment('34', '78')));
+	assert.deepEqual(fixture.deleted, [TIMING_KEY]);
+});
+
 test('settling adds a supplied current project the inventory has not listed yet', async () => {
 	const claim = claimRecord('proxy-project', 'video-source', 5, [PROXY_KEY, TIMING_KEY]);
 	const fixture = harness({ journal: [claim], projects: [] });
