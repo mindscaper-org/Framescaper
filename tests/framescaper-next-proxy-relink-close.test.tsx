@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import FramescaperVideoProxyDialog from '../src/common/editor/ui/dialogs/FramescaperVideoProxyDialog.tsx';
-import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createVideoSource, createVideoClip } from '../src/common/editor/project-media-factory.ts';
 import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyActionRuntime, type FramescaperVideoProxyActionRuntime } from '../src/common/editor/framescaper-video-proxy-action-runtime-registry.ts';
@@ -22,6 +22,7 @@ async function withProxyDialog(
 		click(label: string): Promise<void>;
 		close(): Promise<void>;
 		reactivate(): void;
+		editProject(edit: (project: FramescaperProject) => FramescaperProject): void;
 		waitForOperation(): Promise<void>;
 		readonly released: readonly unknown[];
 		readonly relinks: readonly string[];
@@ -40,7 +41,11 @@ async function withProxyDialog(
 	const project = createFramescaperProject(PROFILE, { sources: [source],
 		projectBin: { clips: [createVideoClip({ id: 'bin', sourceId: source.id, durationFrames: 48_000 })] } });
 	let generation = 1;
-	const controller = { captureProjectGeneration: () => ({ projectId: project.id, generation }) };
+	let currentProject = project;
+	const controller = {
+		get project() { return currentProject; },
+		captureProjectGeneration: () => ({ projectId: currentProject.id, generation }),
+	};
 	const relinks: string[] = [];
 	const released: unknown[] = [];
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
@@ -66,6 +71,7 @@ async function withProxyDialog(
 		await exercise({
 			close, released, relinks,
 			reactivate() { generation += 1; },
+			editProject(edit) { currentProject = edit(currentProject); },
 			async click(label) {
 				const button = dom.container.querySelectorAll('button').find(node => node.textContent === label);
 				assert.ok(button, `Missing button ${label}`);
@@ -166,3 +172,30 @@ test('a native chooser result cannot enter the proxy runtime after same-ID react
 		assert.deepEqual(released, [LOCATOR]);
 	}, { choose: () => picker.promise });
 });
+
+for (const mutation of ['original replacement', 'Project Bin replacement', 'unrelated edit'] as const) {
+	test(`proxy approval checks target ownership after ${mutation}`, async () => {
+		await withProxyDialog(async ({ click, editProject, waitForOperation, released, relinks }) => {
+			await click('Relink original');
+			await waitForOperation();
+			editProject(project => ({ ...project, revision: project.revision + 1,
+				sources: mutation === 'original replacement' ? project.sources.map(source => ({
+					...source, storageKey: 'replacement', contentSha256: 'cd'.repeat(32),
+				})) : project.sources,
+				projectBin: mutation === 'Project Bin replacement' ? { clips: project.projectBin.clips.map(clip => ({
+					...clip, id: 'replacement-clip',
+				})) } : project.projectBin,
+			}));
+			await click('Relink changed original');
+			if (mutation === 'unrelated edit') {
+				await waitForOperation();
+				assert.deepEqual(relinks, ['Selected.webm', 'Selected.webm']);
+				assert.deepEqual(released, []);
+			} else {
+				await assert.rejects(waitForOperation(), { name: 'AbortError' });
+				assert.deepEqual(relinks, ['Selected.webm']);
+				assert.deepEqual(released, [LOCATOR]);
+			}
+		}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
+	});
+}
