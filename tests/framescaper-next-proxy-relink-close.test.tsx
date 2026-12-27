@@ -108,3 +108,23 @@ for (const dismiss of ['cancel', 'close'] as const) test(`a proxy relink confirm
 		assert.deepEqual(relinks, ['Selected.webm']);
 	}, { relink: async () => 'confirmation-required' });
 });
+
+for (const confirmed of [false, true]) for (const transferred of [false, true]) {
+	test(`a failed proxy relink ${confirmed ? 'confirmation' : 'selection'} honors the locator handoff (${transferred})`, async () => {
+		const failure = new Error('planned relink refusal');
+		await withProxyDialog(async ({ click, waitForOperation, released }) => {
+			await click('Relink original');
+			if (confirmed) {
+				await waitForOperation();
+				assert.deepEqual(released, []);
+				await click('Relink changed original');
+			}
+			await assert.rejects(waitForOperation(), failure);
+			assert.deepEqual(released, transferred ? [] : [LOCATOR]);
+		}, { relink: async (_sourceId, _candidate, options) => {
+			if (confirmed && !options?.allowChangedContent) return 'confirmation-required';
+			if (transferred) options?.onLocatorTransferred?.();
+			throw failure;
+		} });
+	});
+}

@@ -9,6 +9,7 @@ export type {
 	FramescaperVideoProxyActionRuntime,
 	FramescaperVideoProxyOperationOptions,
 	FramescaperVideoProxyOriginalRelinkCandidate,
+	FramescaperVideoProxyOriginalRelinkOptions,
 	FramescaperVideoProxyPreviewTrustRetime as FramescaperVideoProxyPreviewTrust,
 	FramescaperVideoProxyProgress,
 	FramescaperVideoProxyProgressPhase,

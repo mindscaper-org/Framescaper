@@ -322,6 +322,20 @@ test('a clip reassigned while journaling cannot relink another source or detach 
 	assert.deepEqual((owner.project.sources as { proxyAttachment: unknown }[])[1]!.proxyAttachment, null);
 });
 
+test('proxy relink reports locator transfer only after synchronous controller admission', async () => {
+	const owner = ownerFixture(null);
+	const refusal = new Error('planned relink refusal');
+	const transfers: string[] = [];
+	const options = { onLocatorTransferred: () => { transfers.push('transferred'); } };
+	const runtime = build(owner);
+	owner.relink = () => { throw refusal; };
+	await assert.rejects(runtime.relinkOriginal('video-source', relinkCandidate(), options), refusal);
+	assert.deepEqual(transfers, []);
+	owner.relink = async () => { throw refusal; };
+	await assert.rejects(runtime.relinkOriginal('video-source', relinkCandidate(), options), refusal);
+	assert.deepEqual(transfers, ['transferred']);
+});
+
 test('a changed-content relink that never publishes its idempotent fence fails afterwards', async () => {
 	const failure = { message: 'Changed-content relink did not publish its proxy invalidation fence.' };
 	const untouched = ownerFixture(attachment());
