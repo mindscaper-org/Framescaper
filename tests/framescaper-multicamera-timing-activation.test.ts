@@ -72,3 +72,35 @@ for (const failure of ['missing', 'cancelled'] as const) {
 		}
 	});
 }
+
+test('multicamera activation timing is released without retiring the live visual', async (context) => {
+	const { project, first, second } = fixture();
+	const priorIndex = validateVideoTimingAssetBytes(first.timing.reference, first.timing.bytes);
+	const prior = acquireVideoTimingIndex(first.source, priorIndex);
+	context.after(() => {
+		prior.release();
+		unregisterVideoTimingIndex(first.source);
+		unregisterVideoTimingIndex(second.source);
+	});
+	const bodies = new Map([first, second].map(({ timing }) => [
+		timing.reference.storageKey, new Blob([Uint8Array.from(timing.bytes)]),
+	]));
+	const playback = createFramescaperPlaybackProjectService(PROFILE, { timingStore: {
+		loadMediaAsset: async (key: string) => bodies.get(key) ?? null,
+	} });
+	const prepare = playback.prepareProjectForActivation;
+	assert.ok(prepare);
+	const preparation = await prepare(project);
+	assert.ok(preparation);
+	assert.notEqual(registeredVideoTimingIndex(first.source), priorIndex);
+	assert.ok(registeredVideoTimingIndex(second.source));
+	const visualIndex = validateVideoTimingAssetBytes(first.timing.reference, first.timing.bytes);
+	const visual = acquireVideoTimingIndex(first.source, visualIndex);
+	context.after(() => { visual.release(); });
+	preparation.release();
+	preparation.release();
+	assert.equal(registeredVideoTimingIndex(first.source), visualIndex);
+	assert.equal(registeredVideoTimingIndex(second.source), undefined);
+	visual.release();
+	assert.equal(registeredVideoTimingIndex(first.source), priorIndex);
+});

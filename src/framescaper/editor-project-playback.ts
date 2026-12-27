@@ -3,6 +3,7 @@
 import type {
 	PlaybackProjectProjection,
 	PlaybackProjectService,
+	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, classifyProjectSchemaIdentity } from
 	'../common/editor/project-schema-identity.ts';
@@ -50,9 +51,9 @@ export function createFramescaperPlaybackProjectService(
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
 		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
-	): Promise<void> {
+	): Promise<PreparedPlaybackActivation | void> {
 		if (!isCurrent(project)) return;
-		await selected.prepareProjectForActivation?.(
+		return selected.prepareProjectForActivation?.(
 			project,
 			prepareOptions,
 		);

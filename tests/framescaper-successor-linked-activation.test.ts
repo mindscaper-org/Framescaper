@@ -33,8 +33,12 @@ test('a retired successor playback activation does not publish linked timing', a
 	const [result] = await Promise.allSettled([cancelled]);
 	assert.deepEqual([result.status, registeredVideoTimingIndex(linked.source) !== undefined], ['rejected', false]);
 	assert.ok(result.status === 'rejected' && result.reason instanceof DOMException && result.reason.name === 'AbortError');
-	await prepare(project);
+	const preparation = await prepare(project);
+	assert.ok(preparation);
+	context.after(() => preparation.release());
 	assert.deepEqual(registeredVideoTimingIndex(linked.source)?.presentationTicks, linked.timing.index.presentationTicks);
+	preparation.release();
+	assert.equal(registeredVideoTimingIndex(linked.source), undefined);
 });
 
 test('one committed playback activation resolves linked timing without repeatedly searching the source inventory', async (context) => {
@@ -77,7 +81,9 @@ test('one committed playback activation resolves linked timing without repeatedl
 	};
 	const prepare = environment.playback.prepareProjectForActivation;
 	assert.ok(prepare);
-	await prepare(project);
+	const preparation = await prepare(project);
+	assert.ok(preparation);
+	context.after(() => preparation.release());
 	for (const { source, timing } of linked) {
 		assert.deepEqual(registeredVideoTimingIndex(source)?.presentationTicks, timing.index.presentationTicks);
 	}

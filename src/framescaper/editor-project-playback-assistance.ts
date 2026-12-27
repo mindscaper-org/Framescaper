@@ -3,6 +3,7 @@
 import type {
 	PlaybackProjectProjection,
 	PlaybackProjectService,
+	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
 import type { VideoTimingMediaStore } from '../common/editor/video-timing-storage.ts';
 import {
@@ -49,10 +50,10 @@ export function createFramescaperPlaybackProjectServiceAssistance(
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
 		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
-	): Promise<void> {
+	): Promise<PreparedPlaybackActivation | void> {
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectAssistance(profile, project);
-		await nativeMedia.prepareProjectForActivation?.(
+		return nativeMedia.prepareProjectForActivation?.(
 			framescaperProjectNativeMediaFoundationShapeAssistance(project),
 			prepareOptions,
 		);

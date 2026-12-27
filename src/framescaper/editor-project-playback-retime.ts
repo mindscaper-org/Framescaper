@@ -4,8 +4,9 @@ import { compareCodeUnits } from '../common/editor/code-unit-order.ts';
 import type {
 	PlaybackProjectProjection,
 	PlaybackProjectService,
+	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
-import { registerVideoTimingIndex } from '../common/editor/video-source-time.ts';
+import { acquireFramescaperActivationTiming } from './editor-project-playback-timing.ts';
 import type { VideoTimingIndex } from '../common/editor/video-timing-asset.ts';
 import {
 	loadVideoTimingAsset,
@@ -58,7 +59,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
 		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
-	): Promise<void> {
+	): Promise<PreparedPlaybackActivation | void> {
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectRetime(profile, project);
 		const canonical = project as unknown as FramescaperProjectRetime;
@@ -90,7 +91,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 			}
 			prepared.push({ source, index: loaded.index });
 		}
-		for (const { source, index } of prepared) registerVideoTimingIndex(source, index);
+		return acquireFramescaperActivationTiming(prepared);
 	}
 
 	function projectForActivationAdmission<Project extends object>(

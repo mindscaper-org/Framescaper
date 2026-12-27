@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { PlaybackProjectService } from '../common/editor/controller/source/playback-project-service.ts';
 import type { AudioEditorProjectStore } from '../common/editor/storage.js';
-import { registerVideoTimingIndex } from '../common/editor/video-source-time.ts';
+import { acquireFramescaperActivationTiming } from './editor-project-playback-timing.ts';
 import { createFramescaperPlaybackProjectService } from './editor-project-playback.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-profile.ts';
 import { normalizeFramescaperSuccessorProject, type FramescaperSuccessorProject } from './editor-project-successor.ts';
@@ -44,9 +44,12 @@ export function createFramescaperSuccessorPlayback(media: AudioEditorProjectStor
 					return linked.body;
 				},
 			} });
-			await preparation.prepareProjectForActivation?.(baseline, options);
-			options.signal?.throwIfAborted();
-			for (const { source, timing } of linkedTiming) registerVideoTimingIndex(source, timing.index);
+			const staged = await preparation.prepareProjectForActivation?.(baseline, options);
+			return acquireFramescaperActivationTiming(
+				linkedTiming.map(({ source, timing }) => ({ source, index: timing.index })),
+				staged,
+				options.signal,
+			);
 		},
 		projectForActivationAdmission: (value: object) => projected(value, () => ordinary.projectForActivationAdmission!(project(value))),
 		projectForPlayback: (value: object) => projected(value, () => ordinary.projectForPlayback(project(value))),
