@@ -128,3 +128,14 @@ for (const confirmed of [false, true]) for (const transferred of [false, true]) 
 		} });
 	});
 }
+
+test('closing a proxy dialog during classification releases the late confirmation', async () => {
+	const preflight = deferred<'confirmation-required'>();
+	await withProxyDialog(async ({ click, close, waitForOperation, released }) => {
+		await click('Relink original');
+		await close();
+		preflight.resolve('confirmation-required');
+		await assert.rejects(waitForOperation(), { name: 'AbortError' });
+		assert.deepEqual(released, [LOCATOR]);
+	}, { relink: () => preflight.promise });
+});

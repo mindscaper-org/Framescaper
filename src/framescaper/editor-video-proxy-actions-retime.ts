@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { FramescaperCapturedVideoProxyRequest } from '../common/editor/controller/capture/framescaper-capture-derivative-scheduler.ts';
+import { raceAbortableRead } from '../common/foundation/abort-race.ts';
 import {
 	bindFramescaperVideoProxyActionRuntime,
 	registerFramescaperVideoProxyActionRuntime,
@@ -301,7 +302,10 @@ export function createFramescaperVideoProxyActions(
 		const project = exactProject(options.owner.project);
 		const source = videoSource(project, sourceId);
 		const clipId = linkedProjectBinClipId(project, sourceId);
+		const { signal } = relinkOptions;
+		const projectBin = options.owner.actions.projectBin;
 		const requireCurrentSource = () => {
+			throwIfAborted(signal);
 			const current = exactProject(options.owner.project);
 			if (current === project) return source;
 			try {
@@ -311,13 +315,12 @@ export function createFramescaperVideoProxyActions(
 			} catch { /* The selected source or its Project Bin occurrence is gone. */ }
 			throw new DOMException('The video proxy relink target changed.', 'AbortError');
 		};
-		if (await options.owner.actions.projectBin.canRelinkLinkedVideo(clipId) !== true) {
+		if (await raceAbortableRead(() => projectBin.canRelinkLinkedVideo(clipId), signal, 'immediate') !== true) {
 			throw new Error(`Source ${sourceId} is not an offline linked video original.`);
 		}
 		requireCurrentSource();
-		const classification = await options.owner.actions.projectBin.classifyLinkedVideoRelink(
-			clipId,
-			candidate.file,
+		const classification = await raceAbortableRead(
+			() => projectBin.classifyLinkedVideoRelink(clipId, candidate.file), signal, 'immediate',
 		);
 		const currentSource = requireCurrentSource();
 		if (classification === 'changed-content' && relinkOptions.allowChangedContent !== true) {
@@ -337,7 +340,7 @@ export function createFramescaperVideoProxyActions(
 		}
 		try {
 			requireCurrentSource();
-			const relinked = options.owner.actions.projectBin.relinkLinkedVideo(
+			const relinked = projectBin.relinkLinkedVideo(
 				clipId,
 				candidate.file,
 				candidate.locator,
