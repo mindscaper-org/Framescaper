@@ -193,6 +193,7 @@ export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 			const original = createVideoPreviewOriginalReader({ store: originalStore, projectId: current.project.id,
 				source: current.source, options: { signal: current.signal },
 				isCurrent: () => { current.assertCurrent(); current.signal?.throwIfAborted(); return true; },
+				leaseOriginal() { assert.fail('The standalone preview fixture only supplies original Blobs.'); },
 			});
 			return resolve({ ...current, hasOriginal: original.hasOriginal });
 		},
