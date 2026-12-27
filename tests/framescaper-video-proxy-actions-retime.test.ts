@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import type { FramescaperCapturedVideoProxyRequest } from '../src/common/editor/controller/capture/framescaper-capture-derivative-scheduler.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { attachment, build, cleanupFixture, ownerFixture, relinkCandidate, scheduler, stubCleanup } from './helpers/framescaper-video-proxy-actions-fixture.ts';
 
 const PROXY_KEY = `video-proxy-sha256:${'34'.repeat(32)}`;
@@ -106,6 +107,49 @@ test('setMode skips an unchanged selection and withdraws a failed one', async ()
 	const failingRuntime = build(failing);
 	await assert.rejects(failingRuntime.setMode('video-source', 'proxy'), /planned refresh failure/u);
 	assert.equal(failingRuntime.mode('video-source'), 'auto', 'a failed first selection is withdrawn');
+});
+
+test('a failed older mode refresh cannot undo a newer selection of the same mode', async () => {
+	const owner = ownerFixture(attachment());
+	const older = deferred<void>();
+	let refreshes = 0;
+	owner.reload = async () => { if (++refreshes === 1) await older.promise; };
+	const runtime = build(owner);
+	const first = runtime.setMode('video-source', 'proxy');
+	const failed = assert.rejects(first, /older refresh failed/u);
+	await runtime.setMode('video-source', 'original');
+	await runtime.setMode('video-source', 'proxy');
+	older.reject(new Error('older refresh failed'));
+	await failed;
+	assert.equal(runtime.mode('video-source'), 'proxy');
+});
+
+test('a failed mode refresh falls back past an already failed selection', async () => {
+	const owner = ownerFixture(attachment());
+	const older = deferred<void>(), newer = deferred<void>();
+	let refreshes = 0;
+	owner.reload = () => ++refreshes === 1 ? older.promise : newer.promise;
+	const runtime = build(owner);
+	const first = assert.rejects(runtime.setMode('video-source', 'proxy'), /older refresh failed/u);
+	const second = assert.rejects(runtime.setMode('video-source', 'original'), /newer refresh failed/u);
+	older.reject(new Error('older refresh failed'));
+	await first;
+	newer.reject(new Error('newer refresh failed'));
+	await second;
+	assert.equal(runtime.mode('video-source'), 'auto');
+});
+
+test('repeating a pending mode follows its original refresh outcome', async () => {
+	const owner = ownerFixture(attachment());
+	const refresh = deferred<void>();
+	owner.reload = () => refresh.promise;
+	const runtime = build(owner);
+	const first = assert.rejects(runtime.setMode('video-source', 'proxy'), /refresh failed/u);
+	const repeated = assert.rejects(runtime.setMode('video-source', 'proxy'), /refresh failed/u);
+	refresh.reject(new Error('refresh failed'));
+	await Promise.all([first, repeated]);
+	assert.equal(owner.refreshes, 1);
+	assert.equal(runtime.mode('video-source'), 'auto');
 });
 
 test('proxy preview mode and pressure follow their project when source IDs are shared', async () => {

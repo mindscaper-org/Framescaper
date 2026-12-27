@@ -20,17 +20,11 @@ import { sameCapturedVideoProxyAttachment as sameAttachment } from './editor-cap
 import type {
 	FramescaperCapturedVideoProxyScheduler,
 } from './editor-captured-video-proxy-scheduler.ts';
-import type { FramescaperVideoProxyModeRetime } from './editor-video-proxy-use-policy-retime.ts';
-import type { FramescaperVideoProxyPressureRetime } from './editor-video-proxy-use-policy-retime.ts';
 import {
 	type FramescaperVideoProxyCleanupClaimRetime,
 	type FramescaperVideoProxyCleanupCoordinatorRetime,
 } from './editor-video-proxy-cleanup-retime.ts';
-import {
-	framescaperVideoProxyPressureSelectsProxyRetime as pressureSelectsProxy,
-	snapshotFramescaperVideoProxyPressureRetime as snapshotPressure,
-} from './editor-video-proxy-pressure-retime.ts';
-import { createNativeProResProxyPreviewUnavailableError } from './editor-video-proxy-preview-media-retime.ts';
+import { createFramescaperVideoProxyPreviewActions } from './editor-video-proxy-preview-actions.ts';
 import type { FramescaperProxyDetachPermit } from './editor-session-video-proxy-detach.ts';
 import { captureActiveVideoProxyProject, captureActiveVideoProxySource, currentVideoProxyTarget, exactProject, identifier, linkedProjectBinClipId, videoSource, type VideoProxyProjectOwner } from './editor-video-proxy-action-project.ts';
 
@@ -93,75 +87,17 @@ export function createFramescaperVideoProxyActions(
 	options: FramescaperVideoProxyActionsOptions,
 ): FramescaperVideoProxyActionRuntime {
 	assertOptions(options);
-	const modes = new Map<string, FramescaperVideoProxyModeRetime>();
-	const pressures = new Map<string, Readonly<FramescaperVideoProxyPressureRetime>>();
-	const previewKey = (sourceId: string): string => {
-		const projectId = (options.owner.project as Readonly<{ id?: unknown }> | null)?.id;
-		return `${typeof projectId === 'string' ? projectId : ''}\u0000${sourceId}`;
-	};
 	const sessionId = (options.createSessionId ?? secureSessionId)();
 	if (!/^[\x21-\x7e]{1,256}$/u.test(sessionId)) {
 		throw new TypeError('The Framescaper editorial proxy session ID is invalid.');
 	}
 	const runtime = registerFramescaperVideoProxyActionRuntime(Object.freeze({
-		mode(sourceId: string): FramescaperVideoProxyModeRetime {
-			return modes.get(previewKey(identifier(sourceId))) ?? 'auto';
-		},
-		previewTrust(sourceIdValue: string): FramescaperVideoProxyPreviewTrust {
-			const sourceId = identifier(sourceIdValue);
-			const source = videoSource(exactProject(options.owner.project), sourceId);
-			if (source.proxyAttachment === null) return 'unavailable';
-			return options.previewTrust?.(sourceId, source.proxyAttachment) ?? 'unverified';
-		},
-		async setMode(sourceId: string, mode: FramescaperVideoProxyModeRetime): Promise<void> {
-			const id = identifier(sourceId);
-			if (mode !== 'original' && mode !== 'proxy' && mode !== 'auto') {
-				throw new RangeError('The Framescaper video-proxy mode is unsupported.');
-			}
-			const key = previewKey(id);
-			const previous = modes.get(key);
-			if ((previous ?? 'auto') === mode) return;
-			if (mode === 'proxy' && options.canPreviewProxy) {
-				const { proxyAttachment } = videoSource(exactProject(options.owner.project), id);
-				if (!options.canPreviewProxy(proxyAttachment)) throw createNativeProResProxyPreviewUnavailableError();
-			}
-			modes.set(key, mode);
-			try {
-				await refresh(id);
-			} catch (error) {
-				if (modes.get(key) === mode) {
-					if (previous === undefined) modes.delete(key);
-					else modes.set(key, previous);
-				}
-				throw error;
-			}
-		},
-		pressure(sourceId: string): Readonly<FramescaperVideoProxyPressureRetime> | null {
-			return pressures.get(previewKey(identifier(sourceId))) ?? null;
-		},
-		async reportPreviewPressure(
-			sourceId: string,
-			value: Readonly<FramescaperVideoProxyPressureRetime>,
-		): Promise<void> {
-			const id = identifier(sourceId);
-			const key = previewKey(id);
-			const captured = snapshotPressure(value);
-			const previous = pressures.get(key);
-			const before = pressureSelectsProxy(previous ?? null);
-			pressures.set(key, captured);
-			try {
-				if ((modes.get(key) ?? 'auto') === 'auto' && before !== pressureSelectsProxy(captured)) {
-					const { proxyAttachment } = videoSource(exactProject(options.owner.project), id);
-					if (proxyAttachment !== null && options.canPreviewProxy?.(proxyAttachment) !== false) await refresh(id);
-				}
-			} catch (error) {
-				if (pressures.get(key) === captured) {
-					if (previous === undefined) pressures.delete(key);
-					else pressures.set(key, previous);
-				}
-				throw error;
-			}
-		},
+		...createFramescaperVideoProxyPreviewActions({
+			getProject: () => options.owner.project,
+			refresh,
+			...(options.canPreviewProxy ? { canPreviewProxy: options.canPreviewProxy } : {}),
+			...(options.previewTrust ? { previewTrust: options.previewTrust } : {}),
+		}),
 		generate: (
 			sourceId: string,
 			operationOptions: FramescaperVideoProxyOperationOptions = {},
