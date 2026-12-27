@@ -251,6 +251,14 @@ test('verified proxy previews an offline linked original but video delivery wait
 	await exportDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
 	await page.locator('[data-editor-toast="workspace-status-error"]')
 		.getByRole('button', { name: 'Close', exact: true }).click();
+	const proxyUrl = await previewClip.getAttribute('src');
+	if (!proxyUrl) throw new Error('The offline preview was missing its proxy URL.');
+	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+	await expect(previewClip).toHaveCount(0, { timeout: 10_000 });
+	await editor.getByRole('button', { name: 'Redo', exact: true }).click();
+	await expect(previewClip).toHaveAttribute('src', /^blob:/u);
+	await expect(previewClip).not.toHaveAttribute('src', proxyUrl);
+	await expect.poll(() => previewClip.evaluate((video) => video.readyState)).toBeGreaterThan(1);
 
 	await openProxyDialog(page, card);
 	dialog = page.getByRole('dialog', { name: 'Video proxies', exact: true });
