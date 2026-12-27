@@ -150,18 +150,18 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 		if (originalAvailable && prefersOriginal()) return null;
 		try {
 			const body = await verifyProxy(options, request, attachment);
-			assertCurrent(request);
+			assertCurrentProxyBinding(options, request, attachment);
 			reportTrust(options, sourceId, attachmentValue, 'verified');
 			if (originalAvailable !== false && prefersOriginal()) {
 				if (originalAvailable) return null;
 				// Pressure may have eased while verifying the proxy. Consult the original only now.
 				const available = await hasOriginal(options.originalStore, request);
-				assertCurrent(request);
+				assertCurrentProxyBinding(options, request, attachment);
 				if (available && prefersOriginal()) return null;
 			}
 			return Object.freeze({ body, mediaKind: 'proxy' as const });
 		} catch (error) {
-			assertCurrent(request);
+			assertCurrentProxyBinding(options, request, attachment);
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
 			return unavailable(mode, 'verification-failed', error);
 		}
@@ -358,6 +358,27 @@ function assertCurrent(
 ): void {
 	throwIfAborted(request.signal);
 	request.assertCurrent();
+}
+
+function assertCurrentProxyBinding(
+	options: FramescaperVideoProxyPreviewMediaOptionsRetime,
+	request: Readonly<ProjectVideoPreviewMediaRequest>,
+	attachment: Readonly<VideoProxyAttachmentV18>,
+): void {
+	assertCurrent(request);
+	const project = options.getProject() as Readonly<{
+		id?: unknown;
+		sources?: readonly ProjectVisualSource[];
+	}> | null;
+	const original = request.source;
+	const source = project?.id === request.project.id
+		? project.sources?.find((candidate) => candidate.id === original.id)
+		: undefined;
+	if (source?.kind !== 'video' || source.storageKey !== original.storageKey
+		|| source.contentSha256 !== attachment.originalSha256
+		|| !sameFramescaperVideoProxyAttachment(source.proxyAttachment, attachment)) {
+		throw new DOMException('The video proxy binding changed during preview.', 'AbortError');
+	}
 }
 
 function assertOptions(options: FramescaperVideoProxyPreviewMediaOptionsRetime): void {

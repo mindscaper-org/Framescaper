@@ -119,6 +119,24 @@ test('a detached published project view retains the captured live project genera
 	assert.deepEqual(rig.state.trust, ['unverified', 'verified']);
 });
 
+test('a replaced original retires a proxy in flight even when its body keys stay the same', async () => {
+	const rig = harness({ mode: 'proxy' });
+	const replacementDigest = 'c'.repeat(64);
+	rig.state.onLoad = (key) => {
+		if (key !== TIMING_KEY) return;
+		rig.state.publishedView = {
+			...rig.request.project,
+			sources: [videoSource({
+				contentSha256: replacementDigest,
+				proxyAttachment: attachment({ originalSha256: replacementDigest }),
+			})],
+		};
+	};
+
+	await assert.rejects(rig.resolve(), { name: 'AbortError' });
+	assert.deepEqual(rig.state.trust, ['unverified']);
+});
+
 test('proxy trust follows an exact detached attachment and refuses a changed binding', () => {
 	const current = attachment();
 	assert.equal(sameFramescaperVideoProxyAttachment(current, structuredClone(current)), true);
