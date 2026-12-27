@@ -34,11 +34,11 @@ import type {
 	FramescaperVideoProxyBodyLeaseSequence,
 	FramescaperVideoProxyExpectedBodySequence,
 } from './editor-video-proxy-revalidation-contract-sequence.ts';
-import {
-	resolveFramescaperVideoProxyUseRetime,
-	type FramescaperVideoProxyModeRetime,
-	type FramescaperVideoProxyPressureRetime,
+import type {
+	FramescaperVideoProxyModeRetime,
+	FramescaperVideoProxyPressureRetime,
 } from './editor-video-proxy-use-policy-retime.ts';
+import { framescaperVideoProxyPressureSelectsProxyRetime } from './editor-video-proxy-pressure-retime.ts';
 import type { FramescaperVideoProxyPreviewTrust } from './editor-video-proxy-action-runtime.ts';
 import { hasFramescaperProjectIdentity } from './editor-project-identity.ts';
 
@@ -144,21 +144,21 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 			if (mode === 'proxy') throw createNativeProResProxyPreviewUnavailableError();
 			return null;
 		}
-		const originalAvailable = mode !== 'proxy' && await hasOriginal(options.originalStore, request);
+		const prefersOriginal = () => mode === 'auto' && !framescaperVideoProxyPressureSelectsProxyRetime(options.getPressure(sourceId));
+		const originalAvailable = prefersOriginal() ? await hasOriginal(options.originalStore, request) : undefined;
 		assertCurrent(request);
-		if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
-			purpose: 'preview', mode, originalAvailable, proxyTrust: 'verified',
-			pressure: options.getPressure(sourceId),
-		}).kind !== 'proxy') return null;
+		if (originalAvailable && prefersOriginal()) return null;
 		try {
 			const body = await verifyProxy(options, request, attachment);
 			assertCurrent(request);
 			reportTrust(options, sourceId, attachmentValue, 'verified');
-			if (mode !== 'proxy' && resolveFramescaperVideoProxyUseRetime({
-				purpose: 'preview', mode, originalAvailable,
-				proxyTrust: originalAvailable ? 'verified' : 'offline-verified',
-				pressure: options.getPressure(sourceId),
-			}).kind !== 'proxy') return null;
+			if (originalAvailable !== false && prefersOriginal()) {
+				if (originalAvailable) return null;
+				// Pressure may have eased while verifying the proxy. Consult the original only now.
+				const available = await hasOriginal(options.originalStore, request);
+				assertCurrent(request);
+				if (available && prefersOriginal()) return null;
+			}
 			return Object.freeze({ body, mediaKind: 'proxy' as const });
 		} catch (error) {
 			assertCurrent(request);

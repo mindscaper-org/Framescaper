@@ -155,6 +155,31 @@ test('auto mode serves the verified proxy while playback pressure is reported', 
 	assert.equal(rig.state.pressureCalls, 2);
 });
 
+test('Auto under sustained pressure verifies the proxy without waiting on the linked original', async () => {
+	const original = deferred<null>();
+	let openedOriginal = false;
+	const rig = harness({ mode: 'auto', pressures: [PRESSURE, PRESSURE], owned: null, linked() {
+		openedOriginal = true;
+		return original.promise;
+	} });
+	const work = rig.resolve();
+	try {
+		await waitFor(() => openedOriginal || rig.state.loads.length > 0, 'Auto selects a preview body');
+		assert.equal(openedOriginal, false);
+		assert.deepEqual(rig.state.originalLoads, []);
+		assert.equal((await work)?.mediaKind, 'proxy');
+	} finally {
+		original.resolve(null);
+		await work;
+	}
+});
+
+test('Auto can keep the verified proxy if pressure returns during a delayed original probe', async () => {
+	const rig = harness({ mode: 'auto', pressures: [PRESSURE, CALM, PRESSURE] });
+	assert.equal((await rig.resolve())?.mediaKind, 'proxy');
+	assert.deepEqual(rig.state.originalLoads, ['media/source-1']);
+});
+
 test('pressure that clears while the bodies are verified declines the verified proxy', async () => {
 	const rig = harness({ mode: 'auto', pressures: [PRESSURE, CALM] });
 
