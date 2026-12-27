@@ -21,6 +21,7 @@ async function withProxyDialog(
 	exercise: (fixture: {
 		click(label: string): Promise<void>;
 		close(): Promise<void>;
+		reactivate(): void;
 		waitForOperation(): Promise<void>;
 		readonly released: readonly unknown[];
 		readonly relinks: readonly string[];
@@ -38,7 +39,8 @@ async function withProxyDialog(
 		sampleFrameCount: 48_000, width: 320, height: 180, frameRate: { num: 30, den: 1 }, contentSha256: 'ab'.repeat(32) });
 	const project = createFramescaperProject(PROFILE, { sources: [source],
 		projectBin: { clips: [createVideoClip({ id: 'bin', sourceId: source.id, durationFrames: 48_000 })] } });
-	const controller = {};
+	let generation = 1;
+	const controller = { captureProjectGeneration: () => ({ projectId: project.id, generation }) };
 	const relinks: string[] = [];
 	const released: unknown[] = [];
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
@@ -63,6 +65,7 @@ async function withProxyDialog(
 			}} run={work => { operation = Promise.resolve(work()); return operation; }} onClose={() => undefined} />); });
 		await exercise({
 			close, released, relinks,
+			reactivate() { generation += 1; },
 			async click(label) {
 				const button = dom.container.querySelectorAll('button').find(node => node.textContent === label);
 				assert.ok(button, `Missing button ${label}`);
@@ -138,4 +141,28 @@ test('closing a proxy dialog during classification releases the late confirmatio
 		await assert.rejects(waitForOperation(), { name: 'AbortError' });
 		assert.deepEqual(released, [LOCATOR]);
 	}, { relink: () => preflight.promise });
+});
+
+test('a same-ID reactivation prevents approval of an outgoing proxy relink before render', async () => {
+	await withProxyDialog(async ({ click, reactivate, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		await waitForOperation();
+		reactivate();
+		await click('Relink changed original');
+		await assert.rejects(waitForOperation(), { name: 'AbortError' });
+		assert.deepEqual(relinks, ['Selected.webm']);
+		assert.deepEqual(released, [LOCATOR]);
+	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
+});
+
+test('a native chooser result cannot enter the proxy runtime after same-ID reactivation', async () => {
+	const picker = deferred<typeof CHOICE>();
+	await withProxyDialog(async ({ click, reactivate, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		reactivate();
+		picker.resolve(CHOICE);
+		await assert.rejects(waitForOperation(), { name: 'AbortError' });
+		assert.deepEqual(relinks, []);
+		assert.deepEqual(released, [LOCATOR]);
+	}, { choose: () => picker.promise });
 });

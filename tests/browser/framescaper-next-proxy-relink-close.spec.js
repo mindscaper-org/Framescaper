@@ -49,8 +49,7 @@ test('closing an outgoing original relink cannot overwrite a newer file choice',
 	await expect(dialog.locator('[role="status"]').last()).toHaveText('Original video relinked.');
 	await expect.poll(async () => (await binding(page))?.locatorId).toBe('3'.repeat(64));
 	await page.evaluate(() => globalThis.__releaseRelink());
-	// Wait for either abandoned-locator cleanup or the original stale publication, never an arbitrary delay.
-	await expect.poll(async () => await page.evaluate(() => globalThis.__videoProxyDesktopFixture.releases.includes('2'.repeat(64)))
-		|| (await binding(page))?.locatorId === '2'.repeat(64)).toBe(true);
+	await expect.poll(() => page.evaluate(() => globalThis.__videoProxyDesktopFixture.releases
+		.filter(locatorId => locatorId === '2'.repeat(64)).length)).toBe(1);
 	expect((await binding(page)).locatorId).toBe('3'.repeat(64));
 });
