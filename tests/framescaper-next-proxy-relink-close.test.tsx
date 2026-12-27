@@ -23,6 +23,8 @@ async function withProxyDialog(
 		close(): Promise<void>;
 		reactivate(): void;
 		editProject(edit: (project: FramescaperProject) => FramescaperProject): void;
+		lockProject(render: boolean): Promise<void>;
+		isDisabled(label: string): boolean;
 		waitForOperation(): Promise<void>;
 		readonly released: readonly unknown[];
 		readonly relinks: readonly string[];
@@ -42,9 +44,11 @@ async function withProxyDialog(
 		projectBin: { clips: [createVideoClip({ id: 'bin', sourceId: source.id, durationFrames: 48_000 })] } });
 	let generation = 1;
 	let currentProject = project;
+	let readOnly = false;
 	const controller = {
 		get project() { return currentProject; },
 		captureProjectGeneration: () => ({ projectId: currentProject.id, generation }),
+		getSnapshot: () => ({ project: currentProject, readOnly }),
 	};
 	const relinks: string[] = [];
 	const released: unknown[] = [];
@@ -62,19 +66,29 @@ async function withProxyDialog(
 		if (mounted) await act(async () => root.unmount());
 		mounted = false;
 	};
+	const fileService = {
+		linkedVideoOriginalsAvailable: true,
+		async releaseLinkedVideoOriginal(locator: unknown) { released.push(locator); return true; },
+		chooseLinkedVideoOriginal: (request?: Readonly<{ signal?: AbortSignal }>) => choose(request?.signal),
+	};
+	const run = (work: () => unknown) => { operation = Promise.resolve(work()); return operation; };
+	const render = () => act(async () => { root.render(<FramescaperVideoProxyDialog controller={controller} snapshot={controller.getSnapshot()}
+		editingBlocked={false} copy={{}} fileService={fileService} run={run} onClose={() => undefined} />); });
+	const buttonWithLabel = (label: string) => {
+		const button = dom.container.querySelectorAll('button').find(node => node.textContent === label);
+		assert.ok(button, `Missing button ${label}`);
+		return button;
+	};
 	try {
-		await act(async () => { root.render(<FramescaperVideoProxyDialog controller={controller} snapshot={{ project }}
-			editingBlocked={false} copy={{}} fileService={{ linkedVideoOriginalsAvailable: true,
-				async releaseLinkedVideoOriginal(locator: unknown) { released.push(locator); return true; },
-				chooseLinkedVideoOriginal: (request?: Readonly<{ signal?: AbortSignal }>) => choose(request?.signal),
-			}} run={work => { operation = Promise.resolve(work()); return operation; }} onClose={() => undefined} />); });
+		await render();
 		await exercise({
 			close, released, relinks,
 			reactivate() { generation += 1; },
 			editProject(edit) { currentProject = edit(currentProject); },
+			async lockProject(refresh) { readOnly = true; if (refresh) await render(); },
+			isDisabled: label => buttonWithLabel(label).hasAttribute('disabled'),
 			async click(label) {
-				const button = dom.container.querySelectorAll('button').find(node => node.textContent === label);
-				assert.ok(button, `Missing button ${label}`);
+				const button = buttonWithLabel(label);
 				await act(async () => { reactProps(button).onClick?.(); });
 			},
 			async waitForOperation() {
@@ -199,3 +213,30 @@ for (const mutation of ['original replacement', 'Project Bin replacement', 'unre
 		}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
 	});
 }
+
+test('a read-only proxy project keeps cancel available and disables original approval', async () => {
+	await withProxyDialog(async ({ click, lockProject, isDisabled, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		await waitForOperation();
+		await lockProject(true);
+		assert.equal(isDisabled('Relink changed original'), true);
+		assert.equal(isDisabled('Cancel'), false);
+		await click('Relink changed original');
+		assert.deepEqual(relinks, ['Selected.webm']);
+		await click('Cancel');
+		await waitForOperation();
+		assert.deepEqual(released, [LOCATOR]);
+	}, { relink: async () => 'confirmation-required' });
+});
+
+test('a newly read-only proxy project refuses stale approval before the dialog redraws', async () => {
+	await withProxyDialog(async ({ click, lockProject, waitForOperation, released, relinks }) => {
+		await click('Relink original');
+		await waitForOperation();
+		await lockProject(false);
+		await click('Relink changed original');
+		await assert.rejects(waitForOperation(), { name: 'AbortError' });
+		assert.deepEqual(relinks, ['Selected.webm']);
+		assert.deepEqual(released, [LOCATOR]);
+	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
+});
