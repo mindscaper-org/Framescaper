@@ -6,7 +6,7 @@ import type {
 	PlaybackProjectService,
 	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
-import { acquireFramescaperActivationTiming } from './editor-project-playback-timing.ts';
+import { acquireFramescaperActivationTiming, shareFramescaperActivationTimingReads } from './editor-project-playback-timing.ts';
 import type { VideoTimingIndex } from '../common/editor/video-timing-asset.ts';
 import {
 	loadVideoTimingAsset,
@@ -63,12 +63,12 @@ export function createFramescaperPlaybackProjectServiceRetime(
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectRetime(profile, project);
 		const canonical = project as unknown as FramescaperProjectRetime;
-		const timingStore = options.timingStore!;
 		const sourceById = new Map(canonical.sources.map((source) => [source.id, source]));
+		const members = multicameraMemberSourceIds(canonical).map((id) => ({ id, source: sourceById.get(id) }));
+		const timingStore = shareFramescaperActivationTimingReads(options.timingStore!, members.map(({ source }) => source?.timingAsset));
 		const prepared: Array<{ source: FramescaperProjectRetime['sources'][number]; index: VideoTimingIndex }> = [];
-		for (const sourceId of multicameraMemberSourceIds(canonical)) {
+		for (const { id: sourceId, source } of members) {
 			throwIfAborted(prepareOptions.signal);
-			const source = sourceById.get(sourceId);
 			if (!source || source.kind !== 'video') {
 				throw new ReferenceError(`Multicamera source ${sourceId} is unavailable during activation.`);
 			}

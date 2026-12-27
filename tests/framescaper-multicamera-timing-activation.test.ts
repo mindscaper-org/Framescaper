@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
-import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
+import { createVideoTimingAssetPublication, isVideoTimingIndexVerifiedForReference, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 import { acquireVideoTimingIndex, registeredVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createFramescaperPlaybackProjectService } from '../src/framescaper/editor-project-playback.ts';
@@ -22,9 +22,9 @@ function exactCamera(id: string, digestDigit: string, middleTick: bigint) {
 	}) };
 }
 
-function fixture() {
+function fixture(secondMiddleTick = 42n) {
 	const first = exactCamera('camera-a', 'a', 39n);
-	const second = exactCamera('camera-b', 'b', 42n);
+	const second = exactCamera('camera-b', 'b', secondMiddleTick);
 	const project = createFramescaperProject(PROFILE, {
 		id: 'programme', title: 'Programme', sources: [first.source, second.source],
 		clips: [{ kind: 'video', id: 'take', sourceId: first.source.id, sequenceId: 'main', title: 'Programme',
@@ -103,4 +103,26 @@ test('multicamera activation timing is released without retiring the live visual
 	assert.equal(registeredVideoTimingIndex(second.source), undefined);
 	visual.release();
 	assert.equal(registeredVideoTimingIndex(first.source), priorIndex);
+});
+
+test('multicamera activation reads a shared timing asset once and verifies both source bindings', async (context) => {
+	const { project, first, second } = fixture(39n);
+	const reference = first.timing.reference;
+	assert.equal(reference.storageKey, second.timing.reference.storageKey);
+	assert.notEqual(reference.sourceSha256, second.timing.reference.sourceSha256);
+	const body = new Blob([Uint8Array.from(first.timing.bytes)]);
+	const reads: string[] = [];
+	const playback = createFramescaperPlaybackProjectService(PROFILE, { timingStore: {
+		async loadMediaAsset(key: string) {
+			reads.push(key);
+			return key === reference.storageKey ? body : null;
+		},
+	} });
+	const prepare = playback.prepareProjectForActivation;
+	assert.ok(prepare);
+	const preparation = await prepare(project);
+	context.after(() => preparation?.release());
+	assert.ok(isVideoTimingIndexVerifiedForReference(registeredVideoTimingIndex(first.source), reference));
+	assert.ok(isVideoTimingIndexVerifiedForReference(registeredVideoTimingIndex(second.source), second.timing.reference));
+	assert.deepEqual(reads, [reference.storageKey]);
 });
