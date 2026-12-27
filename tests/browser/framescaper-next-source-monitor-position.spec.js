@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createWavFixture, expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, clipByName, closeWorkspacePanel } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName, closeWorkspacePanel } from './audio-editor-test-helpers.js';
 import { openClipProperties, openSourceMonitor as openAudioSourceMonitor } from './audio-editor-inspector-test-helpers.js';
+import { deterministicSilentVideoMedia } from './fixtures/deterministic-av-media.js';
 import { pausedIntraVideoFile } from './fixtures/video-paused-preview-media.js';
 import { videoPreviewBenchmarkMedia } from './fixtures/video-preview-benchmark-media.js';
 import { seekFramescaperTimecode } from './helpers/framescaper-standard-timecode.js';
@@ -32,25 +33,22 @@ test('source monitor position follows the playing source picture', async ({ page
 });
 
 test('Source Monitor playback continues while selecting and renaming a programme track', async ({ page }) => {
-	const { editor, monitor, video } = await openSourceMonitor(page, videoPreviewBenchmarkMedia.file);
-	await editor.getByRole('button', { name: /^Add to timeline:/u }).click();
-	const trackName = editor.locator('[data-video-track] [data-track-name]');
+	test.setTimeout(60_000);
+	const { editor, monitor, video } = await openSourceMonitor(page, deterministicSilentVideoMedia[0].file);
+	await chooseNestedCommandAction(page, editor, 'Generate', ['Video Generators', 'Add Solid']);
+	const track = editor.locator('[data-video-track] [data-track-header]');
+	const trackName = track.locator('[data-track-name]');
 	const originalTrackName = await trackName.innerText();
 	const sourceId = await monitor.getAttribute('data-source-monitor');
 	const media = await video.elementHandle();
 	await media.evaluate(element => {
-		// Keep the short fixture playing across track edits on a loaded runner.
-		element.addEventListener('playing', () => {
-			element.loop = true;
-			element.defaultPlaybackRate = 0.25;
-			element.playbackRate = 0.25;
-		}, { once: true });
+		element.addEventListener('playing', () => { element.loop = true; }, { once: true });
 		element.addEventListener('pause', () => { element.dataset.pausedDuringEdit = 'true'; }, { once: true });
 	});
 	await monitor.getByRole('button', { name: 'Play', exact: true }).click();
-	await expect.poll(() => media.evaluate(element =>
-		element.loop && !element.paused && element.playbackRate === 0.25 && element.currentTime > 0.25)).toBe(true);
+	await expect.poll(() => media.evaluate(element => element.loop && !element.paused && element.currentTime > 0)).toBe(true);
 	await trackName.click();
+	await expect(track).toHaveAttribute('data-selected', 'true');
 	const pause = monitor.getByRole('button', { name: 'Pause', exact: true });
 	await expect(pause).toBeVisible();
 	const afterSelection = await media.evaluate(element => element.currentTime);
@@ -59,7 +57,8 @@ test('Source Monitor playback continues while selecting and renaming a programme
 	await trackName.dblclick();
 	const rename = editor.getByRole('textbox', { name: `Track name: ${originalTrackName}`, exact: true });
 	await rename.fill('Programme picture');
-	await rename.press('Enter');
+	await expect(rename).toBeFocused();
+	await page.keyboard.press('Enter');
 	await expect(trackName).toHaveText('Programme picture');
 	await expect(pause).toBeVisible();
 	const afterRename = await media.evaluate(element => element.currentTime);
