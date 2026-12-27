@@ -306,15 +306,19 @@ test('a rejected preview mode change restores the mode the runtime still owns', 
 	}
 });
 
-test('Video Proxy > Attach Existing retires the chooser of an outgoing project', async () => {
+for (const retireAt of ['redraw', 'picker', 'read'] as const) test(`Attach Existing retires outgoing proxy selection at ${retireAt}`, async () => {
 	const dom = installTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const chooser = deferred<readonly unknown[]>();
+	const body = deferred<File>();
+	const candidate = new File(['proxy'], 'proxy.webm');
 	const calls: string[] = [];
+	let reads = 0;
 	let projectId = 'outgoing';
-	const controller = {};
+	let generation = 1;
+	const controller = { captureProjectGeneration: () => ({ projectId, generation }) };
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
 		mode: () => 'auto', previewTrust: () => 'unverified', setMode: async () => undefined,
 		pressure: () => null, reportPreviewPressure: async () => undefined,
@@ -325,16 +329,30 @@ test('Video Proxy > Attach Existing retires the chooser of an outgoing project',
 	const root = createRoot(dom.container as unknown as Element);
 	const render = () => root.render(<FramescaperVideoProxyDialog controller={controller}
 		snapshot={{ project: { ...project(), id: projectId }, selectedClipId: 'video-clip' }} editingBlocked={false}
-		copy={{}} fileService={{ isDesktop: true, chooseFiles: () => chooser.promise, openReadDescriptor: value => value }}
+		copy={{}} fileService={{ isDesktop: true, chooseFiles: () => chooser.promise, openReadDescriptor(value) {
+			reads += 1;
+			return retireAt === 'read' ? body.promise : value;
+		} }}
 		run={operation => operation()} onClose={() => undefined} />);
 	const attach = () => dom.elements('button').find(node => node.hasAttribute('data-video-proxy-attach-existing'))!;
 	try {
 		await act(async () => { render(); });
 		await act(async () => { props(attach()).onClick(); });
 		assert.equal(attach().hasAttribute('disabled'), true);
-		projectId = 'incoming';
-		await act(async () => { render(); });
-		await act(async () => { chooser.resolve([new File(['proxy'], 'proxy.webm')]); });
+		if (retireAt === 'read') {
+			await act(async () => { chooser.resolve([candidate]); });
+			assert.equal(reads, 1);
+		}
+		generation += 1;
+		if (retireAt === 'redraw') {
+			projectId = 'incoming';
+			await act(async () => { render(); });
+		}
+		await act(async () => {
+			if (retireAt === 'read') body.resolve(candidate);
+			else chooser.resolve([candidate]);
+		});
+		assert.equal(reads, retireAt === 'read' ? 1 : 0);
 		assert.deepEqual(calls, []);
 		assert.equal(attach().hasAttribute('disabled'), false);
 	} finally {
