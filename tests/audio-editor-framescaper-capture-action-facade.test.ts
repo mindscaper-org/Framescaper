@@ -21,7 +21,7 @@ test('controller action facade forwards optional Framescaper capture actions', (
 		},
 	});
 	const capture = createGroupedEditorActions(runtime).capture;
-	const start = capture.start, stop = capture.stop;
+	const { start, stop } = capture;
 	if (typeof start !== 'function' || typeof stop !== 'function') {
 		throw new TypeError('The capture action facade is unavailable.');
 	}

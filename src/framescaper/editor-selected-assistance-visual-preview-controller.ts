@@ -31,8 +31,7 @@ export function bindFramescaperSelectedVisualPreviewControllerAssistance(options
 	const projectNativeMedia = (project: unknown) => (
 		framescaperProjectNativeMediaFoundationShapeAssistance(foundationInput(project))
 	);
-	const openFxExecute = options.openFxExecute;
-	const store = options.store;
+	const { openFxExecute, store } = options;
 	const inherited = <Request extends { readonly project: unknown }>(request: Request) => {
 		const nativeProject = projectNativeMedia(request.project);
 		return { nativeProject, request: { ...request,

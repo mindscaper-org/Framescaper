@@ -29,7 +29,7 @@ export async function createTimelineImageResourcePreviewV16(options: Framescaper
 	const foundation = framescaperProjectFinishingFoundationShapeNativeMedia(nativeProject);
 	const execute = options.openFxExecute, clone = options.cloneProject ?? cloneFramescaperProjectTimelineImage;
 	if (nativeProject.ofxEffects.length > 0 && !execute) throw new Error('Selected resource TimelineImage preview requires the native OpenFX frame port.');
-	const live = options.project, profile = options.profile, store = options.store;
+	const { project: live, profile, store } = options;
 	const externalCurrent = options.assertCurrentV16;
 	const currentSignal = options.signal ?? new AbortController().signal;
 	const assertCurrent = (signal: AbortSignal) => {

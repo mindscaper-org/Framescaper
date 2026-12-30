@@ -54,8 +54,7 @@ export function applyFramescaperWebVcrTargetObservationV1(
 		}
 		return retained ? 'ignored' : 'target-lost';
 	}
-	const previousTarget = state.target;
-	const previousEndedRecordingToken = state.targetEndedRecordingToken;
+	const { target: previousTarget, targetEndedRecordingToken: previousEndedRecordingToken } = state;
 	if (ended && state.target?.targetId === ended.targetId
 		&& state.target.generation === ended.generation) {
 		state.target = Object.freeze({ ...state.target, mediaState: 'ended' });

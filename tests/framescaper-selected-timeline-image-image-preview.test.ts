@@ -515,8 +515,7 @@ test('the default drawable presents through a 2D canvas context and clears it on
 
 test('the default drawable refuses a runtime with no canvas element and one with no 2D context', async () => {
 	const globals = globalThis as Data;
-	const priorDocument = globals.document;
-	const priorImageData = globals.ImageData;
+	const { document: priorDocument, ImageData: priorImageData } = globals;
 	delete globals.document;
 	delete globals.ImageData;
 	try {

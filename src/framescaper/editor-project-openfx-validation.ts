@@ -115,8 +115,7 @@ function validateContextAttachment(
 	objects: ReadonlyMap<string, Record<string, unknown>>,
 ) {
 	const target = objects.get(state.attachment.targetId)!;
-	const kind = target.kind;
-	const generator = target.generator;
+	const { kind, generator } = target;
 	const externalGenerator = kind === 'generator' && generator !== null
 		&& typeof generator === 'object' && !Array.isArray(generator)
 		&& (generator as Record<string, unknown>).kind === 'external-generator'

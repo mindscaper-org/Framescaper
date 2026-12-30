@@ -64,7 +64,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 	const project = cloneFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, host.project), store = host.store;
 	const get = method<FramescaperImageBrushMaskStoreCurrentV1['getMediaAssetMetadata']>(store, 'getMediaAssetMetadata');
 	const begin = method<FramescaperImageBrushMaskStoreCurrentV1['beginMediaAssetWrite']>(store, 'beginMediaAssetWrite');
-	const native = createFramescaperMaskRasterSourceTimelineImageV1(store), operation = host.operation, authenticate = host.authenticate, current = host.assertCurrent;
+	const native = createFramescaperMaskRasterSourceTimelineImageV1(store), { operation, authenticate, assertCurrent: current } = host;
 	const retained = collectFramescaperImageProjectResourcesCurrentV1(project), allowed = new Set(retained.brushes.map(value => value.storageKey));
 	const preflight = (reference: Readonly<BrushMaskResourceReferenceV1>) => {
 		// The Session may retain its canonical reader after an earlier preview.

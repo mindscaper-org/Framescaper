@@ -42,7 +42,7 @@ export function createFramescaperOpenFxExecutionForResourceFoundationV16(options
 	if (canonicalizeUnifiedExactRenderPlanV16(expected) !== identity) throw new Error('The complete16 OpenFX source diverges from its authored resource snapshot.');
 	const projected = numericNativeProjection(snapshot);
 	const nativePlan = createFramescaperOpenFxPlanForSourceProjectionNativeMedia({ ...options, project: projected, foundationPlan: expected });
-	const execute = options.execute, frozen = options.resolveFrozenFrame;
+	const { execute, resolveFrozenFrame: frozen } = options;
 	if (typeof execute !== 'function' || frozen !== undefined && typeof frozen !== 'function') throw new TypeError('Current OpenFX execution requires captured callable ports.');
 	const current = () => { if (!sameProjectSnapshot(project, snapshot)) throw new Error('The current16 native project changed during OpenFX execution.'); };
 	const result: FramescaperSelectedOpenFxExecutionNativeMedia = Object.freeze({ plan: nativePlan,

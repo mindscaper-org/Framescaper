@@ -256,8 +256,7 @@ function bindHighlight(
 		sourceEndFrame: proposal.sourceEndFrame,
 		cropSourceFrames: proposal.cropKeyframes.map(({ sourceFrame }) => sourceFrame),
 	});
-	const videoSourceStartFrame = videoTiming.sourceStartFrame;
-	const videoSourceEndFrame = videoTiming.sourceEndFrame;
+	const { sourceStartFrame: videoSourceStartFrame, sourceEndFrame: videoSourceEndFrame } = videoTiming;
 	assertWithinRange(video.range, videoSourceStartFrame, videoSourceEndFrame, 'video');
 	let audioSourceStartFrame: number | null = null;
 	let audioSourceEndFrame: number | null = null;

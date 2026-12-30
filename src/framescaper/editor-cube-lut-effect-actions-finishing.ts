@@ -26,7 +26,7 @@ const BUFFER_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byte
  * body under the media owner's pending retention/GC authority; it never grants
  * this action deletion of a digest shared by another project or lost ACK. */
 export function createFramescaperCubeLutEffectActionsFinishing(options: Readonly<{ owner: Owner; store: Store }>): Readonly<CubeLutEffectPortV1 & { close(): Promise<void> }> {
-	const owner = options.owner, store = options.store, edit = owner.actions.edit;
+	const { owner, store } = options, edit = owner.actions.edit;
 	const commit = method(edit, 'commit'), metadata = method(store, 'getMediaAssetMetadata'), begin = method(store, 'beginMediaAssetWrite');
 	const source = createFramescaperCubeLutSourceFinishing(store), bindings = new WeakMap<object, Target>(), stop = new AbortController();
 	let sealed = false, busy = false, drain: Promise<void> | undefined, closing: Promise<void> | undefined;

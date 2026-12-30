@@ -63,7 +63,7 @@ async function withDraft<Result>(host: FramescaperImageDevelopDraftFrameHostCurr
 	request: unknown, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, signal?: AbortSignal,
 	override?: Readonly<{ reference: Readonly<BrushMaskResourceReferenceV1>; source: Readonly<MaskRasterSourcePortV1> }>): Promise<Result> {
 	assertFramescaperNativeImageSignalCurrentV1(signal);
-	const current = host.assertCurrent, original = host.withOriginalFrame, developInput = host.withDevelopInputFrame, store = host.store, clipId = host.clipId;
+	const { assertCurrent: current, withOriginalFrame: original, withDevelopInputFrame: developInput, store, clipId } = host;
 	const check = () => { checkFramescaperNativeImageSignalCurrentV1(signal); Reflect.apply(current, host, []); checkFramescaperNativeImageSignalCurrentV1(signal); };
 	check(); if (typeof consume !== 'function' || typeof original !== 'function' || typeof current !== 'function'
 		|| developInput !== undefined && typeof developInput !== 'function') throw new TypeError('Frame draft rendering requires its selected Original owner and consumer.');

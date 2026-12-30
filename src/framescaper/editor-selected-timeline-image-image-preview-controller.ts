@@ -27,7 +27,7 @@ export function bindFramescaperSelectedImagePreviewControllerTimelineImage(optio
 	}
 	const previous = productVideoVisualPreviewRuntimeFor(options.controller);
 	const inherited = previous && inheritedRuntimes.has(previous) ? inheritedRuntimes.get(previous) : previous;
-	const profile = options.profile, store = options.store, clone = options.cloneProject ?? cloneFramescaperProjectTimelineImage;
+	const { profile, store } = options, clone = options.cloneProject ?? cloneFramescaperProjectTimelineImage;
 	const execute = options.openFxExecute;
 	const capture = <Request extends Readonly<{ project: unknown }>>(request: Request) => {
 		const live = request.project;
