@@ -8,12 +8,11 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('MI11: importing a named TTML track selects its preserved identity for immediate export', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let project = createFramescaperProject(PROFILE, { id: 'project' });
@@ -46,15 +45,13 @@ test('MI11: importing a named TTML track selects its preserved identity for imme
 		assert.deepEqual(saved, ['provider-english.ttml']);
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });
 
 test('MI12: caption import fields follow a newly selected project sequence', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const createProject = (id: string) => createFramescaperProject(PROFILE, { id,
@@ -82,6 +79,6 @@ test('MI12: caption import fields follow a newly selected project sequence', asy
 		assert.equal(track.sequenceId, 'second-sequence');
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });

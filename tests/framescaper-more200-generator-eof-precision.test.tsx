@@ -13,6 +13,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import GeneratorClipPropertiesBody from '../src/common/editor/ui/inspector/GeneratorClipPropertiesBody.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [sourceFrames, sequenceFrames, hiddenFrames] of [[27, 23, 0], [9, 7, 0], [150, 125, 0], [27, 23, 1]] as const) {
 	test(`generator EOF ${sourceFrames}/${sequenceFrames} retains ${hiddenFrames} hidden source frames in Properties`, async context => {
@@ -36,8 +37,7 @@ for (const [sourceFrames, sequenceFrames, hiddenFrames] of [[27, 23, 0], [9, 7, 
 		assert.equal(controller.project?.clips[0]?.sequenceFrameCount, sequenceFrames, 'a native trim at the existing EOF must be a no-op');
 		const runtime = createEditorProjectRuntimeSelection(PROFILE), before = controller.project; assert.ok(before);
 		const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		try {
 			await act(async () => root.render(<GeneratorClipPropertiesBody controller={controller}
 				project={runtime.projectForRuntimeConsumers(before)} clipId="tail" copy={ENGLISH_COPY} disabled={false} />));
@@ -48,7 +48,7 @@ for (const [sourceFrames, sequenceFrames, hiddenFrames] of [[27, 23, 0], [9, 7, 
 			const wrapper = field.querySelector('[data-timecode-input]'); assert.ok(wrapper);
 			await act(async () => reactProps(wrapper).onBlur({ currentTarget: wrapper, relatedTarget: null }));
 			assert.deepEqual(controller.project?.clips, before.clips, 'entering the exact existing EOF must not shorten the native clip');
-		} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore(); }
+		} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 	});
 }
 

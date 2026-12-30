@@ -15,12 +15,11 @@ import { createFramescaperMotionAnalysisActionsFinishing, bindFramescaperMotionA
 	type FramescaperMotionAnalysisFrameProviderFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('MI22: motion analysis opened from Analyze cannot attach to a different project with the same source and stack', async context => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let project = motionProject('original');
 	const commands: unknown[] = [];
@@ -59,7 +58,7 @@ test('MI22: motion analysis opened from Analyze cannot attach to a different pro
 	} finally {
 		release();
 		await act(async () => root.unmount());
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });
 

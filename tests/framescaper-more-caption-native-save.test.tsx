@@ -15,6 +15,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface NativePanel { readonly defaultPath: string; readonly filters: readonly { readonly name: string; readonly extensions: readonly string[] }[] }
 
@@ -49,8 +50,7 @@ function assertOffered(panel: NativePanel | undefined, extension: string) {
 
 test('MI26: caption export offers its actual sidecar type in the native save panel', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const fixture = nativeSaveFixture();
 	const seed = createFramescaperProject(PROFILE, { id: 'caption-native-save' });
@@ -69,7 +69,7 @@ test('MI26: caption export offers its actual sidecar type in the native save pan
 			await act(async () => { reactProps(button).onClick({}); await new Promise<void>(resolve => setImmediate(resolve)); });
 			assertOffered(fixture.panels.at(-1), extension);
 		}
-	} finally { await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous; }
+	} finally { await act(async () => root.unmount()); dom.restore(); restoreActEnvironment(); }
 });
 
 test('MI26: Export Labels podcast JSON offers JSON in the native save panel', async context => {

@@ -10,6 +10,7 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as profile } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createNativeMediaCapabilitySnapshotV1 } from '../src/common/editor/native-media-capability-snapshot.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('NP027: native picker cancellation is not reported as a completed image import', async () => {
 	const unexpected = () => { throw new Error('A cancelled picker must not read, write or publish media'); };
@@ -21,12 +22,11 @@ test('NP027: native picker cancellation is not reported as a completed image imp
 			imageSequenceImport: unexpected, writeImageSequenceImportChunk: unexpected, readImageSequenceImportBody: unexpected },
 	});
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => root.render(<FramescaperNativeProjectActionPanel copy={copy} surface="image-sequence-import" projectActions={projectActions} title="Image sequence" />));
 		await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await new Promise(resolve => setTimeout(resolve, 0)); });
 		assert.equal(dom.one('[role="status"]').textContent, copy.projectActionReady);
 		assert.equal(dom.one('[data-framescaper-native-project-action]').hasAttribute('disabled'), false);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

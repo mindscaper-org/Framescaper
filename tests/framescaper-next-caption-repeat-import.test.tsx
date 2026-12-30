@@ -9,11 +9,11 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('reimporting the same sidecar succeeds without issuing a native no-op history command', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let project = createFramescaperProject(PROFILE, { id: 'repeat-captions' });
@@ -57,7 +57,7 @@ test('reimporting the same sidecar succeeds without issuing a native no-op histo
 		assert.equal(normalizeVideoCaptionTrackV1(tracks[0]).cues[0]?.text, 'Updated speech');
 		assert.match(dom.container.textContent, /captions\.ttml:/u);
 	} finally {
-		await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		await act(async () => root.unmount()); dom.restore(); restoreActEnvironment();
 	}
 });
 

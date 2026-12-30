@@ -10,6 +10,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-project-runtime-selection.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const duration of [24_000, 192_000]) test(`frozen Properties commits ${duration} samples through native still timing`, async () => {
 	const project = createFramescaperProject(PROFILE, { id: 'frozen-properties', primarySequenceId: 'main',
@@ -25,8 +26,7 @@ for (const duration of [24_000, 192_000]) test(`frozen Properties commits ${dura
 		history = runtime.executeCommand(history, { type: 'clip/trim', clipId, ...changes });
 	} }, clipSourcePreview: { trim() { audioCalls += 1; } } } };
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
@@ -45,7 +45,7 @@ for (const duration of [24_000, 192_000]) test(`frozen Properties commits ${dura
 		assert.equal(dom.container.querySelector('[data-clip-field="sampleRate"]'), null);
 		assert.equal(dom.container.querySelector('[data-clip-properties-drawer="fading"]'), null);
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
 	}
 });

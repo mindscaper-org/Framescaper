@@ -6,12 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionAnalysisControls } from '../src/common/editor/ui/dialogs/FramescaperFinishingPanels.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('motion ranges display sample format in the project PCM clock independently of source video fps', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const source = { id: 'camera', kind: 'video', frameRate: { num: 15, den: 1 }, sourceFrameCount: 32,
@@ -32,6 +32,6 @@ test('motion ranges display sample format in the project PCM clock independently
 	} finally {
 		await act(async () => { root.unmount(); });
 		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer); else Reflect.deleteProperty(globalThis, 'MutationObserver');
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); restoreActEnvironment();
 	}
 });

@@ -13,6 +13,7 @@ import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '
 import { framescaperNativeRendererSnapshot, framescaperNativeQueueRow,
 	createFramescaperNativeServicesBridgeFixture } from './helpers/framescaper-native-services-surface-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const noop = () => undefined;
 
@@ -58,8 +59,8 @@ test('native queue displays localized state while retaining the state-owned acti
 test('OpenFX registry state labels translate in both table and filter, preserving plugin identities', async () => {
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const priorAct = scope.IS_REACT_ACT_ENVIRONMENT;
-	Object.defineProperty(globalThis, 'React', { configurable: true, value: React }); scope.IS_REACT_ACT_ENVIRONMENT = true;
+	const actEnvironment = captureReactActEnvironment();
+	Object.defineProperty(globalThis, 'React', { configurable: true, value: React }); actEnvironment.enable();
 	const bridge = createFramescaperNativeServicesBridgeFixture({ listOpenFxPlugins: async () => [{ pluginHandle: 'ab'.repeat(20),
 		pluginId: 'Authored.Plugin', vendor: 'Authored Vendor', version: { major: 1, minor: 0 }, binarySha256: 'cd'.repeat(32), supportedContexts: ['filter'],
 		parameters: [], components: ['RGBA'], pixelDepths: ['float'], threading: 'instance-safe', state: 'discovered', quarantined: false }] }).bridge;
@@ -71,7 +72,7 @@ test('OpenFX registry state labels translate in both table and filter, preservin
 		assert.equal((document.body.textContent?.match(/Gefunden/gu) ?? []).length, 2, 'both table and filter option translate');
 		assert.match(dom.container.textContent, /Authored.PluginAuthored VendorGefunden/u);
 	} finally {
-		await act(async () => root.unmount()); scope.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); actEnvironment.restore();
 		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore();
 	}
 });

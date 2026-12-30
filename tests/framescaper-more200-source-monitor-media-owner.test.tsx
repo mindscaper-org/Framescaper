@@ -7,15 +7,14 @@ import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorP
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { stoppedSourceMonitorTelemetry } from './helpers/source-monitor-telemetry-fixture.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Reflect.set(globalThis, 'React', React);
 
 for (const replacement of ['proxy', 'unavailable'] as const) {
 	test(`a ${replacement} source visual retires the old monitor playback without reopening its source`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
-		environment.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const project = { sources: [{ id: 'camera', kind: 'video', name: 'Camera', sourceFrameCount: 180,
@@ -48,16 +47,14 @@ for (const replacement of ['proxy', 'unavailable'] as const) {
 				'the native media resource changed and no longer has the previous playing transport');
 		} finally {
 			await act(async () => root.unmount());
-			dom.restore(); environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }
 
 test('a late native media error retires the Source Monitor and preserves its last valid position', async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const project = { id: 'editor', sources: [{ id: 'camera', kind: 'video', name: 'Camera', sourceFrameCount: 180,
@@ -103,6 +100,6 @@ test('a late native media error retires the Source Monitor and preserves its las
 	} finally {
 		await act(async () => root.unmount());
 		dom.restore();
-		environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

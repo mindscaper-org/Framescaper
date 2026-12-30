@@ -6,13 +6,13 @@ import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorP
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { stoppedSourceMonitorTelemetry } from './helpers/source-monitor-telemetry-fixture.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Reflect.set(globalThis, 'React', React);
 
 test('native Source Monitor clock survives document updates within its project activation', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let render = (): void => undefined;
@@ -57,6 +57,6 @@ test('native Source Monitor clock survives document updates within its project a
 		assert.equal(sourceMonitor.view().positionFrame, 15);
 		assert.equal(Reflect.get(video, 'currentTime'), sourceMonitor.view().mediaSeconds);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

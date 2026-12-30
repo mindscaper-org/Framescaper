@@ -12,13 +12,12 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-project-runtime-selection.ts';
 import { createFramescaperBaselineImageFixture } from './helpers/framescaper-baseline-image-fixture.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 async function dropImage(context: TestContext, trackId: string | null, locked = false, timelineStartFrame = 48_000) {
 	const dom = installReactTestDom();
 	context.after(() => dom.restore());
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const savedAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = ['addEventListener', 'removeEventListener'] as const;
 	const former = listeners.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
 	for (const key of listeners) Object.defineProperty(globalThis, key, { configurable: true, value: window[key].bind(window) });
@@ -83,7 +82,7 @@ async function dropImage(context: TestContext, trackId: string | null, locked = 
 			const descriptor = former[index];
 			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
 		}
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = savedAct;
+		restoreActEnvironment();
 	}
 }
 

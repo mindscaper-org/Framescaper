@@ -18,12 +18,11 @@ import { FRAMESCAPER_NATIVE_SERVICES_COPY } from '../src/common/editor/ui/frames
 import { createFramescaperNativeProjectActionSubsetRuntime } from '../src/common/editor/ui/framescaper-native-project-actions.ts';
 import type { FramescaperNativeOpenFxAuthoringRuntimeNativeMedia } from '../src/framescaper/editor-native-openfx-action.ts';
 import type { FramescaperOpenFxAuthoringModelNativeMedia } from '../src/framescaper/editor-native-openfx-authoring-model.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('mounted delivery form defaults to the sequence cadence and retains exact overrides and required alpha', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: unknown[] = [];
 	const runtime = createFramescaperNativeProjectActionSubsetRuntime(
 		['render-queue-enqueue'], {
@@ -70,16 +69,14 @@ test('mounted delivery form defaults to the sequence cadence and retains exact o
 		assert.deepEqual(calls[3], { kind: 'encoded-webm', codec: 'vp9-alpha', quality: 'draft' });
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('the image-sequence import reports the missing frame number', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const runtime = createFramescaperNativeProjectActionSubsetRuntime(['image-sequence-import'], {
 		'image-sequence-import': () => {
 			resolveNativeMediaImageSequence({ fileNames: ['shot.117.png', 'shot.119.png'], frameRate: { num: 24, den: 1 } });
@@ -94,16 +91,14 @@ test('the image-sequence import reports the missing frame number', async () => {
 		assert.match(dom.one('[role="status"]').textContent, /missing frames.*\b118\b/iu);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('mounted OpenFX manager ignores an older list response after a scan refresh', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const initial = deferred<readonly FramescaperOpenFxPluginProjectionV1[]>();
 	const scanned = deferred<readonly FramescaperOpenFxPluginProjectionV1[]>();
 	let listCalls = 0;
@@ -148,16 +143,14 @@ test('mounted OpenFX manager ignores an older list response after a scan refresh
 		assert.doesNotMatch(dom.container.textContent, /net\.example\.Stale/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('mounted OpenFX authoring retires the prior runtime model while its replacement loads', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const replacement = deferred<FramescaperOpenFxAuthoringModelNativeMedia>();
 	const firstRuntime = openFxRuntime(Promise.resolve(openFxAuthoringModel('11', 'Old effect')));
 	const replacementRuntime = openFxRuntime(replacement.promise);
@@ -187,7 +180,7 @@ test('mounted OpenFX authoring retires the prior runtime model while its replace
 		assert.doesNotMatch(dom.container.textContent, /Old effect/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

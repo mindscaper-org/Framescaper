@@ -12,6 +12,7 @@ import GeneratorClipPropertiesBody from '../src/common/editor/ui/inspector/Gener
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('NP021: generated title duration cannot display or commit beyond its authored source end', async context => {
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
@@ -26,8 +27,7 @@ test('NP021: generated title duration cannot display or commit beyond its author
 	const original = controller.project; assert.ok(original); const clip = original.clips.at(-1); assert.ok(clip);
 	const runtime = createEditorProjectRuntimeSelection(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async () => {
 		assert.ok(controller.project);
 		await act(async () => root.render(<GeneratorClipPropertiesBody controller={controller}
@@ -52,5 +52,5 @@ test('NP021: generated title duration cannot display or commit beyond its author
 		controller.actions.edit.undo(); await render(); assert.equal(input().value, '240000');
 		controller.actions.edit.redo(); await render(); assert.equal(input().value, '192000');
 		await enter(240_000); await render(); assert.equal(input().value, '240000', 'an earlier trim remains extendable to its authored source end');
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

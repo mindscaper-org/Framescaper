@@ -14,6 +14,7 @@ import { SITE_COPY_BY_LOCALE } from '../src/common/i18n/site-copy.js';
 import { loadTranslationCatalog } from '../src/common/i18n/translation-catalog.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface StorageLog {
 	opens: number;
@@ -295,9 +296,7 @@ test('the bootstrap announces localized loading when the locale catalog is avail
 test('a runtime failure is announced as an alert built from the fallback error template', async () => {
 	const dom = installReactTestDom();
 	const restore = installBrowser({ indexedDB: null });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -316,7 +315,7 @@ test('a runtime failure is announced as an alert built from the fallback error t
 
 		await act(async () => root.unmount());
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restore();
 		dom.restore();
 	}
@@ -326,9 +325,7 @@ test('a runtime that arrives after unmount is disposed instead of being leaked',
 	const tracked = trackedIndexedDB();
 	const dom = installReactTestDom();
 	const restore = installBrowser({ indexedDB: tracked.factory });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -346,7 +343,7 @@ test('a runtime that arrives after unmount is disposed instead of being leaked',
 		}
 		assert.equal(tracked.log.closes, 1, 'the detached runtime closes its own database');
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restore();
 		dom.restore();
 	}
@@ -356,9 +353,7 @@ test('switching locale closes the old startup and a late new startup after unmou
 	const tracked = trackedIndexedDB();
 	const dom = installReactTestDom();
 	const restore = installBrowser({ indexedDB: tracked.factory });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -376,7 +371,7 @@ test('switching locale closes the old startup and a late new startup after unmou
 		}
 		assert.equal(tracked.log.closes, 2, 'both detached startup environments close');
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restore();
 		dom.restore();
 	}

@@ -13,15 +13,14 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { createFramescaperFinishingCommand } from '../src/common/editor/ui/framescaper-finishing-dialog-model.ts';
 import { createFramescaperMotionAnalysisActionsFinishing, bindFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const SRT = '1\n00:00:00,000 --> 00:00:01,000\nIncoming caption\n';
 
 async function afterCaptionProjectReplacement(draft: 'sidecar' | 'document',
 	check: (values: { format: unknown; text: unknown; document: unknown }) => void) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let project = createFramescaperProject(PROFILE, { id: 'draft-owner' });
 	const controller = { actions: { edit: { commit(command: unknown) {
@@ -57,7 +56,7 @@ async function afterCaptionProjectReplacement(draft: 'sidecar' | 'document',
 		await act(async () => { render(); });
 		check(fields());
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 }
 
@@ -71,9 +70,7 @@ test('Caption Tracks reloads its authored document when an OS-opened project has
 
 test('a pending outgoing caption file read cannot block or report into the next project', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let rejectOld: (error: Error) => void = () => undefined;
 	const oldBody = new Promise<ArrayBuffer>((_resolve, reject) => { rejectOld = reject; });
@@ -108,14 +105,13 @@ test('a pending outgoing caption file read cannot block or report into the next 
 		assert.equal(reactProps(choose()).disabled, false);
 	} finally {
 		rejectOld(new Error('retired'));
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });
 
 test('retired motion analysis cannot clear a replacement caption file operation', async context => {
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let project = createFramescaperProject(PROFILE, { id: 'motion-owner', sources: [createVideoSource({
 		id: 'camera', storageKey: 'camera.mp4', contentSha256: 'ab'.repeat(32), sampleFrameCount: 48_000,
 		sourceFrameCount: 3, width: 16, height: 16, frameRate: { num: 3, den: 1 },
@@ -157,6 +153,6 @@ test('retired motion analysis cannot clear a replacement caption file operation'
 		assert.equal(reactProps(choose()).disabled, false);
 	} finally {
 		rejectMotion(new DOMException('Cleanup.', 'AbortError')); resolveCaption(new ArrayBuffer(0));
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

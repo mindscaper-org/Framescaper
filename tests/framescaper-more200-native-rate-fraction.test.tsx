@@ -10,6 +10,7 @@ import { createFramescaperNativeProjectActionSubsetRuntime } from '../src/common
 import { snapshotFramescaperNativeImageSequenceImportRequestNativeMedia as importRequest,
 	snapshotFramescaperNativeRenderDeliveryRequestNativeMedia as deliveryRequest } from '../src/framescaper/editor-native-project-action-requests.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const surface of ['image-sequence-import', 'render-queue-enqueue'] as const) {
 	for (const [num, den, expected] of [[48, 2, { num: 24, den: 1 }],
@@ -19,8 +20,7 @@ for (const surface of ['image-sequence-import', 'render-queue-enqueue'] as const
 			const dom = installReactTestDom();
 			const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 			Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-			const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+			const restoreActEnvironment = enableReactActEnvironment();
 			const root = createRoot(dom.container as unknown as Element);
 			const admitted: { num: number; den: number }[] = [];
 			const runtime = createFramescaperNativeProjectActionSubsetRuntime([surface], {
@@ -50,7 +50,7 @@ for (const surface of ['image-sequence-import', 'render-queue-enqueue'] as const
 				if (expected === null) assert.match(dom.container.textContent, /exact reduced rational/u);
 				else assert.doesNotMatch(dom.container.textContent, /exact reduced rational/u);
 			} finally {
-				await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+				await act(async () => root.unmount()); restoreActEnvironment();
 				if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
 				dom.restore();
 			}

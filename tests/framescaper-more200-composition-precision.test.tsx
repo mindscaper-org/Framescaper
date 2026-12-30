@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION, type VideoClipComposition } from '../src/common/editor/video-clip-composition.ts';
 import VideoCompositionDialog from '../src/common/editor/ui/inspector/VideoCompositionDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const precise: VideoClipComposition = {
 	...DEFAULT_VIDEO_CLIP_COMPOSITION,
@@ -22,9 +23,7 @@ const precise: VideoClipComposition = {
 for (const operation of ['apply', 'blur', 'change'] as const) {
 	test(`composition ${operation} preserves unedited authored precision`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const commands: Array<{ composition: VideoClipComposition }> = [];
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
@@ -63,7 +62,7 @@ for (const operation of ['apply', 'blur', 'change'] as const) {
 			}
 		} finally {
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

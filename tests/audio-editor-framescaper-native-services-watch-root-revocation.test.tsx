@@ -13,15 +13,14 @@ import {
 	framescaperNativeServiceSnapshot,
 } from './helpers/framescaper-native-services-surface-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const ROOT_A = 'aa'.repeat(16);
 const ROOT_B = 'bb'.repeat(16);
 
 test('watch creation requires a new selection when the selected durable root is revoked', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let roots = [root(ROOT_A, 'Root A'), root(ROOT_B, 'Root B')];
 	const requests: FramescaperNativeWatchCreateRendererRequest[] = [];
 	const fixture = createFramescaperNativeServicesBridgeFixture({
@@ -77,7 +76,7 @@ test('watch creation requires a new selection when the selected durable root is 
 		assert.equal(requests[0]?.grantId, ROOT_A);
 	} finally {
 		await act(async () => reactRoot.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

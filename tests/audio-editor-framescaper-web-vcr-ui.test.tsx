@@ -28,6 +28,7 @@ import {
 } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
 import { DEFAULT_PANELS } from '../src/common/editor/workspace-layout-defaults.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Web VCR is renderable but summon-only and hidden by default', () => {
 	assert.ok(WORKSPACE_PANEL_IDS.includes(WEB_VCR_PANEL_ID));
@@ -164,9 +165,7 @@ test('Web VCR failure is a local toast without moving the browser controls', () 
 
 test('Web VCR error toast dismisses and returns after a later failure', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const renderPanel = (error: string | null) => <WebVcrPanel
@@ -185,7 +184,7 @@ test('Web VCR error toast dismisses and returns after a later failure', async ()
 		assert.ok(dom.find('[data-editor-toast="web-vcr-error"]'));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -239,9 +238,7 @@ test('recovery import remains reachable with no writable active project', () => 
 
 test('an open browser-data confirmation respects the capture phase when recording starts', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: string[] = [];
@@ -268,7 +265,7 @@ test('an open browser-data confirmation respects the capture phase when recordin
 		assert.equal(button(ENGLISH_COPY.webVcrClearDataConfirm).hasAttribute('disabled'), false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

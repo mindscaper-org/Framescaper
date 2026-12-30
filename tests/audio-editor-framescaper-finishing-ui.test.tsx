@@ -17,6 +17,7 @@ import {
 	reactProps,
 	type ReactTestElement,
 } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('lazy Framescaper captions surface exposes pathless file import and common file-service export', () => {
 	const markup = render('captions', project(), controller());
@@ -89,9 +90,7 @@ test('Framescaper omits capability-backed top-level menus whose project items ar
 
 test('a synchronous finishing commit failure is shown instead of reporting success', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const expected = new Error('finishing commit refused');
 	const reported: unknown[] = [];
 	const owner = {
@@ -145,7 +144,7 @@ test('a synchronous finishing commit failure is shown instead of reporting succe
 		assert.deepEqual(reported, [expected]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

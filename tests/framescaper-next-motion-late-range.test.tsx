@@ -14,11 +14,11 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { bindFramescaperMotionAnalysisActionsFinishing, createFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the Motion Tracking menu can analyze a short window after the first4096source frames', async context => {
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let project = createFramescaperProject(PROFILE, { id: 'long-motion', sources: [createVideoSource({
 		id: 'camera', storageKey: 'camera.mp4', contentSha256: 'ab'.repeat(32),
 		sampleFrameCount: 28_800_000, sourceFrameCount: 9_000, width: 16, height: 16, frameRate: { num: 15, den: 1 },
@@ -52,6 +52,6 @@ test('the Motion Tracking menu can analyze a short window after the first4096sou
 		await act(async () => { reactProps(dom.one('[data-framescaper-motion-analyze]')).onClick({}); await new Promise<void>(resolve => setImmediate(resolve)); });
 		assert.deepEqual(decoded, [[6_000, 6_002]], 'the bounded late window reaches the production action frame provider');
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

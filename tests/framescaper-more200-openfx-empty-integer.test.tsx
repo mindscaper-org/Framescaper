@@ -8,6 +8,7 @@ import { FramescaperOpenFxAddForm } from '../src/common/editor/ui/dialogs/Frames
 import type { FramescaperOpenFxAuthoringModelNativeMedia, FramescaperOpenFxAuthoringRequestNativeMedia }
 	from '../src/framescaper/editor-native-openfx-authoring-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const MODEL = {
 	plugins: [{ pluginHandle: '12'.repeat(20), pluginId: 'net.example.Numeric', vendor: 'Example',
@@ -20,8 +21,7 @@ const MODEL = {
 for (const type of ['integer', 'choice']) for (const blank of ['', ' \t ']) {
 	test(`OpenFX Add refuses ${JSON.stringify(blank)} ${type} input while admitting explicit zero`, async () => {
 		const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const requests: FramescaperOpenFxAuthoringRequestNativeMedia[] = [];
 		try {
 			await act(async () => root.render(<FramescaperOpenFxAddForm model={MODEL} onAuthor={request => { requests.push(request); }} />));
@@ -34,6 +34,6 @@ for (const type of ['integer', 'choice']) for (const blank of ['', ' \t ']) {
 			await act(async () => reactProps(form).onSubmit({ preventDefault() {} }));
 			assert.equal(requests.length, 1);
 			assert.equal(requests[0]?.parameters.find(parameter => parameter.type === type)?.value, 0);
-		} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+		} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 	});
 }

@@ -13,12 +13,11 @@ import {
 	bindFramescaperVideoProxyActionRuntime,
 	registerFramescaperVideoProxyActionRuntime,
 } from '../src/framescaper/editor-video-proxy-action-runtime.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the video source picker is locked while a proxy operation is pending', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const generation = deferred<void>();
 	const controller = {};
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
@@ -60,16 +59,14 @@ test('the video source picker is locked while a proxy operation is pending', asy
 		assert.equal(dom.elements('select')[0]?.hasAttribute('disabled'), false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('cancelling proxy body staging reports cancellation through its preserved cause', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const controller = {};
 	const cancelled = new CapturedVideoProxyBodyStagingError(
 		new DOMException('The captured proxy scheduler was disposed.', 'AbortError'),
@@ -135,16 +132,14 @@ test('cancelling proxy body staging reports cancellation through its preserved c
 		assert.doesNotMatch(dom.container.textContent, /Proxy work cancelled\./u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('browser Attach Existing marks storage failures but keeps invalid files ordinary', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const quota = new DOMException('Browser storage full', 'QuotaExceededError');
 	const invalid = new Error('Invalid proxy metadata');
 	let failure: Error = quota;
@@ -189,16 +184,14 @@ test('browser Attach Existing marks storage failures but keeps invalid files ord
 		assert.match(dom.container.textContent, /Invalid proxy metadata/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('preview mode changes settle in intent order and ignore an older failure', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const first = deferred<void>();
 	const second = deferred<void>();
 	const calls: string[] = [];
@@ -250,16 +243,14 @@ test('preview mode changes settle in intent order and ignore an older failure', 
 		assert.match(dom.container.textContent, /preview mode updated/iu);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('a rejected preview mode change restores the mode the runtime still owns', async () => {
 	const dom = installTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const mutation = deferred<void>();
 	const controller = {};
 	bindFramescaperVideoProxyActionRuntime(controller, registerFramescaperVideoProxyActionRuntime({
@@ -301,16 +292,14 @@ test('a rejected preview mode change restores the mode the runtime still owns', 
 		assert.equal(dom.elements('select')[1]?.getAttribute('data-video-proxy-preview-mode'), 'auto');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 for (const retireAt of ['redraw', 'picker', 'read'] as const) test(`Attach Existing retires outgoing proxy selection at ${retireAt}`, async () => {
 	const dom = installTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const chooser = deferred<readonly unknown[]>();
 	const body = deferred<File>();
 	const candidate = new File(['proxy'], 'proxy.webm');
@@ -356,15 +345,13 @@ for (const retireAt of ['redraw', 'picker', 'read'] as const) test(`Attach Exist
 		assert.deepEqual(calls, []);
 		assert.equal(attach().hasAttribute('disabled'), false);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });
 
 for (const repaint of [false, true]) test(`Video Proxy retires a queued preview mode ${repaint ? 'after redraw' : 'before a same-ID redraw'}`, async () => {
 	const dom = installTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const first = deferred<void>();
 	const calls: string[] = [];
 	let projectId = 'outgoing';
@@ -397,7 +384,7 @@ for (const repaint of [false, true]) test(`Video Proxy retires a queued preview 
 		await act(async () => { first.resolve(); });
 		assert.deepEqual(calls, ['outgoing/proxy']);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });
 

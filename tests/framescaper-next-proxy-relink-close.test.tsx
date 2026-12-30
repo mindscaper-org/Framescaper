@@ -11,6 +11,7 @@ import { createVideoSource, createVideoClip } from '../src/common/editor/project
 import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyActionRuntime, type FramescaperVideoProxyActionRuntime } from '../src/common/editor/framescaper-video-proxy-action-runtime-registry.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const LOCATOR = Object.freeze({ locatorId: 'a'.repeat(64), locatorRevision: 'b'.repeat(64) });
 const CHOICE = Object.freeze({ ...LOCATOR, file: new File(['video'], 'Selected.webm') });
@@ -35,8 +36,7 @@ async function withProxyDialog(
 	} = {},
 ) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const source = createVideoSource({ id: 'camera', name: 'Camera.webm', storageKey: 'camera', sourceFrameCount: 30,
 		sampleFrameCount: 48_000, width: 320, height: 180, frameRate: { num: 30, den: 1 }, contentSha256: 'ab'.repeat(32) });
@@ -99,7 +99,7 @@ async function withProxyDialog(
 		});
 	} finally {
 		await close();
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 }
 

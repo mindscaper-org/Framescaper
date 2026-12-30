@@ -14,14 +14,14 @@ import { normalizeVideoFinishingPresetV1 } from '../src/common/editor/video-visu
 import { parseCubeLutV1, sampleCubeLut } from '../src/common/imaging/cube-lut-v1.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const title of ['Signed zero identity', '']) test(`the grading file picker imports a CUBE with ${title ? 'signed-zero numbers' : 'an empty optional title'} and preserves its exact digest`, async context => {
 	const body = [`TITLE "${title}"`, 'LUT_3D_SIZE 2', 'DOMAIN_MIN -0 -0.000000 -0e0',
 		'-0.000000 -0 0', '1 0 0', '0 1 0', '1 1 0', '0 0 1', '1 0 1', '0 1 1', '1 1 1', ''].join('\n');
 	const file = new File([body], 'Identity.cube', { type: 'text/plain' });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let project = createFramescaperProject(PROFILE, { id: 'signed-zero-cube' });
 	project = applyFramescaperProjectCommand(PROFILE, project,
@@ -57,6 +57,6 @@ for (const title of ['Signed zero identity', '']) test(`the grading file picker 
 		assert.deepEqual(sampleCubeLut(parsed, [0.25, 0.5, 0.75]), [0.25, 0.5, 0.75]);
 	} finally {
 		await act(async () => root.unmount());
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });
