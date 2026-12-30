@@ -25,6 +25,7 @@ import {
 	cloneFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const MAXIMUM_PRESERVATION_PLANS = 4_094;
@@ -409,8 +410,8 @@ function closedRecord<const Fields extends readonly string[]>(
 	}
 	const result = Object.create(null) as Record<Fields[number], unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an enumerable data property.`);
 		}
 		result[field as Fields[number]] = descriptor.value;

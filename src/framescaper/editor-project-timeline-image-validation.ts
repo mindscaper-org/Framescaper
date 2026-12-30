@@ -17,6 +17,7 @@ import { validateFramescaperProjectNativeMedia } from './editor-project-native-m
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectNativeMediaFoundationShapeTimelineImage } from './editor-project-timeline-image-foundation.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_TIMELINE_IMAGE_SCHEMA_VERSION = 1 as const;
 
@@ -154,8 +155,8 @@ function exactProject(value: unknown) {
 		throw new TypeError(`Framescaper timelineImage project contains unsupported field ${String(unexpected)}.`);
 	}
 	for (const field of FRAMESCAPER_TIMELINE_IMAGE_PROJECT_FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(project, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${field} must be data.`);
+		const descriptor = ownEnumerableDataDescriptor(project, field);
+		if (!descriptor) throw new TypeError(`${field} must be data.`);
 	}
 	return project;
 }

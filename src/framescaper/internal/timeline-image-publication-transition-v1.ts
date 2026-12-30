@@ -5,6 +5,7 @@ import { serializeScapeProjectDocument } from '../../common/editor/scape-project
 import type { FramescaperProjectTimelineImage } from '../editor-project-timeline-image.ts';
 import type { FramescaperTimelineImageProjectCodecTimelineImage } from '../editor-timeline-image-publication-timeline-image.ts';
 import { requireRecordValue, requireRecordArray as records } from '../../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 const TRANSITION_FIELDS = ['expected', 'project'] as const;
 export interface PreparedPublication {
@@ -182,8 +183,8 @@ export function closedRecord<const Fields extends readonly string[]>(
 	}
 	const output = Object.create(null) as Record<Fields[number], unknown>;
 	for (const key of keys as string[]) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 		output[key as Fields[number]] = descriptor.value;

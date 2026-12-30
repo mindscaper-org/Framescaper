@@ -5,6 +5,7 @@ import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from '../common/editor/video-timing
 import { cloneFramescaperProject, FRAMESCAPER_PROJECT_FIELDS, type FramescaperProject } from './editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-profile.ts';
 import { normalizeFramescaperCompositionLink, type FramescaperCompositionLink } from './editor-project-successor-link.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_SUCCESSOR_STORAGE_PROFILE = createEditorProjectStorageProfile({
 	databaseName: 'kw-media-framescaper-editor-v2', opfsDirectoryName: 'framescaper-editor-v2-sources',
@@ -73,8 +74,8 @@ function isFrozenDataTree(root: object): boolean {
 		if (!Object.isFrozen(value) || (prototype !== Object.prototype && prototype !== Array.prototype && prototype !== null)) return false;
 		seen.add(value);
 		for (const key of Reflect.ownKeys(value)) {
-			const descriptor = Object.getOwnPropertyDescriptor(value, key);
-			if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+			const descriptor = ownDataDescriptor(value, key);
+			if (!descriptor) return false;
 			pending.push(descriptor.value);
 		}
 	}

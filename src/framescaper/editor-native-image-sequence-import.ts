@@ -41,6 +41,7 @@ import { assertFramescaperProjectRuntimeProfile } from './editor-project-runtime
 import type { FramescaperProject } from './editor-project.ts';
 import type { FramescaperProjectNativeMedia } from './editor-project-native-media-validation.ts';
 import { withFramescaperImageSequenceFrames, type OpenFramescaperImageSequenceSpool } from './editor-native-image-sequence-frames.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 type Awaitable<Value> = Value | PromiseLike<Value>;
 // Both the current editor and the native-media owner admit projects to this importer.
@@ -433,8 +434,8 @@ function exactRecord(value: unknown, keys: readonly string[], name: string) {
 		throw new TypeError(`A candidate ${name} must be an exact pathless record.`);
 	}
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`A candidate ${name}.${key} must be an own data field.`);
 		}
 	}

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 const DIGEST = /^[a-f0-9]{64}$/u;
 const PUBLICATION_ID = /^[a-f0-9]{48}$/u;
@@ -56,8 +57,8 @@ export function framescaperDesktopProjectLibraryClosedRecord<const Field extends
 	)) throw new TypeError(`${label} has missing or unsupported fields`);
 	const output = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${label}.${field} must be an own enumerable data property`);
 		}
 		output[field] = descriptor.value;

@@ -22,6 +22,7 @@ import {
 	createFramescaperProfessionalMediaArchivePlan,
 	type FramescaperProfessionalMediaArchiveAsset,
 } from './editor-professional-media-archive-plan.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_DESKTOP_ASSISTANCE_BODY_KIND = 'assistance-transcript' as const;
 export const FRAMESCAPER_DESKTOP_ASSISTANCE_BODY_ENCODING = 'assistance-transcript-v1' as const;
@@ -426,8 +427,8 @@ function closedRecord<const Field extends string>(value: unknown, fields: readon
 
 function own(value: object, field: PropertyKey): unknown {
 	if (!value || typeof value !== 'object') throw new TypeError(`${String(field)} requires a record.`);
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`${String(field)} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

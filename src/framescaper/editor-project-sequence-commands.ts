@@ -35,6 +35,7 @@ import {
 	type FramescaperProjectCommandSequence,
 	type FramescaperSubsequenceCommandSequence,
 } from './editor-project-sequence-subsequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperProjectCommandOptionsSequence {
 	readonly now?: Date | string;
@@ -211,8 +212,8 @@ function snapshotFields(
 }
 
 function commandString(value: object, key: string) {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor
 		|| typeof descriptor.value !== 'string' || descriptor.value.length === 0) {
 		throw new TypeError(`Framescaper subsequence command.${key} must be a non-empty own string.`);
 	}

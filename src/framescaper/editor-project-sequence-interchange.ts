@@ -10,6 +10,7 @@ import {
 	cloneFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperNestedSequenceCrossProductCopyRequestSequence {
 	readonly targetProduct: 'soundscaper';
@@ -141,8 +142,8 @@ function copyRequest(value: unknown): FramescaperNestedSequenceCrossProductCopyR
 }
 
 function ownData(value: object, key: typeof COPY_REQUEST_FIELDS[number]): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`The Framescaper nested-sequence copy request ${key} must be an own data property.`);
 	}
 	return descriptor.value;

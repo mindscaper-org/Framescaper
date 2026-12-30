@@ -13,6 +13,7 @@ import {
 	AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
 } from '../common/editor/project-validation-budget.ts';
 import { requireRecordValue, requireNonEmptyString as stableId } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -124,8 +125,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

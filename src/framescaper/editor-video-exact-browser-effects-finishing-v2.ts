@@ -10,6 +10,7 @@ import { admitPixelFrameV1 } from '../common/editor/imaging/pixel-frame-admissio
 import { readPixelFrameV1 } from '../common/editor/imaging/pixel-frame-contract-v1.ts';
 import type { UnifiedExactRenderRgbaFrameV13 as Frame } from '../common/editor/unified-exact-render-finishing-consumers-v13.ts';
 import { applyVideoExactBrowserEffectsFinishing } from './editor-video-exact-browser-effects-finishing.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
 const FILL = Uint8Array.prototype.fill;
@@ -63,8 +64,8 @@ export async function applyVideoExactBrowserEffectsFinishingV2(frame: Frame, eff
 
 function captureSource(value: unknown): CubeLutSourcePortV1 {
 	if (!value || typeof value !== 'object') throw new TypeError('Active Frame LUT effects require a resource source.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'withBytes');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError('Frame LUT source requires an own withBytes method.');
+	const descriptor = ownDataDescriptor(value, 'withBytes');
+	if (!descriptor || typeof descriptor.value !== 'function') throw new TypeError('Frame LUT source requires an own withBytes method.');
 	const method = descriptor.value as CubeLutSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes: <Result>(reference: Readonly<VideoCubeLutReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>,
 		options?: Readonly<{ signal?: AbortSignal }>) => Reflect.apply(method, value, [reference, consume, options]) });

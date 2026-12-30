@@ -18,6 +18,7 @@ import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime
 import { FRAMESCAPER_SEQUENCE_PROJECT_FEATURE_CAPABILITY_PROFILE } from
 	'./editor-project-feature-capability-profile-sequence.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_MULTICAMERA_FEATURE_ID =
 	'org.soundscaper.capability.multicamera' as const;
@@ -263,8 +264,8 @@ function dataArray(
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

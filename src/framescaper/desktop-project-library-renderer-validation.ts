@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { awaitScapeReadOperation } from '../common/scape/abort.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export function recordWithOwnData(value: unknown, label: string): Readonly<Record<string, unknown>> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
@@ -83,8 +84,8 @@ export function exactRecord<const Field extends string>(
 	}
 	const output = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${label}.${field} must be an own data property.`);
 		}
 		output[field] = descriptor.value;

@@ -29,6 +29,7 @@ import {
 import type {
 	UnifiedExactRenderCaptionDeliveryV15,
 } from '../common/editor/unified-exact-render-delivery-v15.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export type FramescaperCaptionSidecarFormat = 'srt' | 'vtt' | 'imsc1';
 
@@ -319,8 +320,8 @@ function closedRecord(
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(row, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(row, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 		}
 	}

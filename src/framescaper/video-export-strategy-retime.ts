@@ -47,6 +47,7 @@ import {
 import {
 	createFramescaperVideoKeyframeExportPlanRetime,
 } from './video-export-plan-retime.ts';
+import { ownDataDescriptor, ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 type OfflineSinkEncoder = (
 	request: VideoKeyframeOfflineVideoExportRequest,
@@ -198,8 +199,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;
@@ -220,8 +221,8 @@ function freezeExportProject(
 		nodeCount += 1;
 		if (nodeCount > 2_000_000) throw new RangeError('The retime export projection exceeds its freeze budget.');
 		for (const key of Reflect.ownKeys(current)) {
-			const descriptor = Object.getOwnPropertyDescriptor(current, key);
-			if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+			const descriptor = ownDataDescriptor(current, key);
+			if (!descriptor) {
 				throw new TypeError('The retime export projection must contain only data properties.');
 			}
 			const child = descriptor.value;
@@ -281,8 +282,8 @@ function dataFunction(
 	value: object,
 	key: 'encodeOffline' | 'encodeOfflineToSink' | 'consumeOfflineFrames',
 ) {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor
 		|| typeof descriptor.value !== 'function') {
 		throw new TypeError(`Framescaper retime video export dependencies.${key} must be an own function.`);
 	}

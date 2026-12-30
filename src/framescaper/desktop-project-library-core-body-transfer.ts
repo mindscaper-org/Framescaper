@@ -23,6 +23,7 @@ import {
 import type { FramescaperProject } from './editor-project.ts';
 import { matchesFramescaperDesktopPublicationIdentity } from
 	'./desktop-project-library-publication-identity.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_DESKTOP_CORE_MAXIMUM_BODY_CHUNK_BYTES = 4 * 1024 * 1024;
 
@@ -487,8 +488,8 @@ function closedRecord<const Field extends string>(value: unknown, fields: readon
 
 function own(value: object, field: PropertyKey): unknown {
 	if (!value || typeof value !== 'object') throw new TypeError(`${String(field)} requires a record.`);
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`${String(field)} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

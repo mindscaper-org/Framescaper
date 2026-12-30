@@ -6,6 +6,7 @@ import type {
 	FramescaperMulticameraMemberSequence,
 } from './editor-project-sequence-multicam.ts';
 import type { FramescaperProjectCommandSequence } from './editor-project-sequence-subsequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperMulticameraActionsSequence {
 	readonly createMulticamera: (
@@ -161,8 +162,8 @@ function exactRecord<const Field extends string>(
 	}
 	const result = {} as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(candidate, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(candidate, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 		}
 		result[field] = descriptor.value;

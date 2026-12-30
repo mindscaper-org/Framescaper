@@ -17,6 +17,7 @@ import {
 	cloneFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_SEQUENCE_RETENTION_LIMITS = Object.freeze({
 	maximumInputs: MAX_VIDEO_PROXY_CLAIMS,
@@ -240,8 +241,8 @@ function denseArray(value: unknown, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

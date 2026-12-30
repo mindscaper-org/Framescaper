@@ -6,6 +6,7 @@ import {
 	type VideoRetimeCurveV16Binding,
 } from '../common/editor/video-retime-v16.ts';
 import type { VideoRetimeCurveRational } from '../common/editor/video-retime-curve.ts';
+import { ownDataDescriptor, ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export type FramescaperVideoRetimeScopeRetime = 'timeline' | 'project-bin';
 
@@ -241,8 +242,8 @@ function deepFreeze<T>(value: T) {
 		const candidate = pending.pop()!;
 		if (Object.isFrozen(candidate)) continue;
 		for (const key of Reflect.ownKeys(candidate)) {
-			const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-			if (descriptor && Object.hasOwn(descriptor, 'value') && descriptor.value
+			const descriptor = ownDataDescriptor(candidate, key);
+			if (descriptor && descriptor.value
 				&& typeof descriptor.value === 'object') pending.push(descriptor.value as object);
 		}
 		Object.freeze(candidate);
@@ -376,8 +377,8 @@ function plainRecord(value: unknown, name: string) {
 }
 
 function dataField(record: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(record, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

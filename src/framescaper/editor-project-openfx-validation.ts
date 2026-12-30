@@ -12,6 +12,7 @@ import { FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor
 import { assertFramescaperProjectOpenFxCandidateProfile } from './editor-domain-runtime-profile.ts';
 import { validateFramescaperProjectProfessionalMedia, type FramescaperProjectProfessionalMedia } from './editor-project-professional-media.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_OPENFX_SCHEMA_VERSION = 1 as const;
 export const FRAMESCAPER_PROJECT_OPENFX_MAXIMUM_OPENFX_EFFECTS = 100_000;
@@ -153,8 +154,8 @@ function validateContextAttachment(
 }
 
 function data(value: Record<string, unknown>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

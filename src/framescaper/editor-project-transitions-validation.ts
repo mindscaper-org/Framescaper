@@ -18,6 +18,7 @@ import {
 	type FramescaperProjectRetime,
 } from './editor-project-retime-validation.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { ownDataDescriptor, ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_TRANSITIONS_SCHEMA_VERSION = 1 as const;
 
@@ -203,8 +204,8 @@ function assertAtMostTwoActive(clips: readonly Record<string, unknown>[], trackI
 function projectIdentities(project: Record<string, unknown>) {
 	const values: unknown[] = [project];
 	for (const key of ['sources', 'clips', 'tracks', 'sequences', 'subsequences', 'multicameraGroups']) {
-		const descriptor = Object.getOwnPropertyDescriptor(project, key);
-		if (descriptor && Object.hasOwn(descriptor, 'value') && Array.isArray(descriptor.value)) {
+		const descriptor = ownDataDescriptor(project, key);
+		if (descriptor && Array.isArray(descriptor.value)) {
 			values.push(...descriptor.value);
 		}
 	}
@@ -247,8 +248,8 @@ function ids(value: unknown, name: string) {
 }
 
 function data(value: Record<string, unknown>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

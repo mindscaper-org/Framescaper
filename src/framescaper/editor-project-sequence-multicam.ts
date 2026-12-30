@@ -7,6 +7,7 @@ import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 import { requireRecordValue as dataRecord, requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../common/foundation/safe-integer-range.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_MULTICAMERA_GROUPS = 1_024;
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_MULTICAMERA_MEMBERS = 64;
@@ -503,8 +504,8 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

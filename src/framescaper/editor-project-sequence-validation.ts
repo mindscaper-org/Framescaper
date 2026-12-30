@@ -25,6 +25,7 @@ import {
 	type FramescaperSubsequenceSequence,
 } from './editor-project-sequence-subsequence.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_SEQUENCE_SCHEMA_VERSION = 1 as const;
 
@@ -186,8 +187,8 @@ function copyDataRecord(value: Record<string, unknown>, name: string) {
 	const copy: Record<string, unknown> = {};
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol properties.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		copy[key] = descriptor.value;
@@ -202,8 +203,8 @@ function dataArrayProperty(value: Record<string, unknown>, key: string, name: st
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -26,6 +26,7 @@ import {
 	validateFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -172,8 +173,8 @@ function sameAttachment(left: unknown, right: unknown) {
 }
 
 function dataProperty(value: DataRecord, key: string, sourceId: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`Framescaper video source ${sourceId}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

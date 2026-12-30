@@ -27,6 +27,7 @@ import {
 } from './editor-domain-runtime-profile.ts';
 import { admitFramescaperProjectRetimeStructure } from './editor-project-retime-structural-admission.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_VIDEO_KEYFRAMES_REQUIREMENT_RETIME = Object.freeze({
 	id: 'framescaper.video-keyframes',
@@ -223,8 +224,8 @@ function dataArray(value: Record<string, unknown>, key: string, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

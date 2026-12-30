@@ -15,6 +15,7 @@ import type {
 } from '../common/editor/ui/video-keyframe-offline-html-video-source-resolver.ts';
 import type { VideoKeyframeOfflineSourceResolver } from '../common/editor/video-keyframe-offline-rgba-source.ts';
 import type { FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperNativeCarrierSourceResolverNativeMedia {
 	readonly resolveSource: VideoKeyframeOfflineSourceResolver;
@@ -67,8 +68,8 @@ export function createFramescaperNativeCarrierSourceResolverNativeMedia(
 			request: { readonly signal: AbortSignal },
 		) => {
 			dependencies.assertCurrent();
-			const descriptor = Object.getOwnPropertyDescriptor(entry, 'sourceId');
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+			const descriptor = ownEnumerableDataDescriptor(entry, 'sourceId');
+			if (!descriptor
 				|| typeof descriptor.value !== 'string') {
 				throw new TypeError('Carrier source entry has no own source identity.');
 			}

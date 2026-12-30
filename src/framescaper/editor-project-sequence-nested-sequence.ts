@@ -7,6 +7,7 @@ import {
 	assertFramescaperFlatteningBudgetSequence,
 	type FramescaperSubsequenceSequence,
 } from './editor-project-sequence-subsequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export {
 	FRAMESCAPER_SEQUENCE_MAXIMUM_FLATTENED_OCCURRENCES,
@@ -309,8 +310,8 @@ function requestRecord(value: unknown): FramescaperNestedSequenceFrameRequestSeq
 }
 
 function ownData(value: object, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`Nested-sequence mapping request.${key} must be an own data property.`);
 	}
 	return descriptor.value;

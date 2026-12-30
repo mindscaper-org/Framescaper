@@ -55,6 +55,7 @@ import { bindFramescaperSelectedAuthoringController } from './editor-selected-au
 import { bindFramescaperSelectedRenderSessionRuntimeAssistance } from './editor-selected-render-session-assistance.ts';
 import { bindFramescaperSelectedVisualPreviewControllerAssistance } from './editor-selected-assistance-visual-preview-controller.ts';
 import type { FramescaperSelectedOpenFxExecutionNativeMedia } from './selected-native-media-openfx-exact-planes.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const IMAGE_SEQUENCE_SURFACES = Object.freeze(['image-sequence-import'] as const);
 const OPEN_FX_SURFACES = Object.freeze(['ofx-add'] as const);
@@ -340,9 +341,7 @@ function exactOwnKeys(value: object, expected: readonly string[]) {
 }
 
 function ownDataValue(value: object, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor?.enumerable === true && Object.hasOwn(descriptor, 'value')
-		? descriptor.value : undefined;
+	return ownEnumerableDataDescriptor(value, key)?.value;
 }
 
 function retryableImageSequenceActionLoader(

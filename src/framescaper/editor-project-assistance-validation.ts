@@ -23,6 +23,7 @@ import {
 import { FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectTimelineImageFoundationShapeAssistance } from './editor-project-assistance-foundation.ts';
 import { requireRecordValue as record } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS = Object.freeze([
 	...FRAMESCAPER_TIMELINE_IMAGE_PROJECT_FIELDS,
@@ -80,8 +81,8 @@ function exactProject(value: unknown) {
 		throw new TypeError(`Framescaper assistance project contains unsupported field ${String(unexpected)}.`);
 	}
 	for (const field of FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(project, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(project, field);
+		if (!descriptor) {
 			throw new TypeError(`${field} must be data.`);
 		}
 	}

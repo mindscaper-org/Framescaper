@@ -39,6 +39,7 @@ import {
 } from './editor-project-visual.ts';
 import { FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE } from './editor-domain-runtime-profile.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_FINISHING_SCHEMA_VERSION = 1 as const;
 
@@ -309,8 +310,8 @@ function id(value: Record<string, unknown>, name: string) {
 }
 
 function data(value: Record<string, unknown>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${key} must be data.`);
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError(`${key} must be data.`);
 	return descriptor.value;
 }
 

@@ -18,6 +18,7 @@ import {
 } from '../common/editor/video-visual-model-v24.ts';
 import { assertFramescaperProjectVisualCandidateProfile } from './editor-domain-runtime-profile.ts';
 import { validateFramescaperProjectVisual, type FramescaperProjectVisual } from './editor-project-visual.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperVisualClipboardV8 {
 	readonly schemaVersion: 8;
@@ -249,8 +250,8 @@ function assertNoUnusedAllocations(
 
 function own(value: unknown, key: string): unknown {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('V8 clipboard item must be an object.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`V8 clipboard ${key} must be data.`);
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError(`V8 clipboard ${key} must be data.`);
 	return descriptor.value;
 }
 

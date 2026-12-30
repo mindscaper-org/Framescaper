@@ -20,6 +20,7 @@ import {
 	FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 	assertFramescaperProjectRuntimeProfile,
 } from './editor-project-runtime-profile.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION } from
 	'../common/editor/project-schema-identity.ts';
@@ -122,8 +123,8 @@ function exactBaselineProject(value: unknown) {
 		throw new TypeError(`Framescaper project contains unsupported field ${String(unexpected)}.`);
 	}
 	for (const field of FRAMESCAPER_PROJECT_FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(project, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(project, field);
+		if (!descriptor) {
 			throw new TypeError(`${field} must be an own enumerable data property.`);
 		}
 	}

@@ -26,6 +26,7 @@ import { assertFramescaperProjectVisualCandidateProfile } from './editor-domain-
 import { admitFramescaperProjectRetimeStructure } from './editor-project-retime-structural-admission.ts';
 import { validateFramescaperProjectTransitions, type FramescaperProjectTransitions } from './editor-project-transitions.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_VISUAL_SCHEMA_VERSION = 1 as const;
 
@@ -188,8 +189,8 @@ function addIdentity(identities: Set<string>, id: string, name: string) {
 }
 
 function data(value: Record<string, unknown>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${key} must be data.`);
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError(`${key} must be data.`);
 	return descriptor.value;
 }
 

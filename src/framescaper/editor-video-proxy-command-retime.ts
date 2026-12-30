@@ -4,6 +4,7 @@ import {
 	normalizeVideoProxyAttachmentV18,
 	type VideoProxyAttachmentV18,
 } from '../common/editor/video-proxy-attachment-v18.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const FIELDS = Object.freeze(['type', 'sourceId', 'expectedAttachment']);
 
@@ -74,8 +75,8 @@ function closedRecord(value: unknown) {
 		throw new TypeError('The Framescaper retime proxy detach command has unsupported, missing, or extra fields.');
 	}
 	for (const field of FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`The Framescaper retime proxy detach command.${field} must be an own data property.`);
 		}
 	}

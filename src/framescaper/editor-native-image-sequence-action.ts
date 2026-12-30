@@ -29,6 +29,7 @@ import {
 	framescaperNativeImageSequenceActionBridgeAvailableNativeMedia,
 	type FramescaperNativeImageSequenceActionBridgeNativeMedia,
 } from './editor-native-action-bridge-availability.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export {
 	framescaperNativeImageSequenceActionBridgeAvailableNativeMedia,
@@ -426,8 +427,8 @@ function record(value: unknown, label: string) {
 }
 
 function own(value: Readonly<Record<string, unknown>>, field: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`nativeMedia image-sequence ${field} must be an own data property.`);
 	}
 	return descriptor.value;

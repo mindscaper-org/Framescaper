@@ -27,6 +27,7 @@ import { FRAMESCAPER_COMPOSITION_PROJECT_FEATURE_CAPABILITY_PROFILE } from
 import { FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectCompositionProfile } from './editor-domain-runtime-profile.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_VIDEO_COMPOSITION_REQUIREMENT_COMPOSITION = Object.freeze({
 	id: 'framescaper.video-geometry',
@@ -217,8 +218,8 @@ function dataArray(value: Record<string, unknown>, key: string, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -36,6 +36,7 @@ import {
 	classifyFramescaperVideoExportDispatchRetime,
 	type FramescaperVideoExportRangeRequestRetime,
 } from './video-export-dispatch-retime.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperVideoKeyframeExportPlanRequestRetime {
 	readonly format?: VideoKeyframeExportPlanFormatV7;
@@ -287,8 +288,8 @@ function closedRecord(
 	const record = value as Readonly<Record<string, unknown>>;
 	for (const key of Reflect.ownKeys(record)) {
 		if (typeof key !== 'string' || !fields.includes(key)) throw new TypeError(`${name} has an unsupported field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -296,8 +297,8 @@ function closedRecord(
 }
 
 function data(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

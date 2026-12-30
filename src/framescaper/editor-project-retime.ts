@@ -26,6 +26,7 @@ import {
 } from './editor-project-retime-validation.ts';
 import { admitFramescaperProjectRetimeStructure } from './editor-project-retime-structural-admission.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export {
 	FRAMESCAPER_PROJECT_RETIME_SCHEMA_VERSION,
@@ -202,8 +203,8 @@ function arrayDataProperty(value: unknown[], index: number, name: string): unkno
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

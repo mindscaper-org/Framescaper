@@ -34,6 +34,7 @@ import {
 } from './editor-project-unified-render-authority.ts';
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from './editor-project-unified-render-plan-native-media.ts';
 import { requireArray as array, requireRecordValue as record } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperSelectedRenderSessionOptionsNativeMedia {
 	readonly profile: unknown;
@@ -180,8 +181,8 @@ function exactOptions(value: unknown) {
 		throw new TypeError('Selected nativeMedia render-session options must be an exact record.');
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(options, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(options, field);
+		if (!descriptor) {
 			throw new TypeError(`Selected nativeMedia render-session ${field} must be an own data property.`);
 		}
 	}

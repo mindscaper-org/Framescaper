@@ -18,6 +18,7 @@ import {
 	nativeLegacyVideoFormatForProfile,
 	type NativeLegacyVideoFormat,
 } from '../common/editor/native-legacy-video-formats.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_NATIVE_WEBM_CODECS = Object.freeze(['vp8', 'vp9', 'vp9-alpha', 'av1'] as const);
 export type FramescaperNativeWebmCodec = (typeof FRAMESCAPER_NATIVE_WEBM_CODECS)[number];
@@ -125,8 +126,8 @@ function ownData(
 	field: string,
 	name: string,
 ): unknown {
-	const property = Object.getOwnPropertyDescriptor(record, field);
-	if (!property?.enumerable || !Object.hasOwn(property, 'value')) {
+	const property = ownEnumerableDataDescriptor(record, field);
+	if (!property) {
 		throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 	}
 	return property.value;
@@ -231,8 +232,8 @@ function exactFields(
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
 	for (const field of fields) {
-		const property = Object.getOwnPropertyDescriptor(record, field);
-		if (!property?.enumerable || !Object.hasOwn(property, 'value')) {
+		const property = ownEnumerableDataDescriptor(record, field);
+		if (!property) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 		}
 	}

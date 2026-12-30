@@ -41,6 +41,7 @@ import {
 	type FramescaperClipboardSelectionV11,
 } from './editor-session-clipboard-v11-selection.ts';
 import { validateFramescaperProjectFinishing, type FramescaperProjectFinishing } from './editor-project-finishing.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperSessionClipboardV11 {
 	readonly schemaVersion: 11;
@@ -507,8 +508,8 @@ function closedRecord(value: unknown, fields: readonly string[], name: string) {
 		throw new TypeError(`${name} must carry exactly its schema keys.`);
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(result, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(result, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 		}
 	}

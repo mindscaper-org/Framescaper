@@ -28,6 +28,7 @@ import {
 	normalizeFramescaperClipboardClipBindingsV11,
 	type FramescaperClipboardClipBindingV11,
 } from './editor-session-clipboard-v11-selection.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperImageClipboardV13 {
 	readonly schemaVersion: 1;
@@ -287,8 +288,8 @@ function closedRecord(value: unknown, fields: readonly string[], name: string) {
 		throw new TypeError(`${name} must carry exactly its schema fields.`);
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name}.${field} must be data.`);
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) throw new TypeError(`${name}.${field} must be data.`);
 	}
 	return value as Record<string, unknown>;
 }

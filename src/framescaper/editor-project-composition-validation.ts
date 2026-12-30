@@ -14,6 +14,7 @@ import { FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE } from './editor-domain-ru
 import { validateFramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 import { assertFramescaperProjectCompositionProfile } from './editor-domain-runtime-profile.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_PROJECT_COMPOSITION_SCHEMA_VERSION = 1 as const;
 
@@ -198,8 +199,8 @@ function copyDataRecord(value: Record<string, unknown>, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

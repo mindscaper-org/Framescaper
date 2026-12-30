@@ -9,6 +9,7 @@ import type {
 	DeliveryReportItem,
 	DeliveryReportSubject,
 } from '../common/editor/delivery-report.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const DISPOSITIONS = Object.freeze(['preserved', 'converted', 'missing', 'omitted'] as const);
 
@@ -94,8 +95,8 @@ export function exactRecord(
 		throw new TypeError(`${name} has missing or unsupported fields.`);
 	}
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${String(key)} must be an own enumerable data property.`);
 		}
 	}

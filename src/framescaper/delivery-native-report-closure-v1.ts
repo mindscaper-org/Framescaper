@@ -29,6 +29,7 @@ import {
 	videoBurnInUndrawableCharacters,
 } from '../common/editor/video-caption-burn-in.ts';
 import type { VideoBurnInStage } from '../common/editor/video-caption-burn-in.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 interface FramescaperCaptionDeliveryDocument {
 	readonly text: string;
@@ -346,8 +347,8 @@ function ownDataValue(value: unknown, field: string, name: string): unknown {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

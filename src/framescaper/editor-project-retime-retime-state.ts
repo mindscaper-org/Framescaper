@@ -13,6 +13,7 @@ import { visitFramescaperRetimeClipCollections } from './editor-project-retime-c
 import { conformFramescaperVideoRetimeReplacementSnapshots } from './editor-project-retime-retime-replacement.ts';
 import { materializeFramescaperNestedVideoRetimeSequence } from './editor-project-sequence-nested-retime.ts';
 import { requireRecordValue, requireNonEmptyString as identifier } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export type FramescaperVideoRetimeClipScopeRetime = 'timeline' | 'project-bin';
 
@@ -342,8 +343,8 @@ function record(value: unknown, name: string) {
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

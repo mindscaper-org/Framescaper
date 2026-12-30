@@ -17,6 +17,7 @@ import { readClosedDomainArray } from '../common/foundation/closed-domain-value.
 import type { AudioEditorCommand } from '../common/editor/commands/protocol.ts';
 import { framescaperProjectStoreAuthority } from './editor-project-store.ts';
 import { authorizeClipboardImageAttachments } from './editor-session-clipboard-image-attachments.ts';
+import { ownDataDescriptor, ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export type CurrentFramescaperSessionClipboard = FramescaperSessionClipboardV13 | FramescaperSessionClipboardV14;
 export type CurrentFramescaperSessionClipboardPaste = FramescaperSessionClipboardPasteV13 | FramescaperSessionClipboardPasteV14;
@@ -65,8 +66,8 @@ export function createFramescaperCurrentClipboardRuntime(profile: unknown) {
 	});
 
 	function createClipboard(project: unknown, descriptor: CurrentAudioEditorClipboardDescriptor): CurrentFramescaperSessionClipboard {
-		const version = Object.getOwnPropertyDescriptor(descriptor, 'schemaVersion');
-		if (version && Object.hasOwn(version, 'value') && version.value === 7) {
+		const version = ownDataDescriptor(descriptor, 'schemaVersion');
+		if (version && version.value === 7) {
 			const current = normalizeAudioEditorClipboardDescriptorV7(descriptor);
 			assertSelectedImages(project, current);
 			return createFramescaperSessionClipboardV14(profile, project, current);
@@ -103,8 +104,8 @@ function assertIncomingImages(value: unknown): void {
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Clipboard sources must be own data.');
 	for (const row of readClosedDomainArray(descriptor.value, 'Clipboard sources', 0, 100_000)) {
 		if (!row || typeof row !== 'object') continue;
-		const kind = Object.getOwnPropertyDescriptor(row, 'kind');
-		if (!kind?.enumerable || !Object.hasOwn(kind, 'value')) throw new TypeError('Clipboard source kind must be own data.');
+		const kind = ownEnumerableDataDescriptor(row, 'kind');
+		if (!kind) throw new TypeError('Clipboard source kind must be own data.');
 		if (kind.value === 'image' && normalizeFramescaperImageSourceV1OrV2(row).schemaVersion === 2) {
 			throw new RangeError('Editable image clipboard transfer is not supported; export or save its complete project instead.');
 		}

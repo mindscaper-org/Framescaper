@@ -5,6 +5,7 @@ import {
 	createFixedProjectLibraryPaths,
 	isProjectLibraryDescendant,
 } from './project-library-path-layout.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_DESKTOP_LIBRARY_SCHEMA_VERSION = 1 as const;
 export const FRAMESCAPER_DESKTOP_LIBRARY_PROJECT_SCHEMA_FAMILY = 'framescaper' as const;
@@ -177,8 +178,8 @@ function snapshotClosedRecord<const Field extends string>(
 	)) throw new TypeError(`${name} has missing or unsupported fields`);
 	const result = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property`);
 		}
 		result[field] = descriptor.value;

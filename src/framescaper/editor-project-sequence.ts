@@ -18,6 +18,7 @@ import {
 	validateFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence-validation.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export {
 	FRAMESCAPER_PROJECT_SEQUENCE_SCHEMA_VERSION,
@@ -118,8 +119,8 @@ function snapshotClone(value: unknown, name: string, seen = new Map<object, unkn
 	seen.set(value, result);
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol properties.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		Object.defineProperty(result, key, {

@@ -23,6 +23,7 @@ import type { FramescaperUnifiedExactRenderAuthority } from './editor-project-un
 import { generatedNodeId } from './editor-render-node-identity.ts';
 import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger, requirePositiveSafeInteger as positiveInteger } from '../common/foundation/safe-integer-range.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 export { generatedNodeId } from './editor-render-node-identity.ts';
 
 export interface FramescaperActiveVisualPlacement {
@@ -477,8 +478,8 @@ function uniqueById(
 }
 
 function data(value: Readonly<Record<string, unknown>>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -8,6 +8,7 @@ import type { FramescaperSequenceCommandSequence } from './editor-project-sequen
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 import { requireRecordValue as dataRecord, requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../common/foundation/safe-integer-range.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_NESTING_DEPTH = 32;
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_SUBSEQUENCES = 4_096;
@@ -78,8 +79,8 @@ export function validateFramescaperSubsequencesSequence(
 		});
 		sequenceTrackIds.set(id, optionalStringArray(sequence, 'trackIds'));
 	}
-	const subsequencesDescriptor = Object.getOwnPropertyDescriptor(project, 'subsequences');
-	if (!subsequencesDescriptor?.enumerable || !Object.hasOwn(subsequencesDescriptor, 'value')) {
+	const subsequencesDescriptor = ownEnumerableDataDescriptor(project, 'subsequences');
+	if (!subsequencesDescriptor) {
 		throw new TypeError('Framescaper sequence project.subsequences must be an own enumerable data property.');
 	}
 	const values = denseArray(subsequencesDescriptor.value, 'Framescaper sequence project.subsequences');
@@ -284,8 +285,7 @@ function optionalArray(value: object, key: string): readonly unknown[] {
 }
 
 function optionalValue(value: object, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return ownEnumerableDataDescriptor(value, key)?.value;
 }
 
 function optionalRecord(value: unknown) {
@@ -312,8 +312,8 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

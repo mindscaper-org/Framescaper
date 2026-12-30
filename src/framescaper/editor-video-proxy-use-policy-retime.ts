@@ -5,6 +5,7 @@ import {
 	snapshotFramescaperVideoProxyPressureRetime,
 	type FramescaperVideoProxyPressureRetime,
 } from './editor-video-proxy-pressure-retime.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export { FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME } from './editor-video-proxy-pressure-retime.ts';
 export type { FramescaperVideoProxyPressureRetime } from './editor-video-proxy-pressure-retime.ts';
@@ -111,8 +112,8 @@ function assertClosed(
 		throw new TypeError(`${name} must be closed.`);
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own data property.`);
 		}
 	}

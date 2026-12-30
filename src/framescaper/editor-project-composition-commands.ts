@@ -38,6 +38,7 @@ import {
 } from './editor-project-composition-validation.ts';
 import { framescaperProjectSequenceFoundationComposition } from './editor-project-composition-validation.ts';
 import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperVideoCompositionSetCommandComposition {
 	readonly type: 'video-composition/set';
@@ -240,8 +241,8 @@ function dataArray(value: unknown, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperSequenceRateSequence {
 	readonly num: number;
@@ -152,8 +153,8 @@ function exactRecord(value: unknown, fields: ReadonlySet<string>, name: string) 
 }
 
 function data(value: object, field: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`Framescaper sequence ${field} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

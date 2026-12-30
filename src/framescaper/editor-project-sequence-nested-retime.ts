@@ -16,6 +16,7 @@ import {
 	type VideoRetimeCurveSegment,
 } from '../common/editor/video-retime-curve.ts';
 import type { FramescaperExactSequenceFrameSequence, FramescaperFlattenedSequenceClipSequence } from './editor-project-sequence-nested-sequence.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 type Clip = Readonly<Record<string, unknown>>;
 type SourceSlice = Omit<FramescaperNestedVideoRetimeRequestSequence, 'retimeMap' | 'materializedOuterFrameCount'>;
@@ -206,8 +207,8 @@ function requestRecord(value: unknown): FramescaperNestedVideoRetimeRequestSeque
 		throw new TypeError('A nested video-retime materialization request has an invalid closed shape.');
 	}
 	const read = (key: string): unknown => {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`Nested video-retime request.${key} must be an own enumerable data field.`);
 		}
 		return descriptor.value;

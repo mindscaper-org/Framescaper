@@ -4,6 +4,7 @@ import { readSequencePictureCadence, type SequencePictureCadenceVersion } from '
 import type { VideoFreezeFreshnessInputV1 } from '../common/editor/video-freeze-v24.ts';
 import type { UnifiedExactRenderPlan } from '../common/editor/unified-exact-render-plan.ts';
 import type { VideoSourceTimingView } from '../common/editor/video-source-timing-view.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface FramescaperUnifiedExactRenderAuthority {
 	readonly pictureCadence?: SequencePictureCadenceVersion;
@@ -83,8 +84,8 @@ function exactDataRecord(
 	}
 	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys as string[]) {
-		const descriptor = Object.getOwnPropertyDescriptor(source, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(source, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		result[key] = descriptor.value;

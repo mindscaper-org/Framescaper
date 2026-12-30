@@ -9,6 +9,7 @@ import { applyFramescaperProjectCommand } from './editor-project-commands.ts';
 import { assertFramescaperProjectRuntimeProfile } from './editor-project-runtime-profile.ts';
 import { FramescaperTimelineImagePublicationRepositoryTimelineImage, type FramescaperTimelineImageProjectCodecTimelineImage } from './editor-timeline-image-publication-timeline-image.ts';
 import { preparePublication } from './internal/timeline-image-publication-transition-v1.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 const MiB = 1024 * 1024, MAXIMUM = 1024 * MiB;
 const CODEC: FramescaperTimelineImageProjectCodecTimelineImage = Object.freeze({ authenticate: assertFramescaperProjectRuntimeProfile,
@@ -34,8 +35,8 @@ export class FramescaperTimelineImageHdrPublisherCurrentV1 {
 		const port = field(input, 'port', 'Frame HDR publication dependencies') as StorageRepositoryPort;
 		this.#begin = method(field(input, 'store', 'Frame HDR publication dependencies'), 'beginMediaAssetWrite');
 		const database = method<StorageRepositoryPort['database']>(port, 'database');
-		const memory = Object.getOwnPropertyDescriptor(port, 'memory');
-		if (!memory || !Object.hasOwn(memory, 'value') || !memory.value || typeof memory.value !== 'object') throw new TypeError('Frame HDR publication requires its pinned native backend.');
+		const memory = ownDataDescriptor(port, 'memory');
+		if (!memory || !memory.value || typeof memory.value !== 'object') throw new TypeError('Frame HDR publication requires its pinned native backend.');
 		this.#profile = profile; this.#repository = new FramescaperTimelineImagePublicationRepositoryTimelineImage(profile,
 			{ memory: memory.value as StorageRepositoryPort['memory'], database }, CODEC);
 	}

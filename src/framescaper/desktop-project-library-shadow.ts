@@ -8,6 +8,7 @@ import {
 	cloneFramescaperProject,
 	type FramescaperProject,
 } from './editor-project.ts';
+import { ownEnumerableDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 interface ShadowRepository {
 	load(projectId: string, options?: Readonly<{ revision?: number; signal?: AbortSignal }> | unknown):
@@ -99,8 +100,8 @@ export function createFramescaperDesktopProjectLibraryShadow(
 }
 
 function shadowRepository(store: object) {
-	const descriptor = Object.getOwnPropertyDescriptor(store, 'projectRepository');
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	const descriptor = ownEnumerableDataDescriptor(store, 'projectRepository');
+	if (!descriptor
 		|| !descriptor.value || typeof descriptor.value !== 'object') {
 		throw new TypeError('The exact Framescaper IndexedDB shadow repository is required.');
 	}
@@ -118,8 +119,8 @@ function shadowRepository(store: object) {
 }
 
 function shadowRevisionLimit(store: object) {
-	const descriptor = Object.getOwnPropertyDescriptor(store, 'revisionLimit');
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	const descriptor = ownEnumerableDataDescriptor(store, 'revisionLimit');
+	if (!descriptor
 		|| !Number.isSafeInteger(descriptor.value) || Number(descriptor.value) < 2) {
 		throw new TypeError('The exact Framescaper IndexedDB shadow revision limit is required.');
 	}
