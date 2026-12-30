@@ -10,6 +10,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from './editor-project-runtime-pr
 import { normalizeFramescaperSuccessorProject, type FramescaperSuccessorProject } from './editor-project-successor.ts';
 import { normalizeFramescaperCompositionLink, type FramescaperCompositionLink } from './editor-project-successor-link.ts';
 import { createFramescaperCompositionSource, resolveFramescaperCompositionSource, resolveFramescaperCompositionAudioSource } from './editor-composition-link-source.ts';
+import { clampUpperFirst } from '../common/foundation/number-clamp.ts';
 export interface FramescaperCompositionConformCommand {
 	readonly type: 'composition-link/conform'; readonly policy: 'fit-source-window';
 	readonly sourceId: string; readonly expectedDigest: string; readonly expectedProjectDigest: string;
@@ -63,7 +64,7 @@ export function prepareFramescaperCompositionConform(project: FramescaperSuccess
 		const total = video ? link.output.durationFrames : next.audioSource!.frameCount;
 		const start = integer(clip, video ? 'sourceInFrame' : 'sourceStartFrame'), count = integer(clip, video ? 'sourceFrameCount' : 'sourceDurationFrames', 1);
 		const mappedStart = round(multiplyRationals(start, divideRationals(newRate, oldRate))), mappedEnd = round(multiplyRationals(start + count, divideRationals(newRate, oldRate)));
-		const nextStart = Math.min(mappedStart, total - 1), nextEnd = Math.min(total, Math.max(nextStart + 1, mappedEnd)), nextCount = nextEnd - nextStart;
+		const nextStart = Math.min(mappedStart, total - 1), nextEnd = clampUpperFirst(mappedEnd, nextStart + 1, total), nextCount = nextEnd - nextStart;
 		const scale = divideRationals(nextCount, count), map = (value: Rational) => addRationals(nextStart, multiplyRationals(subtractRationals(value, start), scale));
 		const speedScale = multiplyRationals(scale, divideRationals(oldRate, newRate));
 		const speed = Number(clip.speedRatio), nextSpeed = speed * speedScale.num / speedScale.den;
