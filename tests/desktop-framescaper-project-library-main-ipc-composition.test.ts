@@ -126,7 +126,7 @@ test('exact-generation IPC isolates renderer sessions across revocation and disp
 	assert.equal(handlers.size, 0);
 	assert.deepEqual(
 		[...removed].sort(),
-		[...Object.values(FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_MAIN_CHANNELS)].sort(),
+		Object.values(FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_MAIN_CHANNELS).sort(),
 	);
 	assert.equal(removed.length, new Set(removed).size, 'every handler is removed exactly once');
 	assert.equal(main.snapshot().activeSessions, 0);

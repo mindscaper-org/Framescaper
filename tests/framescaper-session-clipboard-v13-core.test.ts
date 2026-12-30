@@ -142,7 +142,7 @@ test('a v13 copy snapshots the selected image clip beside the exact foundation i
 
 	assert.equal(clipboard.schemaVersion, 13);
 	assert.equal(clipboard.kind, 'framescaper-session-clipboard');
-	assert.deepEqual([...Object.keys(clipboard)].sort(), CLIPBOARD_FIELDS);
+	assert.deepEqual(Object.keys(clipboard).sort(), CLIPBOARD_FIELDS);
 	assert.deepEqual(clipboard.images, {
 		schemaVersion: 1,
 		kind: 'framescaper-image-fragment',
