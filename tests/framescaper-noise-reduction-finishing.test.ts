@@ -44,7 +44,7 @@ test('Frame noise cancellation joins post-consumer refusal and wipes every undel
 	try{queueMicrotask(()=>stop.abort(reason));outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[noise()],stop.signal)
 		.then(()=>({rejected:false,reason:undefined}),error=>({rejected:true,reason:error as unknown}));}
 	finally{Uint8Array.prototype.slice=nativeSlice;}
-	assert.equal(outcome.rejected,true);assert.equal(outcome.reason===reason,true);assert.equal(reads,0);assert.equal(copies.length,2);
+	assert.equal(outcome.rejected,true);assert.ok(outcome.reason===reason);assert.equal(reads,0);assert.equal(copies.length,2);
 	assert.ok(copies.every(copy=>copy.every(byte=>byte===0)));assert.deepEqual([...pixels],[...source()]);
 });
 
@@ -68,7 +68,7 @@ test('Frame noise refuses cancellation between the kernel check and final outer 
 	try{outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[effect],stop.signal)
 		.then(()=>({rejected:false,reason:undefined}),error=>({rejected:true,reason:error as unknown}));}
 	finally{Uint8Array.prototype.slice=nativeSlice;}
-	assert.equal(stop.signal.aborted,true);assert.equal(outcome.rejected,true);assert.equal(outcome.reason===reason,true);assert.equal(reads,0);
+	assert.equal(stop.signal.aborted,true);assert.equal(outcome.rejected,true);assert.ok(outcome.reason===reason);assert.equal(reads,0);
 	assert.equal(copies.length,2);assert.ok(copies.every(copy=>copy.every(byte=>byte===0)));assert.deepEqual([...pixels],[...source()]);
 });
 

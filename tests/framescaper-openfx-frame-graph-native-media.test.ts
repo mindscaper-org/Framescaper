@@ -8,6 +8,7 @@ import {
 	type FramescaperOpenFxFrameExecutionRequestNativeMedia as ExecuteRequest,
 	type FramescaperOpenFxFrameGraphNativeMedia as Graph,
 } from '../src/framescaper/editor-openfx-frame-graph-native-media.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -457,8 +458,7 @@ test('an output ordinal outside the plan and a pathful target identity are refus
 });
 
 test('overlapping applications are refused so one graph renders one frame at a time', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = deferredSignal();
 	const built = graph({ execute: () => gate.then(() => rendered()) });
 
 	const first = apply(built, { outputOrdinal: 0 });

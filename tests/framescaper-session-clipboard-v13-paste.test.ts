@@ -24,6 +24,7 @@ import {
 } from '../src/framescaper/editor-session-clipboard-v13-paste.ts';
 import { bodyMetadata, bodyStore, type StoredBody } from './helpers/framescaper-clipboard-image-body-store.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 const NOW = '2026-09-01T12:00:00.000Z';
@@ -454,10 +455,8 @@ test('clipboard cancellation rolls back earlier copied bodies before a held immu
 	const second = { ...ORIGIN, id: 'held-copy', storageKey: 'held-copy' };
 	const store = originStore(['held-origin', { metadata: bodyMetadata('held-origin', ORIGIN), bytes: PUBLICATION.bytes }]);
 	const read = store.loadMediaAsset;
-	let reached!: () => void;
-	const started = new Promise<void>(resolve => { reached = resolve; });
-	let resume!: (blob: Blob) => void;
-	const held = new Promise<Blob>(resolve => { resume = resolve; });
+	const { promise: started, resolve: reached } = deferredResolution<void>();
+	const { promise: held, resolve: resume } = deferredResolution<Blob>();
 	const controller = new AbortController();
 	const waitingStore: FramescaperImageClipboardBodyStoreV13 = {
 		...store,

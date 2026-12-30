@@ -11,11 +11,10 @@ import { bindFramescaperSelectedFreezeCaptureFinishing } from '../src/framescape
 import { createFramescaperSelectedVisualAuthoringModelFinishing } from '../src/framescaper/editor-selected-finishing-visual-authoring-model.ts';
 import { framescaperBaselineOptions } from './helpers/framescaper-baseline-model-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(complete => { resolve = complete; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 
 for (const held of ['capture', 'write'] as const) test(`Freeze checks a stale ${held} while a completed picture retains its media`, async context => {

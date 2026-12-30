@@ -7,6 +7,7 @@ import { createFramescaperCaptureAdminInterlock } from '../src/common/editor/con
 import {
 	createFramescaperCaptureStartAdmissionCoordinator,
 } from '../src/common/editor/controller/capture/internal/framescaper-capture-start-admission.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const SHA_A = 'ab'.repeat(32);
 const SHA_B = 'cd'.repeat(32);
@@ -51,8 +52,7 @@ test('start admission synchronously freezes and protects the clicked origin unti
 });
 
 test('background admission permits a project switch during preparation while retaining its origin', async () => {
-	let releasePreparation!: () => void;
-	const preparation = new Promise<void>((resolve) => { releasePreparation = resolve; });
+	const { promise: preparation, resolve: releasePreparation } = deferredSignal();
 	const interlock = createFramescaperCaptureAdminInterlock();
 	let current = origin('project-a', 4, SHA_A, 'sequence-a', 500_000);
 	const coordinator = createFramescaperCaptureStartAdmissionCoordinator({
@@ -72,8 +72,7 @@ test('background admission permits a project switch during preparation while ret
 });
 
 test('preparation rejects an origin mutation during the project flush and remains explicitly releasable', async () => {
-	let releasePreparation!: () => void;
-	const preparation = new Promise<void>((resolve) => { releasePreparation = resolve; });
+	const { promise: preparation, resolve: releasePreparation } = deferredSignal();
 	const interlock = createFramescaperCaptureAdminInterlock();
 	let current = origin('project-a', 4, SHA_A, 'sequence-a', 500_000);
 	const coordinator = createFramescaperCaptureStartAdmissionCoordinator({
@@ -94,8 +93,7 @@ test('preparation rejects an origin mutation during the project flush and remain
 });
 
 test('disposal invalidates an admission waiting on preparation without leaking its interlock', async () => {
-	let releasePreparation!: () => void;
-	const preparation = new Promise<void>((resolve) => { releasePreparation = resolve; });
+	const { promise: preparation, resolve: releasePreparation } = deferredSignal();
 	const interlock = createFramescaperCaptureAdminInterlock();
 	const coordinator = createFramescaperCaptureStartAdmissionCoordinator({
 		captureOrigin: () => origin('project-a', 4, SHA_A, 'sequence-a', 500_000),

@@ -12,7 +12,7 @@ import {
 	nativeServicesSnapshot,
 	nativeWatchCapabilitySnapshot,
 } from './helpers/native-watch-admission-fixture.ts';
-import { remainsPending } from './helpers/async-test-control.ts';
+import { deferredSignal, remainsPending } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -244,10 +244,8 @@ test('a fresh poll runs once the previous one has settled', async () => {
 test('disposal stops a committed watch import after its in-flight acknowledgement', async () => {
 	const file = new File(['video'], 'clip.mp4', { type: 'video/mp4', lastModified: 10 });
 	const contentSha256 = await digestMediaContent(file);
-	let releaseRetry!: () => void;
-	const retryReleased = new Promise<void>((resolve) => { releaseRetry = resolve; });
-	let retryStarted!: () => void;
-	const retrying = new Promise<void>((resolve) => { retryStarted = resolve; });
+	const { promise: retryReleased, resolve: releaseRetry } = deferredSignal();
+	const { promise: retrying, resolve: retryStarted } = deferredSignal();
 	let completions = 0;
 	const controller: Data = {
 		project: PROJECT,

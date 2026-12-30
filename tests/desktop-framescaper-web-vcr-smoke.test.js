@@ -24,6 +24,7 @@ import {
 	framescaperWebVcrSmokeTrust,
 	parseFramescaperWebVcrSmokeConfiguration,
 } from '../desktop/framescaper-web-vcr-smoke-plan.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 const ORIGIN = 'https://127.0.0.1:43210';
@@ -114,8 +115,7 @@ test('packaged smoke session rearms a fresh trusted user gesture for each exact 
 	const rendererEvidence = validPackagedRendererResult(plan);
 	let stage = '720p-capture-user-gesture';
 	let triggers = 0;
-	let finishExecution;
-	const execution = new Promise((resolve) => { finishExecution = resolve; });
+	const { promise: execution, resolve: finishExecution } = deferredResolution();
 	const calls = [];
 	let focusCalls = 0;
 	const session = createFramescaperWebVcrSmokeSession({ mode: plan.mode, plan });

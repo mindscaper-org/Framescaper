@@ -84,7 +84,7 @@ test('actual Frame retains its65-stage admission and wipes undelivered detail cl
 		queueMicrotask(()=>{stop.abort(reason);});
 		const result=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[effects[64]],stop.signal)
 			.then(()=>({failed:false,reason:undefined as unknown}),error=>({failed:true,reason:error as unknown}));
-		assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(reads,0);assert.equal(copies.length,2);
+		assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(reads,0);assert.equal(copies.length,2);
 		assert.ok(copies.every(copy=>copy.every(byte=>byte===0)));assert.ok(borrowed.filter(copy=>copy.buffer!==pixels.buffer).every(copy=>copy.every(byte=>byte===0)));
 		assert.deepEqual([...pixels],source);
 	}finally{Uint8Array.prototype.slice=intrinsic;}

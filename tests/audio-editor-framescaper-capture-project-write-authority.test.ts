@@ -7,6 +7,7 @@ import {
 	createFramescaperCaptureProjectWriteAuthority,
 	type FramescaperCaptureProjectLock,
 } from '../src/common/editor/controller/capture/framescaper-capture-project-write-authority.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('capture write admission requires a writable open tab and the active editor lock', () => {
 	let tab: Readonly<{ readOnly: boolean; intrinsicReadOnly: boolean }> | null = null;
@@ -62,8 +63,7 @@ test('active-project authority borrows the exact editor lock and detects its los
 });
 
 test('inactive publication owns and releases a fresh lock while detecting asynchronous loss', async () => {
-	let lose!: () => void;
-	const lost = new Promise<void>((resolve) => { lose = resolve; });
+	const { promise: lost, resolve: lose } = deferredSignal();
 	const acquired = lock('project-a', { lost });
 	const authority = createFramescaperCaptureProjectWriteAuthority({
 		getProjectAdmission: () => ({ readOnly: false, intrinsicReadOnly: false }),

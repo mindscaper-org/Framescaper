@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/controller/capture/framescaper-capture-app-binding.ts';
 import { createFramescaperCaptureAdminInterlock } from '../src/common/editor/controller/capture/framescaper-capture-admin-interlock.ts';
 import { framescaperCaptureProjectFence } from '../src/common/editor/controller/capture/internal/framescaper-capture-project-publication-port.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const ID = 'a'.repeat(32);
 
@@ -261,7 +262,5 @@ function videoCharacteristics() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }

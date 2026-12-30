@@ -276,7 +276,7 @@ test('a browser environment composes its own store, port and cleanup without a d
 	assert.equal(dependencies.claimCleanup, real.claimCleanup);
 	// Without a desktop project library the local store is the only authority,
 	// so the publication seam must be absent rather than present and undefined.
-	assert.equal('publishDesktopProject' in dependencies, false);
+	assert.ok(!('publishDesktopProject' in dependencies));
 });
 
 test('the optional active-project and save-quiescing seams default to null and otherwise pass through', async () => {

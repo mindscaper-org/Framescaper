@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	createFramescaperBrowserVideoRecorder,
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-video-recorder.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 class FakeMediaRecorder {
 	static isTypeSupported() { return true; }
@@ -104,8 +105,7 @@ test('pause, resume, stop, and dispose are idempotent', async () => {
 });
 
 test('queue pressure pauses the recorder and reports one bounded backpressure event', async () => {
-	let releaseFirst!: () => void;
-	const firstWrite = new Promise<void>((resolve) => { releaseFirst = resolve; });
+	const { promise: firstWrite, resolve: releaseFirst } = deferredSignal();
 	const pressure: number[] = [];
 	let writes = 0;
 	const recorder = createFramescaperBrowserVideoRecorder({
@@ -126,8 +126,7 @@ test('queue pressure pauses the recorder and reports one bounded backpressure ev
 });
 
 test('queued encoder events after the backpressure boundary cannot grow the pending FIFO', async () => {
-	let releaseWrites!: () => void;
-	const firstWrite = new Promise<void>((resolve) => { releaseWrites = resolve; });
+	const { promise: firstWrite, resolve: releaseWrites } = deferredSignal();
 	const bytes: number[] = [];
 	const pressure: number[] = [];
 	const errors: unknown[] = [];

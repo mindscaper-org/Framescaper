@@ -13,6 +13,7 @@ import { createFramescaperProjectStore } from '../src/framescaper/editor-project
 import { bindFramescaperSelectedAuthoringController } from '../src/framescaper/editor-selected-finishing-authoring-controller.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 for (const entry of ['seconds', 'samples'] as const) test(`dissolve ${entry} entry uses its owning clocks`, async () => {
 	const sampleRate = entry === 'samples' ? 44_100 : 48_000;
@@ -26,8 +27,7 @@ for (const entry of ['seconds', 'samples'] as const) test(`dissolve ${entry} ent
 		tracks: [{ id: 'pictures', type: 'video', clipIds: ['first', 'second'] }],
 		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: [] },
 			{ id: 'cut', rate: { num: 25, den: 1 }, trackIds: ['pictures'] }], primarySequenceId: 'main' });
-	let didCommit: (() => void) | undefined;
-	const committed = new Promise<void>(resolve => { didCommit = resolve; });
+	const { promise: committed, resolve: didCommit } = deferredSignal();
 	const controller = { get project() { return project; }, getSnapshot: () => ({ selectedClipId: 'first' }),
 		getTelemetrySnapshot: () => ({ positionFrame: 0 }), actions: { edit: { commit(command: unknown) {
 			project = applyFramescaperProjectCommand(PROFILE, project, command);

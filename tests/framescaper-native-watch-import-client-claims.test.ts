@@ -10,6 +10,7 @@ import {
 	MIME, NAME, PROJECT_ID, PROXY_SHA256, SIZE, WITH_EXISTING, claim, messages, projectAt, rig, videoSource, watchedFile,
 	type Data,
 } from './helpers/framescaper-native-watch-import-rig.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('a claim that is not an exact pathless record is refused before any acknowledgement', async () => {
 	const withoutName = claim();
@@ -368,8 +369,7 @@ test('a bridge that rejects the claim request propagates out of the poll', async
 });
 
 test('the default scheduler polls on its own and disposal stops it re-arming', async () => {
-	let firstPoll!: () => void;
-	const polled = new Promise<void>((resolve) => { firstPoll = resolve; });
+	const { promise: polled, resolve: firstPoll } = deferredSignal();
 	let claims = 0;
 	const scope = rig({
 		claim: null,

@@ -12,6 +12,7 @@ import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-
 import { withImageDevelopFrameV2 } from '../src/common/editor/imaging/image-develop-frame-v2.ts';
 import { PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1 } from '../src/common/editor/photo-library-develop-full-resolution-port-v1.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`);
 const sha = createHash('sha256').update(BODY).digest('hex');
@@ -32,7 +33,7 @@ function fixture(develop: unknown = defaultImageDevelopStateV2(), width = 2, hei
 	const request = { source, read(offset: number, length: number) { assert.equal(this, request); reads++; return pack.bytes.slice(offset, offset + length); } };
 	return { request, pack, original, get reads() { return reads; } };
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 
 test('Frame evaluates saved orientation-canonical crop and rotation at natural dimensions before contain', async () => {
 	const develop = { ...defaultImageDevelopStateV2(), geometry: { crop: { x: .5, y: 0, width: .5, height: 1 }, rotationDegrees: 90, flipHorizontal: false, flipVertical: false } };

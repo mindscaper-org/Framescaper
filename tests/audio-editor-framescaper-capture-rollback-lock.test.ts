@@ -19,6 +19,7 @@ import {
 	rawPacket,
 	sessionRequest,
 } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const APPEND_INTENT_PREFIX = 'framescaper-capture-spool-append-intent-v1:';
 
@@ -480,8 +481,7 @@ function acknowledgeRaw(
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = deferredResolution<Value>();
 	return { promise, resolve: resolve as Value extends void ? () => void : typeof resolve };
 }
 

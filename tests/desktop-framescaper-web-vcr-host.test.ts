@@ -36,7 +36,7 @@ test('guest window options use the persistent isolated offscreen profile with no
 	assert.deepEqual({ width: fullHd.width, height: fullHd.height, offscreen: fullHd.webPreferences.offscreen }, {
 		width: 1920, height: 1080, offscreen: { deviceScaleFactor: 1 },
 	});
-	assert.equal('preload' in fullHd.webPreferences, false, 'remote guests receive no preload');
+	assert.ok(!('preload' in fullHd.webPreferences), 'remote guests receive no preload');
 	assert.equal(Object.isFrozen(fullHd.webPreferences), true);
 	assert.deepEqual(createFramescaperWebVcrPopupWindowOptionsV1(), {
 		show: true, width: 520, height: 640, useContentSize: true,
@@ -47,7 +47,7 @@ test('guest window options use the persistent isolated offscreen profile with no
 		},
 	});
 	for (const input of ['offscreen', 'preload'] as const) {
-		assert.equal(input in createFramescaperWebVcrPopupWindowOptionsV1().webPreferences, false);
+		assert.ok(!(input in createFramescaperWebVcrPopupWindowOptionsV1().webPreferences));
 	}
 });
 

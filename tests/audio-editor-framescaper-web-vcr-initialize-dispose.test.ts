@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { createFramescaperWebVcrController, type FramescaperWebVcrBridgeV1 } from
 	'../src/common/editor/controller/capture/internal/web-vcr/framescaper-web-vcr-controller.ts';
-import { remainsPending, waitForEvent } from './helpers/async-test-control.ts';
+import { deferredResolution, remainsPending, waitForEvent } from './helpers/async-test-control.ts';
 import { harness } from './helpers/web-vcr-controller-fixture.ts';
 
 test('disposing during the Web VCR handshake never installs a late subscription', async () => {
@@ -61,7 +61,6 @@ test('concurrent Web VCR initialization awaits the same guest capability handsha
 });
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = deferredResolution<Value>();
 	return Object.freeze({ promise, resolve });
 }

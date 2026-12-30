@@ -36,7 +36,7 @@ test('a new proxy row and its unverified claim publish in one durable transactio
 	assert.equal(publication.claim.status, 'unverified');
 	assert.equal(publication.claim.bodyKey, bodyKey);
 	assert.equal(publication.metadata.sourceId, bodyKey);
-	assert.equal('mediaContentToken' in publication.metadata, false);
+	assert.ok(!('mediaContentToken' in publication.metadata));
 	const database = await fixture.authority.port.database();
 	assert.ok(database);
 	assert.ok(await mediaRow(database, bodyKey));

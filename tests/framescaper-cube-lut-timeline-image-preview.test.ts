@@ -23,6 +23,7 @@ import { createFramescaperProjectUnifiedExactRenderPlanV16 } from '../src/frames
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from '../src/framescaper/video-export-visual-freshness-finishing.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const text = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const lut = parseCubeLutV1(text), lutBytes = new TextEncoder().encode(text);
@@ -107,7 +108,7 @@ for (const legacyGrade of [false, true]) test(`current timelineImage playing com
 });
 
 function deferred() {
-	let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; });
+	const { promise, resolve: release } = deferredSignal();
 	return { promise, release };
 }
 

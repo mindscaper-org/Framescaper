@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createDeferredFramescaperNativeRenderInputStreamProducer } from '../src/framescaper/editor-native-render-input-deferred.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import type { ProductNativeRenderInputOperation } from '../src/common/editor/controller/composition/product-native-render-input-authority.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const request = () => ({ planPayload: '{}', planFingerprint: 'ab'.repeat(32), projectId: 'project', projectRevision: 3 });
 
@@ -21,9 +22,7 @@ function fixture() {
 }
 
 function gate<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>(accept => { resolve = accept; });
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 test('native rendering stays unloaded until requested and concurrent calls share initialization', async () => {

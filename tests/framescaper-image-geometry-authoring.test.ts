@@ -54,7 +54,7 @@ test('Frame geometry refuses singular authored state before source/render resour
 	const stop = new AbortController(); const reason = new Proxy({}, { get() { throw new Error('opaque'); } }); stop.abort(reason);
 	const outcome = await applyVideoExactBrowserEffectsFinishing({ width: 1, height: 1, pixels: pixels([1]) }, [], stop.signal)
 		.then(() => ({ error: undefined as unknown }), error => ({ error: error as unknown }));
-	assert.equal(outcome.error === reason, true);
+	assert.ok(outcome.error === reason);
 });
 
 test('Frame geometry admits bounded native source bytes before any copy even when the authored effect is disabled', async () => {

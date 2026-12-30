@@ -7,13 +7,12 @@ import {
 	createFramescaperNativeOpfsByteSpool,
 	releaseFramescaperNativeOpfsSpool,
 } from '../src/framescaper/native-render-opfs-spool.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const NAME = 'carrier-0123456789abcdef0123456789abcdef.bin';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>((done) => { resolve = done; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 
 function fixture(options: {

@@ -35,7 +35,7 @@ test('the real Frame video-effect authoring service and command model feed the s
 	assert.deepEqual(clip.videoEffects?.map(effect => effect.type), ['white-balance-v1', 'tone-ladder-v1']);
 	const output = await applyVideoExactBrowserEffectsFinishing(frame(), clip.videoEffects ?? [], LIVE);
 	assert.deepEqual(Array.from(output.pixels), [90, 128, 140, 127, 255, 224, 9, 255]);
-	assert.equal(output.pixels.buffer === frame().pixels.buffer, false);
+	assert.ok(!(output.pixels.buffer === frame().pixels.buffer));
 	service.updateVideoClipEffect('video-clip', 'warm', { params: { temperature: -100 } });
 	const updated = authoringView(project).clips.find(clip => clip.id === 'video-clip'); assert.ok(updated?.kind === 'video');
 	assert.deepEqual(Array.from((await applyVideoExactBrowserEffectsFinishing(frame(), updated.videoEffects ?? [], LIVE)).pixels),
@@ -49,7 +49,7 @@ test('Frame exact rendering preserves native opaque cancellation identity before
 		Object.defineProperty(stop.signal, 'aborted', { get() { throw new Error('signal shadow'); } });
 		const outcome = await applyVideoExactBrowserEffectsFinishing(frame(), [createVideoEffect('tone-ladder-v1')], stop.signal)
 			.then(() => ({ rejected: false, reason: undefined as unknown }), failure => ({ rejected: true, reason: failure as unknown }));
-		assert.equal(outcome.rejected, true); assert.equal(outcome.reason === reason, true);
+		assert.equal(outcome.rejected, true); assert.ok(outcome.reason === reason);
 	}
 });
 

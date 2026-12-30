@@ -20,6 +20,7 @@ import {
 import { applyFramescaperProjectCommandNativeMedia } from
 	'../src/framescaper/editor-project-native-media-commands.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -254,8 +255,5 @@ test('a queued OpenFX Add request cannot attach to a replacement activation of t
 });
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((accept, refuse) => { resolve = accept; reject = refuse; });
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }

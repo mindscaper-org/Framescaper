@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createFramescaperWebVcrController } from '../src/common/editor/controller/capture/internal/web-vcr/framescaper-web-vcr-controller.ts';
 import type { WebVcrSnapshot } from '../src/common/editor/web-vcr-domain.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('recovery cleanup closes locally when desktop guest disposal fails', async () => {
 	const fixture = recoveryHarness({ rejectDispose: true });
@@ -149,7 +150,5 @@ async function tick() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }

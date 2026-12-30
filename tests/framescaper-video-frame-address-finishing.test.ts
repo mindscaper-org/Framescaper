@@ -7,10 +7,10 @@ import { createFramescaperVideoFrameAddressFinishing } from
 	'../src/framescaper/video-frame-address-finishing.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('concurrent frame resolves share decoder creation and account for one cache entry', async () => {
-	let releaseDecoder!: () => void;
-	const decoderReady = new Promise<void>((resolve) => { releaseDecoder = resolve; });
+	const { promise: decoderReady, resolve: releaseDecoder } = deferredSignal();
 	let decoderCreations = 0;
 	let captures = 0;
 	const disposed: number[] = [];
@@ -103,8 +103,7 @@ test('the cache and each consumer own their pixels when a decoder reuses its buf
 });
 
 test('decoder creation finishing after disposal cannot reopen frame addressing', async () => {
-	let releaseDecoder!: () => void;
-	const decoderReady = new Promise<void>((resolve) => { releaseDecoder = resolve; });
+	const { promise: decoderReady, resolve: releaseDecoder } = deferredSignal();
 	let captures = 0;
 	let disposals = 0;
 	const addressing = createFramescaperVideoFrameAddressFinishing({

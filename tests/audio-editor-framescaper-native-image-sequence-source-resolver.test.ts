@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferredResolution, deferred } from './helpers/async-test-control.ts';
 
 import {
 	createFramescaperNativeImageSequenceSourceResolver,
@@ -105,8 +105,7 @@ test('native sequence rejects tampered frame authority and short pixel content w
 test('resolver cancellation releases a late claim and never installs its canvas', async () => {
 	const pack = framePack([Uint8Array.of(1, 2, 3, 255), Uint8Array.of(4, 5, 6, 255)]);
 	const claim = claimFor(pack);
-	let complete!: (value: typeof claim) => void;
-	const pending = new Promise<typeof claim>((resolve) => { complete = resolve; });
+	const { promise: pending, resolve: complete } = deferredResolution<typeof claim>();
 	const cancellations: string[] = [];
 	const releases: string[] = [];
 	let canvases = 0;

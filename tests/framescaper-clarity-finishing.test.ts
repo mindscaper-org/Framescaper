@@ -19,7 +19,7 @@ test('actual Frame Clarity scoped clone cancellation retires all undelivered cop
 	try{queueMicrotask(()=>stop.abort(reason));outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels:source},[clarity()],stop.signal)
 		.then(()=>({rejected:false,reason:undefined}),error=>({rejected:true,reason:error as unknown}));}
 	finally{Uint8Array.prototype.slice=nativeSlice;}
-	assert.equal(outcome.rejected,true);assert.equal(outcome.reason===reason,true);assert.equal(reads,0);
+	assert.equal(outcome.rejected,true);assert.ok(outcome.reason===reason);assert.equal(reads,0);
 	assert.equal(copies.length,2);assert.ok(copies.every(copy=>copy.every(n=>n===0)));assert.deepEqual([...source],[...pixels()]);
 });
 

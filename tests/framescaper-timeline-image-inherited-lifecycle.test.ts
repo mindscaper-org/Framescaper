@@ -22,12 +22,12 @@ import {
 	assetStore, committedProject, drawableFactory, imageFixture, installCanvasRuntime, previewFrame,
 	type RecordedDrawableTimelineImage,
 } from './helpers/framescaper-timeline-image-preview-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 type ExactRequest = Parameters<NonNullable<ProductVideoVisualPreviewSession['renderExact']>>[0];
 
 function gate() {
-	let release!: () => void;
-	const promise = new Promise<void>((resolve) => { release = resolve; });
+	const { promise, resolve: release } = deferredSignal();
 	return { promise, release };
 }
 

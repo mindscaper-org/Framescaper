@@ -11,6 +11,7 @@ import { SourceReadRepository } from '../src/common/editor/storage/source-read-r
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
 import { createFramescaperSoundVisualizerWindowReader } from '../src/framescaper/sound-visualizer-window.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 async function rejectsWithIdentity(promise: Promise<unknown>, expected: unknown): Promise<void> {
 	const result = await promise.then(() => ({ rejected: false as const }), (error: unknown) => ({ rejected: true as const, error }));
@@ -19,9 +20,7 @@ async function rejectsWithIdentity(promise: Promise<unknown>, expected: unknown)
 }
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(accept => { resolve = accept; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 
 const visual: UnifiedExactRenderVisualFrameEntryV13 = {

@@ -14,6 +14,7 @@ import { createFramescaperFinishingCommand } from '../src/common/editor/ui/frame
 import { createFramescaperMotionAnalysisActionsFinishing, bindFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const SRT = '1\n00:00:00,000 --> 00:00:01,000\nIncoming caption\n';
 
@@ -120,15 +121,13 @@ test('retired motion analysis cannot clear a replacement caption file operation'
 	const controller = { get project() { return project; }, actions: { edit: { commit(command: unknown) {
 		project = applyFramescaperProjectCommand(PROFILE, project, command);
 	} } } };
-	let rejectMotion!: (error: Error) => void; let started!: () => void;
-	const reading = new Promise<void>(resolve => { started = resolve; });
+	let rejectMotion!: (error: Error) => void; const { promise: reading, resolve: started } = deferredResolution<void>();
 	const motionRead = new Promise<void>((_resolve, reject) => { rejectMotion = reject; });
 	bindFramescaperMotionAnalysisActionsFinishing(controller, createFramescaperMotionAnalysisActionsFinishing({
 		owner: controller, store: createMemoryProjectStore(context, 'next-finishing-owner'),
 		frameProvider: async () => { started(); await motionRead; return []; },
 	}));
-	let resolveCaption!: (bytes: ArrayBuffer) => void;
-	const captionRead = new Promise<ArrayBuffer>(resolve => { resolveCaption = resolve; });
+	const { promise: captionRead, resolve: resolveCaption } = deferredResolution<ArrayBuffer>();
 	const caption = new File([SRT], 'incoming.srt'); Object.defineProperty(caption, 'arrayBuffer', { value: () => captionRead });
 	const render = (surface: 'captions' | 'motion-tracking') => root.render(<FramescaperFinishingDialog surface={surface}
 		project={project} controller={controller} editingBlocked={false} readOnly={false}

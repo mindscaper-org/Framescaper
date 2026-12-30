@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createFramescaperVideoExportStrategy } from '../src/framescaper/video-export-strategy.ts';
 import type { VideoKeyframeVideoEncoderRequest } from '../src/common/editor/video-keyframe-video-encoder.ts';
 import { editableImageFixture, PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 for (const mode of ['buffer', 'sink'] as const) test(`current editable image ${mode} export encodes actual saved Cube pixels instead of the canonical original`, async () => {
 	const f = editableImageFixture({ cube: true, crop: false }), { strategy, request, seen } = exportHarness(f, f.store);
@@ -50,4 +51,4 @@ function encode(strategy: ReturnType<typeof createFramescaperVideoExportStrategy
 	return mode === 'buffer' ? strategy.encode(request)
 		: strategy.encodeToSink(request, { open: async () => {}, write: async () => {}, close: async () => 'saved', abort: async () => {} });
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }

@@ -6,7 +6,7 @@ import test from 'node:test';
 import {
 	createFramescaperBrowserAudioRecorder,
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-audio-recorder.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { deferredSignal, waitFor } from './helpers/async-test-control.ts';
 
 interface ReadResult {
 	readonly done: boolean;
@@ -185,8 +185,7 @@ test('processor pause excludes samples while preserving monotonic input frame ga
 
 test('processor bounds and serializes pending writes, surfacing fatal backpressure', async () => {
 	const harness = createProcessorHarness();
-	let releaseFirst!: () => void;
-	const firstWrite = new Promise<void>((resolve) => { releaseFirst = resolve; });
+	const { promise: firstWrite, resolve: releaseFirst } = deferredSignal();
 	const calls: number[] = [];
 	const pressure: number[] = [];
 	const errors: unknown[] = [];

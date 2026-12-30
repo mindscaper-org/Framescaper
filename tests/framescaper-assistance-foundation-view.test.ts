@@ -71,9 +71,8 @@ test('the optional native render input preparation appears only when supplied', 
 	const source = controller();
 	const prepare = async () => 'prepared';
 
-	assert.equal(
-		'prepareNativeRenderInputStreamNativeMedia' in createFramescaperControllerFoundationViewAssistance(source),
-		false,
+	assert.ok(
+		!('prepareNativeRenderInputStreamNativeMedia' in createFramescaperControllerFoundationViewAssistance(source)),
 	);
 	assert.equal(
 		createFramescaperControllerFoundationViewAssistance(source, prepare)
@@ -119,7 +118,7 @@ test('the optional sink renderer is forwarded only when the operation offers one
 	const without = adaptFramescaperNativeRenderInputAuthorityAssistance(
 		{ begin: () => base } as never,
 	).begin();
-	assert.equal('renderAudioToSink' in without, false);
+	assert.ok(!('renderAudioToSink' in without));
 
 	const withSink = adaptFramescaperNativeRenderInputAuthorityAssistance({
 		begin: () => ({ ...base, renderAudioToSink: (_p: unknown, _r: unknown, sink: unknown) => sink }),

@@ -20,6 +20,7 @@ import type { FramescaperNativeOpenFxAuthoringRuntimeNativeMedia } from '../src/
 import type { FramescaperOpenFxAuthoringModelNativeMedia } from '../src/framescaper/editor-native-openfx-authoring-model.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('mounted delivery form defaults to the sequence cadence and retains exact overrides and required alpha', async () => {
 	const dom = installTestDom();
@@ -226,8 +227,7 @@ function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 } {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = deferredResolution<Value>();
 	return Object.freeze({ promise, resolve });
 }
 

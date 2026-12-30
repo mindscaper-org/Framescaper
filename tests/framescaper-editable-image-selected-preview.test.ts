@@ -9,6 +9,7 @@ import { imageDevelopHandoffRecipeSha256V1 } from '../src/common/editor/image-de
 import { openFramescaperCurrentImageFrameSource } from '../src/framescaper/timeline-image-current-frame-source.ts';
 import { editableImageFixture, PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 for (const cube of [undefined, false, true]) test(`real selected bin and filmstrip evaluate saved natural crop with Cube ${String(cube)}`, async () => {
 	const f = editableImageFixture({ cube }), signal = new AbortController().signal;
@@ -141,4 +142,4 @@ void test('oversized intermediate recipe planes and foreign body accessors refus
 	await assert.rejects(openFramescaperCurrentImageFrameSource(store as never, f.source), /data native body reader/u); assert.equal(getters, 0);
 });
 
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }

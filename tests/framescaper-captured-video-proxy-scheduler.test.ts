@@ -28,6 +28,7 @@ import {
 } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
@@ -204,9 +205,7 @@ function settled(promise: Promise<void>) {
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {
-	let resolve!: () => void;
-	const promise = new Promise<void>((value) => { resolve = value; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 
 function tick(): Promise<void> {

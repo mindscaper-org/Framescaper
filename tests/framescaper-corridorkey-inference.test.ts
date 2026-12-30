@@ -13,6 +13,7 @@ import type {
 	AssistanceOnnxRuntimeModuleV1,
 	AssistanceOnnxTensorV1,
 } from '../desktop/assistance-onnx-runtime-worker.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 type Role = 'cradio' | 'moge' | 'rvm' | 'stage1' | 'stage2';
 type Tensors = Readonly<Record<string, AssistanceOnnxTensorV1>>;
@@ -158,10 +159,8 @@ test('Chroma Key hint runs first on original RGB and reflects its matte into the
 });
 
 test('concurrent process calls serialize the recurrent stream and retain state without sharing output buffers', async () => {
-	let unblock!: () => void;
-	const gate = new Promise<void>(resolve => { unblock = resolve; });
-	let entered!: () => void;
-	const firstRun = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: gate, resolve: unblock } = deferredSignal();
+	const { promise: firstRun, resolve: entered } = deferredSignal();
 	let count = 0;
 	const modelStates: Float32Array[] = [];
 	const held = fake({ beforeRun: async role => {

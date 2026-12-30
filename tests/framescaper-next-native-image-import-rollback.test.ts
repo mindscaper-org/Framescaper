@@ -69,7 +69,7 @@ for (const mode of ['same-project-edit', 'unchanged'] as const) test(`NP026: fai
 	const incoming: unknown = controller.project;
 	failed.reject(new Error('save failed')); await running;
 	if (mode === 'unchanged') {
-		assert.equal(record(controller.project).sources instanceof Array, true);
+		assert.ok(record(controller.project).sources instanceof Array);
 		assert.equal((record(controller.project).sources as unknown[]).length, 0, 'the exact original import may roll back');
 		controller.actions.edit.redo();
 		assert.equal((record(controller.project).sources as unknown[]).length, 1, 'Redo retains the imported sequence');

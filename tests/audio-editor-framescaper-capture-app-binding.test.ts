@@ -15,7 +15,7 @@ import { createFramescaperCaptureAdminInterlock } from '../src/common/editor/con
 import { FramescaperCaptureOriginProtectedError } from '../src/common/editor/controller/capture/framescaper-capture-origin-guard.ts';
 import { framescaperCaptureProjectFence } from '../src/common/editor/controller/capture/internal/framescaper-capture-project-publication-port.ts';
 import { completeFramescaperCaptureRuntimeProbe } from '../src/common/editor/controller/capture/internal/framescaper-capture-runtime-probe.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferredSignal, deferred } from './helpers/async-test-control.ts';
 import type { FramescaperCaptureSessionManifestV1 } from '../src/common/editor/framescaper-capture-session-manifest.ts';
 
 test('the app binding exists only for the exact Framescaper v1 identity', () => {
@@ -202,8 +202,7 @@ test('binding initialization is media-cold and start reserves one writable origi
 	let reenteredDispose: Promise<void> | null = null;
 	let activeProject = project(4);
 	let activeHistory = history(activeProject);
-	let countdownEntered!: () => void;
-	const enteredCountdown = new Promise<void>((resolve) => { countdownEntered = resolve; });
+	const { promise: enteredCountdown, resolve: countdownEntered } = deferredSignal();
 	const store = captureStore(activeProject);
 	const adminInterlock = createFramescaperCaptureAdminInterlock();
 	let binding: ReturnType<typeof createFramescaperCaptureAppBinding> = null;

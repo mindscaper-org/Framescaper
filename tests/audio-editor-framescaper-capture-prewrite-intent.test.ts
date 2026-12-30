@@ -13,6 +13,7 @@ import { OpfsPreferredEncodedCaptureChunkPort } from '../src/common/editor/stora
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { RawPcmSpoolRepository, type RawPcmSpoolRecord } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const APPEND_INTENT_PREFIX = 'framescaper-capture-spool-append-intent-v1:';
 
@@ -451,8 +452,7 @@ function intentCount(values: Map<string, unknown>) {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = deferredResolution<Value>();
 	return { promise, resolve: resolve as Value extends void ? () => void : typeof resolve };
 }
 

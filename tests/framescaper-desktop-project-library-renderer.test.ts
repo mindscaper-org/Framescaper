@@ -42,6 +42,7 @@ import {
 	installBridge,
 	installGlobal,
 } from './helpers/framescaper-desktop-library-renderer.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const OPTIONS = Object.freeze({ now: '2026-09-01T11:00:00.000Z' });
 
@@ -203,10 +204,8 @@ test('a cancelled library bundle releases the renderer queue before its late rep
 	const retired = seed(library, 'retired-library-project');
 	const next = seed(library, 'next-library-project');
 	const controller = new AbortController();
-	let signalRead!: () => void;
-	const started = new Promise<void>(resolve => { signalRead = resolve; });
-	let releaseRead!: (value: unknown) => void;
-	const held = new Promise(resolve => { releaseRead = resolve; });
+	const { promise: started, resolve: signalRead } = deferredResolution<void>();
+	const { promise: held, resolve: releaseRead } = deferredResolution();
 	const requests: string[] = [];
 	const renderer = await connect(context, library, {
 		async readProjectBundle(value) {

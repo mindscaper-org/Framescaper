@@ -246,7 +246,7 @@ async function verifyNativeRegistration(splitDirectories) {
 	assert.equal(capabilities.value.queueCapacityAuthorityMounted, true);
 	assert.equal(capabilities.value.watchProjectMutationMounted, true);
 	assert.equal(capabilities.value.imageSequenceImportMounted, true);
-	assert.equal('policy' in capabilities.value, false,
+	assert.ok(!('policy' in capabilities.value),
 		'distribution policy is not part of runtime capability resolution');
 	assert.equal(capabilities.value.externalDisplay.placementSupported, true);
 	mediaRuntime.payloadAvailability = {
@@ -275,7 +275,7 @@ async function verifyNativeRegistration(splitDirectories) {
 		helperBuildMatches: false, scratchIdentityMatches: true,
 	});
 	assert.equal(authorityOptions, registrationInput.projectAuthority);
-	assert.equal('projectSchemaVersion' in projectMediaAuthorityOptions, false);
+	assert.ok(!('projectSchemaVersion' in projectMediaAuthorityOptions));
 	assert.equal(await openFxServiceOptions.currentProject(
 		{ schemaFamily: 'framescaper', schemaVersion: 1, id: 'project-1', revision: 7 },
 	), true);

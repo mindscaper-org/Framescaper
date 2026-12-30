@@ -8,6 +8,7 @@ import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor
 import {
 	createSelectedFinishingSoundVisualizerPreview,
 } from '../src/framescaper/selected-finishing-sound-visualizer-preview.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 	nodeId: 'visual:visualizer', modelId: 'visualizer-clip', modelKind: 'sound-visualizer',
@@ -30,10 +31,7 @@ const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 };
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<T>((accept, refuse) => { resolve = accept; reject = refuse; });
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 function drawableFor(t: TestContext, painted: Uint8Array[]) {

@@ -54,6 +54,7 @@ import {
 	assetStore,
 	chunkBridge,
 } from './helpers/framescaper-desktop-library-bodies.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 type Prepared = Readonly<FramescaperDesktopPreparedBody>;
 
@@ -446,10 +447,8 @@ test('acquisition indexes timing ownership once for the whole library bundle', a
 test('a retired library read rolls back while the native chunk is still held', async () => {
 	const setup = await acquisitionSetup();
 	const controller = new AbortController();
-	let signalRead!: () => void;
-	const started = new Promise<void>(resolve => { signalRead = resolve; });
-	let releaseRead!: (value: Uint8Array) => void;
-	const held = new Promise<Uint8Array>(resolve => { releaseRead = resolve; });
+	const { promise: started, resolve: signalRead } = deferredResolution<void>();
+	const { promise: held, resolve: releaseRead } = deferredResolution<Uint8Array>();
 	const bridge = {
 		async readBodyChunk(request: Parameters<typeof setup.bridge.readBodyChunk>[0]) {
 			if (request.body.storageKey !== SOURCE_TIMING_KEY) return setup.bridge.readBodyChunk(request);

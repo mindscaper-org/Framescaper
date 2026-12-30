@@ -66,7 +66,7 @@ test('final Frame delivery checks cancellation after Dehaze scoped cloning and w
 	try { result = await applyVideoExactBrowserEffectsFinishing({ width: 2,height: 2,pixels: source },[effect],stop.signal)
 		.then(() => ({ rejected: false,reason: undefined }),error => ({ rejected: true,reason: error as unknown })); }
 	finally { Uint8Array.prototype.slice = slice; }
-	assert.equal(stop.signal.aborted,true); assert.equal(result.rejected,true); assert.equal(result.reason === reason,true); assert.equal(reads,0);
+	assert.equal(stop.signal.aborted,true); assert.equal(result.rejected,true); assert.ok(result.reason === reason); assert.equal(reads,0);
 	assert.equal(copies.length,2); assert.ok(copies.every(copy => copy.every(byte => byte === 0))); assert.deepEqual([...source],DEHAZE_SOURCE_V1);
 });
 

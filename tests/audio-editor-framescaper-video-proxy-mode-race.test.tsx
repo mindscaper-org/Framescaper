@@ -14,6 +14,7 @@ import {
 	registerFramescaperVideoProxyActionRuntime,
 } from '../src/framescaper/editor-video-proxy-action-runtime.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the video source picker is locked while a proxy operation is pending', async () => {
 	const dom = installTestDom();
@@ -402,9 +403,7 @@ function deferred<Value>(): {
 	readonly resolve: (value: Value) => void;
 	readonly reject: (reason: unknown) => void;
 } {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((accept, refuse) => { resolve = accept; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve, reject });
 }
 

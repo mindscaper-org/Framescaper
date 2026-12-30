@@ -45,7 +45,7 @@ test('runtime stays roadmap-gated unless enabled and opens an exact isolated gue
 			offscreen: { deviceScaleFactor: 1 },
 		},
 	});
-	assert.equal('preload' in (harness.windowOptions[0] as { webPreferences: object }).webPreferences, false);
+	assert.ok(!('preload' in (harness.windowOptions[0] as { webPreferences: object }).webPreferences));
 	assert.deepEqual(harness.windows[0]?.loaded, ['about:blank']);
 	assert.deepEqual(harness.windows[0]?.audioMuted, [true], 'the trusted captured-track clone is the sole monitor path');
 	assert.equal(harness.observerStarts, 1);
