@@ -101,7 +101,7 @@ function privateFramescaperProjectSequenceFoundationRetime(
 
 function detachVideoAuthoringOccurrences(
 	project: FramescaperProjectRuntimeFoundationV17,
-): FramescaperProjectRuntimeFoundationV17 {
+) {
 	if (!Array.isArray(project.clips)) throw new TypeError('The retime runtime foundation requires clips.');
 	const clips = project.clips.map((clipValue, index) => {
 		const clip = dataRecord(clipValue, `retime runtime clip ${String(index)}`);
@@ -128,7 +128,7 @@ function detachVideoAuthoringOccurrences(
 		: detached) as FramescaperProjectRuntimeFoundationV17;
 }
 
-function clipDuration(clip: DataRecord, name: string): Readonly<{ num: number; den: 1 }> {
+function clipDuration(clip: DataRecord, name: string) {
 	const value = dataProperty(clip, 'sequenceFrameCount', name);
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`${name}.sequenceFrameCount must be a positive safe integer.`);
@@ -136,7 +136,7 @@ function clipDuration(clip: DataRecord, name: string): Readonly<{ num: number; d
 	return Object.freeze({ num: value, den: 1 });
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}

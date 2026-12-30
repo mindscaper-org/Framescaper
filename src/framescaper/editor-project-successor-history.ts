@@ -19,12 +19,12 @@ const REVISION: EditorProjectHistoryRevision<FramescaperSuccessorCommand, Frames
 	snapshotCommand: snapshotFramescaperSuccessorCommand,
 	applyCommand: (project, command, options) => applyFramescaperSuccessorCommand(project, command, options),
 };
-function result(value: EditorProjectHistoryState<FramescaperSuccessorCommand>): FramescaperSuccessorHistory {
+function result(value: EditorProjectHistoryState<FramescaperSuccessorCommand>) {
 	return freezeMotionValue(value) as unknown as FramescaperSuccessorHistory;
 }
 /** Closed bounded JSON intent, suitable for the atomic owner/link repository. */
-export function normalizeFramescaperSuccessorHistory(value: unknown): FramescaperSuccessorHistory { return result(cloneEditorProjectHistory(value, REVISION)); }
-export function createFramescaperSuccessorHistory(project: unknown, options: Readonly<{ limit?: number }> = {}): FramescaperSuccessorHistory { return result(createEditorProjectHistory(project, REVISION, AUDIO_EDITOR_HISTORY_LIMIT, options)); }
-export function executeFramescaperSuccessorHistory(history: unknown, command: unknown, options: FramescaperProjectCommandOptions = {}): FramescaperSuccessorHistory { return result(executeEditorProjectCommand(history, command, REVISION, options)); }
-export function undoFramescaperSuccessorHistory(history: unknown, options: FramescaperProjectCommandOptions = {}): FramescaperSuccessorHistory { return result(undoEditorProjectCommand(history, REVISION, options)); }
-export function redoFramescaperSuccessorHistory(history: unknown, options: FramescaperProjectCommandOptions = {}): FramescaperSuccessorHistory { return result(redoEditorProjectCommand(history, REVISION, options)); }
+export function normalizeFramescaperSuccessorHistory(value: unknown) { return result(cloneEditorProjectHistory(value, REVISION)); }
+export function createFramescaperSuccessorHistory(project: unknown, options: Readonly<{ limit?: number }> = {}) { return result(createEditorProjectHistory(project, REVISION, AUDIO_EDITOR_HISTORY_LIMIT, options)); }
+export function executeFramescaperSuccessorHistory(history: unknown, command: unknown, options: FramescaperProjectCommandOptions = {}) { return result(executeEditorProjectCommand(history, command, REVISION, options)); }
+export function undoFramescaperSuccessorHistory(history: unknown, options: FramescaperProjectCommandOptions = {}) { return result(undoEditorProjectCommand(history, REVISION, options)); }
+export function redoFramescaperSuccessorHistory(history: unknown, options: FramescaperProjectCommandOptions = {}) { return result(redoEditorProjectCommand(history, REVISION, options)); }

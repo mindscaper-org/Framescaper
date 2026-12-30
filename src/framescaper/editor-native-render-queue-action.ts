@@ -126,7 +126,7 @@ export function createFramescaperNativeRenderQueueActionRuntimeNativeMedia(
 	return runtime;
 }
 
-function queueProjectIsCurrent(owner: FramescaperNativeRenderQueueProjectOwnerNativeMedia, activation?: EditorProjectToken): boolean {
+function queueProjectIsCurrent(owner: FramescaperNativeRenderQueueProjectOwnerNativeMedia, activation?: EditorProjectToken) {
 	if (!activation) return true;
 	try {
 		const active = owner.captureProjectGeneration?.();
@@ -182,7 +182,7 @@ async function enqueueCurrentProject(
 			throw new Error('The selected nativeMedia project or desktop bridge changed while its carrier was staged.');
 		}
 		const lifecycle = createFramescaperNativeServicesLifecycleStore(
-			bridge, async (operation): Promise<void> => { await operation(); },
+			bridge, async (operation) => { await operation(); },
 		);
 		await lifecycle.enqueue(queueRequest(first, grantId, prepared));
 		enqueued = true;
@@ -225,7 +225,7 @@ async function prepareSelectedNativeMediaLiveCarrier(
 	let scratchByteLength = 0;
 	try {
 		const result = await bridge.stageLiveRenderInputs(Object.freeze({
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			liveRenderVersion: 1, planVersion: 14,
 			planFingerprint: snapshot.planFingerprint, planPayload: snapshot.planPayload,
 			projectId: snapshot.projectId, projectRevision: snapshot.projectRevision,
@@ -256,7 +256,7 @@ async function prepareSelectedNativeMediaLiveCarrier(
 async function streamSelectedNativeMediaLiveCarrier(
 	bridge: FramescaperNativeServicesBridge,
 	prepared: PreparedSelectedNativeMediaLiveCarrier,
-): Promise<void> {
+) {
 	if (!bridge.writeLiveRenderInput || !bridge.completeLiveRenderInput) {
 		throw new Error('The selected nativeMedia live carrier bridge ended before production.');
 	}
@@ -280,7 +280,7 @@ async function streamSelectedNativeMediaLiveRole(
 	produce: (sink: FramescaperNativeRgbaFramePackV1Sink) => Promise<Readonly<{
 		readonly byteLength: number; readonly sha256: string;
 	}>>,
-): Promise<void> {
+) {
 	let sequence = 0; let offset = 0;
 	const trailer = await produce(Object.freeze({ write: async (bytes: Uint8Array) => {
 		const reply = await bridge.writeLiveRenderInput!({ stageId, role, sequence, offset, bytes });
@@ -317,7 +317,7 @@ async function abandonSelectedNativeMediaCarrier(
 
 async function cancelSelectedNativeMediaCarrierJob(
 	bridge: FramescaperNativeServicesBridge, stageId: string, cause: unknown,
-): Promise<void> {
+) {
 	try { await bridge.control({ jobId: stageId, action: 'cancel' }); }
 	catch (cleanupError) {
 		throw new AggregateError([cause, cleanupError],
@@ -444,7 +444,7 @@ function recoverableCarrierJob(
 	return candidates[0]?.jobId ?? null;
 }
 
-function exactBridge(): FramescaperNativeServicesBridge {
+function exactBridge() {
 	const bridge = resolveFramescaperNativeServicesBridge(globalThis);
 	if (!bridge) throw new Error('The authenticated Framescaper desktop bridge is unavailable.');
 	return bridge;
@@ -468,7 +468,7 @@ function exactRoot(value: unknown): FramescaperNativeRootProjection {
 	}
 	return Object.freeze({ grantId: row.grantId, displayName: row.displayName, revoked: row.revoked });
 }
-function sameSnapshot(left: QueueSnapshotNativeMedia, right: QueueSnapshotNativeMedia): boolean {
+function sameSnapshot(left: QueueSnapshotNativeMedia, right: QueueSnapshotNativeMedia) {
 	return left.projectId === right.projectId && left.projectRevision === right.projectRevision
 		&& left.planFingerprint === right.planFingerprint && left.planPayload === right.planPayload
 		&& JSON.stringify(left.inputFingerprints) === JSON.stringify(right.inputFingerprints);
@@ -476,25 +476,25 @@ function sameSnapshot(left: QueueSnapshotNativeMedia, right: QueueSnapshotNative
 function serialize<Request, Result>(action: (request: Request) => Promise<Result>): (request: Request) => Promise<Result> {
 	let tail = Promise.resolve();
 	return (request) => {
-		const run = (): Promise<Result> => action(request);
+		const run = () => action(request);
 		const next = tail.then(run, run);
 		tail = next.then(() => undefined, () => undefined);
 		return next;
 	};
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
-function integer(value: unknown, name: string, minimum: number): number {
+function integer(value: unknown, name: string, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError(`${name} is invalid.`);
 	return Number(value);
 }

@@ -42,7 +42,7 @@ export function snapshotFramescaperVideoRetimeMapsRetime(
 }
 
 /** Hide selected-route retime state from dormant common preservation admission. */
-export function clearFramescaperVideoRetimeMapsRetime(project: DataRecord): void {
+export function clearFramescaperVideoRetimeMapsRetime(project: DataRecord) {
 	visitClipCollections(project, (clip, name) => {
 		if (dataProperty(clip, 'kind', name) === 'video') clip.retimeMap = null;
 	});
@@ -140,10 +140,10 @@ function conformReprobedSource(
 		}));
 		const segments = snapshot.retimeMap.segments.map((segment, index) => {
 			if (segment.mode === 'freeze') return segment;
-			const conformedSpan = sourceSpan(points[index]!.sourceFrame, points[index + 1]!.sourceFrame);
-			if (conformedSpan.num === 0n) return Object.freeze({ mode: 'freeze' as const });
+			const conformedSpan = sourceSpan(points[index].sourceFrame, points[index + 1].sourceFrame);
+			if (conformedSpan.num === 0n) return Object.freeze({ mode: 'freeze' });
 			if (segment.mode !== 'ramp-forward' && segment.mode !== 'ramp-reverse') return segment;
-			const authoredSpan = sourceSpan(authoredPoints[index]!.sourceFrame, authoredPoints[index + 1]!.sourceFrame);
+			const authoredSpan = sourceSpan(authoredPoints[index].sourceFrame, authoredPoints[index + 1].sourceFrame);
 			// Clamping can shorten this ramp independently of the source rate change.
 			const numerator = conformedSpan.num * authoredSpan.den;
 			const denominator = conformedSpan.den * authoredSpan.num;
@@ -166,7 +166,7 @@ function conformReprobedSource(
 
 function sourceCommandIds(command: DataRecord, type: 'source/reprobe' | 'source/rewrite-media'): ReadonlySet<string> {
 	const result = new Set<string>();
-	const visit = (candidate: DataRecord): void => {
+	const visit = (candidate: DataRecord) => {
 		if (candidate.type === type) {
 			result.add(identifier(candidate.sourceId, `${type}.sourceId`));
 		} else if (candidate.type === 'batch') {
@@ -178,7 +178,7 @@ function sourceCommandIds(command: DataRecord, type: 'source/reprobe' | 'source/
 	return result;
 }
 
-function videoSourceRate(project: DataRecord, sourceId: string): Readonly<{ num: number; den: number }> | null {
+function videoSourceRate(project: DataRecord, sourceId: string) {
 	const sources = dataProperty(project, 'sources', 'Framescaper retime project');
 	if (!Array.isArray(sources)) return null;
 	const source = sources.find((candidate) => (
@@ -192,7 +192,7 @@ function videoSourceRate(project: DataRecord, sourceId: string): Readonly<{ num:
 		: null;
 }
 
-function scaleVelocity(value: VideoRetimeCurveRational, numerator: bigint, denominator: bigint): VideoRetimeCurveRational {
+function scaleVelocity(value: VideoRetimeCurveRational, numerator: bigint, denominator: bigint) {
 	return persistedSourceRational(BigInt(value.num) * numerator, BigInt(value.den) * denominator);
 }
 
@@ -228,7 +228,7 @@ function clampScaledSourceFrame(
 	return persistedSourceRational(numerator, denominator);
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];
@@ -326,18 +326,18 @@ export function framescaperVideoRetimeBindingRetime(
 export function normalizeFramescaperVideoRetimeCurveRetime(
 	value: unknown,
 	binding: VideoRetimeCurveV16Binding,
-): VideoRetimeCurveV16 | null {
+) {
 	return normalizeVideoRetimeCurveV16(value, binding);
 }
 
 function visitClipCollections(
 	project: DataRecord,
 	visit: (clip: DataRecord, name: string, scope: FramescaperVideoRetimeClipScopeRetime) => void,
-): void {
+) {
 	visitFramescaperRetimeClipCollections(project, visit, { record, dataProperty });
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -352,7 +352,7 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }

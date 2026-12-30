@@ -13,7 +13,7 @@ export function createSplitVisualPresentationPlanner(values: readonly unknown[])
 	const presentations = new Map(values.map(normalizeVideoVisualPresentationV1).map(value => [value.id, value]));
 	return Object.freeze({ observe, copy });
 
-	function observe(command: FramescaperVideoVisualPresentationSetCommandFinishing): void {
+	function observe(command: FramescaperVideoVisualPresentationSetCommandFinishing) {
 		if (command.presentation === null) presentations.delete(command.presentationId);
 		else presentations.set(command.presentationId, command.presentation);
 	}

@@ -132,7 +132,7 @@ export function createFramescaperTimelineImageCurrentProjectPublicationTimelineI
 	}
 }
 
-function sameProject(left: unknown, right: unknown): boolean {
+function sameProject(left: unknown, right: unknown) {
 	if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
 	try { return serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right); }
 	catch { return false; }
@@ -200,7 +200,7 @@ export function createFramescaperTimelineImageHdrCurrentProjectPublicationV1(
 		let owned: Uint8Array<ArrayBuffer> | undefined, backing: ArrayBuffer | undefined, allocationLength = 0;
 		const run = async (): Promise<Readonly<FramescaperTimelineImageHdrAdoptionCurrentV1>> => {
 			const bytes = Object.hasOwn(input, 'bytes') ? hdrField(input, 'bytes', 'Frame HDR adoption') as Uint8Array<ArrayBuffer>
-				: owned = new Uint8Array(await Reflect.apply(Blob.prototype.arrayBuffer, hdrField(input, 'body', 'Frame HDR adoption'), []) as ArrayBuffer);
+				: owned = new Uint8Array(await Reflect.apply(Blob.prototype.arrayBuffer, hdrField(input, 'body', 'Frame HDR adoption'), []));
 			if (owned) { backing = owned.buffer; allocationLength = owned.byteLength; }
 			check(); assert(expected.id, history.token);
 			if (!sameProject(controller.project, expected)) throw stale('The Frame HDR project changed while its body was prepared.');
@@ -242,7 +242,7 @@ export function createFramescaperTimelineImageHdrCurrentProjectPublicationV1(
 	} });
 }
 
-function pin<Method extends (...args: never[]) => unknown>(receiver: object, key: string): Method {
+function pin<Method extends (...args: never[]) => unknown>(receiver: object, key: string) {
 	let owner: object | null = receiver;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

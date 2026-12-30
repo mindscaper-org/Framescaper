@@ -440,7 +440,7 @@ function clipOwner(project: Data, clipId: string): Data {
 	if (matches.length !== 1 || matches[0]?.locked === true) {
 		throw new Error('The selected clip requires one unlocked track owner.');
 	}
-	return matches[0]!;
+	return matches[0];
 }
 
 function clipPresentation(project: Data, clipId: string) {
@@ -478,13 +478,13 @@ function finishingPreset(project: Data, id: string) {
 		'finishing presets'), id, 'finishing preset'));
 }
 
-function selectedFenceId(request: Data): string | undefined {
+function selectedFenceId(request: Data) {
 	const fence = record(request.fence, 'selected visual authoring fence');
 	return Array.isArray(fence.selectedClipIds) && fence.selectedClipIds.length === 1
 		? stableId(fence.selectedClipIds[0], 'fenced selected clip ID') : undefined;
 }
 
-function fencePlayhead(request: Data): number {
+function fencePlayhead(request: Data) {
 	return nonNegativeInteger(record(request.fence, 'selected visual authoring fence').playheadSample,
 		'fenced authoring playhead sample');
 }
@@ -498,7 +498,7 @@ function prepared(command: unknown, rollback?: () => Promise<void>) {
 	return Object.freeze({ command, ...(rollback ? { rollback } : {}) });
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	return fingerprintNativeMediaPlan(value).sha256;
 }
 
@@ -511,10 +511,10 @@ function rational(value: unknown, name: string) {
 function requireById(values: readonly Data[], id: string, name: string): Data {
 	const matches = values.filter((value) => value.id === id);
 	if (matches.length !== 1) throw new ReferenceError(`${name} ${id} is missing or ambiguous.`);
-	return matches[0]!;
+	return matches[0];
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
@@ -524,18 +524,18 @@ function records(value: unknown, name: string): Data[] {
 	return value.map((entry, index) => record(entry, `${name}[${String(index)}]`));
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function optionalId(value: unknown, name: string): string | null {
+function optionalId(value: unknown, name: string) {
 	return value === null || value === undefined ? null : stableId(value, name);
 }
 
-function safeName(value: unknown, name: string): string {
+function safeName(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 512
 		|| value.normalize('NFC') !== value || /[\r\n\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) {
 		throw new TypeError(`${name} must be canonical safe text.`);
@@ -543,7 +543,7 @@ function safeName(value: unknown, name: string): string {
 	return value;
 }
 
-function oneOf<const Values extends readonly string[]>(value: unknown, values: Values, name: string): Values[number] {
+function oneOf<const Values extends readonly string[]>(value: unknown, values: Values, name: string) {
 	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`);
 	return value as Values[number];
 }

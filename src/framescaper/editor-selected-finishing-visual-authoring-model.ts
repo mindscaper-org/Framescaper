@@ -34,7 +34,7 @@ export function createFramescaperLinearGradientMaskNodeFinishing(request: Data, 
 	const field = (key: string) => readClosedDomainField(request, key, 'linear-gradient authoring');
 	const graph = normalizeVideoMaskMatteGraphV1({ schemaVersion: 1, id: nodeId, kind: 'mask', inputs: [], outputNodeId: nodeId,
 		nodes: [{ id: nodeId, kind: 'linear-gradient', start: { x: field('startX'), y: field('startY') }, end: { x: field('endX'), y: field('endY') } }] });
-	const node = graph.nodes[0]!;
+	const node = graph.nodes[0];
 	if (node.kind !== 'linear-gradient') throw new Error('Gradient authoring produced a different node.');
 	return node;
 }
@@ -62,7 +62,7 @@ export function createFramescaperMaskNodeFinishing(request: Data, nodeId: string
 		const height = boundedVisualAuthoringValue(request.height, 0.01, 1, 'mask height');
 		node = { id: nodeId, kind: 'vector-shape', shape, x: (1 - width) / 2, y: (1 - height) / 2, width, height };
 	}
-	return normalizeVideoMaskMatteGraphV1({ schemaVersion: 1, id: nodeId, kind: 'mask', inputs: [], nodes: [node], outputNodeId: nodeId }).nodes[0]!;
+	return normalizeVideoMaskMatteGraphV1({ schemaVersion: 1, id: nodeId, kind: 'mask', inputs: [], nodes: [node], outputNodeId: nodeId }).nodes[0];
 }
 
 export const FRAMESCAPER_SELECTED_FINISHING_DIALOG_AUTHORING_SURFACES = Object.freeze([
@@ -249,11 +249,11 @@ export function assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing(in
 	readonly selectedClipId: unknown;
 	readonly playheadSample: unknown;
 	readonly requiresPlayhead: boolean;
-}>): void {
+}>) {
 	const selectedClipId = input.selectedClipId === null ? null
 		: stableId(input.selectedClipId, 'runtime selected clip ID');
 	assertFramescaperSelectedVisualAuthoringFenceFinishing(input.project, input.fence, selectedClipId);
-	const fence = input.fence as FramescaperSelectedVisualAuthoringFenceFinishing;
+	const fence = input.fence;
 	const expected = selectedClipId === null ? [] : [selectedClipId];
 	if (JSON.stringify(fence.selectedClipIds) !== JSON.stringify(expected)) {
 		throw new Error('The selected visual authoring has a stale selection. Reopen the dialog.');
@@ -284,8 +284,8 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 			? records(track.videoTransitions, 'track transitions') : [];
 		const transitionsByOutgoing = new Map(transitions.map(transition => [transition.outgoingClipId, transition]));
 		for (let index = 1; index < ordered.length; index += 1) {
-			const outgoing = ordered[index - 1]!;
-			const incoming = ordered[index]!;
+			const outgoing = ordered[index - 1];
+			const incoming = ordered[index];
 			if (typeof incoming.avLinkId === 'string' && lockedAudioLinks.has(incoming.avLinkId)) continue;
 			if (outgoing.sequenceId !== incoming.sequenceId) continue;
 			const sequence = sequences.find(({ id }) => id === outgoing.sequenceId);
@@ -387,7 +387,7 @@ function clipPresentation(project: Data, clipId: string) {
 	return values[0] ?? null;
 }
 
-function selectedId(value: unknown, project: Data, clips: readonly Data[]): string | null {
+function selectedId(value: unknown, project: Data, clips: readonly Data[]) {
 	if (typeof value === 'string' && clips.some(({ id }) => id === value)) return value;
 	const selection = data(project.selection);
 	const selected = Array.isArray(selection.clipIds) ? selection.clipIds[0] : undefined;
@@ -396,7 +396,7 @@ function selectedId(value: unknown, project: Data, clips: readonly Data[]): stri
 		? selected : null;
 }
 
-function authoringSurface(value: unknown): FramescaperSelectedVisualAuthoringSurfaceFinishing {
+function authoringSurface(value: unknown) {
 	if (!FRAMESCAPER_SELECTED_FINISHING_DIALOG_AUTHORING_SURFACES.includes(value as never)) {
 		throw new RangeError('The selected finishing visual authoring surface is unsupported.');
 	}
@@ -408,7 +408,7 @@ function data(value: unknown): Data {
 		? value as Data : Object.freeze({});
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
@@ -418,24 +418,24 @@ function records(value: unknown, name: string): Data[] {
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function editableClipOwner(project: Data, clipId: string): boolean {
+function editableClipOwner(project: Data, clipId: string) {
 	const owners = records(project.tracks, 'project tracks').filter((track) => (
 		Array.isArray(track.clipIds) && track.clipIds.includes(clipId)
 	));

@@ -97,7 +97,7 @@ function stillTrue(
 	attachment: Readonly<VideoProxyAttachmentV18>,
 	source: SourceRecord,
 	occurrences: readonly ClipRecord[],
-): boolean {
+) {
 	if (attachment.originalSha256 !== source.contentSha256) return false;
 	if (attachment.frameCount !== source.sourceFrameCount) return false;
 	return occurrences.length > 0;

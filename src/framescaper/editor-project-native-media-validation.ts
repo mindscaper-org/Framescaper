@@ -75,7 +75,7 @@ export function validateFramescaperProjectNativeMedia(
 export function normalizeFramescaperProjectNativeStateNativeMedia(
 	profile: unknown,
 	project: Record<string, unknown>,
-): void {
+) {
 	assertFramescaperProjectNativeMediaProfile(profile);
 	project.sources = records(project.sources, 'sources').map((source) => {
 		if (source.kind !== 'video') {
@@ -89,7 +89,7 @@ export function normalizeFramescaperProjectNativeStateNativeMedia(
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirementsNativeMedia(profile, project);
 }
 
-function validateProfessionalSources(project: Record<string, unknown>): void {
+function validateProfessionalSources(project: Record<string, unknown>) {
 	for (const source of records(project.sources, 'sources')) {
 		if (source.kind === 'video') {
 			const normalized = normalizeFramescaperProfessionalVideoSourceProfessionalMedia(source);
@@ -102,7 +102,7 @@ function validateProfessionalSources(project: Record<string, unknown>): void {
 	}
 }
 
-function exactProject(value: unknown): Record<string, unknown> {
+function exactProject(value: unknown) {
 	const project = record(value, 'Framescaper nativeMedia project');
 	const expected = new Set(FRAMESCAPER_NATIVE_MEDIA_PROJECT_FIELDS);
 	const keys = Reflect.ownKeys(project);
@@ -117,11 +117,11 @@ function exactProject(value: unknown): Record<string, unknown> {
 	return project;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

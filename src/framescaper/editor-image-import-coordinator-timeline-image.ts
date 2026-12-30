@@ -166,7 +166,7 @@ export async function importFramescaperTimelineImagesTimelineImage(
 	let cursor = request.sequenceStartFrame;
 	let trackReady = placement.trackCommand === null;
 	for (let index = 0; index < prepared.length; index += 1) {
-		const item = prepared[index]!;
+		const item = prepared[index];
 		if (request.signal?.aborted) {
 			for (const remaining of prepared.slice(index)) {
 				results.set(remaining.index, fileResult(remaining.fileName, 'cancelled', null, null, [], 'Import cancelled.'));
@@ -273,7 +273,7 @@ function imageCommand(
 	};
 }
 
-function durationFrames(ticksValue: string, rate: Readonly<{ num: number; den: number }>): number {
+function durationFrames(ticksValue: string, rate: Readonly<{ num: number; den: number }>) {
 	const ticks = BigInt(ticksValue);
 	const numerator = ticks * BigInt(rate.num);
 	const denominator = BigInt(FRAMESCAPER_IMAGE_TICKS_PER_SECOND) * BigInt(rate.den);
@@ -286,7 +286,7 @@ function durationFrames(ticksValue: string, rate: Readonly<{ num: number; den: n
 
 function orderedResults(
 	results: ReadonlyMap<number, FramescaperTimelineImageImportFileResultTimelineImage>,
-): readonly FramescaperTimelineImageImportFileResultTimelineImage[] {
+) {
 	return Object.freeze([...results].sort(([left], [right]) => left - right).map(([, result]) => result));
 }
 
@@ -311,49 +311,49 @@ function fileResult(
 	return Object.freeze({ fileName, status, sourceId, clipId, notices: Object.freeze([...notices]), message: resultMessage });
 }
 
-function fileSize(file: FramescaperImageImportFileTimelineImage): number {
+function fileSize(file: FramescaperImageImportFileTimelineImage) {
 	if (!file || typeof file !== 'object' || typeof file.arrayBuffer !== 'function'
 		|| !Number.isSafeInteger(file.size) || file.size < 0) throw new TypeError('An image file is invalid.');
 	return file.size;
 }
 
-function mimeHint(value: unknown): string | null {
+function mimeHint(value: unknown) {
 	return typeof value === 'string' && /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/u.test(value)
 		? value : null;
 }
 
-function safeFileName(value: unknown): string {
+function safeFileName(value: unknown) {
 	if (typeof value !== 'string') throw new TypeError('An image file name must be text.');
 	const safe = value.normalize('NFC').replace(/[\\/\p{Cc}\p{Cf}\p{Zl}\p{Zp}\r\n]/gu, ' ').trim().slice(0, 512);
 	return safe && safe !== '.' && safe !== '..' ? safe : 'Image';
 }
 
-function sourceName(fileName: string): string {
+function sourceName(fileName: string) {
 	const withoutExtension = fileName.replace(/\.[^.]{1,16}$/u, '').trim();
 	return withoutExtension || 'Image';
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function decodeSignal(parent: AbortSignal | undefined): AbortSignal {
+function decodeSignal(parent: AbortSignal | undefined) {
 	const timeout = AbortSignal.timeout(IMAGE_IMPORT_LIMITS.maximumDecodeMillisecondsPerFile);
 	return parent ? AbortSignal.any([parent, timeout]) : timeout;
 }
 
-function isAbort(value: unknown): boolean {
+function isAbort(value: unknown) {
 	return value instanceof Error && value.name === 'AbortError';
 }
 
-function message(value: unknown): string {
+function message(value: unknown) {
 	return value instanceof Error ? value.message : String(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds safe integers.`);
 	return value;

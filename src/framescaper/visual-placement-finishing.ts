@@ -55,7 +55,7 @@ export function resolveFramescaperVisualPlacementFinishing(
 	});
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}

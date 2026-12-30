@@ -49,7 +49,7 @@ export function createFramescaperVideoExportVisualFreshnessFinishing(
 	for (const fallback of records(project.videoFreezeFallbacks, 'finishing visual freezes')) {
 		const renderedSourceId = stableId(fallback.renderedSourceId, 'finishing freeze source');
 		const state = Object.freeze({
-			schemaVersion: 1 as const, kind: 'video-freeze' as const, renderedSourceId,
+			schemaVersion: 1, kind: 'video-freeze', renderedSourceId,
 		});
 		const authoredStateSha256 = fingerprintNativeMediaPlan(state).sha256;
 		putExact(result, `video-freeze:${renderedSourceId}`, Object.freeze({
@@ -67,7 +67,7 @@ function put(
 	id: string,
 	state: unknown,
 	contextSha256: string,
-): void {
+) {
 	putExact(result, id, Object.freeze({
 		authoredStateSha256: fingerprintNativeMediaPlan(state).sha256,
 		inputIdentitiesSha256: contextSha256,
@@ -80,7 +80,7 @@ function putExact(
 	result: Map<string, VideoFreezeFreshnessInputV1>,
 	id: string,
 	freshness: VideoFreezeFreshnessInputV1,
-): void {
+) {
 	if (result.has(id)) throw new RangeError(`finishing visual freshness identity ${id} is ambiguous.`);
 	result.set(id, freshness);
 }
@@ -91,7 +91,7 @@ function intersects(
 	end: number,
 	sampleRate: number,
 	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
-): boolean {
+) {
 	const first = sequenceFrameBoundarySample(
 		nonNegativeInteger(value.sequenceStartFrame, 'finishing visual start'), sequenceRate, sampleRate,
 	);
@@ -102,38 +102,38 @@ function intersects(
 	return first < end && last > start;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result < 1) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('finishing visual range overflows.');
 	return result;

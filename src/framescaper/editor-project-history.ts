@@ -46,13 +46,13 @@ export interface FramescaperProjectHistory {
 
 type Mechanics = EditorProjectHistoryRevision<FramescaperProjectCommand, FramescaperProjectCommandOptions>;
 
-const document = (project: FramescaperProject): EditorHistoryDocument => (
+const document = (project: FramescaperProject) => (
 	project as unknown as EditorHistoryDocument
 );
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommand>,
-): FramescaperProjectHistory => state as unknown as FramescaperProjectHistory;
+) => state as unknown as FramescaperProjectHistory;
 
 function revisionFor(profile: unknown): Mechanics {
 	return {
@@ -72,7 +72,7 @@ export function createFramescaperProjectHistory(
 	profile: unknown,
 	project: unknown,
 	options: Readonly<{ limit?: number }> = {},
-): FramescaperProjectHistory {
+) {
 	return asHistory(createEditorProjectHistory(
 		project, revisionFor(profile), AUDIO_EDITOR_HISTORY_LIMIT, options,
 	));
@@ -91,7 +91,7 @@ export function executeFramescaperProjectCommand(
 	history: unknown,
 	command: unknown,
 	options: FramescaperProjectCommandOptions = {},
-): FramescaperProjectHistory {
+) {
 	return asHistory(executeEditorProjectCommand(history, command, revisionFor(profile), options));
 }
 
@@ -99,7 +99,7 @@ export function undoFramescaperProjectCommand(
 	profile: unknown,
 	history: unknown,
 	options: FramescaperProjectCommandOptions = {},
-): FramescaperProjectHistory {
+) {
 	return asHistory(undoEditorProjectCommand(history, revisionFor(profile), options));
 }
 
@@ -107,6 +107,6 @@ export function redoFramescaperProjectCommand(
 	profile: unknown,
 	history: unknown,
 	options: FramescaperProjectCommandOptions = {},
-): FramescaperProjectHistory {
+) {
 	return asHistory(redoEditorProjectCommand(history, revisionFor(profile), options));
 }

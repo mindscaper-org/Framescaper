@@ -69,7 +69,7 @@ export async function createFramescaperNativeAudioCarrierNativeMedia(
 export function framescaperNativeAudioCarrierNativeMediaByteLength(
 	plan: UnifiedExactRenderPlanV14,
 	project: Readonly<Record<string, unknown>>,
-): number {
+) {
 	const audioLayout = exactAudioLayout(plan);
 	const channelCount = outputChannelCount(project, audioLayout);
 	const layout = inspectWavLayout({
@@ -154,7 +154,7 @@ function renderRange(plan: UnifiedExactRenderPlanV14): Readonly<Record<string, u
 	});
 }
 
-function outputChannelCount(project: Readonly<Record<string, unknown>>, layout: 'mono' | 'stereo' | 'preserve'): number {
+function outputChannelCount(project: Readonly<Record<string, unknown>>, layout: 'mono' | 'stereo' | 'preserve') {
 	const masterChannels = Number(project.masterChannels);
 	if (!Number.isSafeInteger(masterChannels) || masterChannels < 1 || masterChannels > 32) {
 		throw new RangeError('Selected nativeMedia audio project has invalid master-channel geometry.');
@@ -179,7 +179,7 @@ function exactPcmChunk(
 	return channels[0]!.length;
 }
 
-function assertReady(operation: ProductNativeRenderInputOperation): void {
+function assertReady(operation: ProductNativeRenderInputOperation) {
 	if (operation.signal.aborted) throw operation.signal.reason
 		?? new DOMException('nativeMedia audio carrier production was cancelled.', 'AbortError');
 	operation.assertCurrent();

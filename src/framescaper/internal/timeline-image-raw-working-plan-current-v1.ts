@@ -64,10 +64,10 @@ export function prepareFramescaperRawImageWorkingCurrentV1(value: unknown,
 		// Execution's resident snapshots + one reading snapshot already charge2P.
 		recipeWorkingBytes: packBytes + working, descriptor });
 }
-function bounded(input: Readonly<Record<string, unknown>>, key: string, maximum: number): number {
+function bounded(input: Readonly<Record<string, unknown>>, key: string, maximum: number) {
 	if (!Object.hasOwn(input, key)) return 0;
 	const value = field(input, key, 'Frame RAW working options');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > maximum) throw new RangeError('Frame RAW retained work exceeds its scalar byte bound.');
 	return value;
 }
-function maximum(...values: readonly bigint[]): bigint { return values.reduce((a, b) => a > b ? a : b, 0n); }
+function maximum(...values: readonly bigint[]) { return values.reduce((a, b) => a > b ? a : b, 0n); }

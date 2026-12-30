@@ -156,7 +156,7 @@ export default function FramescaperAudioEditorBootstrap({
 	/>;
 }
 
-function reportRuntimeDisposalFailure(error: unknown): void {
+function reportRuntimeDisposalFailure(error: unknown) {
 	console.error('The Framescaper web editor runtime did not close cleanly:', error);
 }
 
@@ -191,7 +191,7 @@ function framescaperCopy(value: Readonly<Record<string, unknown>>): Readonly<Rec
 	});
 }
 
-function snapshotCopy(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function snapshotCopy(value: unknown, label: string) {
 	return snapshotBootstrapCopyFields(plainRecord(value, label), label, 'own data property',
 		new Set(Object.keys(bundledCatalogForLocale('en'))));
 }
@@ -200,7 +200,7 @@ function closedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	const record = plainRecord(value, label);
 	const keys = Reflect.ownKeys(record);
 	if (keys.length !== fields.length || keys.some(
@@ -209,7 +209,7 @@ function closedRecord<const Field extends string>(
 	return record as Readonly<Record<Field, unknown>>;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
@@ -217,6 +217,6 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function copyText(value: Readonly<Record<string, unknown>>, field: string, fallback: string): string {
+function copyText(value: Readonly<Record<string, unknown>>, field: string, fallback: string) {
 	return typeof value[field] === 'string' ? value[field] : fallback;
 }

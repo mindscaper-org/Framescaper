@@ -115,7 +115,7 @@ function batch(commands: readonly unknown[]): unknown {
 	return { type: 'batch', commands };
 }
 
-function positiveRangeEnd(clip: ReadonlyData): number {
+function positiveRangeEnd(clip: ReadonlyData) {
 	const start = nonNegativeInteger(clip.sequenceStartFrame, 'clip sequence start');
 	const duration = positiveInteger(clip.sequenceFrameCount, 'clip sequence duration');
 	const end = start + duration;
@@ -123,7 +123,7 @@ function positiveRangeEnd(clip: ReadonlyData): number {
 	return end;
 }
 
-function rate(sequence: ReadonlyData): Readonly<{ num: number; den: number }> {
+function rate(sequence: ReadonlyData) {
 	const value = record(sequence.rate, 'sequence rate');
 	return Object.freeze({
 		num: positiveInteger(value.num, 'sequence rate numerator'),
@@ -141,28 +141,28 @@ function surfaceName(surface: FramescaperSelectedGeneratorAuthoringSurface): str
 	return 'Solid';
 }
 
-function records(value: unknown, name: string): Data[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function recordsOrEmpty(value: unknown): Data {
+function recordsOrEmpty(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value as Data : {};
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Data;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

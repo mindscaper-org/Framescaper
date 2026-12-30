@@ -237,7 +237,7 @@ function assertNoOutOfScopeSoloAuthority(
 	scopeTrackIds: readonly string[],
 	graph: MixerGraphV21,
 	scope: SelectedMixerGraphScope,
-): void {
+) {
 	const inScope = new Set(scopeTrackIds);
 	for (const track of tracks) {
 		if (track.type !== 'audio' || track.solo !== true) continue;
@@ -253,7 +253,7 @@ function assertNoOutOfScopeSoloAuthority(
 	}
 }
 
-function laneSurvivesScope(lane: DataRecord, scope: SelectedMixerGraphScope): boolean {
+function laneSurvivesScope(lane: DataRecord, scope: SelectedMixerGraphScope) {
 	const address = record(lane.address, 'automation lane address');
 	if (address.kind === 'edge') return scope.edgeIds.has(idValue(address.edgeId, 'automation edge ID'));
 	if (address.kind !== 'strip' && address.kind !== 'effect') return false;
@@ -280,7 +280,7 @@ function assertExactSequenceTrackOwnership(
 	}
 }
 
-function stripKey(strip: DataRecord | Readonly<{ kind: string; id?: string }>): string {
+function stripKey(strip: DataRecord | Readonly<{ kind: string; id?: string }>) {
 	if (strip.kind === 'master') return 'master';
 	return `${String(strip.kind)}:${idValue(strip.id, 'mixer strip ID')}`;
 }
@@ -295,10 +295,10 @@ function clipOwnerIds(tracks: readonly DataRecord[]): ReadonlyMap<string, readon
 	return result;
 }
 
-function uniqueRecordById(values: readonly DataRecord[], targetId: string, name: string): DataRecord {
+function uniqueRecordById(values: readonly DataRecord[], targetId: string, name: string) {
 	const matches = values.filter((value) => id(value, name) === targetId);
 	if (matches.length !== 1) throw new ReferenceError(`${name} ${targetId} must exist exactly once.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function uniqueRecordsById(values: readonly DataRecord[], name: string): ReadonlyMap<string, DataRecord> {
@@ -311,32 +311,32 @@ function uniqueRecordsById(values: readonly DataRecord[], name: string): Readonl
 	return result;
 }
 
-function sortedIds(values: readonly DataRecord[], name: string): string[] {
+function sortedIds(values: readonly DataRecord[], name: string) {
 	// Code-unit order: these ids land in fingerprinted authority payloads, and
 	// two machines' ICU locales must never derive two different fingerprints.
 	return values.map((value) => id(value, name)).sort();
 }
 
-function strings(value: unknown, name: string): string[] {
+function strings(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((entry) => idValue(entry, name));
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((entry, index) => record(entry, `${name}[${String(index)}]`));
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function id(value: DataRecord, name: string): string {
+function id(value: DataRecord, name: string) {
 	return idValue(value.id, `${name} ID`);
 }
 
-function idValue(value: unknown, name: string): string {
+function idValue(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) throw new TypeError(`${name} is invalid.`);
 	return value;
 }

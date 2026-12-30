@@ -179,7 +179,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
@@ -190,14 +190,14 @@ function closedRecord(
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function positiveGeneration(value: unknown): number {
+function positiveGeneration(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
 		throw new RangeError('Capture desktop generation must be a positive safe integer.');
 	}
 	return Number(value);
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) {
 		throw new TypeError('Capture desktop opaque token is invalid.');
 	}

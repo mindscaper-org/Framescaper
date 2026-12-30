@@ -155,7 +155,7 @@ export function normalizeFramescaperSessionClipboardV13(value: unknown): Framesc
 	));
 	return deepFreeze({
 		...foundation,
-		schemaVersion: 13 as const,
+		schemaVersion: 13,
 		descriptor,
 		sources,
 		clipBindings: bindings,
@@ -220,7 +220,7 @@ function imageClipsForBindings(
 	bindings: readonly FramescaperClipboardClipBindingV11[],
 	descriptor: AudioEditorClipboard,
 	sourceById: ReadonlyMap<string, FramescaperProjectTimelineImage['sources'][number]>,
-): readonly FramescaperImageClipV1[] {
+) {
 	const clocks = new Map(project.sequences.map(sequence => [sequence.id, { sequence, clock: { sampleRate: project.sampleRate, sequences: [sequence] } }]));
 	const selected = new Set(bindings.map(({ clipId }) => clipId));
 	const clips = project.clips.filter((clip): clip is typeof clip & FramescaperImageClipV1 => (
@@ -252,7 +252,7 @@ function imageClipsForBindings(
 function bindDescriptorClips(
 	project: FramescaperProjectTimelineImage,
 	descriptor: AudioEditorClipboard,
-): readonly FramescaperClipboardClipBindingV11[] {
+) {
 	const trackById = new Map(project.tracks.map((track) => [track.id, track]));
 	const bindings: FramescaperClipboardClipBindingV11[] = [];
 	for (const descriptorTrack of descriptor.tracks) {
@@ -271,7 +271,7 @@ function bindDescriptorClips(
 	return normalizeFramescaperClipboardClipBindingsV11(bindings, descriptor);
 }
 
-function filterDescriptor(descriptor: AudioEditorClipboard, excludedKeys: ReadonlySet<string>): AudioEditorClipboard {
+function filterDescriptor(descriptor: AudioEditorClipboard, excludedKeys: ReadonlySet<string>) {
 	const value = structuredClone(descriptor) as unknown as Record<string, unknown>;
 	value.tracks = descriptor.tracks.map((track) => ({
 		...structuredClone(track),
@@ -280,7 +280,7 @@ function filterDescriptor(descriptor: AudioEditorClipboard, excludedKeys: Readon
 	return normalizeAudioEditorClipboardDescriptor(value);
 }
 
-function closedRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
@@ -293,18 +293,18 @@ function closedRecord(value: unknown, fields: readonly string[], name: string): 
 	return value as Record<string, unknown>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`V13 ${name} must be a stable ID.`);
 	return value;
 }
 
-function sameStrings(left: readonly string[], right: readonly string[]): boolean {
+function sameStrings(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
 function missingSource(id: string): never { throw new ReferenceError(`V13 source ${id} left its foundation.`); }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

@@ -19,14 +19,14 @@ type DataRecord = Record<string, unknown>;
 export function framescaperProjectForRuntimeConsumersAssistance(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'runtime');
 }
 
 export function framescaperProjectForCommandConsumersAssistance(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'command');
 }
 
@@ -46,7 +46,7 @@ function projectForConsumers(
 	profile: unknown,
 	projectValue: unknown,
 	kind: 'runtime' | 'command',
-): Readonly<DataRecord> {
+) {
 	assertFramescaperProjectAssistanceProfile(profile);
 	validateFramescaperProjectAssistance(profile, projectValue);
 	const project = projectValue as FramescaperProjectAssistance;

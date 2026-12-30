@@ -14,7 +14,7 @@ interface Options {
 	buildRenderer(options: Readonly<{ repositoryRoot: string; rendererRoot: string; productId: 'framescaper'; environment: NodeJS.ProcessEnv; buildSmoke: () => Promise<void> }>): Promise<void>;
 }
 /** A separately selected development application; baseline native library/runtime staging is never entered. */
-export async function prepareFramescaperSuccessorDesktop(options: Options): Promise<void> {
+export async function prepareFramescaperSuccessorDesktop(options: Options) {
 	const { repositoryRoot, buildRoot, sourceRevision } = options;
 	if (!/^[a-f\d]{40}(?:[a-f\d]{24})?$/u.test(sourceRevision)) throw new TypeError('Successor source revision must be immutable.');
 	const version = framescaperBuildApplicationVersion(repositoryRoot, 'successor', '');
@@ -41,4 +41,4 @@ export async function prepareFramescaperSuccessorDesktop(options: Options): Prom
 	await verifyFramescaperSuccessorDesktopStage(buildRoot, target.id);
 	console.log(`Prepared Framescaper successor ${version} in ${buildRoot}`);
 }
-async function writeJson(path: string, value: unknown): Promise<void> { await writeFile(path, `${JSON.stringify(value, null, '\t')}\n`); }
+async function writeJson(path: string, value: unknown) { await writeFile(path, `${JSON.stringify(value, null, '\t')}\n`); }

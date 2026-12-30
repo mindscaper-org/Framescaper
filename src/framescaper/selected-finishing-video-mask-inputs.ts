@@ -82,7 +82,7 @@ export async function captureSelectedFinishingVideoMaskInputs(options: MediaInde
 	return captures;
 }
 
-function requiredMaskSources(graph: VideoMaskMatteGraphV1): string[] {
+function requiredMaskSources(graph: VideoMaskMatteGraphV1) {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node]));
 	const remaining = [graph.outputNodeId], visited = new Set<string>(), names = new Set<string>();
 	for (let id = remaining.pop(); id !== undefined; id = remaining.pop()) {
@@ -97,14 +97,14 @@ function requiredMaskSources(graph: VideoMaskMatteGraphV1): string[] {
 	return graph.inputs.filter(input => names.has(input.name)).map(input => input.sourceRef);
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
-function frame(value: unknown, name: string): number {
+function frame(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('Selected finishing exact execution was aborted.', 'AbortError');
 }

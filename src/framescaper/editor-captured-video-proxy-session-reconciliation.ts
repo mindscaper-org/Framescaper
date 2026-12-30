@@ -132,9 +132,9 @@ function captureTicket(
 			exclusive: true,
 		});
 		return Object.freeze({
-			kind: 'absent' as const,
-			active: false as const,
-			alreadyInstalled: false as const,
+			kind: 'absent',
+			active: false,
+			alreadyInstalled: false,
 			reservation,
 		});
 	}
@@ -162,7 +162,7 @@ function captureTicket(
 		throw error;
 	}
 	return Object.freeze({
-		kind: 'present' as const,
+		kind: 'present',
 		active: snapshot.activeProjectId === projectId,
 		alreadyInstalled,
 		historyToken: captured.token,

@@ -31,7 +31,7 @@ export function prepareFramescaperVideoTransitionAllocationsNativeMedia(
 		let current = project;
 		const commands: FramescaperProjectCommandNativeMedia[] = [];
 		let inherited: FramescaperProjectCommandNativeMedia[] = [];
-		const applyPrepared = (prepared: FramescaperProjectCommandNativeMedia): void => {
+		const applyPrepared = (prepared: FramescaperProjectCommandNativeMedia) => {
 			current = applyFramescaperProjectCommandNativeMedia(profile, current, prepared, {
 				now: String((current as Readonly<{ updatedAt: unknown }>).updatedAt),
 			});
@@ -39,7 +39,7 @@ export function prepareFramescaperVideoTransitionAllocationsNativeMedia(
 		// finishing batches intentionally admit temporarily invalid siblings (for example
 		// an adjacent video/audio lane pair), so inherited runs must be preflighted
 		// and simulated as one atomic command rather than one child at a time.
-		const flushInherited = (): void => {
+		const flushInherited = () => {
 			if (inherited.length === 0) return;
 			const prepared = prepareInheritedTransitionAllocationsNativeMedia(
 				current as FramescaperProjectNativeMedia,
@@ -69,7 +69,7 @@ export function prepareFramescaperVideoTransitionAllocationsNativeMedia(
 		}
 		flushInherited();
 		return Object.freeze({
-			type: 'batch' as const,
+			type: 'batch',
 			commands: Object.freeze(commands),
 		});
 	}
@@ -118,9 +118,9 @@ function restorePreparedAllocationsNativeMedia(
 			throw new TypeError('Inherited nativeMedia transition preparation changed its batch arity.');
 		}
 		return Object.freeze({
-			type: 'batch' as const,
+			type: 'batch',
 			commands: Object.freeze(authoritative.commands.map((child, index) => (
-				restorePreparedAllocationsNativeMedia(child, prepared.commands[index]!)
+				restorePreparedAllocationsNativeMedia(child, prepared.commands[index])
 			))),
 		});
 	}
@@ -138,7 +138,7 @@ function isFinishingBatchNativeMedia(
 	return command.type === 'batch' && 'commands' in command && Array.isArray(command.commands);
 }
 
-function isInheritedCommandTree(command: FramescaperProjectCommandNativeMedia): boolean {
+function isInheritedCommandTree(command: FramescaperProjectCommandNativeMedia) {
 	if (command.type === 'batch' && 'commands' in command && Array.isArray(command.commands)) {
 		return command.commands.every(isInheritedCommandTree);
 	}

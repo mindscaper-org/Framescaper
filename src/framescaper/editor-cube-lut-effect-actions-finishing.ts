@@ -58,7 +58,7 @@ export function createFramescaperCubeLutEffectActionsFinishing(options: Readonly
 					check(signal); assertBinding(binding);
 					const size = Number(Reflect.apply(SIZE, file, []));
 					if (size < 1 || size > VIDEO_COLOR_LIMITS_V1.maximumCubeLutBytes) throw new RangeError('Frame LUT file exceeds the owning byte bound.');
-					const buffer = await Reflect.apply(READ, file, []) as ArrayBuffer, bytes = new NativeBytes(buffer);
+					const buffer = await Reflect.apply(READ, file, []), bytes = new NativeBytes(buffer);
 					try {
 						check(signal); assertBinding(binding);
 						if (bytes.byteLength !== size) throw new RangeError('Frame LUT file length changed.');
@@ -91,7 +91,7 @@ export function createFramescaperCubeLutEffectActionsFinishing(options: Readonly
 		if (cleanup.failed) return Promise.reject(cleanup.value);
 		if (sealed) return Promise.reject(new Error('The Frame LUT action is closed.'));
 		if (busy) return Promise.reject(new Error('The Frame LUT action cannot overlap active imports.'));
-		busy = true; let complete!: () => void; drain = new Promise<void>(resolve => { complete = resolve; });
+		busy = true; let complete!: () => void; drain = new Promise(resolve => { complete = resolve; });
 		const result = work(); void result.then(settle, settle); return result;
 		function settle() { busy = false; drain = undefined; complete(); }
 	}
@@ -140,14 +140,14 @@ export function createFramescaperCubeLutEffectActionsFinishing(options: Readonly
 		}
 	}
 }
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 function referenceFor(bytes: Uint8Array): Readonly<VideoCubeLutReferenceV1> {
 	if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) throw new TypeError('Frame LUT UTF8 may not start with a BOM.');
 	const parsed = parseCubeLutV1(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
 	return Object.freeze({ storageKey: `lut-sha256:${parsed.sha256}`, sha256: parsed.sha256, byteLength: parsed.byteLength,
 		size: parsed.size, domainMin: parsed.domainMin, domainMax: parsed.domainMax });
 }
-function method(value: object, key: string): (...args: unknown[]) => unknown {
+function method(value: object, key: string) {
 	let owner: object | null = value;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

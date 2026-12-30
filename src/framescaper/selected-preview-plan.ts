@@ -64,7 +64,7 @@ function primarySequence(project: Data): Data {
 }
 
 
-function safeEnd(clip: Data): number {
+function safeEnd(clip: Data) {
 	const start = nonNegativeInteger(clip.sequenceStartFrame, 'clip sequence start');
 	const count = positiveInteger(clip.sequenceFrameCount, 'clip sequence duration');
 	if (!Number.isSafeInteger(start + count)) throw new RangeError('Clip sequence range overflows.');
@@ -72,7 +72,7 @@ function safeEnd(clip: Data): number {
 }
 
 
-function rational(value: unknown, name: string): Readonly<{ num: number; den: number }> {
+function rational(value: unknown, name: string) {
 	const input = record(value, name);
 	return Object.freeze({
 		num: positiveInteger(input.num, `${name} numerator`),
@@ -80,24 +80,24 @@ function rational(value: unknown, name: string): Readonly<{ num: number; den: nu
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }

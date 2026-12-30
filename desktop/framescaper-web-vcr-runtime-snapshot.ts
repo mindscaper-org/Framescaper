@@ -31,7 +31,7 @@ export interface FramescaperWebVcrSnapshotStateV1 {
 export function createFramescaperWebVcrSnapshotV1(
 	state: Readonly<FramescaperWebVcrSnapshotStateV1>,
 	capability: Readonly<WebVcrCapability>,
-): Readonly<WebVcrSnapshot> {
+) {
 	return validateWebVcrSnapshotV1({
 		version: 1,
 		sessionId: state.reference.sessionId,
@@ -59,7 +59,7 @@ export function createClosedFramescaperWebVcrSnapshotV1(
 	resolution: WebVcrResolution,
 	generation: number,
 	capability: Readonly<WebVcrCapability>,
-): Readonly<WebVcrSnapshot> {
+) {
 	return validateWebVcrSnapshotV1({
 		version: 1,
 		sessionId: null,

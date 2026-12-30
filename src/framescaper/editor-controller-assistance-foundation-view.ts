@@ -83,7 +83,7 @@ function projectOperation(operation: ProductNativeRenderInputOperation): Product
 	});
 }
 
-function controllerRecord(value: unknown): Record<string, unknown> {
+function controllerRecord(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('An assistance common controller is required.');
 	}
@@ -104,7 +104,7 @@ function data(value: object, field: string, label: string): unknown {
 	throw new TypeError(`${label} is unavailable.`);
 }
 
-function operation(value: object, field: string): (...args: unknown[]) => Awaitable<unknown> {
+function operation(value: object, field: string) {
 	const candidate = data(value, field, `assistance controller ${field}`);
 	if (typeof candidate !== 'function') throw new TypeError(`assistance controller ${field} must be a function.`);
 	return candidate as (...args: unknown[]) => Awaitable<unknown>;

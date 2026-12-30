@@ -94,7 +94,7 @@ function resizedCopy(frame: UnifiedExactRenderRgbaFrameV13, width: number, heigh
 	for (let y = 0; y < height; y++) {
 		const sourceRow = Math.floor(y * frame.height / height) * frame.width;
 		const outputRow = y * width;
-		for (let x = 0; x < width; x++) outputPixels[outputRow + x] = sourcePixels[sourceRow + sourceColumns[x]!]!;
+		for (let x = 0; x < width; x++) outputPixels[outputRow + x] = sourcePixels[sourceRow + sourceColumns[x]];
 	}
 	return Object.freeze({ width, height, pixels });
 }

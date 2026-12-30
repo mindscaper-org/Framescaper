@@ -28,9 +28,9 @@ export function createFramescaperSuccessorNativeAudioLease(environment: Framesca
 			for (let chunk = 0; offset < source.frameCount; chunk++) {
 				context.signal?.throwIfAborted(); const value: unknown = await provider.readStorageChunk(chunk, context);
 				if (!Array.isArray(value) || value.length !== channels.length || !value.every((channel: unknown) => channel instanceof Float32Array)) throw new Error('Pinned time/pitch PCM channels differ.');
-				const block = value as Float32Array[]; const count = block[0]!.length;
+				const block = value; const count = block[0].length;
 				if (!count || count > source.frameCount - offset || block.some(channel => channel.length !== count)) throw new Error('Pinned time/pitch PCM extent differs.');
-				for (const [index, channel] of block.entries()) channels[index]!.set(channel, offset); offset += count;
+				for (const [index, channel] of block.entries()) channels[index].set(channel, offset); offset += count;
 			}
 			return channels;
 		}, transferLoadedSourceChannels: true,
@@ -55,7 +55,7 @@ export function createFramescaperSuccessorNativeAudioLease(environment: Framesca
 				const entry = await cache.prepareCommittedOutput(clip, source, { signal }); assertCurrent();
 				const channels: Float32Array[] = await cache.loadCommittedChannels(entry, { signal }); assertCurrent();
 				const context = await engine.getAudioContext({ resume: false }); assertCurrent();
-				const buffer = context.createBuffer(channels.length, channels[0]!.length, entry.sampleRate);
+				const buffer = context.createBuffer(channels.length, channels[0].length, entry.sampleRate);
 				for (const [index, channel] of channels.entries()) buffer.getChannelData(index).set(channel);
 				cache.attachAudioBuffer(entry.cacheKey, buffer);
 			}

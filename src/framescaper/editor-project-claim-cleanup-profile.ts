@@ -29,7 +29,7 @@ export function framescaperClaimCleanupProjectProfile(
 	profile: EditorProjectRuntimeProfile | unknown,
 ): FramescaperClaimCleanupProjectProfile {
 	assertFramescaperProjectRuntimeProfile(profile);
-	const project = (value: unknown): FramescaperProjectSequence => {
+	const project = (value: unknown) => {
 		validateFramescaperProject(profile, value);
 		const nativeMedia = framescaperProjectNativeMediaFoundationShapeAssistance(value);
 		const finishing = framescaperProjectFinishingFoundationShapeNativeMedia(nativeMedia);

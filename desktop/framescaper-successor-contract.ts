@@ -22,7 +22,7 @@ export function framescaperSuccessorDesktopEnvironment(version: string, platform
 		framescaperLine: 'successor', desktopProfile: FRAMESCAPER_SUCCESSOR_DESKTOP.profile, projectSchemaVersion: 2,
 		nativeCapabilities: Object.freeze(['motion-saved-files-v1', ...(nativeDelivery ? ['frame-sequence-prores-v1'] : [])]), releaseEligible: false });
 }
-export function framescaperSuccessorDesktopDocumentUrl(value: string): boolean {
+export function framescaperSuccessorDesktopDocumentUrl(value: string) {
 	try { const url = new URL(value); return url.protocol === `${FRAMESCAPER_SUCCESSOR_DESKTOP.scheme}:` && url.host === 'bundle' && !url.username && !url.password && !url.search
 		&& /^\/(?:embed\/)?(?:[a-z]{2}(?:-[A-Za-z]{2})?\/)?(?:index\.html)?$/u.test(url.pathname); } catch { return false; }
 }

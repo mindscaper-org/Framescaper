@@ -15,7 +15,7 @@ export function selectedFinishingMaskGraphsV1(ids: readonly string[], graphs: Re
 	return ids.map(id => { const graph = graphs.get(id); if (!graph) throw new ReferenceError(`Selected finishing mask ${id} is unavailable.`); return graph; });
 }
 
-export function admitSelectedFinishingLuminanceMasksV1(graphs: readonly unknown[], width: number, height: number): void {
+export function admitSelectedFinishingLuminanceMasksV1(graphs: readonly unknown[], width: number, height: number) {
 	const normalized = graphs.map(normalizeVideoMaskMatteGraphV1);
 	if (normalized.some(videoMaskMatteUsesCurrentFrameV1)) admit(normalized, width, height);
 }
@@ -36,8 +36,8 @@ export function applySelectedFinishingLuminanceMaskV1(frame: LinearFrame, graphs
 	try {
 		for (let index = 0; index < coverage.length; index++) {
 			if (index % 65_536 === 0) Reflect.apply(CHECK, signal, []);
-			const amount = coverage[index]! / 255, offset = index * 4;
-			for (let channel = 0; channel < 4; channel++) frame.pixels[offset + channel] = frame.pixels[offset + channel]! * amount;
+			const amount = coverage[index] / 255, offset = index * 4;
+			for (let channel = 0; channel < 4; channel++) frame.pixels[offset + channel] = frame.pixels[offset + channel] * amount;
 		}
 		return frame;
 	} finally { Reflect.apply(FILL, coverage, [0]); }
@@ -49,7 +49,7 @@ export function selectedFinishingCompositionRangeMaskV1(graphs: readonly unknown
 	return normalized.some(videoMaskMatteUsesCurrentFrameV1) ? currentCoverage(normalized, frame, inputs, signal) : undefined;
 }
 
-function currentCoverage(graphs: readonly VideoMaskMatteGraphV1[], frame: LinearFrame, inputs: Inputs, signal: AbortSignal): Uint8Array<ArrayBuffer> {
+function currentCoverage(graphs: readonly VideoMaskMatteGraphV1[], frame: LinearFrame, inputs: Inputs, signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []); admit(graphs, frame.width, frame.height);
 	// Actual exact composition is premultiplied Float64 linear Rec709/D65.
 	// This explicit conversion unpremultiplies and rounds to straight linear
@@ -66,7 +66,7 @@ function currentCoverage(graphs: readonly VideoMaskMatteGraphV1[], frame: Linear
 			try {
 				for (let index = 0; index < combined.length; index++) {
 					if (index % 65_536 === 0) Reflect.apply(CHECK, signal, []);
-					combined[index] = Math.round(combined[index]! * plane[index]! / 255);
+					combined[index] = Math.round(combined[index] * plane[index] / 255);
 				}
 			} finally { Reflect.apply(FILL, plane, [0]); }
 		}
@@ -74,7 +74,7 @@ function currentCoverage(graphs: readonly VideoMaskMatteGraphV1[], frame: Linear
 	} finally { Reflect.apply(FILL, current.pixels, [0]); if (!delivered && combined) Reflect.apply(FILL, combined, [0]); }
 }
 
-function admit(graphs: readonly VideoMaskMatteGraphV1[], width: number, height: number): void {
+function admit(graphs: readonly VideoMaskMatteGraphV1[], width: number, height: number) {
 	// Retain every graph cache conservatively, plus the conversion and combined
 	// plane. Each reachable range already counts its private RGBA signal copy.
 	const bytes = graphs.reduce((sum, graph) => sum + BigInt(videoMaskMatteWorkingBytesV1(graph, width, height)), BigInt(width) * BigInt(height) * 5n);

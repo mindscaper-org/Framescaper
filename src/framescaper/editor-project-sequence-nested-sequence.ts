@@ -127,7 +127,7 @@ export function flattenFramescaperSequenceSequence(
 	profile: unknown,
 	projectValue: FramescaperProjectSequence | unknown,
 	rootSequenceIdValue?: string,
-): readonly Readonly<FramescaperFlattenedSequenceClipSequence>[] {
+) {
 	return admitFramescaperNestedSequence(profile, projectValue).flatten(rootSequenceIdValue);
 }
 
@@ -374,7 +374,7 @@ function fraction(numerator: bigint, denominator: bigint): Fraction {
 	return { numerator: numerator / divisor, denominator: denominator / divisor };
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left === 0n ? 1n : left;
 }

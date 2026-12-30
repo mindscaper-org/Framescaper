@@ -113,7 +113,7 @@ export function framescaperProjectStoreFoundationAuthority(
 /** A product-authenticated desktop adapter retains its local media-store authority. */
 export function inheritFramescaperProjectStoreFoundationAuthority(
 	definition: FramescaperProjectStoreFoundationDefinition, store: unknown, adapter: AudioEditorProjectStore,
-): void {
+) {
 	const authority = framescaperProjectStoreFoundationAuthority(definition, store);
 	STORE_GENERATIONS.set(adapter, definition.token);
 	STORE_AUTHORITIES.set(adapter, authority);
@@ -141,7 +141,7 @@ function foundationRepositoryFactory(
 	};
 }
 
-function copyCreationOptions(value: unknown): AudioEditorProjectStoreOptions {
+function copyCreationOptions(value: unknown) {
 	if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return {};
 	const output: Record<string, unknown> = {};
 	for (const key of Reflect.ownKeys(value)) {

@@ -77,13 +77,13 @@ export type FramescaperOwnedVisualCommandVisual =
 	| FramescaperVideoMaskMatteSetCommandVisual
 	| FramescaperVideoFreezeFallbackSetCommandVisual;
 
-const TYPES = new Set<string>([
+const TYPES = new Set([
 	'video-visual-source/set', 'video-visual-clip/set', 'video-adjustment-layer/set',
 	'video-visual-preset/set', 'video-mask-matte/set', 'video-freeze-fallback/set',
 ]);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 
-export function isFramescaperOwnedVisualCommandTypeVisual(type: string): boolean {
+export function isFramescaperOwnedVisualCommandTypeVisual(type: string) {
 	return TYPES.has(type);
 }
 
@@ -101,7 +101,7 @@ export function snapshotFramescaperOwnedVisualCommandVisual(value: unknown): Fra
 export function applyFramescaperOwnedVisualCommandVisual(
 	project: Record<string, unknown>,
 	command: FramescaperOwnedVisualCommandVisual,
-): void {
+) {
 	if (command.type === 'video-visual-source/set') return applySource(project, command);
 	if (command.type === 'video-visual-clip/set') return applyClip(project, command);
 	if (command.type === 'video-adjustment-layer/set') {
@@ -198,7 +198,7 @@ function applySource(project: Record<string, unknown>, command: FramescaperVideo
 	const sources = records(project.sources, 'sources');
 	const index = sources.findIndex(({ id, kind }) => id === command.sourceId
 		&& (kind === 'still' || kind === 'generator'));
-	const current = index < 0 ? null : sources[index]!;
+	const current = index < 0 ? null : sources[index];
 	if (!same(current, command.expectedSource)) throw new Error('The expected visual visual source is stale.');
 	if (command.source === null) {
 		if (index < 0) throw new ReferenceError(`The visual visual source ${command.sourceId} is missing.`);
@@ -209,7 +209,7 @@ function applySource(project: Record<string, unknown>, command: FramescaperVideo
 	project.sources = sources;
 }
 
-function applyClip(project: Record<string, unknown>, command: FramescaperVideoVisualClipSetCommandVisual): void {
+function applyClip(project: Record<string, unknown>, command: FramescaperVideoVisualClipSetCommandVisual) {
 	const timeline = records(project.clips, 'clips');
 	const bin = record(project.projectBin, 'projectBin');
 	const binClips = records(bin.clips, 'projectBin.clips');
@@ -218,13 +218,13 @@ function applyClip(project: Record<string, unknown>, command: FramescaperVideoVi
 		&& (kind === 'still' || kind === 'generator'));
 	const binIndex = binClips.findIndex(({ id, kind }) => id === command.clipId
 		&& (kind === 'still' || kind === 'generator'));
-	const current = timelineIndex >= 0 ? timeline[timelineIndex]! : binIndex >= 0 ? binClips[binIndex]! : null;
+	const current = timelineIndex >= 0 ? timeline[timelineIndex] : binIndex >= 0 ? binClips[binIndex] : null;
 	const owner = timelineIndex < 0 ? undefined : tracks.find((track) => (
 		Array.isArray(track.clipIds) && track.clipIds.includes(command.clipId)
 	));
 	const currentPlacement = current === null ? null : timelineIndex >= 0
-		? Object.freeze({ scope: 'timeline' as const, trackId: ownedTrackId(owner) })
-		: Object.freeze({ scope: 'project-bin' as const });
+		? Object.freeze({ scope: 'timeline', trackId: ownedTrackId(owner) })
+		: Object.freeze({ scope: 'project-bin' });
 	// Every refusal is raised here, before the first write, so a rejected command
 	// leaves the caller's project exactly as it found it.
 	if (!same(current, command.expectedClip) || !same(currentPlacement, command.expectedPlacement)) {
@@ -251,11 +251,11 @@ function applyClip(project: Record<string, unknown>, command: FramescaperVideoVi
 }
 
 /** A timeline clip no track owns has no track identifier, so no expectation may match it. */
-function ownedTrackId(owner: Record<string, unknown> | undefined): string | null {
+function ownedTrackId(owner: Record<string, unknown> | undefined) {
 	return typeof owner?.id === 'string' ? owner.id : null;
 }
 
-function videoTrack(tracks: readonly Record<string, unknown>[], trackId: string): Record<string, unknown> {
+function videoTrack(tracks: readonly Record<string, unknown>[], trackId: string) {
 	const target = tracks.find(({ id }) => id === trackId);
 	if (!target || target.type !== 'video') throw new ReferenceError('A visual visual clip requires a video track.');
 	assertUnlocked(target, 'target');
@@ -267,10 +267,10 @@ function replaceById(
 	project: Record<string, unknown>, fieldName: string, idName: string, id: string,
 	expected: unknown, replacement: unknown,
 	label: string,
-): void {
+) {
 	const values = records(project[fieldName], fieldName);
 	const index = values.findIndex((item) => item[idName] === id);
-	const current = index < 0 ? null : values[index]!;
+	const current = index < 0 ? null : values[index];
 	if (!same(current, expected)) throw new Error(`The expected ${label} is stale.`);
 	if (replacement === null) {
 		if (index < 0) throw new ReferenceError(`The ${label} ${id} is missing.`);
@@ -307,17 +307,17 @@ function optionalPlacement(value: unknown): FramescaperVisualClipPlacementVisual
 	});
 }
 
-function optional<T>(value: unknown, normalize: (value: unknown) => T): T | null {
+function optional<T>(value: unknown, normalize: (value: unknown) => T) {
 	return value === null ? null : normalize(value);
 }
 
-function assertMutation(before: unknown, after: unknown, label: string): void {
+function assertMutation(before: unknown, after: unknown, label: string) {
 	if (before === null && after === null) throw new RangeError(`A visual ${label} command must mutate state.`);
 }
 
 function assertIdentity(
 	id: string, before: unknown, after: unknown, label: string, key = 'id',
-): void {
+) {
 	for (const value of [before, after]) {
 		if (value !== null && (value as unknown as Readonly<Record<string, unknown>>)[key] !== id) {
 			throw new RangeError(`A visual ${label} command cannot change identity.`);
@@ -325,7 +325,7 @@ function assertIdentity(
 	}
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const type = field(record(value, 'Framescaper visual visual command'), 'type');
 	if (typeof type !== 'string') throw new TypeError('Framescaper visual command.type must be a string.');
 	return type;
@@ -335,7 +335,7 @@ function itemKind(value: unknown): unknown {
 	return field(record(value, 'visual visual item'), 'kind');
 }
 
-function exact(value: unknown, fields: readonly string[], name: string): Readonly<Record<string, unknown>> {
+function exact(value: unknown, fields: readonly string[], name: string) {
 	return readClosedDomainRecord(value, `Framescaper visual ${name}`, fields);
 }
 
@@ -343,23 +343,23 @@ function field(record: Readonly<Record<string, unknown>>, name: string): unknown
 	return readClosedDomainField(record, name, 'Framescaper visual command');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`Framescaper visual ${name} must be a stable ID.`);
 	return value;
 }
 
-function assertUnlocked(track: Record<string, unknown> | undefined, name: string): void {
+function assertUnlocked(track: Record<string, unknown> | undefined, name: string) {
 	if (track?.locked === true) throw new Error(`The visual visual clip ${name} track is locked.`);
 }
 
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
+function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

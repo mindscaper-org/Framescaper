@@ -111,9 +111,9 @@ export function loadFramescaperProject(
 	});
 }
 
-function exactBaselineProject(value: unknown): Record<string, unknown> {
+function exactBaselineProject(value: unknown) {
 	const project = plainRecord(value, 'Framescaper project');
-	const expected = new Set<string>(FRAMESCAPER_PROJECT_FIELDS);
+	const expected = new Set(FRAMESCAPER_PROJECT_FIELDS);
 	const keys = Reflect.ownKeys(project);
 	if (keys.length !== expected.size || keys.some((key) => (
 		typeof key !== 'string' || !expected.has(key)
@@ -136,7 +136,7 @@ function custodyReason(
 	return disposition === 'foreign' ? 'foreign-family' : 'newer-schema';
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {

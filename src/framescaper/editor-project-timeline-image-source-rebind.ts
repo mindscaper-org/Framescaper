@@ -11,7 +11,7 @@ import { projectString } from '../common/editor/project-validation-primitives.ts
 export function rebindFramescaperSourceIdentitiesTimelineImage(
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	assertSourceIdMap(sourceIdMap);
 	rebindFramescaperSourceIdentitiesFinishing(project, sourceIdMap);
 	const sources = records(project.sources, 'timelineImage rebound sources').map((source) => {
@@ -44,7 +44,7 @@ function rebindImageClips(
 	value: unknown,
 	sourceIdMap: ReadonlyMap<string, string>,
 	name: string,
-): Record<string, unknown>[] {
+) {
 	const clips = records(value, name).map((clip) => {
 		if (clip.kind !== 'image') return clip;
 		const sourceId = stableId(clip.sourceId, `${name} source ID`);
@@ -57,7 +57,7 @@ function rebindImageClips(
 	return clips;
 }
 
-function assertSourceIdMap(value: ReadonlyMap<string, string>): void {
+function assertSourceIdMap(value: ReadonlyMap<string, string>) {
 	if (!value || typeof value !== 'object' || typeof value.get !== 'function'
 		|| typeof value[Symbol.iterator] !== 'function') {
 		throw new TypeError('timelineImage source rebind requires an exact source identity map.');
@@ -71,24 +71,24 @@ function assertSourceIdMap(value: ReadonlyMap<string, string>): void {
 	}
 }
 
-function assertUniqueIds(values: readonly Record<string, unknown>[], name: string): void {
+function assertUniqueIds(values: readonly Record<string, unknown>[], name: string) {
 	const ids = values.map(({ id }) => projectString(id, `${name} ID`));
 	if (new Set(ids).size !== ids.length) throw new RangeError(`${name} must retain unique identities.`);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

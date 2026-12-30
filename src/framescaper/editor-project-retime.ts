@@ -93,7 +93,7 @@ export function addDefaultFramescaperProjectClipKeyframesForRetimeUpgrade(
 /** Strictly normalize mandatory fields on an already-exact retime document. */
 export function normalizeFramescaperProjectClipKeyframesRetime(
 	project: Record<string, unknown>,
-): void {
+) {
 	admitFramescaperProjectRetimeStructure(project);
 	const replacements: Array<Readonly<{
 		clip: Record<string, unknown>;
@@ -137,7 +137,7 @@ function snapshotFramescaperProjectClipKeyframesRetime(project: FramescaperProje
 function restoreFramescaperProjectClipKeyframesRetime(
 	project: Record<string, unknown>,
 	snapshots: KeyframeSnapshots,
-): void {
+) {
 	const remaining = new Map(snapshots);
 	visitClipCollections(project, (clip, name, scope) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
@@ -153,7 +153,7 @@ function restoreFramescaperProjectClipKeyframesRetime(
 function visitClipCollections(
 	project: Record<string, unknown>,
 	visit: (clip: Record<string, unknown>, name: string, scope: ClipScope) => void,
-): void {
+) {
 	visitClipArray(dataProperty(project, 'clips', 'Framescaper project'), 'Framescaper project.clips', 'timeline', visit);
 	const projectBin = dataRecord(dataProperty(project, 'projectBin', 'Framescaper project'), 'Framescaper project.projectBin');
 	visitClipArray(dataProperty(projectBin, 'clips', 'Framescaper project.projectBin'), 'Framescaper project.projectBin.clips', 'project-bin', visit);
@@ -164,7 +164,7 @@ function visitClipArray(
 	name: string,
 	scope: ClipScope,
 	visit: (clip: Record<string, unknown>, name: string, scope: ClipScope) => void,
-): void {
+) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	for (let index = 0; index < value.length; index += 1) {
 		const item = arrayDataProperty(value, index, name);
@@ -188,7 +188,7 @@ function clipDuration(clip: Record<string, unknown>, name: string): Readonly<{ n
 	return { num: value, den: 1 };
 }
 
-function occurrenceKey(scope: ClipScope, id: unknown): string {
+function occurrenceKey(scope: ClipScope, id: unknown) {
 	return JSON.stringify([scope, String(id)]);
 }
 
@@ -208,7 +208,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

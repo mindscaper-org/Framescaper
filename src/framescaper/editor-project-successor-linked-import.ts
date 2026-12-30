@@ -48,7 +48,7 @@ export async function importFramescaperLinkedSuccessorArchive(archive: Blob, opt
 				throwIfScapeAborted(signal); const digest = createScapeDigest(); let size = 0;
 				const entry = envelope.entryByName.get(createFramescaperLinkedAssetDescriptor(asset).entry)!;
 				if (!entry.getData) throw new TypeError('Linked archive body is unreadable.');
-				await entry.getData(new WritableStream<Uint8Array>({ async write(chunk) {
+				await entry.getData(new WritableStream({ async write(chunk) {
 					throwIfScapeAborted(signal);
 					if (!(chunk instanceof Uint8Array) || chunk.length > asset.byteLength - size) throw new RangeError('Linked archive body exceeds its length contract.');
 					for (let offset = 0; offset < chunk.length; offset += 4 * 1024 * 1024) {

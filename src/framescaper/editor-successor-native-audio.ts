@@ -23,7 +23,7 @@ export async function streamFramescaperSuccessorNativeAudio(options: {
 			|| metadata.frameOffset !== written || metadata.frames !== undefined && metadata.frames !== frames || written + frames > pcm.sampleCount) throw new Error('Frame PCM geometry differs from its bounded native plan.');
 		const stereo = applyMediaChannelMapping([...channels], 'stereo'); const interleaved = new Float32Array(frames * 2);
 		try {
-			for (let frame = 0; frame < frames; frame++) { interleaved[frame * 2] = stereo[0]![frame]!; interleaved[frame * 2 + 1] = stereo[1]![frame]!; }
+			for (let frame = 0; frame < frames; frame++) { interleaved[frame * 2] = stereo[0][frame]; interleaved[frame * 2 + 1] = stereo[1][frame]; }
 			await audio.write({ ...pcm.identity, startSample: { num: written, den: 1 }, sampleRate: pcm.sampleRate, channels: 2, sampleCount: frames, interleaved }, signal);
 			written += frames; assertCurrent(); signal.throwIfAborted();
 		} finally { interleaved.fill(0); }

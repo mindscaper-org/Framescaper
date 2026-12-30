@@ -186,14 +186,14 @@ function snapshotClosedRecord<const Field extends string>(
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, field: string): number {
+function positiveSafeInteger(value: unknown, field: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new TypeError(`Framescaper desktop library ${field} must be a positive safe integer`);
 	}
 	return value;
 }
 
-function assertDescendant(parent: string, child: string, field: string): void {
+function assertDescendant(parent: string, child: string, field: string) {
 	if (!isProjectLibraryDescendant(parent, child)) {
 		throw new TypeError(`Framescaper desktop ${field} leaves appData`);
 	}

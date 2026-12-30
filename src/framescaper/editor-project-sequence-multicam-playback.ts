@@ -14,7 +14,6 @@ import {
 import {
 	validateFramescaperMulticameraGroupsSequence,
 	type FramescaperMulticameraGroupSequence,
-	type FramescaperMulticameraMemberSequence,
 } from './editor-project-sequence-multicam.ts';
 import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime-profile.ts';
 import {
@@ -55,7 +54,7 @@ export function materializeFramescaperMulticameraPlaybackProjectSequence(
 	for (const group of groups) {
 		const index = clipIndex.get(group.outputClipId);
 		if (index === undefined) throw new ReferenceError(`Multicamera output clip ${group.outputClipId} is missing.`);
-		const clip = clips[index]!;
+		const clip = clips[index];
 		const member = activeMember(group);
 		const source = sourceById.get(member.sourceId);
 		if (!source || source.kind !== 'video') {
@@ -103,7 +102,7 @@ export function materializeFramescaperMulticameraPlaybackProjectSequence(
 	return deepFreeze(draft) as unknown as FramescaperProjectSequence;
 }
 
-function activeMember(group: FramescaperMulticameraGroupSequence): FramescaperMulticameraMemberSequence {
+function activeMember(group: FramescaperMulticameraGroupSequence) {
 	const member = group.members.find((candidate) => candidate.id === group.activeMemberId);
 	if (!member) throw new ReferenceError(`Multicamera group ${group.id} lost its active member.`);
 	return member;
@@ -115,7 +114,7 @@ function exactBoundary(
 	groupId: string,
 	memberId: string,
 	edge: 'start' | 'end',
-): number {
+) {
 	const boundary = sourceTimeToVideoBoundary(view, time);
 	if (!sameExact(videoBoundaryTime(view, boundary), time)) {
 		throw new RangeError(
@@ -125,7 +124,7 @@ function exactBoundary(
 	return boundary;
 }
 
-function sequenceFrameTime(frame: number, rate: SequenceRate): ExactSourceTime {
+function sequenceFrameTime(frame: number, rate: SequenceRate) {
 	return fraction(BigInt(frame) * BigInt(rate.den), BigInt(rate.num));
 }
 
@@ -134,14 +133,14 @@ function sampleOffsetTime(offset: number, sampleRateValue: unknown): ExactSource
 	return fraction(BigInt(offset), BigInt(positiveSafeInteger(sampleRateValue, 'multicamera project sample rate')));
 }
 
-function addExact(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function addExact(left: ExactSourceTime, right: ExactSourceTime) {
 	return fraction(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function sameExact(left: ExactSourceTime, right: ExactSourceTime): boolean {
+function sameExact(left: ExactSourceTime, right: ExactSourceTime) {
 	return left.numerator * right.denominator === right.numerator * left.denominator;
 }
 
@@ -151,7 +150,7 @@ function fraction(numerator: bigint, denominator: bigint): ExactSourceTime {
 	return { numerator: numerator / divisor, denominator: denominator / divisor };
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left === 0n ? 1n : left;
 }
@@ -177,38 +176,38 @@ function uniqueById<Value extends Readonly<Record<string, unknown>>>(
 	return result;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} exceeds the safe-integer range.`);
 	return result;
 }
 
-function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value {
+function deepFreeze<Value>(value: Value, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return value;
 	seen.add(value);
 	for (const child of Object.values(value)) deepFreeze(child, seen);

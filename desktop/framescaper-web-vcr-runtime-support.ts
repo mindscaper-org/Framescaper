@@ -100,7 +100,7 @@ const commandLoadGenerations = new WeakMap<FramescaperWebVcrRuntimeSessionV1, nu
 export function webVcrCaptureStateTransitionAllowed(
 	current: FramescaperWebVcrRuntimeSessionV1['captureState'],
 	next: WebVcrCaptureStateRequestV1['state'],
-): boolean {
+) {
 	return current !== 'failed' && TRANSITIONS[current].includes(next);
 }
 
@@ -120,7 +120,7 @@ export async function finishFramescaperWebVcrBrowserDataClearV1(
 	}>,
 ): Promise<Readonly<WebVcrDispatchResultV1>> {
 	const superseded = (storageCleared: boolean) => Object.freeze({
-		version: 1 as const, kind: 'data-clear-superseded' as const, snapshot: options.closed(), storageCleared,
+		version: 1, kind: 'data-clear-superseded', snapshot: options.closed(), storageCleared,
 	});
 	try { await clearing; }
 	catch (error) {
@@ -142,10 +142,10 @@ export function configureFramescaperWebVcrRuntimePopupV1(
 	state: FramescaperWebVcrRuntimeSessionV1,
 	popup: FramescaperWebVcrElectronWindow,
 	recover: (message: string) => void,
-): void {
+) {
 	popup.webContents.setAudioMuted(true);
 	popup.webContents.setWindowOpenHandler(() => Object.freeze({ action: 'deny' }));
-	const preventUnsafe = (...args: unknown[]): void => {
+	const preventUnsafe = (...args: unknown[]) => {
 		const navigation = framescaperWebVcrPreventableNavigation(args);
 		if (!navigation) return;
 		if (framescaperWebVcrCaptureSetupLocked(state)) {
@@ -162,7 +162,7 @@ export function configureFramescaperWebVcrRuntimePopupV1(
 	popup.webContents.on('render-process-gone', () => popup.destroy());
 }
 
-export function liveFramescaperWebVcrPopupCount(state: FramescaperWebVcrRuntimeSessionV1): number {
+export function liveFramescaperWebVcrPopupCount(state: FramescaperWebVcrRuntimeSessionV1) {
 	let count = 0;
 	for (const popup of state.popups) {
 		if (popup.isDestroyed()) state.popups.delete(popup);
@@ -197,7 +197,7 @@ export function framescaperWebVcrReference(value: unknown, label: string): objec
 
 export function assertFramescaperWebVcrBrowserMutationIdle(
 	state: FramescaperWebVcrRuntimeSessionV1,
-): void {
+) {
 	if (state.captureState !== 'ready' || state.captureTransitionPending) {
 		throw new Error('Web VCR browser mutation is locked during capture.');
 	}
@@ -205,7 +205,7 @@ export function assertFramescaperWebVcrBrowserMutationIdle(
 
 export function assertFramescaperWebVcrCaptureReady(
 	state: FramescaperWebVcrRuntimeSessionV1,
-): void {
+) {
 	if (state.captureState !== 'ready' || state.captureTransitionPending || state.navigation.isLoading
 		|| !state.visible || state.window.isDestroyed()) {
 		throw new Error('Web VCR guest is not idle, settled, and visible for capture.');
@@ -215,7 +215,7 @@ export function assertFramescaperWebVcrCaptureReady(
 export function assertFramescaperWebVcrResolutionAvailable(
 	capability: Readonly<WebVcrCapability>,
 	resolution: WebVcrResolution,
-): void {
+) {
 	if (capability.status !== 'available' || resolution === '4k'
 		|| !capability.resolutions.includes(resolution)) {
 		throw new Error('Web VCR resolution is unavailable.');
@@ -231,7 +231,7 @@ export function framescaperWebVcrCaptureIsActive(
 
 export function framescaperWebVcrCaptureSetupLocked(
 	state: FramescaperWebVcrRuntimeSessionV1,
-): boolean {
+) {
 	return state.captureTransitionPending || state.captureState === 'preparing'
 		|| state.captureState === 'recording' || state.captureState === 'finalizing';
 }
@@ -241,7 +241,7 @@ export function retireFramescaperWebVcrFailedGuest(
 	message: string,
 	captureAuthority: Pick<FramescaperWebVcrCaptureAuthorityV1, 'revokeOwner'>,
 	host: Pick<FramescaperWebVcrHostLifecycleV1, 'setPhase'>,
-): void {
+) {
 	try { state.observer.dispose(); } catch { /* Guest loss can also close the debugger port. */ }
 	captureAuthority.revokeOwner(state.owner);
 	state.activeRecordingToken = null;
@@ -338,7 +338,7 @@ export async function loadFramescaperWebVcrNavigation(
 ): Promise<void> {
 	const url = admitFramescaperWebVcrUrl(urlValue).url;
 	const generation = state.navigation.generation + 1;
-	const ownsNavigation = (): boolean => isCurrent() && state.navigation.generation === generation;
+	const ownsNavigation = () => isCurrent() && state.navigation.generation === generation;
 	state.navigation = framescaperWebVcrNavigationState(state, {
 		generation,
 		url,
@@ -365,7 +365,7 @@ export async function loadFramescaperWebVcrNavigation(
 	}
 }
 
-function webVcrNavigationWasAborted(value: unknown): boolean {
+function webVcrNavigationWasAborted(value: unknown) {
 	if (value === -3) return true;
 	if (value === null || typeof value !== 'object') return false;
 	const error = value as Readonly<{ code?: unknown; errno?: unknown; message?: unknown }>;
@@ -386,7 +386,7 @@ export function markFramescaperWebVcrNavigationPending(
 export function beginFramescaperWebVcrHistoryNavigation(
 	state: FramescaperWebVcrRuntimeSessionV1,
 	direction: 'back' | 'forward',
-): void {
+) {
 	const history = state.window.webContents.navigationHistory;
 	const available = direction === 'back' ? history.canGoBack() : history.canGoForward();
 	if (!available) throw new Error(`Web VCR history has no ${direction === 'back' ? 'previous' : 'next'} page.`);

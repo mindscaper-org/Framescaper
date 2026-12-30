@@ -242,7 +242,7 @@ async function writeBody(
 	writer: VideoProxyClaimedMediaAssetWriter,
 	body: Blob | Uint8Array,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const size = body instanceof Blob ? body.size : body.byteLength;
 	for (let offset = 0; offset < size; offset += writer.maximumChunkBytes) {
 		throwIfAborted(signal);
@@ -259,7 +259,7 @@ async function verifyStoredTiming(
 	store: CapturedVideoProxyBodyStore,
 	spec: BodySpec,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const loaded = canonicalMediaContentBlob(await store.loadMediaAsset(
 		spec.key,
 		signal ? { signal } : {},
@@ -288,7 +288,7 @@ function assertWriter(value: unknown): asserts value is VideoProxyClaimedMediaAs
 	}
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Captured video proxy work was cancelled.', 'AbortError');

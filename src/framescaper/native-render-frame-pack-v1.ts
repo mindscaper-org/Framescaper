@@ -150,7 +150,7 @@ export async function streamFramescaperNativeRgbaFramePackV1(
 	const frameBytes = width * height * 4;
 	const hash = sha256.create();
 	let chunkCount = 0;
-	const write = async (bytes: Uint8Array): Promise<void> => {
+	const write = async (bytes: Uint8Array) => {
 		for (let offset = 0; offset < bytes.byteLength; offset += maximumChunkBytes) {
 			assertReady(request);
 			const part = bytes.subarray(offset, Math.min(bytes.byteLength, offset + maximumChunkBytes));
@@ -183,7 +183,7 @@ class BoundedBlobCollector {
 		this.#current = new Uint8Array(maximum);
 	}
 
-	append(bytes: Uint8Array): void {
+	append(bytes: Uint8Array) {
 		if (this.#complete) throw new Error('The frame-pack collector is closed.');
 		this.#hash.update(bytes);
 		this.#byteLength += bytes.byteLength;
@@ -233,7 +233,7 @@ function fileHeader(
 	frameCount: number,
 	numerator: number,
 	denominator: number,
-): Uint8Array<ArrayBuffer> {
+) {
 	const bytes = new Uint8Array(NATIVE_RGBA_FRAME_PACK_V1_FILE_HEADER_BYTES);
 	bytes.set(MAGIC);
 	const view = new DataView(bytes.buffer);
@@ -247,7 +247,7 @@ function fileHeader(
 	return bytes;
 }
 
-function frameHeader(ordinal: number, frameBytes: number): Uint8Array<ArrayBuffer> {
+function frameHeader(ordinal: number, frameBytes: number) {
 	const bytes = new Uint8Array(NATIVE_RGBA_FRAME_PACK_V1_FRAME_HEADER_BYTES);
 	const view = new DataView(bytes.buffer);
 	view.setBigUint64(0, BigInt(ordinal), true);
@@ -257,14 +257,14 @@ function frameHeader(ordinal: number, frameBytes: number): Uint8Array<ArrayBuffe
 	return bytes;
 }
 
-function assertReady(request: FramescaperNativeRgbaFramePackV1Request): void {
+function assertReady(request: FramescaperNativeRgbaFramePackV1Request) {
 	if (request.signal.aborted) {
 		throw request.signal.reason ?? new DOMException('Frame-pack production was cancelled.', 'AbortError');
 	}
 	request.assertCurrent();
 }
 
-function integer(value: unknown, minimum: number, maximum: number, name: string): number {
+function integer(value: unknown, minimum: number, maximum: number, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be an integer from ${String(minimum)} through ${String(maximum)}.`);
 	}

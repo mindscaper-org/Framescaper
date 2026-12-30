@@ -109,7 +109,7 @@ export function createFramescaperProjectFeatureCompatibilityServiceTimelineImage
 	} });
 }
 
-function assertNoImageRequirementConflict(manifest: ProjectFeatureRequirementsManifest): void {
+function assertNoImageRequirementConflict(manifest: ProjectFeatureRequirementsManifest) {
 	for (const requirement of [FRAMESCAPER_TIMELINE_IMAGE_TIMELINE_IMAGES_REQUIREMENT, FRAMESCAPER_TIMELINE_IMAGE_PHASE_REQUIREMENT,
 		FRAMESCAPER_TIMELINE_IMAGE_HOLD_PHASE_REQUIREMENT]) {
 		for (const row of manifest.requirements) {
@@ -123,19 +123,19 @@ function assertNoImageRequirementConflict(manifest: ProjectFeatureRequirementsMa
 	}
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, {
 		data: (value, key) => value[key],
 		records: (value, key) => records(value[key], key),
 	});
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

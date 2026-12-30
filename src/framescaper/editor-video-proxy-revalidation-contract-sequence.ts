@@ -217,7 +217,7 @@ export function normalizeFramescaperVideoProxyOriginalIdentitySequence(
 	});
 }
 
-export function sameFramescaperVideoProxyBodyIdentitySequence(left: unknown, right: unknown): boolean {
+export function sameFramescaperVideoProxyBodyIdentitySequence(left: unknown, right: unknown) {
 	try {
 		const first = normalizeFramescaperVideoProxyBodyIdentitySequence(left);
 		const second = normalizeFramescaperVideoProxyBodyIdentitySequence(right);
@@ -225,7 +225,7 @@ export function sameFramescaperVideoProxyBodyIdentitySequence(left: unknown, rig
 	} catch { return false; }
 }
 
-export function sameFramescaperVideoProxyOriginalIdentitySequence(left: unknown, right: unknown): boolean {
+export function sameFramescaperVideoProxyOriginalIdentitySequence(left: unknown, right: unknown) {
 	try {
 		const first = normalizeFramescaperVideoProxyOriginalIdentitySequence(left);
 		const second = normalizeFramescaperVideoProxyOriginalIdentitySequence(right);
@@ -236,13 +236,13 @@ export function sameFramescaperVideoProxyOriginalIdentitySequence(left: unknown,
 	} catch { return false; }
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	const result = nonEmptyString(value, `${name} SHA-256`);
 	if (!SHA256.test(result)) throw new TypeError(`${name} requires a lowercase SHA-256 digest.`);
 	return result;
 }
 
-function videoMimeType(value: unknown): string {
+function videoMimeType(value: unknown) {
 	const result = nonEmptyString(value, 'video source MIME type');
 	if (result.length > 128 || !VIDEO_MIME.test(result)) {
 		throw new TypeError('The video source MIME type is invalid.');
@@ -250,7 +250,7 @@ function videoMimeType(value: unknown): string {
 	return result;
 }
 
-function positiveDecimal(value: unknown): string {
+function positiveDecimal(value: unknown) {
 	if (typeof value !== 'string' || !/^[1-9]\d*$/u.test(value)) {
 		throw new RangeError('The proxy timing final-frame duration must be a positive decimal integer.');
 	}

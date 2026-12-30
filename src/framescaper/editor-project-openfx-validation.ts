@@ -46,7 +46,7 @@ export function framescaperProjectProfessionalMediaFoundationOpenFx(
 ): FramescaperProjectProfessionalMedia {
 	assertFramescaperProjectOpenFxCandidateProfile(profile);
 	const candidate = record(project, 'Framescaper openFx project');
-	const foundation = structuredClone(candidate) as Record<string, unknown>;
+	const foundation = structuredClone(candidate);
 	foundation.schemaVersion =  1;
 	delete foundation.ofxEffects;
 	foundation.featureRequirements = framescaperProjectFeatureRequirementsForProfessionalMediaFoundationOpenFx(
@@ -65,7 +65,7 @@ function validateOpenFxOwnership(project: Record<string, unknown>): void {
 	const sources = new Map(records(data(project, 'sources'), 'sources').map((source) => [String(source.id), source]));
 	for (const effect of effects) {
 		assertOfxEffectStateV26(effect);
-		const state = effect as OfxEffectStateV26;
+		const state = effect;
 		if (projectObjects.has(state.instanceId) || instanceIds.has(state.instanceId)) {
 			throw new RangeError(`OpenFX instance identity ${state.instanceId} collides with project identity.`);
 		}
@@ -92,8 +92,8 @@ function validateOpenFxOwnership(project: Record<string, unknown>): void {
 	}
 }
 
-function projectIdentities(project: Record<string, unknown>): Map<string, Record<string, unknown>> {
-	const values: Record<string, unknown>[] = [project];
+function projectIdentities(project: Record<string, unknown>) {
+	const values = [project];
 	for (const key of [
 		'sources', 'clips', 'tracks', 'sequences', 'subsequences', 'multicameraGroups',
 		'videoAdjustmentLayers', 'videoVisualPresets', 'videoMaskMattes',
@@ -111,7 +111,7 @@ function projectIdentities(project: Record<string, unknown>): Map<string, Record
 function validateContextAttachment(
 	state: OfxEffectStateV26,
 	objects: ReadonlyMap<string, Record<string, unknown>>,
-): void {
+) {
 	const target = objects.get(state.attachment.targetId)!;
 	const kind = target.kind;
 	const generator = target.generator;
@@ -165,12 +165,12 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return result;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

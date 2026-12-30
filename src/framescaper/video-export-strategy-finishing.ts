@@ -349,7 +349,7 @@ async function createVisualExecution(
 	try {
 		return Object.freeze({ exact, encoderRequest: await createFramescaperPictureEncoderRequest(request, visualPlan, exact) });
 	} catch (error) {
-		return runFramescaperFinishingEncode<never>(() => { throw error; }, () => exact.dispose());
+		return runFramescaperFinishingEncode(() => { throw error; }, () => exact.dispose());
 	}
 }
 
@@ -437,7 +437,7 @@ function snapshotExactExecutionDependencies(
 function optionalPictureFunction(
 	value: object,
 	key: 'encodePicture' | 'encodePictureToSink',
-): ((...arguments_: never[]) => unknown) | undefined {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor) return undefined;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')
@@ -447,26 +447,26 @@ function optionalPictureFunction(
 	return descriptor.value as (...arguments_: never[]) => unknown;
 }
 
-function allVideoSourceIds(projectValue: Readonly<Record<string, unknown>>): readonly string[] {
+function allVideoSourceIds(projectValue: Readonly<Record<string, unknown>>) {
 	return Object.freeze(records(projectValue.sources, 'finishing browser export timing sources')
 		.filter(({ kind }) => kind === 'video')
 		.map((source) => stableId(source.id, 'finishing browser export timing source'))
 		.sort(compareCodeUnits));
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must have an identity.`);
 	return value;
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	return array(value, name).map((item, index) => dataRecord(item, `${name}[${String(index)}]`));
 }
 

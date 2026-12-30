@@ -170,7 +170,7 @@ async function projectContains(
 		inventoryStorageKey: string;
 		sourcePackStorageKey: string;
 	}>,
-): Promise<boolean> {
+) {
 	if (!currentFramescaper(request)) return false;
 	const raw = await project.readProjectBundle(request.projectId);
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
@@ -206,7 +206,7 @@ function assetReferenced(
 	project: ProjectAuthority,
 	storageKey: string,
 	projectId: string | undefined,
-): boolean {
+) {
 	if (projectId === undefined) return false;
 	const record = project.projectRecord(projectId);
 	if (!record || !currentFramescaper(record)) return false;
@@ -215,7 +215,7 @@ function assetReferenced(
 			|| body.kind === 'image-sequence-source-pack')) === true;
 }
 
-function assertOptions(options: FramescaperNativeImageSequenceRegistrationOptions): void {
+function assertOptions(options: FramescaperNativeImageSequenceRegistrationOptions) {
 	if (!options || typeof options !== 'object') {
 		throw new TypeError('Framescaper baseline image-sequence registration is invalid.');
 	}
@@ -239,7 +239,7 @@ function assertOptions(options: FramescaperNativeImageSequenceRegistrationOption
 	}
 }
 
-function currentFramescaper(value: unknown): boolean {
+function currentFramescaper(value: unknown) {
 	try {
 		const identity = readProjectSchemaIdentity(value);
 		return identity.schemaFamily === FRAMESCAPER_PROJECT_SCHEMA_FAMILY
@@ -247,7 +247,7 @@ function currentFramescaper(value: unknown): boolean {
 	} catch { return false; }
 }
 
-function assertCurrentFramescaper(value: unknown, label: string): void {
+function assertCurrentFramescaper(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
@@ -255,7 +255,7 @@ function assertCurrentFramescaper(value: unknown, label: string): void {
 	}
 }
 
-function nonNegative(value: unknown, label: string): number {
+function nonNegative(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new TypeError(`${label} is invalid.`);
 	return Number(value);
 }

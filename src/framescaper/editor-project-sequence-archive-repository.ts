@@ -225,8 +225,8 @@ function normalizePlans(
 function assertSamePreservedAttachments(
 	origin: FramescaperProjectSequence,
 	target: FramescaperProjectSequence,
-): void {
-	const inventory = (project: FramescaperProjectSequence): string[] => [...attachedSources(project).values()]
+) {
+	const inventory = (project: FramescaperProjectSequence) => [...attachedSources(project).values()]
 		.map((attachment) => JSON.stringify(attachment)).sort();
 	if (JSON.stringify(inventory(origin)) !== JSON.stringify(inventory(target))) {
 		throw new Error('Archive copy or replacement cannot introduce, remove, or change an attachment.');
@@ -250,7 +250,7 @@ function assertClaims(
 	publication: NormalizedPublication,
 	sourceId: string,
 	attachment: Readonly<VideoProxyAttachmentV18>,
-): void {
+) {
 	for (const claim of [claims.proxy, claims.timing]) {
 		if (claim.projectId !== publication.projectId || claim.sourceId !== sourceId
 			|| claim.baseFingerprint !== publication.originFingerprint) {
@@ -289,7 +289,7 @@ async function assertAndPublishBody(
 	mediaAssets.put(publishSource(row as StorageRecord));
 }
 
-function sameProject(value: unknown, expected: FramescaperProjectSequence | null): boolean {
+function sameProject(value: unknown, expected: FramescaperProjectSequence | null) {
 	if (!expected) return false;
 	try { return serializeScapeProjectDocument(value) === serializeScapeProjectDocument(expected); }
 	catch { return false; }
@@ -300,29 +300,29 @@ function publicationMode(value: unknown): FramescaperProjectSequenceArchivePubli
 	throw new TypeError('A supported sequence archive publication mode is required.');
 }
 
-function revisionKey(projectId: string, revision: number): string {
+function revisionKey(projectId: string, revision: number) {
 	return `${projectId}:${String(revision).padStart(12, '0')}`;
 }
 
-function projectIdentifier(project: FramescaperProjectSequence): string {
+function projectIdentifier(project: FramescaperProjectSequence) {
 	return identifier(project.id, 'project id');
 }
 
-function projectRevision(project: FramescaperProjectSequence): number {
+function projectRevision(project: FramescaperProjectSequence) {
 	if (!Number.isSafeInteger(project.revision) || Number(project.revision) < 0) {
 		throw new RangeError('A non-negative sequence project revision is required.');
 	}
 	return Number(project.revision);
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError(`A bounded printable ${name} is required.`);
 	}
 	return value;
 }
 
-function denseArray(value: unknown, name: string): unknown[] {
+function denseArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a dense ordinary array.`);
 	}
@@ -340,7 +340,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	value: unknown,
 	fields: Fields,
 	name: string,
-): Record<Fields[number], unknown> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a plain record.`);
@@ -360,7 +360,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	return result;
 }
 
-function record(value: unknown): Record<string, unknown> | null {
+function record(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? value as Record<string, unknown> : null;
 }

@@ -7,15 +7,15 @@ import { editorProjectStorageProfileNames } from
 import { FRAMESCAPER_PROJECT_STORAGE_PROFILE } from './editor-project-storage-profile.ts';
 
 export const FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_HANDSHAKE = Object.freeze({
-	kind: 'framescaper-project-library-handshake' as const,
-	version: 1 as const,
-	owner: 'framescaper' as const,
+	kind: 'framescaper-project-library-handshake',
+	version: 1,
+	owner: 'framescaper',
 	schemaFamily: FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 	schemaVersion: PROJECT_SCHEMA_VERSION,
 	scapeFormatVersions: Object.freeze([1] as const),
-	attachedScapeFormatVersion: 1 as const,
+	attachedScapeFormatVersion: 1,
 	storageDatabaseName: editorProjectStorageProfileNames(FRAMESCAPER_PROJECT_STORAGE_PROFILE).databaseName,
-	desktopLibrarySchemaVersion: 1 as const,
-	desktopDatabaseUserVersion: 1 as const,
+	desktopLibrarySchemaVersion: 1,
+	desktopDatabaseUserVersion: 1,
 	desktopLibraryScope: Object.freeze(['Framescaper', 'project-library', 'v1'] as const),
 });

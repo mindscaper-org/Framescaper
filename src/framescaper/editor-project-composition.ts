@@ -69,7 +69,7 @@ export function cloneFramescaperProjectComposition(
 	return clone as FramescaperProjectComposition;
 }
 
-export function framescaperProjectCompositionHasProxyAttachment(project: FramescaperProjectComposition): boolean {
+export function framescaperProjectCompositionHasProxyAttachment(project: FramescaperProjectComposition) {
 	return project.sources.some((source) => (
 		source.kind === 'video' && source.proxyAttachment !== null
 	));
@@ -78,13 +78,13 @@ export function framescaperProjectCompositionHasProxyAttachment(project: Framesc
 /** Restore the mandatory composition occurrence field after a generic sequence command projection. */
 export function normalizeFramescaperProjectClipCompositionsComposition(
 	project: Record<string, unknown>,
-): void {
+) {
 	normalizeClipArray(project.clips, 'Framescaper project.clips');
 	const projectBin = dataRecord(project.projectBin, 'Framescaper project.projectBin');
 	normalizeClipArray(projectBin.clips, 'Framescaper project.projectBin.clips');
 }
 
-function normalizeClipArray(value: unknown, name: string): void {
+function normalizeClipArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	for (const [index, item] of value.entries()) {
 		const clip = dataRecord(item, `${name}[${String(index)}]`);
@@ -99,7 +99,7 @@ function normalizeClipArray(value: unknown, name: string): void {
 	}
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

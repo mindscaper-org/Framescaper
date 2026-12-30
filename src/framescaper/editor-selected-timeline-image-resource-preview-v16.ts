@@ -37,7 +37,7 @@ export async function createTimelineImageResourcePreviewV16(options: Framescaper
 		if (externalCurrent) try { Reflect.apply(externalCurrent, options, []); }
 		catch (error) { Reflect.apply(CHECK, signal, []); throw error; }
 		let current: FramescaperProjectTimelineImage;
-		try { current = Reflect.apply(clone, undefined, [profile, live]) as FramescaperProjectTimelineImage; }
+		try { current = Reflect.apply(clone, undefined, [profile, live]); }
 		catch (error) { Reflect.apply(CHECK, signal, []); throw error; }
 		Reflect.apply(CHECK, signal, []);
 		if (!sameProjectSnapshot(current, project)) throw new Error('The selected resource TimelineImage preview is stale.');

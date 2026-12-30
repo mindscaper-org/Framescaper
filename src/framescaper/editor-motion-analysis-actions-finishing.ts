@@ -154,16 +154,16 @@ export function createFramescaperMotionAnalysisActionsFinishing(options: Readonl
 export function bindFramescaperMotionAnalysisActionsFinishing(
 	owner: object,
 	runtime: FramescaperMotionAnalysisActionsFinishing,
-): void {
+) {
 	if (!owner || typeof owner !== 'object') throw new TypeError('A finishing motion-analysis owner is required.');
 	RUNTIMES.set(owner, runtime);
 }
 
 export function framescaperMotionAnalysisActionsFinishingFor(
 	owner: unknown,
-): FramescaperMotionAnalysisActionsFinishing | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? RUNTIMES.get(owner as object) ?? null : null;
+		? RUNTIMES.get(owner) ?? null : null;
 }
 
 async function executeAnalysis(
@@ -189,7 +189,7 @@ async function executeAnalysis(
 	const range = analysisRange(request.startFrame, request.endFrame, source);
 	const existing = analysisForStack(initial, stack);
 	const analysisId = existing?.id ?? newAnalysisId(stack.id);
-	const onProgress = (value: FramescaperMotionAnalysisProgressFinishing): void => {
+	const onProgress = (value: FramescaperMotionAnalysisProgressFinishing) => {
 		try { request.onProgress?.(Object.freeze({ ...value })); }
 		catch { /* Progress observers cannot own analysis or publication. */ }
 	};
@@ -227,7 +227,7 @@ async function publishAnalysis(
 	projectId: string,
 	signal: AbortSignal | undefined,
 	onProgress: (progress: FramescaperMotionAnalysisProgressFinishing) => void,
-): Promise<VideoMotionAnalysisReferenceV1> {
+) {
 	onProgress({ phase: 'publishing', completed: 0, total: 1 });
 	const priorBody = await options.store.getMediaAssetMetadata(result.reference.storageKey);
 	throwIfAborted(signal);
@@ -274,7 +274,7 @@ async function writeAnalysisBody(
 	store: MotionAnalysisStoreFinishing,
 	result: VideoMotionAnalysisResultV1,
 	signal: AbortSignal | undefined,
-): Promise<MotionAnalysisPublicationFinishing> {
+) {
 	const options = signal ? { signal } : {};
 	const writer = await store.beginMediaAssetWrite(
 		result.reference.storageKey,
@@ -344,7 +344,7 @@ function targets(value: unknown): readonly FramescaperMotionAnalysisTargetFinish
 			analysisId: existing?.id ?? newAnalysisId(stack.id),
 			freshness: analysisFreshness(existing, source, stack),
 			...(existing ? { reference: existing } : {}),
-			...(trackers > 1 ? { trackingConflict: true as const } : {}),
+			...(trackers > 1 ? { trackingConflict: true } : {}),
 		})];
 	}));
 }
@@ -390,7 +390,7 @@ function analysisForStack(
 	return matches[0] ?? null;
 }
 
-function stackById(project: Readonly<Record<string, unknown>>, stackId: string): VideoProcessorStackV1 {
+function stackById(project: Readonly<Record<string, unknown>>, stackId: string) {
 	const id = stableId(stackId, 'finishing processor stack ID');
 	const value = records(project.videoProcessorStacks, 'finishing processor stacks').find((item) => item.id === id);
 	if (!value) throw new ReferenceError(`finishing processor stack ${id} is unavailable.`);
@@ -400,7 +400,7 @@ function stackById(project: Readonly<Record<string, unknown>>, stackId: string):
 function sourceById(
 	project: Readonly<Record<string, unknown>>,
 	sourceId: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const value = records(project.sources, 'finishing motion-analysis sources').find(({ id }) => id === sourceId);
 	if (!value || value.kind !== 'video') throw new ReferenceError(`finishing video source ${sourceId} is unavailable.`);
 	return structuredClone(value);
@@ -430,62 +430,62 @@ export function analysisRangeIssue(startFrame: number, endFrame: number, sourceE
 function assertExistingBody(
 	metadata: Readonly<Record<string, unknown>>,
 	reference: VideoMotionAnalysisReferenceV1,
-): void {
+) {
 	const size = metadata.size ?? metadata.byteLength;
 	if (size !== reference.byteLength || metadata.sha256 !== reference.sha256) {
 		throw new Error('The existing digest-addressed motion-analysis body is corrupt or conflicting.');
 	}
 }
 
-function enabledTrackers(stack: VideoProcessorStackV1): number {
+function enabledTrackers(stack: VideoProcessorStackV1) {
 	return stack.processors.filter(({ kind, enabled }) => kind === 'tracking' && enabled).length;
 }
 
-function newAnalysisId(stackId: string): string {
+function newAnalysisId(stackId: string) {
 	if (stackId.length <= 119) return `analysis:${stackId}`;
 	return `analysis-hash:${bytesToHex(sha256(new TextEncoder().encode(stackId)))}`;
 }
 
-function projectRecord(value: unknown): Readonly<Record<string, unknown>> {
+function projectRecord(value: unknown) {
 	assertFramescaperProjectIdentity(value);
 	const project = record(value, 'Selected finishing motion-analysis project');
 	return project;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result < 1) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? new DOMException('Motion analysis was cancelled.', 'AbortError');
 }

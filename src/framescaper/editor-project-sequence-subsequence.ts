@@ -185,10 +185,10 @@ export function assertFramescaperFlatteningBudgetSequence(
 	sequenceIds: Iterable<string>,
 	outgoing: ReadonlyMap<string, readonly string[]>,
 	clipCounts: ReadonlyMap<string, number>,
-): void {
+) {
 	const ceiling = FRAMESCAPER_SEQUENCE_MAXIMUM_FLATTENED_OCCURRENCES + 1;
 	const costs = new Map<string, number>();
-	const cost = (sequenceId: string): number => {
+	const cost = (sequenceId: string) => {
 		const prior = costs.get(sequenceId);
 		if (prior !== undefined) return prior;
 		let result = 1 + (clipCounts.get(sequenceId) ?? 0);
@@ -207,7 +207,7 @@ function assertExactDuration(
 	value: FramescaperSubsequenceSequence,
 	parentRate: SequenceRate,
 	sourceRate: SequenceRate,
-): void {
+) {
 	const parentDuration = BigInt(value.sequenceFrameCount)
 		* BigInt(parentRate.den) * BigInt(sourceRate.num);
 	const sourceDuration = BigInt(value.sourceFrameCount)
@@ -217,9 +217,9 @@ function assertExactDuration(
 	}
 }
 
-function assertAcyclic(sequenceIds: Iterable<string>, outgoing: ReadonlyMap<string, readonly string[]>): void {
+function assertAcyclic(sequenceIds: Iterable<string>, outgoing: ReadonlyMap<string, readonly string[]>) {
 	const states = new Map<string, 1 | 2>();
-	const visit = (sequenceId: string): void => {
+	const visit = (sequenceId: string) => {
 		if (states.get(sequenceId) === 1) throw new RangeError('Framescaper sequence subsequences contain a cycle.');
 		if (states.get(sequenceId) === 2) return;
 		states.set(sequenceId, 1);
@@ -232,9 +232,9 @@ function assertAcyclic(sequenceIds: Iterable<string>, outgoing: ReadonlyMap<stri
 function assertMaximumDepth(
 	sequenceIds: Iterable<string>,
 	outgoing: ReadonlyMap<string, readonly string[]>,
-): void {
+) {
 	const depths = new Map<string, number>();
-	const depth = (sequenceId: string): number => {
+	const depth = (sequenceId: string) => {
 		const prior = depths.get(sequenceId);
 		if (prior !== undefined) return prior;
 		let result = 0;
@@ -286,11 +286,11 @@ function optionalValue(value: object, key: string): unknown {
 	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
 }
 
-function optionalRecord(value: unknown): Record<string, unknown> | null {
+function optionalRecord(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 }
 
-function exactDataRecord(value: unknown, fields: ReadonlySet<string>, name: string): Record<string, unknown> {
+function exactDataRecord(value: unknown, fields: ReadonlySet<string>, name: string) {
 	const record = dataRecord(value, name);
 	for (const key of Reflect.ownKeys(record)) {
 		if (typeof key !== 'string' || !fields.has(key)) throw new TypeError(`${name} has an unsupported field.`);
@@ -317,27 +317,27 @@ function dataProperty(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function safeSum(left: number, right: number, name: string): number {
+function safeSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe-integer range.`);
 	return result;

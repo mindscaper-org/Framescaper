@@ -52,7 +52,7 @@ export interface FramescaperVideoProxyCleanupProjectStoreRetime {
  */
 export class FramescaperVideoProxyCleanupCoordinatorRetime {
 	readonly #ports: FramescaperVideoProxyCleanupPortsRetime;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 
 	constructor(ports: FramescaperVideoProxyCleanupPortsRetime) {
 		for (const method of ['loadJournal', 'saveJournal', 'listCurrentProjects', 'deleteBody'] as const) {
@@ -172,7 +172,7 @@ export class FramescaperVideoProxyCleanupCoordinatorRetime {
 		return normalizeJournal(await this.#ports.loadJournal());
 	}
 
-	#serialize<Value>(operation: () => Promise<Value>): Promise<Value> {
+	#serialize<Value>(operation: () => Promise<Value>) {
 		const result = this.#tail.then(operation, operation);
 		this.#tail = result.then(() => undefined, () => undefined);
 		return result;
@@ -182,7 +182,7 @@ export class FramescaperVideoProxyCleanupCoordinatorRetime {
 export function createFramescaperVideoProxyCleanupCoordinatorRetime(
 	bodyStore: FramescaperVideoProxyCleanupStoreRetime,
 	projectStore: FramescaperVideoProxyCleanupProjectStoreRetime,
-): FramescaperVideoProxyCleanupCoordinatorRetime {
+) {
 	return new FramescaperVideoProxyCleanupCoordinatorRetime({
 		loadJournal: () => bodyStore.loadAnalysis(JOURNAL_KEY),
 		saveJournal: (journal) => bodyStore.saveAnalysis(JOURNAL_KEY, journal).then(() => undefined),
@@ -193,7 +193,7 @@ export function createFramescaperVideoProxyCleanupCoordinatorRetime(
 
 async function listProjectDocuments(
 	store: FramescaperVideoProxyCleanupProjectStoreRetime,
-): Promise<readonly Readonly<Record<string, unknown>>[]> {
+) {
 	if (typeof store?.listProjects !== 'function' || typeof store.loadProject !== 'function') {
 		throw new TypeError('Selected video-proxy cleanup requires a project document store.');
 	}
@@ -283,7 +283,7 @@ function normalizeClaim(value: unknown): Readonly<FramescaperVideoProxyCleanupCl
 async function currentProjects(
 	ports: FramescaperVideoProxyCleanupPortsRetime,
 	currentProject: unknown,
-): Promise<readonly Readonly<Record<string, unknown>>[]> {
+) {
 	const values = await ports.listCurrentProjects();
 	if (!Array.isArray(values) || values.length > 100_000) {
 		throw new TypeError('The selected proxy cleanup project inventory is invalid.');
@@ -323,7 +323,7 @@ function projectReferencesAny(
 function videoSource(
 	project: Readonly<Record<string, unknown>>,
 	sourceId: string,
-): Readonly<Record<string, unknown>> & { readonly proxyAttachment: unknown | null } {
+) {
 	if (!Array.isArray(project.sources)) throw new TypeError('The proxy cleanup source list is invalid.');
 	const source = project.sources.find((candidate) => candidate && typeof candidate === 'object'
 		&& !Array.isArray(candidate) && (candidate as Readonly<Record<string, unknown>>).id === sourceId);
@@ -334,7 +334,7 @@ function videoSource(
 	return source as Readonly<Record<string, unknown>> & { readonly proxyAttachment: unknown | null };
 }
 
-function projectRecord(value: unknown): Readonly<Record<string, unknown>> {
+function projectRecord(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('A selected proxy cleanup project is required.');
 	}
@@ -343,7 +343,7 @@ function projectRecord(value: unknown): Readonly<Record<string, unknown>> {
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function projectDocumentRecord(value: unknown): Readonly<Record<string, unknown>> {
+function projectDocumentRecord(value: unknown) {
 	const project = projectRecord(value);
 	if (!Array.isArray(project.sources)) {
 		throw new TypeError('A proxy cleanup project has an invalid source inventory.');
@@ -355,7 +355,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
@@ -366,27 +366,27 @@ function exactRecord(
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError(`A valid ${label} is required.`);
 	}
 	return value;
 }
 
-function revisionValue(value: unknown): number {
+function revisionValue(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new TypeError('A non-negative proxy cleanup project revision is required.');
 	}
 	return Number(value);
 }
 
-function positiveRevision(value: unknown): number {
+function positiveRevision(value: unknown) {
 	const result = revisionValue(value);
 	if (result < 1) throw new TypeError('A positive proxy cleanup expected revision is required.');
 	return result;
 }
 
-function storageKey(value: unknown): string {
+function storageKey(value: unknown) {
 	if (typeof value !== 'string'
 		|| !/^(?:video-proxy|video-timing)-sha256:[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('An exact content-addressed proxy cleanup body key is required.');

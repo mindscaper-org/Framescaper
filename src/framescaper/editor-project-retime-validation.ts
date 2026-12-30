@@ -85,7 +85,7 @@ export function framescaperProjectCompositionFoundationRetime(
 	assertFramescaperProjectRetimeProfile(profile);
 	admitFramescaperProjectRetimeStructure(project);
 	const candidate = dataRecord(project, 'Framescaper retime project');
-	const result = structuredClone(candidate) as Record<string, unknown>;
+	const result = structuredClone(candidate);
 	result.schemaVersion =  1;
 	result.featureRequirements = framescaperProjectFeatureRequirementsForCompositionFoundationRetime(
 		profile,
@@ -104,7 +104,7 @@ export function framescaperProjectCompositionFoundationRetime(
 	return result;
 }
 
-function validateClipCollections(project: Record<string, unknown>): void {
+function validateClipCollections(project: Record<string, unknown>) {
 	validateClipArray(dataProperty(project, 'clips', 'Framescaper project'), 'Framescaper project.clips');
 	const projectBin = dataRecord(dataProperty(project, 'projectBin', 'Framescaper project'), 'projectBin');
 	validateClipArray(
@@ -135,7 +135,7 @@ function validateClipArray(value: unknown, name: string): void {
 	}
 }
 
-function copyClipArray(value: unknown, name: string): Record<string, unknown>[] {
+function copyClipArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		const clip = dataRecord(item, `${name}[${String(index)}]`);
@@ -153,7 +153,7 @@ function normalizationOptions(clip: Record<string, unknown>, id: string): Readon
 	};
 }
 
-function assertCanonicalCurveTargetOrder(value: unknown, name: string): void {
+function assertCanonicalCurveTargetOrder(value: unknown, name: string) {
 	const collection = dataRecord(value, name);
 	const curves = dataProperty(collection, 'curves', name);
 	if (!Array.isArray(curves)) throw new TypeError(`${name}.curves must be an array.`);
@@ -182,7 +182,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

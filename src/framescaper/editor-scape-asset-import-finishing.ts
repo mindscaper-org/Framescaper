@@ -224,7 +224,7 @@ async function readArchiveBytes(
 async function beginWriter(
 	material: StageMaterial,
 	request: Readonly<ScapeProjectAssetExtensionImportRequest>,
-): Promise<OwnedMediaAssetWriter> {
+) {
 	const writer = await request.store.beginMediaAssetWrite(material.storageKey, {
 		name: `${material.kind}:${material.sha256}`,
 		kind: material.kind,
@@ -264,7 +264,7 @@ async function verifyStoredBody(
 	}
 }
 
-function assertStoredMetadata(value: unknown, material: StageMaterial): void {
+function assertStoredMetadata(value: unknown, material: StageMaterial) {
 	const metadata = record(value, `stored finishing ${material.kind} metadata`);
 	if (metadata.sourceId !== material.storageKey || metadata.size !== material.size
 		|| metadata.sha256 !== material.sha256
@@ -276,7 +276,7 @@ function assertStoredMetadata(value: unknown, material: StageMaterial): void {
 	}
 }
 
-function validateArchiveBytes(reference: FramescaperScapeAssetReferenceFinishing, bytes: Uint8Array): void {
+function validateArchiveBytes(reference: FramescaperScapeAssetReferenceFinishing, bytes: Uint8Array) {
 	if (reference.timingReference) validateVideoTimingAssetBytes(reference.timingReference, bytes);
 	validateFramescaperScapeAssetReferenceBytesFinishing(reference, bytes);
 }
@@ -285,7 +285,7 @@ function reboundStillStorageKey(
 	reference: FramescaperScapeAssetReferenceFinishing,
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): string {
+) {
 	const targetId = sourceIdMap.get(reference.sourceId!) ?? reference.sourceId!;
 	const source = records(project.sources, 'rebound finishing sources').find(({ id }) => id === targetId);
 	if (!source || source.kind !== 'still') {
@@ -294,7 +294,7 @@ function reboundStillStorageKey(
 	return stableId(source.storageKey, `rebound finishing ${reference.role} storage key`);
 }
 
-function importValidation(value: unknown): FramescaperScapeImportValidationFinishing {
+function importValidation(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('The exact finishing Scape import validation is required.');
 	}
@@ -346,17 +346,17 @@ function signalOptions(signal?: AbortSignal): Readonly<{ signal?: AbortSignal }>
 	return signal ? { signal } : {};
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is invalid.`);
 	return value as Record<string, unknown>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}

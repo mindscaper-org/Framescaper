@@ -153,7 +153,7 @@ export function createFramescaperVideoFrameAddressFinishing(options: Readonly<{
 		return cloneFrame(frame);
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposePromise) return disposePromise;
 		disposed = true;
 		cache.clear();
@@ -226,7 +226,7 @@ function cloneFrame(frame: UnifiedExactRenderRgbaFrameV13): UnifiedExactRenderRg
 function midpointSeconds(
 	start: Readonly<{ numerator: bigint; denominator: bigint }>,
 	end: Readonly<{ numerator: bigint; denominator: bigint }>,
-): number {
+) {
 	const numerator = start.numerator * end.denominator + end.numerator * start.denominator;
 	const denominator = 2n * start.denominator * end.denominator;
 	const value = Number(numerator) / Number(denominator);
@@ -234,12 +234,12 @@ function midpointSeconds(
 	return value;
 }
 
-function abortSignal(value: unknown): AbortSignal {
+function abortSignal(value: unknown) {
 	if (!(value instanceof AbortSignal)) throw new TypeError('finishing frame addressing requires an AbortSignal.');
 	return value;
 }
 
-function requiredId(value: unknown, name: string): string {
+function requiredId(value: unknown, name: string) {
 	if (!stableId(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
@@ -248,22 +248,22 @@ function stableId(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 268_435_456) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('finishing frame addressing was aborted.', 'AbortError');
 }
 
-function closedError(): Error {
+function closedError() {
 	return new Error('Selected finishing frame addressing is closed.');
 }

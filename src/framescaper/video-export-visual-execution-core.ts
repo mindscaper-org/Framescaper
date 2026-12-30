@@ -90,7 +90,7 @@ export async function createFramescaperVideoExportVisualExecutionCore<Plan exten
 		});
 	}
 
-	function accountFrame(frame: VideoKeyframeExportFrame, consumedNodeIds: readonly string[]): void {
+	function accountFrame(frame: VideoKeyframeExportFrame, consumedNodeIds: readonly string[]) {
 		if (disposed) throw new Error('finishing visual execution is disposed.');
 		for (const nodeId of consumedNodeIds) {
 			if (!exactPlan.nodes.some((node) => node.nodeId === nodeId)) {
@@ -105,7 +105,7 @@ export async function createFramescaperVideoExportVisualExecutionCore<Plan exten
 		}
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 	}
@@ -158,28 +158,28 @@ function frameClipIds(frame: VideoKeyframeExportFrame): readonly string[] {
 	return result;
 }
 
-function requiredFinishing(plan: UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16): UnifiedExactRenderFinishingNode {
+function requiredFinishing(plan: UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16) {
 	const nodes = plan.nodes.filter((node): node is UnifiedExactRenderFinishingNode => node.kind === 'finishing');
 	const node = nodes[0];
 	if (nodes.length !== 1 || node?.kind !== 'finishing') throw new ReferenceError('finishing visual execution requires one finishing node.');
 	return node;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function assertReady(request: Pick<CreateRequest, 'signal' | 'assertCurrent'>): void {
+function assertReady(request: Pick<CreateRequest, 'signal' | 'assertCurrent'>) {
 	throwIfAborted(request.signal);
 	request.assertCurrent();
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('finishing visual export was cancelled.', 'AbortError');
 }

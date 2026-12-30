@@ -43,24 +43,24 @@ export class CapturedVideoProxyBoundedState<Value> {
 
 	get(key: string): Value | null { return this.#entries.get(key) ?? null; }
 
-	assertCapacity(key: string): void {
+	assertCapacity(key: string) {
 		if (!this.#entries.has(key) && this.#entries.size >= this.#maximum) {
 			throw new Error('The captured proxy landed reconciliation capacity is occupied.');
 		}
 	}
 
-	set(key: string, value: Value): void {
+	set(key: string, value: Value) {
 		this.#entries.delete(key);
 		if (this.#entries.size >= this.#maximum) {
 			if (!this.#evictOldest) this.assertCapacity(key);
-			const oldest = this.#entries.keys().next().value as string | undefined;
+			const oldest = this.#entries.keys().next().value;
 			if (oldest !== undefined) this.#entries.delete(oldest);
 		}
 		this.#entries.set(key, value);
 	}
 
-	delete(key: string): void { this.#entries.delete(key); }
-	clear(): void { this.#entries.clear(); }
+	delete(key: string) { this.#entries.delete(key); }
+	clear() { this.#entries.clear(); }
 }
 
 /** Bounded microtask attempts; exhaustion never discards the separately owned transition evidence. */
@@ -85,7 +85,7 @@ export class CapturedVideoProxyAutomaticReconciliation<Request> {
 		this.#onExhausted = options.onExhausted;
 	}
 
-	afterFailure(key: string, request: Request): void {
+	afterFailure(key: string, request: Request) {
 		if (this.#disposed || this.#queued.has(key) || !this.#isPending(key)) return;
 		const attempts = this.#attempts.get(key) ?? 0;
 		if (attempts >= this.#maximumAttempts) {
@@ -104,18 +104,18 @@ export class CapturedVideoProxyAutomaticReconciliation<Request> {
 		});
 	}
 
-	complete(key: string): void {
+	complete(key: string) {
 		this.#attempts.delete(key);
 		this.#queued.delete(key);
 	}
 
-	dispose(): void {
+	dispose() {
 		this.#disposed = true;
 		this.#attempts.clear();
 		this.#queued.clear();
 	}
 
-	#finish(key: string, exhausted: boolean): void {
+	#finish(key: string, exhausted: boolean) {
 		this.complete(key);
 		if (exhausted) this.#onExhausted(key);
 	}
@@ -127,7 +127,7 @@ function boundedInteger(
 	minimum: number,
 	maximum: number,
 	name: string,
-): number {
+) {
 	const candidate = value === undefined ? fallback : value;
 	if (!Number.isSafeInteger(candidate) || Number(candidate) < minimum || Number(candidate) > maximum) {
 		throw new RangeError(`The captured proxy ${name} is invalid.`);

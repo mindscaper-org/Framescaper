@@ -77,7 +77,7 @@ export function snapshotFramescaperSequenceSequence(value: unknown): Readonly<Fr
 	});
 }
 
-export function framescaperSequenceIdSequence(value: unknown): string {
+export function framescaperSequenceIdSequence(value: unknown) {
 	return identifier(value, 'sequence ID');
 }
 
@@ -85,7 +85,7 @@ export function framescaperSequenceIdSequence(value: unknown): string {
 export function assertFramescaperSequenceDeletionSequence(
 	project: FramescaperProjectSequence,
 	sequenceId: string,
-): void {
+) {
 	if (sequenceId === project.primarySequenceId) {
 		throw new RangeError('The primary sequence cannot be deleted.');
 	}
@@ -114,11 +114,11 @@ export function assertFramescaperSequenceDeletionSequence(
 	}
 }
 
-function referencesSequence(values: readonly Readonly<Record<string, unknown>>[], sequenceId: string): boolean {
+function referencesSequence(values: readonly Readonly<Record<string, unknown>>[], sequenceId: string) {
 	return values.some((value) => value.sequenceId === sequenceId);
 }
 
-function projectBinClips(project: FramescaperProjectSequence): readonly Readonly<Record<string, unknown>>[] {
+function projectBinClips(project: FramescaperProjectSequence) {
 	const bin = project.projectBin;
 	return bin && typeof bin === 'object' && !Array.isArray(bin)
 		? recordArray((bin as Readonly<Record<string, unknown>>).clips)
@@ -133,11 +133,11 @@ function recordArray(value: unknown): readonly Readonly<Record<string, unknown>>
 		: [];
 }
 
-function nonEmptyArray(value: unknown): boolean {
+function nonEmptyArray(value: unknown) {
 	return Array.isArray(value) && value.length > 0;
 }
 
-function exactRecord(value: unknown, fields: ReadonlySet<string>, name: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: ReadonlySet<string>, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`${name} must be an exact plain record.`);
@@ -159,13 +159,13 @@ function data(value: object, field: string): unknown {
 	return descriptor.value;
 }
 
-function emptyArray(value: unknown, name: string): void {
+function emptyArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || value.length !== 0 || Reflect.ownKeys(value).length !== 1) {
 		throw new RangeError(`${name} must be an empty dense array.`);
 	}
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) {
 		throw new TypeError(`Framescaper sequence ${name} must be a non-empty string.`);
 	}
@@ -177,14 +177,14 @@ function boolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`Framescaper sequence ${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`Framescaper sequence ${name} must be a positive safe integer.`);
 	}

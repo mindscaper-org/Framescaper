@@ -76,7 +76,7 @@ export function admitFramescaperProjectCommandRetimeStructure(value: unknown): v
 	}
 }
 
-function canonicalArrayIndex(value: string, length: number): boolean {
+function canonicalArrayIndex(value: string, length: number) {
 	if (!/^(?:0|[1-9]\d*)$/u.test(value)) return false;
 	const index = Number(value);
 	return Number.isSafeInteger(index) && index >= 0 && index < length && String(index) === value;

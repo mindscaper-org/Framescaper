@@ -89,7 +89,7 @@ function rational(value: unknown, name: string): Readonly<{ readonly num: number
 	return Object.freeze({ num: Number(record.num), den: Number(record.den) });
 }
 
-function mutableRecord(value: unknown, name: string): Record<string, unknown> {
+function mutableRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

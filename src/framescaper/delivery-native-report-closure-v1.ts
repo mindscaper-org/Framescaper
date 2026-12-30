@@ -132,7 +132,7 @@ export function deriveFramescaperNativeDeliveryClosureV1(input: Readonly<{
 	if (typeof profileValue !== 'string') {
 		throw new TypeError('A native delivery report plan has no exact encode profile.');
 	}
-	const profileId = profileValue as NativeMediaV14EncodeProfileId;
+	const profileId = profileValue;
 	const dispatch = nativeMediaV14EncodeDispatch(profileId);
 	const execution = nativeDeliveryTargetExecution(targetId, profileId);
 	const caption = envelope.plan.version === 15 ? envelope.plan.captionDelivery : null;
@@ -152,7 +152,7 @@ export function deriveFramescaperNativeDeliveryClosureV1(input: Readonly<{
 	if (caption?.sidecar !== null && caption?.sidecar !== undefined) {
 		const document = adapter!.sidecarDocument!;
 		manifest.push(Object.freeze({
-			artifactId: 'caption-sidecar', kind: 'file' as const,
+			artifactId: 'caption-sidecar', kind: 'file',
 			relativePath: assertNativeMediaRelativeDestination(
 				`captions.${caption.sidecar.format === 'imsc1' ? 'ttml' : caption.sidecar.format}`,
 			),
@@ -162,7 +162,7 @@ export function deriveFramescaperNativeDeliveryClosureV1(input: Readonly<{
 	}
 	if (companion !== null && companion !== undefined) {
 		manifest.push(Object.freeze({
-			artifactId: 'companion-audio', kind: 'file' as const,
+			artifactId: 'companion-audio', kind: 'file',
 			relativePath: assertNativeMediaRelativeDestination(companion.fileName),
 			expectedByteLength: null,
 			expectedSha256: null,
@@ -205,7 +205,7 @@ export function deriveFramescaperNativeDeliveryClosureV1(input: Readonly<{
  */
 function burnInDisclosureItems(
 	adapter: FramescaperProjectUnifiedRenderDeliveryBundleV15['captionAdapter'],
-): readonly DeliveryReportItem[] {
+) {
 	const stage = adapter?.burnInStage ?? null;
 	if (stage === null) return Object.freeze([]);
 	const trackId = adapter!.track.id;
@@ -213,8 +213,8 @@ function burnInDisclosureItems(
 	if (videoBurnInCuesOverlap(stage)) {
 		items.push(Object.freeze({
 			code: 'delivery.captions-overlapping',
-			severity: 'warning' as const,
-			disposition: 'converted' as const,
+			severity: 'warning',
+			disposition: 'converted',
 			scope: Object.freeze({ kind: 'track', id: trackId }),
 			data: Object.freeze({ trackId }),
 		}));
@@ -223,8 +223,8 @@ function burnInDisclosureItems(
 	if (undrawable.length > 0) {
 		items.push(Object.freeze({
 			code: 'delivery.captions-undrawable',
-			severity: 'warning' as const,
-			disposition: 'omitted' as const,
+			severity: 'warning',
+			disposition: 'omitted',
 			scope: Object.freeze({ kind: 'track', id: trackId }),
 			data: Object.freeze({ trackId, characters: undrawable.join('') }),
 		}));
@@ -236,7 +236,7 @@ function coherentV15Bundle(
 	envelopeValue: unknown,
 	bundleValue: unknown,
 	timingSidecars: UnifiedExactRenderTimingSidecars | undefined,
-): FramescaperProjectUnifiedRenderDeliveryBundleV15 {
+) {
 	const row = closedRecord(bundleValue, [
 		'envelope', 'plan', 'timingSidecars', 'captionAdapter', 'companionAudioBundle',
 	], 'native delivery V15 bundle');
@@ -281,7 +281,7 @@ function assertCaptionDocument(
 	document: FramescaperCaptionDeliveryDocument | null,
 	expectedSha256: string | null,
 	label: string,
-): void {
+) {
 	if (expectedSha256 === null) {
 		if (document !== null) throw new Error(`The V15 bundle carries an unplanned caption ${label} document.`);
 		return;
@@ -295,7 +295,7 @@ function assertCaptionDocument(
 function validateCompanionBundle(
 	bundle: FramescaperProjectUnifiedRenderDeliveryBundleV15 | null,
 	companion: NativeMediaPlanEnvelopeV3['summary']['companionAudio'],
-): void {
+) {
 	const audio = bundle?.companionAudioBundle ?? null;
 	if (companion === null || companion === undefined) {
 		if (audio !== null) throw new Error('The V15 bundle carries unplanned companion audio.');
@@ -336,9 +336,9 @@ function captionDisposition(
 	throw new Error('An exact V15 caption delivery has no selected artifact.');
 }
 
-function semantic(value: unknown): string { return fingerprintNativeMediaPlan(value).canonical; }
+function semantic(value: unknown) { return fingerprintNativeMediaPlan(value).canonical; }
 
-function digestText(value: string): string {
+function digestText(value: string) {
 	return bytesToHex(sha256(new TextEncoder().encode(value)));
 }
 
@@ -353,7 +353,7 @@ function ownDataValue(value: unknown, field: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function closedRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed plain record.`);
@@ -366,7 +366,7 @@ function closedRecord(value: unknown, fields: readonly string[], name: string): 
 	return value as Record<string, unknown>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,4095}$/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
 	}

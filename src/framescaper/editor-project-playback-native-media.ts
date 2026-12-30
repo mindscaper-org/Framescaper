@@ -68,7 +68,7 @@ export function createFramescaperPlaybackProjectServiceNativeMedia(
 		);
 	}
 
-	function projectForPlayback<Project extends object>(project: Project): PlaybackProjectProjection<Project> {
+	function projectForPlayback<Project extends object>(project: Project) {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectNativeMedia(profile, project);
 		const runtime = framescaperProjectForRuntimeConsumersNativeMedia(profile, project) as unknown as Project;

@@ -4,12 +4,12 @@ import { createFramescaperSuccessorHistory, normalizeFramescaperSuccessorHistory
 /** Weak snapshot custody follows the controller's actual queued objects without retaining a second history catalog. */
 export function createFramescaperSuccessorHistoryCustody() {
 	const histories = new WeakMap<object, FramescaperSuccessorHistory>();
-	function remember(history: FramescaperSuccessorHistory): FramescaperSuccessorHistory { histories.set(history.present, history); return history; }
-	function historyForSnapshot(value: unknown): FramescaperSuccessorHistory {
+	function remember(history: FramescaperSuccessorHistory) { histories.set(history.present, history); return history; }
+	function historyForSnapshot(value: unknown) {
 		if (!value || typeof value !== 'object') throw new TypeError('Successor history requires its captured snapshot.');
 		const history = histories.get(value); if (!history) throw new Error('Successor snapshot has no captured history custody.'); return history;
 	}
-	function cloneProject(value: unknown): FramescaperSuccessorProject {
+	function cloneProject(value: unknown) {
 		const project = normalizeFramescaperSuccessorProject(value);
 		const history = value && typeof value === 'object' ? histories.get(value) : undefined;
 		if (history) histories.set(project, Object.freeze({ ...history, present: project }));

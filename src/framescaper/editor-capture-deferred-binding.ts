@@ -6,8 +6,6 @@ import type {
 } from '../common/editor/controller/capture/framescaper-capture-app-binding.ts';
 import type { FramescaperCaptureAppComposition } from
 	'../common/editor/controller/capture/framescaper-capture-app-composition.ts';
-import type { FramescaperCaptureOriginGuardSnapshot } from
-	'../common/editor/controller/capture/framescaper-capture-origin-guard.ts';
 import type {
 	FramescaperCaptureSessionActions,
 	FramescaperCaptureSessionService,
@@ -38,7 +36,7 @@ const EMPTY = Object.freeze([]);
  */
 export const FRAMESCAPER_CAPTURE_IDLE_SNAPSHOT: Readonly<FramescaperCaptureSessionSnapshot> = Object.freeze({
 	phase: 'inactive',
-	availability: Object.freeze({ status: 'checking' as const }),
+	availability: Object.freeze({ status: 'checking' }),
 	requestedRoles: EMPTY,
 	sources: EMPTY,
 	sourcesFrozen: false,
@@ -54,7 +52,7 @@ export const FRAMESCAPER_CAPTURE_IDLE_SNAPSHOT: Readonly<FramescaperCaptureSessi
 	monitoring: false,
 	inputGain: 1,
 	elapsedTimeMs: 0,
-	setupDefaults: Object.freeze({ destination: 'both' as const, countdownMs: 3_000 }),
+	setupDefaults: Object.freeze({ destination: 'both', countdownMs: 3_000 }),
 	metrics: EMPTY,
 });
 
@@ -105,11 +103,11 @@ export function createDeferredFramescaperCaptureAppBinding(
 		failure: null,
 	});
 
-	function warn(error: unknown): void {
+	function warn(error: unknown) {
 		options.onWarning?.(error);
 	}
 
-	function assertAlive(): void {
+	function assertAlive() {
 		if (disposed) throw new Error('Framescaper capture is disposed.');
 	}
 
@@ -148,11 +146,11 @@ export function createDeferredFramescaperCaptureAppBinding(
 		return loading;
 	}
 
-	function kick(): void {
+	function kick() {
 		void ensureLoaded().catch(warn);
 	}
 
-	async function shouldLoadAtStartup(): Promise<boolean> {
+	async function shouldLoadAtStartup() {
 		if (options.desktopBridge || options.webVcrBridge) return true;
 		const repository = presencePort(options.store);
 		if (!repository) return false;
@@ -165,7 +163,7 @@ export function createDeferredFramescaperCaptureAppBinding(
 		}
 	}
 
-	function deferSync<Name extends SyncCaptureAction>(name: Name): FramescaperCaptureSessionActions[Name] {
+	function deferSync<Name extends SyncCaptureAction>(name: Name) {
 		return ((...args: Parameters<FramescaperCaptureSessionActions[Name]>) => {
 			if (disposed) return;
 			const apply = (binding: FramescaperCaptureBinding) => (
@@ -187,7 +185,7 @@ export function createDeferredFramescaperCaptureAppBinding(
 		)) as FramescaperCaptureSessionActions[Name];
 	}
 
-	function deferWebVcr<Name extends WebVcrAction>(name: Name): FramescaperWebVcrActions[Name] {
+	function deferWebVcr<Name extends WebVcrAction>(name: Name) {
 		return ((...args: Parameters<FramescaperWebVcrActions[Name]>) => ensureLoaded().then(
 			(binding) => {
 				assertAlive();
@@ -238,7 +236,7 @@ export function createDeferredFramescaperCaptureAppBinding(
 		clearBrowserData: deferWebVcr('clearBrowserData'),
 	});
 
-	function initialize(): Promise<void> {
+	function initialize() {
 		initialized ??= (async () => {
 			if (loading || loaded) { await ensureLoaded(); return; }
 			if (await shouldLoadAtStartup()) await ensureLoaded();
@@ -249,13 +247,13 @@ export function createDeferredFramescaperCaptureAppBinding(
 		return initialized;
 	}
 
-	async function settled(): Promise<void> {
+	async function settled() {
 		if (!loading) return;
 		const binding = await loading.catch(() => null);
 		if (binding) await binding.service.settled();
 	}
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		disposed = true;
 		journal.length = 0;
 		if (!loading) return;
@@ -263,7 +261,7 @@ export function createDeferredFramescaperCaptureAppBinding(
 		if (binding) await binding.dispose();
 	}
 
-	function originSnapshot(activeProjectId?: string | null): Readonly<FramescaperCaptureOriginGuardSnapshot> {
+	function originSnapshot(activeProjectId?: string | null) {
 		if (loaded) return loaded.originSnapshot(activeProjectId);
 		return Object.freeze({
 			active: false,
@@ -315,7 +313,7 @@ function coldWebVcrCapability(options: FramescaperCaptureAppBindingOptions): Rea
 	return Object.freeze({ status: 'checking' });
 }
 
-function presencePort(store: unknown): FramescaperCaptureRecoveryPresencePort | null {
+function presencePort(store: unknown) {
 	const repository = (store as Readonly<{ framescaperCaptureManifestRepository?: unknown }> | null)
 		?.framescaperCaptureManifestRepository as Partial<FramescaperCaptureRecoveryPresencePort> | undefined;
 	if (typeof repository?.listCreations !== 'function' || typeof repository.listProject !== 'function') return null;

@@ -50,18 +50,18 @@ export interface FramescaperSelectedVisualAuthoringRuntime {
 
 const VISUAL_RUNTIMES = new WeakMap<object, FramescaperSelectedVisualAuthoringRuntime>();
 const VISUAL_CAPTURE_OWNERS = new WeakMap<object, object>();
-const DIALOG_SURFACES = new Set<string>([
+const DIALOG_SURFACES = new Set([
 	'video-transition', 'video-transition-dissolve', 'video-adjustment-layer',
 	'video-visual-preset', 'video-mask-matte', 'video-freeze',
 ]);
 
 export function framescaperSelectedVisualAuthoringRuntimeFor(
 	owner: object,
-): FramescaperSelectedVisualAuthoringRuntime | null {
+) {
 	return VISUAL_RUNTIMES.get(owner) ?? null;
 }
 
-export function adoptFramescaperSelectedVisualAuthoringRuntime(from: object, to: object): void {
+export function adoptFramescaperSelectedVisualAuthoringRuntime(from: object, to: object) {
 	const runtime = VISUAL_RUNTIMES.get(from);
 	if (!runtime || !to || typeof to !== 'object') {
 		throw new TypeError('Selected visual authoring adoption requires exact owners.');
@@ -81,18 +81,18 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 		throw new TypeError('Selected visual authoring requires its controller owner.');
 	}
 	let tail = Promise.resolve();
-	const enqueue = (operation: () => Promise<void>): Promise<void> => {
+	const enqueue = (operation: () => Promise<void>) => {
 		const result = tail.then(operation, operation);
 		tail = result.then(() => undefined, () => undefined);
 		return result;
 	};
-	const serialized = async (surface: FramescaperSelectedAuthoringSurface): Promise<void> => {
+	const serialized = async (surface: FramescaperSelectedAuthoringSurface) => {
 		if (DIALOG_SURFACES.has(surface)) {
 			throw new Error('Selected visual authoring requires its menu-opened dialog.');
 		}
 		const activation = controller.captureProjectGeneration?.();
 		const projectId = activation?.projectId ?? (controller.project as Readonly<{ id?: unknown }> | null)?.id;
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			if (activation && controller.assertProjectGeneration) controller.assertProjectGeneration(activation);
 			else if (typeof projectId !== 'string' || (controller.project as Readonly<{ id?: unknown }> | null)?.id !== projectId) {
 				throw new EditorProjectChangedError();
@@ -113,7 +113,7 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 		run(
 			surface: FramescaperSelectedVisualAuthoringSurface,
 			request: FramescaperSelectedVisualAuthoringRequestFinishing,
-		): Promise<void> {
+		) {
 			return enqueue(async () => {
 				const model = await import('./editor-selected-finishing-visual-authoring-model.ts');
 				const state = runtimeState(controller);
@@ -127,7 +127,7 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 				});
 				const commands = await import('./editor-selected-finishing-visual-authoring-commands.ts');
 				const captures = await import('./editor-selected-finishing-freeze-capture.ts');
-				const assertCurrent = (): void => {
+				const assertCurrent = () => {
 					const current = runtimeState(controller);
 					model.assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing({
 						project: current.project,
@@ -170,7 +170,7 @@ async function commitWithRollback(
 	controller: FramescaperSelectedAuthoringController,
 	prepared: Readonly<{ readonly command: unknown; readonly rollback?: () => Promise<void> }>,
 	beforeCommit?: () => void,
-): Promise<void> {
+) {
 	try {
 		beforeCommit?.();
 		await controller.actions.edit.commit(prepared.command);
@@ -205,7 +205,7 @@ function runtimeState(controller: FramescaperSelectedAuthoringController) {
 	});
 }
 
-function currentProject(value: unknown): Readonly<Record<string, unknown>> {
+function currentProject(value: unknown) {
 	assertFramescaperProjectIdentity(value);
 	return structuredClone(value) as Readonly<Record<string, unknown>>;
 }

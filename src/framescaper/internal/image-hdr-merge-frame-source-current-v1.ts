@@ -12,7 +12,7 @@ import { openFramescaperNativePackOwnerCurrentV1, retireFramescaperNativeImageCu
 const MiB = 1024n * 1024n, MAXIMUM = 1024n * MiB;
 const PLANS = new WeakSet<object>();
 
-export function prepareFramescaperHdrMergeResultNameCurrentV1(value: unknown): string {
+export function prepareFramescaperHdrMergeResultNameCurrentV1(value: unknown) {
 	const name = readCanonicalSafeVisualText(value, 'HDR result filename', 512, false);
 	if (!name.toLowerCase().endsWith('.lshdr') || /[\\/]/u.test(name)) throw new TypeError('HDR result requires a safe .lshdr filename.'); return name;
 }
@@ -69,6 +69,6 @@ export async function withFramescaperHdrMergeCanonicalSourceCurrentV1<Result>(pl
 			: await owner.withCanonicalFrame(async frame => { check(); const result = await consume(frame); check(); return result; }, signal);
 		check(); outcome = { value };
 	} catch (error) { outcome = { error }; }
-	await retireFramescaperNativeImageCurrentV1('error' in outcome ? outcome : undefined, reader ? [() => reader!.closeAndJoin()] : []);
+	await retireFramescaperNativeImageCurrentV1('error' in outcome ? outcome : undefined, reader ? [() => reader.closeAndJoin()] : []);
 	if ('value' in outcome) return outcome.value; throw outcome.error;
 }

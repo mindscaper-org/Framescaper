@@ -284,7 +284,7 @@ function bodyReferences(project: FramescaperProject, projectSha256: string): rea
 	const identityByKey = new Map<string, string>();
 	for (const raw of project.sources as readonly Readonly<Record<string, unknown>>[]) {
 		if (raw.kind !== 'video') continue;
-		const source = raw as Readonly<Record<string, unknown>>;
+		const source = raw;
 		const sourceName = text(source.name, 'video source name');
 		if (source.imageSequence == null) {
 			appendReference(references, identityByKey, {
@@ -333,7 +333,7 @@ function appendReference(
 	references: BodyReference[],
 	identityByKey: Map<string, string>,
 	referenceValue: BodyReference,
-): void {
+) {
 	const reference = Object.freeze(referenceValue);
 	const key = bodyKey(reference);
 	const identity = JSON.stringify([
@@ -376,7 +376,7 @@ async function loadVerifiedBlob(
 	reference: BodyReference,
 	metadata: TrustedMetadata,
 	signal?: AbortSignal,
-): Promise<Blob> {
+) {
 	throwIfScapeAborted(signal);
 	const blob = canonicalMediaContentBlob(await store.loadMediaAsset(reference.storageKey, { signal }));
 	if (blob.size !== metadata.size || await digestMediaContent(blob, { signal }) !== metadata.sha256) {
@@ -398,7 +398,7 @@ function descriptorFor(reference: BodyReference, byteLength: number): Readonly<F
 	});
 }
 
-function bodyDescriptor(value: unknown): Readonly<FramescaperDesktopCoreBodyDescriptor> {
+function bodyDescriptor(value: unknown) {
 	const kind = own(value as Record<PropertyKey, unknown>, 'kind');
 	const record = closedRecord(value, kind === 'video-proxy' ? PROXY_FIELDS : BODY_FIELDS, 'V12 body descriptor');
 	if (kind !== 'video-original' && kind !== 'video-proxy' && kind !== 'video-timing') {
@@ -423,7 +423,7 @@ function bodyDescriptor(value: unknown): Readonly<FramescaperDesktopCoreBodyDesc
 	return Object.freeze(result);
 }
 
-function assertDescriptorMatches(reference: BodyReference, body: FramescaperDesktopCoreBodyDescriptor): void {
+function assertDescriptorMatches(reference: BodyReference, body: FramescaperDesktopCoreBodyDescriptor) {
 	if (reference.sha256 === null || body.encoding !== reference.encoding || body.mimeType !== reference.mimeType
 		|| body.sha256 !== reference.sha256 || (reference.byteLength !== null && body.byteLength !== reference.byteLength)
 		|| body.bindingId !== reference.bindingId) {
@@ -437,17 +437,17 @@ function descriptorReference(body: FramescaperDesktopCoreBodyDescriptor): BodyRe
 	};
 }
 
-function assertPublication(publication: OwnedMediaAssetPublication, body: FramescaperDesktopCoreBodyDescriptor): void {
+function assertPublication(publication: OwnedMediaAssetPublication, body: FramescaperDesktopCoreBodyDescriptor) {
 	if (!matchesFramescaperDesktopPublicationIdentity(publication, body)) {
 		throw new Error(`Managed desktop core ${body.kind} publication changed its descriptor.`);
 	}
 }
 
-function metadataIdentity(metadata: TrustedMetadata): string {
+function metadataIdentity(metadata: TrustedMetadata) {
 	return JSON.stringify(metadata);
 }
 
-function proxyBindingId(storageKey: string, bodySha256: string, byteLength: number, mimeType: string): string {
+function proxyBindingId(storageKey: string, bodySha256: string, byteLength: number, mimeType: string) {
 	return `p${bytesToHex(sha256(new TextEncoder().encode(JSON.stringify([
 		'framescaper-v12-video-proxy-v1', storageKey, bodySha256, byteLength, mimeType,
 	]))))}`;
@@ -461,7 +461,7 @@ function concatenate(chunks: readonly Uint8Array[], byteLength: number): Uint8Ar
 	return output;
 }
 
-function bodyKey(value: Pick<BodyReference, 'kind' | 'storageKey'>): string {
+function bodyKey(value: Pick<BodyReference, 'kind' | 'storageKey'>) {
 	return JSON.stringify([value.kind, value.storageKey]);
 }
 
@@ -494,24 +494,24 @@ function own(value: object, field: PropertyKey): unknown {
 	return descriptor.value;
 }
 
-function text(value: unknown, label: string): string {
+function text(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) throw new TypeError(`${label} is invalid.`);
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) throw new TypeError(`${label} digest is invalid.`);
 	return value;
 }
 
-function positive(value: unknown, label: string): number {
+function positive(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function addBodyBytes(total: number, value: number): number {
+function addBodyBytes(total: number, value: number) {
 	if (value > Number.MAX_SAFE_INTEGER - total) {
 		throw new RangeError('Framescaper desktop desktop core managed bodies exceed their aggregate byte limit.');
 	}

@@ -267,7 +267,7 @@ function retryableRenderQueueActionLoader(
 	profile: unknown,
 	owner: FramescaperNativeRenderQueueProjectOwnerNativeMedia,
 	loadModule: DeferredFramescaperNativeRenderQueueActionLoaderNativeMedia,
-): () => Promise<FramescaperNativeProjectActionRuntime> {
+) {
 	let actionPromise: Promise<FramescaperNativeProjectActionRuntime> | null = null;
 	return () => {
 		if (actionPromise) return actionPromise;
@@ -292,7 +292,7 @@ function retryableRenderQueueActionLoader(
 function retryableOpenFxActionLoader(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	loadModule: DeferredFramescaperNativeOpenFxActionLoaderNativeMedia,
-): () => Promise<FramescaperNativeOpenFxActionRuntimeCompositionNativeMedia> {
+) {
 	let actionPromise: Promise<FramescaperNativeOpenFxActionRuntimeCompositionNativeMedia> | null = null;
 	return () => {
 		if (actionPromise) return actionPromise;
@@ -333,7 +333,7 @@ function isExactOpenFxAuthoringRuntime(
 	));
 }
 
-function exactOwnKeys(value: object, expected: readonly string[]): boolean {
+function exactOwnKeys(value: object, expected: readonly string[]) {
 	const keys = Reflect.ownKeys(value);
 	return keys.length === expected.length
 		&& keys.every((key) => typeof key === 'string' && expected.includes(key));
@@ -348,7 +348,7 @@ function ownDataValue(value: object, key: string): unknown {
 function retryableImageSequenceActionLoader(
 	options: BindFramescaperNativeImageSequenceActionNativeMediaOptions,
 	loadModule: DeferredFramescaperNativeImageSequenceActionLoaderNativeMedia,
-): () => Promise<FramescaperNativeProjectActionRuntime> {
+) {
 	let actionPromise: Promise<FramescaperNativeProjectActionRuntime> | null = null;
 	return () => {
 		if (actionPromise) return actionPromise;

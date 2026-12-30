@@ -29,7 +29,7 @@ export function isFramescaperProfessionalSourceCollectionCommandTypeProfessional
 
 export function createFramescaperProfessionalSourceAdmissionCommandProfessionalMedia(
 	sourceValue: unknown,
-): FramescaperProfessionalSourceAddCommandProfessionalMedia {
+) {
 	return snapshotFramescaperProfessionalSourceCollectionCommandProfessionalMedia({
 		type: 'video-source/professional-add', source: sourceValue,
 	}) as FramescaperProfessionalSourceAddCommandProfessionalMedia;
@@ -73,7 +73,7 @@ export function snapshotFramescaperProfessionalSourceCollectionCommandProfession
 export function applyFramescaperProfessionalSourceCollectionCommandProfessionalMedia(
 	project: Record<string, unknown>,
 	command: FramescaperProfessionalSourceCollectionCommandProfessionalMedia,
-): void {
+) {
 	const sources = records(project.sources, 'sources');
 	if (command.type === 'video-source/professional-add') {
 		if (sources.some(({ id }) => id === command.source.id)) {
@@ -82,7 +82,7 @@ export function applyFramescaperProfessionalSourceCollectionCommandProfessionalM
 		sources.push(structuredClone(command.source) as unknown as Record<string, unknown>);
 	} else {
 		const index = sources.findIndex(({ id, kind }) => id === command.sourceId && kind === 'video');
-		const current = index < 0 ? null : sources[index]!;
+		const current = index < 0 ? null : sources[index];
 		if (JSON.stringify(current) !== JSON.stringify(command.expectedSource)) {
 			throw new Error('The expected professionalMedia professional source is stale.');
 		}
@@ -94,7 +94,7 @@ export function applyFramescaperProfessionalSourceCollectionCommandProfessionalM
 	project.sources = sources;
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Framescaper professionalMedia professional source command must be an object.');
 	}
@@ -107,12 +107,12 @@ function field(record: Readonly<Record<string, unknown>>, name: string): unknown
 	return readClosedDomainField(record, name, 'Framescaper professionalMedia professional source command');
 }
 
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError('Framescaper professionalMedia sourceId must be a stable ID.');
 	return value;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`Framescaper professionalMedia ${name} must be an array.`);
 	return value.map((item) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) {
@@ -122,7 +122,7 @@ function records(value: unknown, name: string): Record<string, unknown>[] {
 	});
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

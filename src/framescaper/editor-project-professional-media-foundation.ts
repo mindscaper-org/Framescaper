@@ -13,7 +13,7 @@ export function framescaperProjectVisualFoundationShapeProfessionalMedia(
 	project: unknown,
 ): Record<string, unknown> {
 	const candidate = record(project, 'Framescaper professionalMedia project');
-	const foundation = structuredClone(candidate) as Record<string, unknown>;
+	const foundation = structuredClone(candidate);
 	foundation.schemaVersion =  1;
 	foundation.sources = records(foundation.sources, 'sources').map((source) => {
 		if (source.kind !== 'video') return source;
@@ -54,11 +54,11 @@ export function framescaperVideoSourceCharacteristicsVisualProjectionProfessiona
 
 export function framescaperVideoSourceRateProfessionalMedia(
 	source: Readonly<Record<string, unknown>>,
-): Readonly<{ num: number; den: number }> | undefined {
+) {
 	return sourceRate(source);
 }
 
-function sourceRate(source: Readonly<Record<string, unknown>>): Readonly<{ num: number; den: number }> | undefined {
+function sourceRate(source: Readonly<Record<string, unknown>>) {
 	const value = source.frameRate;
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
 	const rate = value as Record<string, unknown>;
@@ -67,12 +67,12 @@ function sourceRate(source: Readonly<Record<string, unknown>>): Readonly<{ num: 
 	return Object.freeze({ num: Number(rate.num), den: Number(rate.den) });
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

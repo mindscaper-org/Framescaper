@@ -165,8 +165,8 @@ export function normalizeFramescaperSessionClipboardV11(value: unknown): Framesc
 		throw new RangeError('V11 session and finishing clipboard origins must match exactly.');
 	}
 	return deepFreeze({
-		schemaVersion: 11 as const,
-		kind: 'framescaper-session-clipboard' as const,
+		schemaVersion: 11,
+		kind: 'framescaper-session-clipboard',
 		originProjectId,
 		originRevision,
 		descriptor: session.descriptor,
@@ -193,7 +193,7 @@ export function createFramescaperFinishingClipboardV11(
 function finishingClipboardFromSelection(
 	project: FramescaperProjectFinishing,
 	selection: FramescaperClipboardSelectionV11,
-): FramescaperFinishingClipboardV11 {
+) {
 	const visual = normalizeFramescaperVisualClipboardV8({
 		schemaVersion: 8,
 		kind: 'framescaper-visual-fragment',
@@ -237,8 +237,8 @@ export function normalizeFramescaperFinishingClipboardV11(
 		throw new RangeError('V11 and nested V8 clipboard origins must match exactly.');
 	}
 	return deepFreeze({
-		schemaVersion: 11 as const,
-		kind: 'framescaper-finishing-fragment' as const,
+		schemaVersion: 11,
+		kind: 'framescaper-finishing-fragment',
 		originProjectId,
 		originRevision,
 		visual,
@@ -278,7 +278,7 @@ export function prepareFramescaperFinishingClipboardPasteV11(
 	const used = new Map<ReadonlyMap<string, string>, Set<string>>();
 	for (const map of maps.owned) used.set(map, new Set());
 	const usedStacks = new Set<string>();
-	const reference = (source: string, candidates: readonly ReadonlyMap<string, string>[], name: string): string => {
+	const reference = (source: string, candidates: readonly ReadonlyMap<string, string>[], name: string) => {
 		for (const map of candidates) {
 			if (map.has(source)) return mapped(map, source, name);
 		}
@@ -286,7 +286,7 @@ export function prepareFramescaperFinishingClipboardPasteV11(
 		used.get(maps.references)!.add(source);
 		return target;
 	};
-	const fresh = (map: ReadonlyMap<string, string>, source: string, name: string): string => {
+	const fresh = (map: ReadonlyMap<string, string>, source: string, name: string) => {
 		used.get(map)!.add(source);
 		return mapped(map, source, name);
 	};
@@ -405,7 +405,7 @@ function ownerMaps(kind: VideoVisualPresentationV1['owner']['kind'], maps: Clipb
 	return [maps.visualMasks];
 }
 
-function assertFreshAllocations(maps: ClipboardMaps): void {
+function assertFreshAllocations(maps: ClipboardMaps) {
 	const allOwned = [
 		maps.visualSources, maps.visualClips, maps.visualAdjustments, maps.visualPresets,
 		maps.visualMasks, maps.presentations, maps.stacks, ...maps.processors.values(),
@@ -430,13 +430,13 @@ function assertFreshAllocations(maps: ClipboardMaps): void {
 	}
 }
 
-function mapped(map: ReadonlyMap<string, string>, source: string, name: string): string {
+function mapped(map: ReadonlyMap<string, string>, source: string, name: string) {
 	const value = map.get(source);
 	if (value === undefined) throw new ReferenceError(`V11 paste has no mapping for ${name} ${source}.`);
 	return stableId(value, `mapped ${name}`);
 }
 
-function allocationMap(value: unknown, name: string): ReadonlyMap<string, string> {
+function allocationMap(value: unknown, name: string) {
 	if (!value || typeof value !== 'object'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).get !== 'function'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).has !== 'function'
@@ -465,13 +465,13 @@ function assertNoUnused(
 	map: ReadonlyMap<string, string>,
 	used: ReadonlySet<string>,
 	name: string,
-): void {
+) {
 	for (const source of map.keys()) {
 		if (!used.has(source)) throw new RangeError(`${name} paste contains an unused allocation ${source}.`);
 	}
 }
 
-function collection<Item>(value: unknown, name: string, normalize: (item: unknown) => Item): readonly Item[] {
+function collection<Item>(value: unknown, name: string, normalize: (item: unknown) => Item) {
 	if (!Array.isArray(value) || value.length > 100_000) throw new RangeError(`${name} must be a bounded array.`);
 	return Object.freeze(value.map(normalize));
 }
@@ -480,7 +480,7 @@ function uniqueCollection<Item extends Readonly<{ id: string }>>(
 	value: unknown,
 	name: string,
 	normalize: (item: unknown) => Item,
-): readonly Item[] {
+) {
 	const items = collection(value, name, normalize);
 	if (new Set(items.map(({ id }) => id)).size !== items.length) throw new RangeError(`${name} identities must be unique.`);
 	return items;
@@ -491,13 +491,13 @@ function uniqueKeyCollection<Item>(
 	name: string,
 	normalize: (item: unknown) => Item,
 	key: (item: Item) => string,
-): readonly Item[] {
+) {
 	const items = collection(value, name, normalize);
 	if (new Set(items.map(key)).size !== items.length) throw new RangeError(`${name} owners must be unique.`);
 	return items;
 }
 
-function closedRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a plain record.`);
@@ -516,7 +516,7 @@ function closedRecord(value: unknown, fields: readonly string[], name: string): 
 	return result;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name}[${String(index)}] must be an object.`);
@@ -524,12 +524,12 @@ function records(value: unknown, name: string): Record<string, unknown>[] {
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable project identity.`);
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

@@ -142,7 +142,7 @@ function createSeed(input: Readonly<{
 	const targetId = text(input.targetId, ID, 'native delivery report target ID');
 	const execution = nativeDeliveryTargetExecution(targetId, profileId as NativeMediaV14EncodeProfileId);
 	const foundation = Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		jobId: text(input.jobId, JOB_ID, 'native delivery report jobId'),
 		planFingerprint: text(input.planFingerprint, SHA256, 'native delivery report plan fingerprint'),
 		targetId,
@@ -234,7 +234,7 @@ export function sealFramescaperNativeDeliveryReportV1(
 		throw new Error('A failed native delivery cannot carry publication or artifact receipts.');
 	}
 	return deepFreeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		jobId: seed.jobId,
 		seedFingerprint: seed.seedFingerprint,
 		planFingerprint: seed.planFingerprint,
@@ -254,7 +254,7 @@ export function sealFramescaperNativeDeliveryReportV1(
 function assertSeedClosureAuthority(
 	seed: FramescaperNativeDeliveryReportSeedV1,
 	authority: ReturnType<typeof deriveFramescaperNativeDeliveryClosureV1>,
-): void {
+) {
 	if (seed.planFingerprint !== authority.planFingerprint
 		|| seed.profileId !== authority.profileId
 		|| seed.hardwarePolicy !== authority.hardwarePolicy
@@ -276,7 +276,7 @@ function assertSeedClosureAuthority(
 function assertRequiredDisclosuresPlanned(
 	required: readonly DeliveryReportItem[],
 	planned: DeliveryReport,
-): void {
+) {
 	const available = new Map<string, number>();
 	for (const item of planned.items) {
 		const canonical = disclosureCanonical(item);
@@ -293,14 +293,14 @@ function assertRequiredDisclosuresPlanned(
 }
 
 /** Items compare without their human-facing message; the data is the claim. */
-function disclosureCanonical(item: DeliveryReportItem): string {
+function disclosureCanonical(item: DeliveryReportItem) {
 	return fingerprintNativeMediaPlan({
 		code: item.code, severity: item.severity, disposition: item.disposition,
 		scope: item.scope, data: item.data,
 	}).canonical;
 }
 
-function assertPlannedReportPreserved(planned: DeliveryReport, final: DeliveryReport): void {
+function assertPlannedReportPreserved(planned: DeliveryReport, final: DeliveryReport) {
 	if (fingerprintNativeMediaPlan(planned.subject).canonical
 		!== fingerprintNativeMediaPlan(final.subject).canonical) {
 		throw new Error('The final native delivery report changed its planned subject.');
@@ -343,15 +343,15 @@ function attempts(
 			attempt, backend: text(row.backend, ID, 'native delivery backend'), outcome, failureCode,
 		});
 	});
-	if (rows.length === 2 && (rows[0]!.outcome !== 'failed'
-		|| rows[1]!.backend !== 'native-cpu')) {
+	if (rows.length === 2 && (rows[0].outcome !== 'failed'
+		|| rows[1].backend !== 'native-cpu')) {
 		throw new Error('The only native delivery retry is one CPU attempt after hardware failure.');
 	}
 	if (hardwarePolicy === 'native-cpu') {
-		if (rows.length !== 1 || rows[0]!.backend !== 'native-cpu') {
+		if (rows.length !== 1 || rows[0].backend !== 'native-cpu') {
 			throw new Error('The native delivery target hardware policy permits exactly one native-cpu attempt.');
 		}
-	} else if (rows[0]!.backend === 'native-cpu' || rows[0]!.backend === 'web-core') {
+	} else if (rows[0].backend === 'native-cpu' || rows[0].backend === 'web-core') {
 		throw new Error('The native delivery target hardware policy requires a hardware-first attempt.');
 	}
 	return Object.freeze(rows);
@@ -389,17 +389,17 @@ function artifactManifest(
 	});
 	if (!rows[0]?.artifactId.startsWith('picture-')
 		|| rows.some((row, index) => index > 0
-			&& order.indexOf(row.artifactId) <= order.indexOf(rows[index - 1]!.artifactId))) {
+			&& order.indexOf(row.artifactId) <= order.indexOf(rows[index - 1].artifactId))) {
 		throw new Error('Native delivery required artifacts are not in canonical manifest order.');
 	}
 	return Object.freeze(rows);
 }
 
-function conformanceCheckIds(value: unknown): readonly string[] {
+function conformanceCheckIds(value: unknown) {
 	const ids = denseArray(value, 1, 64, 'native delivery required conformance checks')
 		.map((entry) => text(entry, ID, 'native delivery required conformance check ID'));
 	if (new Set(ids).size !== ids.length
-		|| ids.some((id, index) => index > 0 && !(ids[index - 1]! < id))) {
+		|| ids.some((id, index) => index > 0 && !(ids[index - 1] < id))) {
 		throw new Error('Native delivery required conformance check IDs must be unique and sorted.');
 	}
 	return Object.freeze(ids);
@@ -409,12 +409,12 @@ function assertSuccessfulClosure(
 	seed: FramescaperNativeDeliveryReportSeedV1,
 	artifacts: readonly FramescaperNativeDeliveryArtifactV1[],
 	conformance: readonly FramescaperNativeDeliveryConformanceV1[],
-): void {
+) {
 	if (artifacts.length !== seed.requiredArtifactManifest.length) {
 		throw new Error('Native delivery artifacts do not exactly close the required manifest.');
 	}
 	for (const [index, requirement] of seed.requiredArtifactManifest.entries()) {
-		const artifact = artifacts[index]!;
+		const artifact = artifacts[index];
 		if (artifact.artifactId !== requirement.artifactId
 			|| artifact.kind !== requirement.kind
 			|| artifact.relativePath !== requirement.relativePath
@@ -442,7 +442,7 @@ function conformanceRows(value: unknown): readonly FramescaperNativeDeliveryConf
 		if (row.detail !== null && (typeof row.detail !== 'string' || row.detail.length > 4_096)) {
 			throw new TypeError('Native delivery conformance detail is invalid.');
 		}
-		return Object.freeze({ checkId, passed: row.passed, detail: row.detail as string | null });
+		return Object.freeze({ checkId, passed: row.passed, detail: row.detail });
 	}));
 }
 

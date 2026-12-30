@@ -28,7 +28,7 @@ export function bindFramescaperSelectedVisualPreviewControllerAssistance(options
 	if (!options.controller || typeof options.controller !== 'object') {
 		throw new TypeError('Selected assistance visual preview requires a controller owner.');
 	}
-	const projectNativeMedia = (project: unknown): FramescaperProjectNativeMedia => (
+	const projectNativeMedia = (project: unknown) => (
 		framescaperProjectNativeMediaFoundationShapeAssistance(foundationInput(project))
 	);
 	const openFxExecute = options.openFxExecute;

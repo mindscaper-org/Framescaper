@@ -162,10 +162,10 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 		if (!resource) throwIfAborted(request.signal);
 		active = true;
 		let complete!: () => void;
-		activeDrain = new Promise<void>(resolve => { complete = resolve; });
+		activeDrain = new Promise(resolve => { complete = resolve; });
 		let accepted = false;
 		try {
-			const signal = resource ? Reflect.apply(ANY, AbortSignal, [[request.signal, retirementStop.signal]]) as AbortSignal : request.signal;
+			const signal = resource ? Reflect.apply(ANY, AbortSignal, [[request.signal, retirementStop.signal]]) : request.signal;
 			throwIfAborted(signal);
 			assertReady(options);
 			const width = dimension(request.width, 'Selected finishing exact frame width');
@@ -240,7 +240,7 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 						if (orders.size !== 1) {
 							throw new Error('Selected nativeMedia OpenFX Transition changed authored compositing order.');
 						}
-						orderBucketEntries(trackFrames, trackId, [...orders][0]!).push(...entries);
+						orderBucketEntries(trackFrames, trackId, [...orders][0]).push(...entries);
 					}
 				}
 				for (const { trackId, entry } of orderedFramescaperSelectedOpenFxVisualEntriesNativeMedia(
@@ -291,7 +291,7 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 				});
 			};
 			return resource ? await withFramescaperActiveFrameCapturesV1(entries, captureFrame, signal,
-				frames => execute(new Map(entries.map((entry, index) => [entry, frames[index]!] as const)))) : await execute();
+				frames => execute(new Map(entries.map((entry, index) => [entry, frames[index]] as const)))) : await execute();
 		} catch (error) {
 			if (accepted) request.target.fill(0);
 			throw error;
@@ -305,7 +305,7 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 		trackFrames: Map<string, TrackOrderBucketFinishing[]>,
 		width: number,
 		height: number,
-	): void {
+	) {
 		const picture = record(pictureValue, 'Selected finishing supplemental picture');
 		const { trackId } = framescaperSupplementalPictureIdentityFinishing(
 			picture, visuals, activeVisualIds,
@@ -452,7 +452,7 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 				if (blendModes.size > 1) {
 					throw new Error('Selected finishing adjustment flatten requires one track blend authority.');
 				}
-				const preservedBlendMode = bucket.entries[0]!.blendMode;
+				const preservedBlendMode = bucket.entries[0].blendMode;
 				const target = flattenUnifiedExactLinearCompositionV13(width, height, bucket.entries);
 				const rangeMask = selectedFinishingCompositionRangeMaskV1(adjustment.masks, target, maskInputs, signal);
 				try {
@@ -486,13 +486,13 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 		});
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (!resource) return disposeLegacy();
 		if (retirement) return retirement;
 		disposed = true;
 		const held = activeDrain;
 		let done!: () => void, fail!: (error: unknown) => void;
-		retirement = new Promise<void>((resolve, reject) => { done = resolve; fail = reject; });
+		retirement = new Promise((resolve, reject) => { done = resolve; fail = reject; });
 		// The cached join exists before native abort dispatch can reenter Close.
 		Reflect.apply(ABORT, retirementStop, []);
 		void retire().then(done, fail);
@@ -508,7 +508,7 @@ async function createExecution(options: Options, resource: boolean): Promise<Fra
 			if (errors.length > 1) throw new AggregateError(errors, 'Selected Frame resource retirement failures.');
 		}
 	}
-	async function disposeLegacy(): Promise<void> {
+	async function disposeLegacy() {
 		if (disposed) return;
 		if (active) throw new Error('Selected finishing exact frame execution is active.');
 		disposed = true;

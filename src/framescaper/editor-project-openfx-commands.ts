@@ -77,7 +77,7 @@ function snapshot(value: unknown, budget: SnapshotBudget, depth: number): Frames
 	);
 	budget.active.add(record);
 	try {
-		return Object.freeze({ type: 'batch' as const,
+		return Object.freeze({ type: 'batch',
 			commands: Object.freeze(commands.map((child) => snapshot(child, budget, depth + 1))) });
 	} finally {
 		budget.active.delete(record);
@@ -105,7 +105,7 @@ function applyNormalized(
 	project: FramescaperProjectOpenFx,
 	command: FramescaperProjectCommandOpenFx,
 	options: FramescaperProjectCommandOptionsOpenFx,
-): FramescaperProjectOpenFx {
+) {
 	if (isBatch(command)) return applyBatch(profile, project, command, options);
 	if (!isEffectCommand(command)) return applyInherited(profile, project, command, options);
 	const current = project.ofxEffects.find(({ instanceId }) => instanceId === command.instanceId) ?? null;
@@ -140,7 +140,7 @@ function applyBatch(
 	project: FramescaperProjectOpenFx,
 	command: FramescaperProjectCommandBatchOpenFx,
 	options: FramescaperProjectCommandOptionsOpenFx,
-): FramescaperProjectOpenFx {
+) {
 	let current = project;
 	for (const child of command.commands) current = applyNormalized(profile, current, child, options);
 	const draft = structuredClone(current) as unknown as Record<string, unknown>;
@@ -155,7 +155,7 @@ function applyInherited(
 	project: FramescaperProjectOpenFx,
 	command: FramescaperProjectCommandProfessionalMedia,
 	options: FramescaperProjectCommandOptionsOpenFx,
-): FramescaperProjectOpenFx {
+) {
 	const foundation = framescaperProjectProfessionalMediaFoundationOpenFx(profile, project);
 	const applied = applyFramescaperProjectCommandProfessionalMedia(
 		FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE, foundation, command, options,
@@ -167,14 +167,14 @@ function applyInherited(
 	return applied as unknown as FramescaperProjectOpenFx;
 }
 
-function optionalEffect(value: unknown): OfxEffectStateV26 | null {
+function optionalEffect(value: unknown) {
 	if (value === null) return null;
 	const snapshot = structuredClone(value) as unknown;
 	assertOfxEffectStateV26(snapshot);
 	return deepFreeze(snapshot);
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Framescaper openFx command must be an object.');
 	const type = field(value as Readonly<Record<string, unknown>>, 'type');
 	if (typeof type !== 'string') throw new TypeError('Framescaper openFx command.type must be a string.');
@@ -185,29 +185,29 @@ function field(record: Readonly<Record<string, unknown>>, name: string): unknown
 	return readClosedDomainField(record, name, 'Framescaper openFx command');
 }
 
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError('Framescaper openFx instanceId must be a stable ID.');
 	return value;
 }
 
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
+function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
 
 function advanceBookkeeping(
 	draft: Record<string, unknown>, project: FramescaperProjectOpenFx, options: FramescaperProjectCommandOptionsOpenFx,
-): void {
+) {
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper openFx revision overflowed.');
 	draft.revision = revision;
 	draft.updatedAt = timestamp(options.now);
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value === undefined ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper openFx timestamp is invalid.');
 	return date.toISOString();
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

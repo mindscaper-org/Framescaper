@@ -27,7 +27,7 @@ function projectOf(value: unknown) {
 	if (!project) throw new TypeError('Generated picture requests require exact successor project authority.');
 	return project;
 }
-function admit(width: number, height: number, count = 1): void {
+function admit(width: number, height: number, count = 1) {
 	motionInteger(width, 'generated thumbnail width', 1, 4096); motionInteger(height, 'generated thumbnail height', 1, 4096); motionInteger(count, 'generated thumbnail count', 0, 256);
 	if (width * height * 4 * count > 64 * 1024 * 1024) throw new RangeError('Generated thumbnails exceed their aggregate output budget.');
 }
@@ -48,7 +48,7 @@ export async function createFramescaperSuccessorProjectBinThumbnail(options: Pro
 	const clip = baseline.projectBin.clips.find(clip => clip.id === options.clipId); const source = baseline.sources.find(source => source.id === clip?.sourceId);
 	const linked = source && resolveFramescaperCompositionSource(project, source);
 	if (!linked || !source || !clip) return createFramescaperSelectedProjectBinThumbnailTimelineImage({ ...options, profile: FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE, project: framescaperProjectTimelineImageFoundationShapeAssistance(baseline) });
-	const timing = bindVideoSourceTimingView(new Map([[source.id, { kind: 'vfr' as const, reference: linked.timing.reference, index: linked.timing.index }]]), source);
+	const timing = bindVideoSourceTimingView(new Map([[source.id, { kind: 'vfr', reference: linked.timing.reference, index: linked.timing.index }]]), source);
 	const sourceFrame = clip.retimeMap == null ? Number(clip.sourceInFrame) : createVideoRetimeFrameBinding(clip, timing).ownedFrameAt(0).drawableSourceFrame;
 	const frame = await createFramescaperSuccessorSourceFrame({ ...options, project, sourceId: source.id, sourceFrame });
 	return frame && Object.freeze({ ...frame, clipId: options.clipId, sourceId: source.id, opacity: 1, blendMode: 'normal', presentationIds: Object.freeze([]), maskIds: Object.freeze([]) });

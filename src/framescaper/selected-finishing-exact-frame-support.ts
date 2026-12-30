@@ -75,7 +75,7 @@ export function byteWorkingFrame(value: unknown, name: string): UnifiedExactLine
 export function requiredFinishing(plan: ExactConsumerPlanCore): UnifiedExactRenderFinishingNode {
 	const values = plan.nodes.filter((node): node is UnifiedExactRenderFinishingNode => node.kind === 'finishing');
 	if (values.length !== 1) throw new ReferenceError('Selected finishing exact execution requires one finishing node.');
-	return values[0]!;
+	return values[0];
 }
 
 export function gradeVisualLinear(
@@ -155,9 +155,9 @@ function gradeByteFrame(
 		for (let offset = 0; offset < pixels.length; offset += 4) {
 			if (offset % (frame.width * 4) === 0) throwIfAborted(signal);
 			const value = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared,
-				frame.pixels[offset]! / 255, frame.pixels[offset + 1]! / 255,
-				frame.pixels[offset + 2]! / 255, frame.pixels[offset + 3]! / 255);
-			for (let channel = 0; channel < 4; channel++) pixels[offset + channel] = Math.round(value[channel]! * 255);
+				frame.pixels[offset] / 255, frame.pixels[offset + 1] / 255,
+				frame.pixels[offset + 2] / 255, frame.pixels[offset + 3] / 255);
+			for (let channel = 0; channel < 4; channel++) pixels[offset + channel] = Math.round(value[channel] * 255);
 		}
 		return Object.freeze({ width: frame.width, height: frame.height, pixels });
 	} catch (error) { pixels.fill(0); throw error; }
@@ -203,7 +203,7 @@ export function combinedMask(
 	width: number,
 	height: number,
 	inputs: ReadonlyMap<string, UnifiedExactRenderVisualRgbaV13>,
-): Uint8Array<ArrayBuffer> {
+) {
 	return combinedGraphs(ids.map((id) => {
 		const graph = graphs.get(id);
 		if (!graph) throw new ReferenceError(`Selected finishing mask ${id} is unavailable.`);
@@ -216,7 +216,7 @@ export function combinedGraphs(
 	width: number,
 	height: number,
 	inputs: ReadonlyMap<string, UnifiedExactRenderVisualRgbaV13>,
-): Uint8Array<ArrayBuffer> {
+) {
 	return multiplyVisualMaskPlanes(
 		graphs,
 		width * height,
@@ -255,7 +255,7 @@ export function renderBlendMode(value: unknown): UnifiedExactLinearBlendModeV13 
 	return mode as UnifiedExactLinearBlendModeV13;
 }
 
-export function authoredCompositingOrder(value: unknown): number {
+export function authoredCompositingOrder(value: unknown) {
 	const description = record(value, 'Selected finishing render description');
 	const order = description.compositingOrder;
 	if (!Number.isSafeInteger(order) || Number(order) < -32_768 || Number(order) > 32_767) {
@@ -292,30 +292,30 @@ export function record(value: unknown, name: string): Data {
 	return value as Data;
 }
 
-export function dimension(value: unknown, name: string): number {
+export function dimension(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
-export function throwIfAborted(signal: AbortSignal): void {
+export function throwIfAborted(signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []);
 }
 
 export function compareText(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }
 
-export function assertReady(options: Readonly<{ signal: AbortSignal; assertCurrent: () => void }>): void {
+export function assertReady(options: Readonly<{ signal: AbortSignal; assertCurrent: () => void }>) {
 	throwIfAborted(options.signal);
 	options.assertCurrent();
 }
 
-export function nonNegativeInteger(value: unknown, name: string): number {
+export function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-export function stableId(value: unknown, name: string): string {
+export function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
@@ -325,7 +325,7 @@ export function records(value: unknown, name: string): Data[] {
 	return value.map((entry, index) => record(entry, `${name}[${String(index)}]`));
 }
 
-export function unit(value: unknown, name: string): number {
+export function unit(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be between zero and one.`);
 	}

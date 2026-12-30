@@ -10,7 +10,7 @@ import { resolveVideoTransitionV1 } from '../common/editor/video-transition-reso
 export function framescaperOpenFxOutputOrdinalNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
 	position: Readonly<{ readonly num: number; readonly den: number }>,
-): number {
+) {
 	if (!Number.isSafeInteger(position?.num) || !Number.isSafeInteger(position?.den)
 		|| position.den < 1 || position.num < 0) {
 		throw new RangeError('OpenFX sequence position is not an exact non-negative rational.');
@@ -31,7 +31,7 @@ export function framescaperOpenFxTransitionProgressNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
 	transitionId: string,
 	outputOrdinal: number,
-): number {
+) {
 	const transition = plan.nodes.find((node): node is UnifiedExactRenderTransitionNode => (
 		node.kind === 'transition' && node.transition.id === transitionId
 	));
@@ -56,6 +56,6 @@ export function framescaperOpenFxTransitionProgressNativeMedia(
 	return resolveVideoTransitionV1(transition.transition, transition.edges, Number(frame)).progress;
 }
 
-function roundPoint(numerator: bigint, denominator: bigint): bigint {
+function roundPoint(numerator: bigint, denominator: bigint) {
 	return numerator / denominator + ((numerator % denominator) * 2n >= denominator ? 1n : 0n);
 }

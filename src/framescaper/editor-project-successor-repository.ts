@@ -117,7 +117,7 @@ export async function openFramescaperSuccessorRepository(options: { readonly ind
 type MigrationIdentity = Pick<StoredMigration, 'id' | 'archiveDigest'>;
 async function existingMigration(stores: Readonly<Record<string, IDBObjectStore>>, identity: MigrationIdentity): Promise<StoredMigration | null> {
 	for (const name of MIGRATION_STORES) {
-		const value: unknown = await request(stores[name]!.get(identity.id));
+		const value: unknown = await request(stores[name].get(identity.id));
 		if (value === undefined) continue;
 		const existing = readStored(value);
 		assertSameArchive(existing, identity);
@@ -131,14 +131,14 @@ function readStored(value: unknown): StoredMigration {
 	if (project.id !== id) throw new RangeError('Successor migration custody identity changed.'); assertFramescaperArchiveCustody(row.originalArchive, archiveDigest);
 	return { id, archiveDigest, project, originalArchive: row.originalArchive as Blob | FramescaperArchiveReference };
 }
-function assertSameArchive(left: MigrationIdentity, right: MigrationIdentity): void {
+function assertSameArchive(left: MigrationIdentity, right: MigrationIdentity) {
 	if (left.id !== right.id || left.archiveDigest !== right.archiveDigest) throw new RangeError('Successor migration conflict: this project identity already retains another original archive.');
 }
-function assertSameJournal(current: StoredMigration, expected: StoredMigration): void {
+function assertSameJournal(current: StoredMigration, expected: StoredMigration) {
 	if (current.id !== expected.id || current.archiveDigest !== expected.archiveDigest
 		|| JSON.stringify(current.project) !== JSON.stringify(expected.project)) throw new RangeError('Successor migration journal changed before publication.');
 }
-async function withStageCleanup<T>(stage: FramescaperArchiveStage | undefined, action: () => Promise<T>): Promise<T> {
+async function withStageCleanup<T>(stage: FramescaperArchiveStage | undefined, action: () => Promise<T>) {
 	let result: T;
 	try { result = await action(); } catch (error) {
 		const failures: unknown[] = []; try { await stage?.rollback(); } catch (cleanup) { failures.push(cleanup); }

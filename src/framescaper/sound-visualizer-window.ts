@@ -148,7 +148,7 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 		return frozen;
 	}
 
-	async function readChunk(source: AudioSource, index: number, signal: AbortSignal): Promise<AudioChunk> {
+	async function readChunk(source: AudioSource, index: number, signal: AbortSignal) {
 		if (!store || typeof store.readSourceChunk !== 'function') {
 			throw new Error('Sound visualizer PCM source reading is unavailable.');
 		}
@@ -254,7 +254,7 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 			&& delta % sampleStride === 0 ? Math.max(0, visualFrames - delta / sampleStride) : 0;
 		if (overlap > 0 && cached) {
 			for (let channel = 0; channel < channels.length; channel += 1) {
-				channels[channel]!.set(cached.channels[channel]!.subarray(visualFrames - overlap));
+				channels[channel].set(cached.channels[channel].subarray(visualFrames - overlap));
 			}
 		}
 		const scanRanges = peakMode && overlap > 0
@@ -262,7 +262,7 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 			: [[overlap, visualFrames]];
 		const activeChunks = new Map<number, AudioChunk>();
 		const requestedChunks = new Set<number>();
-		async function loadChunk(index: number): Promise<AudioChunk> {
+		async function loadChunk(index: number) {
 			if (!requestedChunks.has(index)) {
 				if (requestedChunks.size >= maximumChunks) {
 					throw new RangeError('A sound visualizer window spans too many PCM chunks.');
@@ -283,10 +283,10 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 			fadeInShape: nearest.fadeInShape, fadeOutShape: nearest.fadeOutShape,
 			crossfadeInRanges: [], crossfadeOutRanges: [],
 		};
-		for (const [start, end] of scanRanges) for (let index = start!; index < end!; index += 1) {
+		for (const [start, end] of scanRanges) for (let index = start; index < end; index += 1) {
 			if ((index & 4_095) === 0) throwIfAborted(signal);
 			const sampleIndex = spectrumStarts && outputFrames > SOUND_VISUALIZER_SPECTRUM_SIZE
-				? spectrumStarts[Math.floor(index / SOUND_VISUALIZER_SPECTRUM_SIZE)]!
+				? spectrumStarts[Math.floor(index / SOUND_VISUALIZER_SPECTRUM_SIZE)]
 					+ index % SOUND_VISUALIZER_SPECTRUM_SIZE : index;
 			const binStart = windowStartFrame + sampleIndex * sampleStride;
 			const first = peakMode ? Math.max(requestedWindowStart, binStart) : binStart;
@@ -335,7 +335,7 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 						const b = chunkSample(audioSource, upperChunk, channel, upper);
 						const value = (a + (b - a) * fraction) * gain;
 						if (generator.mode === 'spectrum') {
-							channels[channel]![index] = value;
+							channels[channel][index] = value;
 						} else if (channel === 0) {
 							minimum0 = Math.min(minimum0, value);
 							maximum0 = Math.max(maximum0, value);
@@ -347,15 +347,15 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 				}
 			}
 			if (generator.mode === 'spectrum') continue;
-			channels[0]![index] = Number.isFinite(minimum0) ? minimum0 : 0;
+			channels[0][index] = Number.isFinite(minimum0) ? minimum0 : 0;
 			if (peakMode) {
-				channels[1]![index] = Number.isFinite(maximum0) ? maximum0 : 0;
+				channels[1][index] = Number.isFinite(maximum0) ? maximum0 : 0;
 				if (visualChannels === 2) {
-					channels[2]![index] = Number.isFinite(minimum1) ? minimum1 : 0;
-					channels[3]![index] = Number.isFinite(maximum1) ? maximum1 : 0;
+					channels[2][index] = Number.isFinite(minimum1) ? minimum1 : 0;
+					channels[3][index] = Number.isFinite(maximum1) ? maximum1 : 0;
 				}
 			} else if (visualChannels === 2) {
-				channels[1]![index] = Number.isFinite(minimum1) ? minimum1 : 0;
+				channels[1][index] = Number.isFinite(minimum1) ? minimum1 : 0;
 			}
 		}
 		throwIfAborted(signal);
@@ -368,7 +368,7 @@ export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
 
 	return Object.freeze({
 		window,
-		dispose(): void {
+		dispose() {
 			disposed = true;
 			chunkCache.clear();
 			cachedChunkBytes = 0;
@@ -411,7 +411,7 @@ function binding(project: Data, clip: Data, sourceValue: Data): AudioBinding {
 	});
 }
 
-function selectNearest(bindings: readonly AudioBinding[], frame: number): AudioBinding | null {
+function selectNearest(bindings: readonly AudioBinding[], frame: number) {
 	let best: AudioBinding | null = null;
 	let bestDistance = Number.POSITIVE_INFINITY;
 	for (const candidate of bindings) {
@@ -426,7 +426,7 @@ function selectNearest(bindings: readonly AudioBinding[], frame: number): AudioB
 	return best;
 }
 
-function sourcePosition(binding: AudioBinding, frame: number): number {
+function sourcePosition(binding: AudioBinding, frame: number) {
 	const loop = binding.loop;
 	const local = loop ? (frame - binding.start + loop.offsetFrames) % loop.periodFrames : frame - binding.start;
 	const duration = loop?.periodFrames ?? binding.end - binding.start;
@@ -446,7 +446,7 @@ function chunkSample(
 	chunk: AudioChunk,
 	channel: number,
 	frame: number,
-): number {
+) {
 	const index = Math.floor(frame / source.chunkFrames);
 	const sample = chunk.channels[channel]?.[frame - index * source.chunkFrames];
 	if (sample === undefined || !Number.isFinite(sample)) {
@@ -455,7 +455,7 @@ function chunkSample(
 	return sample;
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -467,35 +467,35 @@ function records(value: unknown, name: string): readonly Data[] {
 	return value.map((item) => record(item, name));
 }
 
-function strings(value: unknown, name: string): readonly string[] {
+function strings(value: unknown, name: string) {
 	if (!Array.isArray(value) || value.some((item) => typeof item !== 'string' || !item)) {
 		throw new TypeError(`${name} must contain IDs.`);
 	}
 	return value as readonly string[];
 }
 
-function id(value: unknown, name: string): string {
+function id(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) throw new TypeError(`${name} is required.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function roundedNonNegativeSample(value: unknown, name: string): number {
+function roundedNonNegativeSample(value: unknown, name: string) {
 	const rounded = Math.round(finiteNonNegative(value, name));
 	if (!Number.isSafeInteger(rounded)) throw new RangeError(`${name} must round to a safe integer.`);
 	return rounded;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum || number > maximum) {
 		throw new RangeError(`${name} must be between ${String(minimum)} and ${String(maximum)}.`);
@@ -503,17 +503,17 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, name: 
 	return number;
 }
 
-function finiteNonNegative(value: unknown, name: string): number {
+function finiteNonNegative(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
 		throw new RangeError(`${name} must be finite and non-negative.`);
 	}
 	return value;
 }
 
-function optionalNonNegative(value: unknown, name: string): number | undefined {
+function optionalNonNegative(value: unknown, name: string) {
 	return value === undefined ? undefined : finiteNonNegative(value, name);
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('Sound visualizer PCM read was aborted.', 'AbortError');
 }

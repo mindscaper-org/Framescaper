@@ -22,7 +22,7 @@ export function createFramescaperCompositionLink(sourceId: string, compositionId
 	const { width, height, frameRate, durationFrames, color } = composition;
 	const audioSourceId = options.audioSourceId === undefined ? undefined : motionId(options.audioSourceId);
 	if (audioSourceId === sourceId) throw new RangeError('Composition audio and video sources must have distinct identities.');
-	return freezeMotionValue({ kind: 'motionscaper-composition' as const, sourceId: motionId(sourceId),
+	return freezeMotionValue({ kind: 'motionscaper-composition', sourceId: motionId(sourceId),
 		...(audioSourceId === undefined ? {} : { audioSourceId }),
 		projectId: snapshot.projectId, compositionId: motionId(compositionId),
 		acceptedRevision: snapshot.revision, acceptedDigest: snapshot.digest,

@@ -11,19 +11,19 @@ const SIZE = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!, READ
 const FILL = Uint8Array.prototype.fill, BUFFER_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const TYPED_BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'buffer')!.get!;
 
-export function checkFramescaperNativeImageSignalCurrentV1(signal?: AbortSignal): void {
+export function checkFramescaperNativeImageSignalCurrentV1(signal?: AbortSignal) {
 	if (signal !== undefined) Reflect.apply(CHECK, signal, []);
 }
-export function assertFramescaperNativeImageSignalCurrentV1(signal?: AbortSignal): void {
+export function assertFramescaperNativeImageSignalCurrentV1(signal?: AbortSignal) {
 	if (signal === undefined) return; checkFramescaperNativeImageSignalCurrentV1(signal);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype || ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal, key))) {
 		throw new TypeError('Current image reads require unmodified native cancellation behavior.');
 	}
 }
 export function captureFramescaperNativeImageLoadCurrentV1(store: FramescaperStoredImageAssetStoreTimelineImage): FramescaperStoredImageAssetStoreTimelineImage['loadMediaAsset'] {
-	return dataMethod<FramescaperStoredImageAssetStoreTimelineImage['loadMediaAsset']>(store, 'loadMediaAsset');
+	return dataMethod(store, 'loadMediaAsset');
 }
-function dataMethod<Method extends (...args: never[]) => unknown>(receiver: object, key: string): Method {
+function dataMethod<Method extends (...args: never[]) => unknown>(receiver: object, key: string) {
 	let owner: object | null = receiver;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);
@@ -36,16 +36,16 @@ function dataMethod<Method extends (...args: never[]) => unknown>(receiver: obje
 	}
 	throw new TypeError('Current image requires a captured native body reader.');
 }
-export async function retireFramescaperNativeImageCurrentV1(primary: Readonly<{ error: unknown }> | undefined, tasks: readonly (() => void | Promise<void>)[]): Promise<void> {
-	const failures: unknown[] = primary ? [primary.error] : [];
+export async function retireFramescaperNativeImageCurrentV1(primary: Readonly<{ error: unknown }> | undefined, tasks: readonly (() => void | Promise<void>)[]) {
+	const failures = primary ? [primary.error] : [];
 	for (const task of tasks) try { await task(); } catch (error) { if (!failures.some(value => Object.is(value, error))) failures.push(error); }
 	if (failures.length === 1) throw failures[0];
 	if (failures.length > 1) throw new AggregateError(failures, 'Frame reader operation and native retirement failed.', { cause: failures[0] });
 }
-function wipe(backing: ArrayBuffer): void {
+function wipe(backing: ArrayBuffer) {
 	if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Reflect.apply(FILL, new Uint8Array(backing), [0]);
 }
-function retireCanonicalBacking(backing: ArrayBuffer, allocationLength: number): void {
+function retireCanonicalBacking(backing: ArrayBuffer, allocationLength: number) {
 	if (Number(Reflect.apply(BUFFER_SIZE, backing, [])) !== allocationLength) {
 		throw new TypeError('Canonical image backing was detached or changed before physical retirement.');
 	}
@@ -70,7 +70,7 @@ export async function openFramescaperNativePackOwnerCurrentV1(store: Framescaper
 		if (body === null) throw new Error(`timelineImage image frame pack ${source.id} is unavailable or has the wrong byte length.`);
 		const size = profile === 'source1' ? body.size : Number(Reflect.apply(SIZE, body, []));
 		if (size !== source.assetByteLength) throw new Error(`timelineImage image frame pack ${source.id} is unavailable or has the wrong byte length.`);
-		const readBody = profile === 'source1' ? dataMethod<() => Promise<ArrayBuffer>>(body, 'arrayBuffer') : () => Reflect.apply(READ, body, []) as Promise<ArrayBuffer>;
+		const readBody = profile === 'source1' ? dataMethod<() => Promise<ArrayBuffer>>(body, 'arrayBuffer') : () => Reflect.apply(READ, body, []);
 		if (profile === 'source1' && typeof body.slice !== 'function') throw new TypeError('Source1 image body requires a slice port.');
 		const backing = await readBody();
 		if (!(backing instanceof ArrayBuffer)) throw new TypeError('Current image native body requires a transferred ArrayBuffer.');
@@ -95,7 +95,7 @@ export async function openFramescaperNativePackOwnerCurrentV1(store: Framescaper
 			try {
 				assertFramescaperNativeImageSignalCurrentV1(signal); assertFramescaperNativeImageSignalCurrentV1(external);
 				admitted = signal !== undefined && external !== undefined && external !== signal
-					? Reflect.apply(JOIN, AbortSignal, [[signal, external]]) as AbortSignal : external ?? signal;
+					? Reflect.apply(JOIN, AbortSignal, [[signal, external]]) : external ?? signal;
 			} catch (error) { return Promise.reject(error); }
 			let resolve!: (value: Result | PromiseLike<Result>) => void, reject!: (reason: unknown) => void;
 			const work = new Promise<Result>((accept, refuse) => { resolve = accept; reject = refuse; }); pending.add(work);
@@ -120,8 +120,8 @@ export async function openFramescaperNativePackOwnerCurrentV1(store: Framescaper
 					let outcome: { value: Result } | { error: unknown };
 					try {
 						checkFramescaperNativeImageSignalCurrentV1(admitted);
-						const frame: Readonly<PixelFrameV1> = Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1 as const, width: source.canonical.width,
-							height: source.canonical.height, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const }), pixels: pixels as Uint8Array<ArrayBuffer> });
+						const frame: Readonly<PixelFrameV1> = Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1, width: source.canonical.width,
+							height: source.canonical.height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }), pixels: pixels as Uint8Array<ArrayBuffer> });
 						const value = await consume(frame); checkFramescaperNativeImageSignalCurrentV1(admitted); outcome = { value };
 					} catch (error) {
 						let primary = error; try { checkFramescaperNativeImageSignalCurrentV1(admitted); } catch (reason) { primary = reason; }
@@ -131,10 +131,10 @@ export async function openFramescaperNativePackOwnerCurrentV1(store: Framescaper
 					if ('error' in outcome) throw outcome.error; return outcome.value;
 				}, external, true);
 			},
-			closeAndJoin(tasks: readonly (() => void | Promise<void>)[] = []): Promise<void> {
+			closeAndJoin(tasks: readonly (() => void | Promise<void>)[] = []) {
 				if (closing) return closing; sealed = true;
 				let resolve!: () => void, reject!: (reason: unknown) => void;
-				closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+				closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 				void (async () => { await Promise.allSettled([...pending]); await retireFramescaperNativeImageCurrentV1(undefined, [...tasks, () => wipe(encodedBacking)]); })().then(resolve, reject);
 				return closing;
 			},
@@ -143,6 +143,6 @@ export async function openFramescaperNativePackOwnerCurrentV1(store: Framescaper
 }
 
 export type FramescaperNativePackOwnerCurrentV1 = Awaited<ReturnType<typeof openFramescaperNativePackOwnerCurrentV1>>;
-function canonicalWorkingBytes(source: FramescaperImageSourceV1): bigint {
+function canonicalWorkingBytes(source: FramescaperImageSourceV1) {
 	return BigInt(source.assetByteLength) * 3n + BigInt(source.canonical.width) * BigInt(source.canonical.height) * 4n + 4_096n;
 }

@@ -70,7 +70,7 @@ function projectReferences(
 	});
 }
 
-function edgeExists(edge: MixerEdgeV21, refs: ProjectAudioReferencesFinishing): boolean {
+function edgeExists(edge: MixerEdgeV21, refs: ProjectAudioReferencesFinishing) {
 	if (!endpointExists(edge.source, refs)) return false;
 	const destination = edge.destination;
 	if (destination.kind === 'effect-sidechain') {
@@ -84,14 +84,14 @@ function endpointExists(
 	endpoint: Exclude<MixerEdgeV21['destination'], { readonly kind: 'effect-sidechain' }>
 		| MixerEdgeV21['source'],
 	refs: ProjectAudioReferencesFinishing,
-): boolean {
+) {
 	if (endpoint.kind === 'master') return true;
 	if (endpoint.kind === 'track') return refs.tracks.has(endpoint.id);
 	if (endpoint.kind === 'mixer-node') return refs.nodes.has(endpoint.id);
 	return refs.outputs.has(endpoint.id);
 }
 
-function stripExists(strip: StripRef, refs: ProjectAudioReferencesFinishing): boolean {
+function stripExists(strip: StripRef, refs: ProjectAudioReferencesFinishing) {
 	if (strip.kind === 'master') return true;
 	return strip.kind === 'track' ? refs.tracks.has(strip.id) : refs.nodes.has(strip.id);
 }
@@ -100,7 +100,7 @@ function effectExists(
 	strip: StripRef,
 	effectId: string,
 	refs: ProjectAudioReferencesFinishing,
-): boolean {
+) {
 	const owner = strip.kind === 'master' ? refs.master
 		: strip.kind === 'track' ? refs.tracks.get(strip.id) : refs.nodes.get(strip.id);
 	return owner !== undefined && records(owner.effects, 'audio finishing effects')
@@ -111,7 +111,7 @@ function laneExists(
 	lane: AutomationLaneV21,
 	edgeIds: ReadonlySet<string>,
 	refs: ProjectAudioReferencesFinishing,
-): boolean {
+) {
 	if (lane.address.kind === 'edge') return edgeIds.has(lane.address.edgeId);
 	if (!stripExists(lane.address.strip, refs)) return false;
 	return lane.address.kind !== 'effect'
@@ -121,7 +121,7 @@ function laneExists(
 function addRoutesForNewTracks(
 	project: Readonly<Record<string, unknown>>,
 	edges: MixerEdgeV21[],
-): void {
+) {
 	const routedTrackIds = new Set(edges.flatMap((edge) => (
 		edge.source.kind === 'track' ? [edge.source.id] : []
 	)));
@@ -138,19 +138,19 @@ function automationArray(value: unknown): readonly unknown[] {
 	return value;
 }
 
-function id(value: Readonly<Record<string, unknown>>, name: string): string {
+function id(value: Readonly<Record<string, unknown>>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

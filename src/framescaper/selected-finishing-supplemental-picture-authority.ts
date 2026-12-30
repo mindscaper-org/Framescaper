@@ -43,14 +43,14 @@ export function framescaperSupplementalPictureIdentityFinishing(
 	return Object.freeze({ clipId, sourceId, trackId });
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

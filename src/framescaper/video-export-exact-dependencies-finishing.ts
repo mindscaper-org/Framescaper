@@ -29,7 +29,7 @@ export function snapshotExactExecutionDependencies(
 		...(createSupplementalPictureExecution ? { createSupplementalPictureExecution } : {}),
 	});
 }
-function optionalExactFunction(value: object, key: keyof FramescaperVideoExportExactDependencyOptionsFinishing): ((...arguments_: never[]) => unknown) | undefined {
+function optionalExactFunction(value: object, key: keyof FramescaperVideoExportExactDependencyOptionsFinishing) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor) return undefined;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError(`finishing picture export dependencies.${key} must be an own function.`);

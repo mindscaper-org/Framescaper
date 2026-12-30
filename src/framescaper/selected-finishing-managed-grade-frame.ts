@@ -82,7 +82,7 @@ async function placeGraded(
 	request: ManagedSdrPixelFrameRequestV1,
 	legacy: () => UnifiedExactRenderRgbaFrameV13,
 	place: (frame: UnifiedExactRenderRgbaFrameV13) => UnifiedExactLinearPremultipliedFrameV13,
-): Promise<UnifiedExactLinearPremultipliedFrameV13> {
+) {
 	if (eligible(frame, grades)) {
 		let placed: UnifiedExactLinearPremultipliedFrameV13 | undefined;
 		try {
@@ -101,7 +101,7 @@ async function placeGraded(
 	try { return place(output); } finally { output.pixels.fill(0); }
 }
 
-function eligible(frame: UnifiedExactRenderVisualRgbaV13, grades: readonly VideoColorGradeV1[]): boolean {
+function eligible(frame: UnifiedExactRenderVisualRgbaV13, grades: readonly VideoColorGradeV1[]) {
 	const pixels = frame.pixels;
 	return grades.every(grade => grade.lut === null) && frame.width * frame.height <= LIMITS.maximumPixels
 		&& Object.getPrototypeOf(pixels) === Uint8Array.prototype
@@ -139,6 +139,6 @@ export async function placeFramescaperManagedGradedAdjustmentLinearFrameV1(
 function placePrivateLinear(
 	frame: UnifiedExactLinearSourceFrame,
 	place: (frame: UnifiedExactLinearSourceFrame) => UnifiedExactLinearPremultipliedFrameV13,
-): UnifiedExactLinearPremultipliedFrameV13 {
+) {
 	try { return place(frame); } finally { frame.pixels.fill(0); }
 }

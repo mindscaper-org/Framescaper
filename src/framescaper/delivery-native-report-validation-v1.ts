@@ -30,7 +30,7 @@ export function snapshotDeliveryReport(value: unknown): DeliveryReport {
 		return [disposition, count];
 	})) as Record<DeliveryDisposition, number>;
 	return deepFreeze({
-		schemaVersion: 1 as const, format: 'delivery' as const, direction: 'export' as const,
+		schemaVersion: 1, format: 'delivery', direction: 'export',
 		subject, items: Object.freeze(items), counts: Object.freeze(normalizedCounts),
 	});
 }
@@ -124,19 +124,19 @@ export function member<const Value extends string>(value: unknown, values: reado
 	return value as Value;
 }
 
-export function text(value: unknown, pattern: RegExp, name: string): string {
+export function text(value: unknown, pattern: RegExp, name: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-export function boundedText(value: unknown, minimum: number, maximum: number, name: string): string {
+export function boundedText(value: unknown, minimum: number, maximum: number, name: string) {
 	if (typeof value !== 'string' || value.length < minimum || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
 }
 
-export function nullableBoundedText(value: unknown, name: string): string | null {
+export function nullableBoundedText(value: unknown, name: string) {
 	return value === null ? null : boundedText(value, 1, 512, name);
 }
 
@@ -146,7 +146,7 @@ export function nullableNumber(value: unknown, name: string): number | null {
 	return value;
 }
 
-export function integer(value: unknown, minimum: number, maximum: number, name: string): number {
+export function integer(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} is invalid.`);
 	}

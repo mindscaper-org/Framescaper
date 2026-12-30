@@ -21,7 +21,7 @@ export function createSelectedFinishingNoisePreview(options: Readonly<{
 	const paintedOrdinals = new Map<string, number>();
 	let disposed = false;
 
-	function update(entry: UnifiedExactRenderVisualFrameEntryV13, outputOrdinal: number): void {
+	function update(entry: UnifiedExactRenderVisualFrameEntryV13, outputOrdinal: number) {
 		if (disposed) throw new Error('The noise preview is disposed.');
 		if (entry.modelKind !== 'noise' || paintedOrdinals.get(entry.modelId) === outputOrdinal) return;
 		if (!('source' in entry.authoredState)) throw new TypeError('Noise preview has no generator source.');
@@ -45,7 +45,7 @@ export function createSelectedFinishingNoisePreview(options: Readonly<{
 		for (const graph of entry.masks) {
 			const mask = evaluateVideoMaskMatteRgbaV13(graph, frame.width, frame.height, new Map());
 			for (let index = 0; index < mask.length; index += 1) {
-				frame.pixels[index * 4 + 3] = Math.round(frame.pixels[index * 4 + 3]! * mask[index]! / 255);
+				frame.pixels[index * 4 + 3] = Math.round(frame.pixels[index * 4 + 3] * mask[index] / 255);
 			}
 		}
 		const pixels = new Uint8ClampedArray(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
@@ -55,7 +55,7 @@ export function createSelectedFinishingNoisePreview(options: Readonly<{
 
 	return Object.freeze({
 		update,
-		dispose(): void {
+		dispose() {
 			disposed = true;
 			paintedOrdinals.clear();
 		},

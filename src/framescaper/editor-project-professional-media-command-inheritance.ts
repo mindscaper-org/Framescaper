@@ -57,14 +57,14 @@ export function applyInheritedFramescaperProjectCommandProfessionalMedia(
 function imageSequenceAuthorityUnchanged(
 	before: Readonly<Record<string, unknown>>,
 	after: Readonly<Record<string, unknown>>,
-): boolean {
+) {
 	return ['id', 'name', 'storageKey', 'contentSha256', 'sourceFrameCount', 'frameRate']
 		.every((field) => same(before[field], after[field]));
 }
 
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
+function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`Framescaper professionalMedia ${name} must be an array.`);
 	return value.map((item) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) {

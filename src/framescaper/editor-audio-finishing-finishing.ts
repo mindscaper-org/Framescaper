@@ -69,7 +69,7 @@ function validateAutomation(
 	project: Readonly<Record<string, unknown>>,
 	mixer: MixerGraphV21,
 	lanes: readonly AutomationLaneV21[],
-): void {
+) {
 	const tracks = new Map(records(project.tracks, 'project.tracks')
 		.filter(({ type }) => type === 'audio')
 		.map((track) => [id(track, 'audio track'), track]));
@@ -104,26 +104,26 @@ function validateAutomation(
 	}
 }
 
-function validateLane(lane: AutomationLaneV21, descriptor: ParameterDescriptor): void {
+function validateLane(lane: AutomationLaneV21, descriptor: ParameterDescriptor) {
 	normalizeAutomationLaneV21(lane, { descriptor });
 }
 
-function id(value: Readonly<Record<string, unknown>>, name: string): string {
+function id(value: Readonly<Record<string, unknown>>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

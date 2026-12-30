@@ -34,7 +34,7 @@ export function createFramescaperCubeLutSourceFinishing(store: unknown): Readonl
 			if (busy) return Promise.reject(new Error('The Frame LUT source cannot overlap active bodies.'));
 			busy = true;
 			let complete!: () => void;
-			drain = new Promise<void>(resolve => { complete = resolve; });
+			drain = new Promise(resolve => { complete = resolve; });
 			const work = read(reference, consume, options);
 			// Observe immediately while retaining the caller's original rejection.
 			void work.then(settle, settle);
@@ -45,7 +45,7 @@ export function createFramescaperCubeLutSourceFinishing(store: unknown): Readonl
 	});
 
 	async function read<Result>(referenceValue: unknown, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>,
-		optionsValue: unknown): Promise<Result> {
+		optionsValue: unknown) {
 		const options = record(optionsValue ?? {}, 'Frame LUT source options', ['signal'], []);
 		const signal = Object.hasOwn(options, 'signal') ? field(options, 'signal', 'Frame LUT source options') : undefined;
 		const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
@@ -60,7 +60,7 @@ export function createFramescaperCubeLutSourceFinishing(store: unknown): Readonl
 		if (blob === null || Number(Reflect.apply(BLOB_SIZE, blob, [])) !== reference.byteLength) {
 			throw new RangeError('The exact native Frame LUT body is missing or has a stale size.');
 		}
-		const backing = await Reflect.apply(READ_BLOB, blob, []) as ArrayBuffer;
+		const backing = await Reflect.apply(READ_BLOB, blob, []);
 		const raw = new NativeBytes(backing);
 		try {
 			check();
@@ -72,7 +72,7 @@ export function createFramescaperCubeLutSourceFinishing(store: unknown): Readonl
 	}
 }
 
-function captureLoad(store: unknown): Load {
+function captureLoad(store: unknown) {
 	if (!store || typeof store !== 'object') throw new TypeError('A Frame LUT asset store is required.');
 	let owner: object | null = store;
 	for (let depth = 0; owner && depth < 32; depth++) {

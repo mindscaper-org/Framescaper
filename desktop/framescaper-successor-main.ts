@@ -28,7 +28,7 @@ else {
 	app.on('before-quit', event => { void quit.beforeQuit(event); });
 	void start().catch(failStartup);
 }
-async function start(): Promise<void> {
+async function start() {
 	const metadata = normalizeFramescaperSuccessorDesktopMetadata(JSON.parse(await readFile(new URL('./product.json', import.meta.url), 'utf8')));
 	if (process.env.SCAPE_PRODUCT && process.env.SCAPE_PRODUCT !== 'framescaper'
 		|| process.env.SCAPE_FRAMESCAPER_LINE && process.env.SCAPE_FRAMESCAPER_LINE !== 'successor'
@@ -61,12 +61,12 @@ async function start(): Promise<void> {
 	Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform === 'darwin' ? [{ role: 'appMenu' as const }] : []), { label: 'File', submenu: [{ role: 'close' }] }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]));
 	await createWindow();
 }
-async function releaseAuthorities(actions: readonly Promise<unknown>[]): Promise<void> {
+async function releaseAuthorities(actions: readonly Promise<unknown>[]) {
 	const results = await Promise.allSettled(actions); const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
 	if (failures.length) throw new AggregateError(failures, 'Successor native authority cleanup failed.');
 }
-async function disposeAuthorities(): Promise<void> { await releaseAuthorities([Promise.resolve(files?.dispose()), Promise.resolve(delivery?.dispose())]); }
-async function revokeOwner(): Promise<void> { const previous = owner; owner = {}; await releaseAuthorities([Promise.resolve(files?.revokeOwner(previous)), Promise.resolve(delivery?.abortActive())]); }
+async function disposeAuthorities() { await releaseAuthorities([Promise.resolve(files?.dispose()), Promise.resolve(delivery?.dispose())]); }
+async function revokeOwner() { const previous = owner; owner = {}; await releaseAuthorities([Promise.resolve(files?.revokeOwner(previous)), Promise.resolve(delivery?.abortActive())]); }
 async function createWindow(): Promise<void> {
 	const target = new BrowserWindow({ title: identity.name, width: 1280, height: 800, minWidth: 720, minHeight: 480,
 		webPreferences: { preload: join(import.meta.dirname, 'preload.cjs'), partition: identity.partition, sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, allowRunningInsecureContent: false } });
@@ -84,12 +84,12 @@ async function createWindow(): Promise<void> {
 		console.log(`FRAMESCAPER_SUCCESSOR_SHELL_SMOKE ${JSON.stringify({ ...evidence, arch: process.arch })}`); app.exit(0);
 	}
 }
-function reportCleanupFailure(error: unknown): void {
+function reportCleanupFailure(error: unknown) {
 	console.error(error);
 	try { dialog.showErrorBox(`${identity.name} cleanup failed`, error instanceof Error ? error.message : String(error)); }
 	catch (reportingError) { console.error(reportingError); }
 }
-function failStartup(error: unknown): void {
+function failStartup(error: unknown) {
 	if (process.argv.includes('--framescaper-successor-shell-smoke')) console.error(error);
 	else dialog.showErrorBox('Framescaper Development could not start', error instanceof Error ? error.message : 'Desktop startup failed.'); app.exit(1);
 }

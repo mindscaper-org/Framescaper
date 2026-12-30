@@ -98,7 +98,7 @@ export function createFramescaperDesktopProjectLibraryShadow(
 	});
 }
 
-function shadowRepository(store: object): ShadowRepository {
+function shadowRepository(store: object) {
 	const descriptor = Object.getOwnPropertyDescriptor(store, 'projectRepository');
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
 		|| !descriptor.value || typeof descriptor.value !== 'object') {
@@ -117,7 +117,7 @@ function shadowRepository(store: object): ShadowRepository {
 	return methods as unknown as ShadowRepository;
 }
 
-function shadowRevisionLimit(store: object): number {
+function shadowRevisionLimit(store: object) {
 	const descriptor = Object.getOwnPropertyDescriptor(store, 'revisionLimit');
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
 		|| !Number.isSafeInteger(descriptor.value) || Number(descriptor.value) < 2) {
@@ -144,7 +144,7 @@ function authenticatedRevisions(
 	});
 }
 
-function inheritedMethod(value: object, field: string): ((...args: unknown[]) => unknown) | undefined {
+function inheritedMethod(value: object, field: string) {
 	let candidate: object | null = value;
 	while (candidate) {
 		const descriptor = Object.getOwnPropertyDescriptor(candidate, field);
@@ -155,17 +155,17 @@ function inheritedMethod(value: object, field: string): ((...args: unknown[]) =>
 	return undefined;
 }
 
-function sameProject(left: FramescaperProject, right: FramescaperProject): boolean {
+function sameProject(left: FramescaperProject, right: FramescaperProject) {
 	return serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right);
 }
 
-function revisionNumber(value: unknown): number {
+function revisionNumber(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new TypeError('The Framescaper project revision is invalid.');
 	}
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
 }

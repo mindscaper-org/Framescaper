@@ -31,7 +31,7 @@ export function bindFramescaperSelectedImagePreviewControllerTimelineImage(optio
 	const execute = options.openFxExecute;
 	const capture = <Request extends Readonly<{ project: unknown }>>(request: Request) => {
 		const live = request.project;
-		const project = Reflect.apply(clone, undefined, [profile, live]) as ReturnType<typeof cloneFramescaperProjectTimelineImage>;
+		const project = Reflect.apply(clone, undefined, [profile, live]);
 		return { ...request, project, store, profile,
 			// The owning clone already admitted/captured this exact request before
 			// import. Keep its explicit custom seam and returned project identity.
@@ -74,7 +74,7 @@ export function bindFramescaperSelectedImagePreviewControllerTimelineImage(optio
 }
 
 /** Opaque custody has no owning visual runtime; malformed inputs retain factory validation. */
-function isOpaquePreviewProject(project: unknown): boolean {
+function isOpaquePreviewProject(project: unknown) {
 	try {
 		return classifyProjectSchemaIdentity(project, FRAMESCAPER_PROJECT_SCHEMA_FAMILY).disposition !== 'current';
 	} catch {

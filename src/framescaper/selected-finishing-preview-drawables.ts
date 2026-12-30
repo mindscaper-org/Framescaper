@@ -123,7 +123,7 @@ export async function decodeStill(
 		return Object.freeze({
 			width: canvas.width,
 			height: canvas.height,
-			pixels: new Uint8Array(image.data) as Uint8Array<ArrayBuffer>,
+			pixels: new Uint8Array(image.data),
 		});
 	} finally { bitmap.close(); }
 }
@@ -140,13 +140,13 @@ function rgbaDrawable(frame: UnifiedExactRenderVisualRgbaV13): DrawableVideo {
 		drawable: canvas,
 		videoWidth: frame.width,
 		videoHeight: frame.height,
-		readyState: 4 as const,
-		currentTime: 0 as const,
+		readyState: 4,
+		currentTime: 0,
 		pause() {},
 	});
 }
 
-export function disposeDrawables(drawables: Map<string, DrawableVideo>): void {
+export function disposeDrawables(drawables: Map<string, DrawableVideo>) {
 	for (const value of drawables.values()) { value.drawable.width = 0; value.drawable.height = 0; }
 	drawables.clear();
 }

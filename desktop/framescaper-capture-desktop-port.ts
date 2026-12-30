@@ -130,7 +130,7 @@ export function createFramescaperCaptureDesktopPortV1(
 	const owners = new Map<object, OwnerState>();
 	let disposed = false;
 
-	function status(): Readonly<FramescaperCaptureDesktopStatusV1> {
+	function status() {
 		return platformStatus;
 	}
 
@@ -226,7 +226,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		});
 	}
 
-	function allowsMedia(ownerValue: object, mediaTypesValue: readonly string[]): boolean {
+	function allowsMedia(ownerValue: object, mediaTypesValue: readonly string[]) {
 		if (disposed || !platformStatus.available) return false;
 		const owner = optionalReference(ownerValue);
 		const mediaTypes = captureMediaTypes(mediaTypesValue);
@@ -247,7 +247,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		return true;
 	}
 
-	function allowsDisplayPermission(ownerValue: object): boolean {
+	function allowsDisplayPermission(ownerValue: object) {
 		if (disposed || !platformStatus.available) return false;
 		const owner = optionalReference(ownerValue);
 		if (!owner) return false;
@@ -280,7 +280,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		return Object.freeze({
 			video,
 			...(request.audioRequested && captureGrant.roles.includes('system-audio')
-				&& platformStatus.systemAudio === 'windows-loopback' ? { audio: 'loopback' as const } : {}),
+				&& platformStatus.systemAudio === 'windows-loopback' ? { audio: 'loopback' } : {}),
 		});
 	}
 
@@ -296,17 +296,17 @@ export function createFramescaperCaptureDesktopPortV1(
 		return true;
 	}
 
-	function revokeOwner(ownerValue: object): boolean {
+	function revokeOwner(ownerValue: object) {
 		return owners.delete(reference(ownerValue, 'capture owner'));
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		owners.clear();
 	}
 
-	function ownerState(owner: object): OwnerState {
+	function ownerState(owner: object) {
 		const current = owners.get(owner);
 		if (current) {
 			retireExpired(owner, current, dependencies.now());
@@ -318,11 +318,11 @@ export function createFramescaperCaptureDesktopPortV1(
 		return created;
 	}
 
-	function assertOperational(): void {
+	function assertOperational() {
 		if (disposed) throw new Error('Framescaper desktop capture port is disposed.');
 	}
 
-	function assertAvailable(): void {
+	function assertAvailable() {
 		if (!platformStatus.available) throw new Error('Framescaper desktop capture is unavailable.');
 	}
 
@@ -340,20 +340,20 @@ export function createFramescaperCaptureDesktopPortV1(
 		dispose,
 	});
 
-	function currentInventory(state: OwnerState, nowMs: number): Readonly<SourceInventory> | null {
+	function currentInventory(state: OwnerState, nowMs: number) {
 		if (state.inventory && nowMs <= state.inventory.expiresAtMs) return state.inventory;
 		state.inventory = null;
 		return null;
 	}
 
-	function currentGrant(owner: object, nowMs: number): CaptureGrant | null {
+	function currentGrant(owner: object, nowMs: number) {
 		const state = owners.get(owner);
 		if (!state) return null;
 		retireExpired(owner, state, nowMs);
 		return owners.get(owner)?.grant ?? null;
 	}
 
-	function retireExpired(owner: object, state: OwnerState, nowMs: number): void {
+	function retireExpired(owner: object, state: OwnerState, nowMs: number) {
 		if (state.inventory && nowMs > state.inventory.expiresAtMs) state.inventory = null;
 		if (state.grant && nowMs > state.grant.expiresAtMs) state.grant = null;
 		if (!state.inventory && !state.grant && state.generation > 0 && state.listingGeneration !== state.generation) {
@@ -364,7 +364,7 @@ export function createFramescaperCaptureDesktopPortV1(
 
 function validateDependencies(
 	value: FramescaperCaptureDesktopPortDependencies,
-): FramescaperCaptureDesktopPortDependencies {
+) {
 	if (!value || typeof value !== 'object' || typeof value.productId !== 'string'
 		|| typeof value.platform !== 'string' || typeof value.systemVersion !== 'string'
 		|| typeof value.now !== 'function' || typeof value.createOpaqueId !== 'function'
@@ -374,7 +374,7 @@ function validateDependencies(
 	return value;
 }
 
-function captureMediaTypes(value: readonly string[]): ReadonlySet<'audio' | 'video'> | null {
+function captureMediaTypes(value: readonly string[]) {
 	if (!Array.isArray(value) || value.length === 0) return null;
 	const mediaTypes = new Set(value);
 	if (mediaTypes.size !== value.length
@@ -467,7 +467,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
@@ -478,44 +478,44 @@ function closedRecord(
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function positiveGeneration(value: unknown): number {
+function positiveGeneration(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
 		throw new RangeError('Capture desktop generation must be a positive safe integer.');
 	}
 	return Number(value);
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) {
 		throw new TypeError('Capture desktop opaque token is invalid.');
 	}
 	return value;
 }
 
-function reference(value: unknown, label: string): object {
+function reference(value: unknown, label: string) {
 	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
 		throw new TypeError(`Framescaper desktop ${label} must be an object reference.`);
 	}
-	return value as object;
+	return value;
 }
 
-function optionalReference(value: unknown): object | null {
+function optionalReference(value: unknown) {
 	try { return reference(value, 'capture owner'); } catch { return null; }
 }
 
-function expiry(nowValue: number, durationMs: number): number {
+function expiry(nowValue: number, durationMs: number) {
 	if (!Number.isSafeInteger(nowValue) || nowValue < 0 || nowValue > Number.MAX_SAFE_INTEGER - durationMs) {
 		throw new RangeError('Framescaper desktop capture clock is invalid.');
 	}
 	return nowValue + durationMs;
 }
 
-function sourceName(value: string, kind: 'screen' | 'window'): string {
+function sourceName(value: string, kind: 'screen' | 'window') {
 	const sanitized = value.replace(/[\u0000-\u001f\u007f]/gu, '').trim().slice(0, 160);
 	return sanitized || (kind === 'screen' ? 'Screen' : 'Window');
 }
 
-function systemVersionMajor(value: string): number {
+function systemVersionMajor(value: string) {
 	const match = /^(\d{1,3})(?:\.|$)/u.exec(value.trim());
 	return match ? Number(match[1]) : 0;
 }

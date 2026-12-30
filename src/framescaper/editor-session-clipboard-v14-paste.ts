@@ -27,7 +27,7 @@ export function prepareFramescaperSessionClipboardPasteV14(profile: unknown, pro
 	const base = snapshotInertEditorCommand(baseValue, 'Frame14 clipboard command');
 	const pastes = collectPasteCommands(base);
 	if (pastes.length !== 1) throw new RangeError('Frame14 paste requires exactly one clipboard command.');
-	const paste = pastes[0]!;
+	const paste = pastes[0];
 	const descriptor = normalizeAudioEditorClipboardDescriptorV7(paste.clipboard);
 	if (JSON.stringify(descriptor) !== JSON.stringify(clipboard.descriptor)) throw new RangeError('The Frame14 clipboard and paste descriptors must match exactly.');
 	const ids = paste.videoEffectIds as Readonly<Record<string, readonly string[]>>;
@@ -45,7 +45,7 @@ export function prepareFramescaperSessionClipboardPasteV14(profile: unknown, pro
 }
 
 function restoreCommand(value: unknown, descriptor: AudioEditorClipboardV7,
-	ids: Readonly<Record<string, readonly string[]>>): FramescaperProjectCommand {
+	ids: Readonly<Record<string, readonly string[]>>) {
 	const command = structuredClone(value) as DataRecord;
 	const full = new Map(descriptor.tracks.flatMap(track => track.clips.map(clip => [clip.key, clip] as const)));
 	for (const paste of collectPasteCommands(command)) {
@@ -63,7 +63,7 @@ function restoreCommand(value: unknown, descriptor: AudioEditorClipboardV7,
 	return command as FramescaperProjectCommand;
 }
 
-function collectPasteCommands(value: unknown): DataRecord[] {
+function collectPasteCommands(value: unknown) {
 	const matches: DataRecord[] = [], stack = [value];
 	while (stack.length > 0) {
 		const command = stack.pop() as DataRecord;

@@ -252,14 +252,14 @@ export function createFramescaperAudioEditorController(
 	return controller;
 }
 
-function canPreviewNativeProResProxy(): boolean {
+function canPreviewNativeProResProxy() {
 	const video = globalThis.document?.createElement('video');
 	if (!video) return true;
 	return Boolean(video.canPlayType('video/quicktime; codecs="apco"')
 		|| video.canPlayType('video/mp4; codecs="apco"'));
 }
 
-function snapshotPresentation(value: unknown): FramescaperAudioEditorControllerPresentation {
+function snapshotPresentation(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Framescaper controller presentation must be a plain record.');

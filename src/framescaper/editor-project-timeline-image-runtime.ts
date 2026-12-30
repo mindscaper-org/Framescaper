@@ -24,7 +24,7 @@ type DataRecord = Record<string, unknown>;
 export function framescaperProjectForRuntimeConsumersTimelineImage(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'runtime');
 }
 
@@ -32,7 +32,7 @@ export function framescaperProjectForRuntimeConsumersTimelineImage(
 export function framescaperProjectForCommandConsumersTimelineImage(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'command');
 }
 
@@ -61,7 +61,7 @@ function projectForConsumers(
 	profile: unknown,
 	projectValue: unknown,
 	kind: 'runtime' | 'command',
-): Readonly<DataRecord> {
+) {
 	validateFramescaperProjectTimelineImage(profile, projectValue);
 	const project = projectValue as FramescaperProjectTimelineImage;
 	const foundation = framescaperProjectNativeMediaFoundationShapeTimelineImage(project);
@@ -128,7 +128,7 @@ function runtimeImageClip(
 	});
 }
 
-function imageClipboardClip(clip: DataRecord): DataRecord {
+function imageClipboardClip(clip: DataRecord) {
 	if (!isImage(clip)) return clip;
 	return {
 		...clip,
@@ -151,7 +151,7 @@ function mergeTracks(
 	baseValue: unknown,
 	canonicalValue: unknown,
 	imageIds: ReadonlySet<string>,
-): DataRecord[] {
+) {
 	const canonical = new Map(records(canonicalValue, 'timelineImage canonical tracks').map((track) => [stableId(track), track]));
 	return records(baseValue, 'timelineImage inherited tracks').map((track) => {
 		const owner = canonical.get(stableId(track));
@@ -173,24 +173,24 @@ function mergeTracks(
 	});
 }
 
-function isImage(value: DataRecord): boolean { return value.kind === 'image'; }
+function isImage(value: DataRecord) { return value.kind === 'image'; }
 
-function stableId(value: DataRecord): string {
+function stableId(value: DataRecord) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError('timelineImage runtime identity must be non-empty.');
 	return value.id;
 }
 
-function ids(value: unknown): string[] {
+function ids(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('timelineImage runtime clipIds must be an array.');
 	return value.map(String);
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

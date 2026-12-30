@@ -34,13 +34,13 @@ export function normalizeCapturedVideoProxyRequest(
 	});
 }
 
-export function capturedVideoProxyOperationIdentifier(request: FramescaperCapturedVideoProxyRequest): string {
+export function capturedVideoProxyOperationIdentifier(request: FramescaperCapturedVideoProxyRequest) {
 	const uuid = globalThis.crypto?.randomUUID?.();
 	if (!uuid) throw new Error('Secure random generation is required for captured proxy publication.');
 	return `captured-proxy-${request.sessionId.slice(0, 48)}-${request.sourceId.slice(0, 48)}-${uuid}`;
 }
 
-export function capturedVideoProxyOperationKey(request: FramescaperCapturedVideoProxyRequest): string {
+export function capturedVideoProxyOperationKey(request: FramescaperCapturedVideoProxyRequest) {
 	const fields = [
 		request.sessionId,
 		request.projectId,
@@ -54,14 +54,14 @@ export function capturedVideoProxyOperationKey(request: FramescaperCapturedVideo
 	return fields.join('\u0000');
 }
 
-export function capturedVideoProxyLineageKey(request: FramescaperCapturedVideoProxyRequest): string {
+export function capturedVideoProxyLineageKey(request: FramescaperCapturedVideoProxyRequest) {
 	return `${request.sessionId}\u0000${request.projectId}\u0000${String(request.expectedProjectRevision)}`;
 }
 
 export function sameCapturedVideoProxyAttachment(
 	left: unknown,
 	right: Readonly<VideoProxyAttachmentV18>,
-): boolean {
+) {
 	try {
 		return JSON.stringify(normalizeVideoProxyAttachmentV18(left)) === JSON.stringify(right);
 	} catch {
@@ -69,7 +69,7 @@ export function sameCapturedVideoProxyAttachment(
 	}
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError(`A bounded printable captured proxy ${name} is required.`);
 	}

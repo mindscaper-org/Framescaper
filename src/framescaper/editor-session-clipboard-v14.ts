@@ -59,6 +59,6 @@ export function framescaperSessionClipboardMetadataProjectionV14(value: unknown)
 		descriptor: framescaperClipboardDescriptorMetadataProjectionV14(clipboard.descriptor) });
 }
 
-function references(descriptor: AudioEditorClipboardV7): readonly Readonly<VideoCubeLutReferenceV1>[] {
+function references(descriptor: AudioEditorClipboardV7) {
 	return collectCubeLutProfileProjectReferencesV1({ clips: descriptor.tracks.flatMap(track => track.clips) });
 }

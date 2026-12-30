@@ -36,7 +36,7 @@ export async function applyVideoExactBrowserEffectsFinishingV2(frame: Frame, eff
 	try {
 		for (let index = 0; index < effects.length;) {
 			check();
-			const effect = effects[index]!;
+			const effect = effects[index];
 			let next: Frame;
 			if (effect.type === CUBE_LUT_PROFILE_EFFECT_TYPE_V1) {
 				index++;
@@ -51,7 +51,7 @@ export async function applyVideoExactBrowserEffectsFinishingV2(frame: Frame, eff
 				} catch (error) { if (output.frame) wipe(output.frame.pixels); throw error; }
 			} else {
 				const start = index++;
-				while (index < effects.length && effects[index]!.type !== CUBE_LUT_PROFILE_EFFECT_TYPE_V1) index++;
+				while (index < effects.length && effects[index].type !== CUBE_LUT_PROFILE_EFFECT_TYPE_V1) index++;
 				next = await applyVideoExactBrowserEffectsFinishing(current, effects.slice(start, index), signal);
 			}
 			wipe(current.pixels); current = next;
@@ -67,6 +67,6 @@ function captureSource(value: unknown): CubeLutSourcePortV1 {
 	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError('Frame LUT source requires an own withBytes method.');
 	const method = descriptor.value as CubeLutSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes: <Result>(reference: Readonly<VideoCubeLutReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>,
-		options?: Readonly<{ signal?: AbortSignal }>) => Reflect.apply(method, value, [reference, consume, options]) as Promise<Result> });
+		options?: Readonly<{ signal?: AbortSignal }>) => Reflect.apply(method, value, [reference, consume, options]) });
 }
-function wipe(bytes: Uint8Array): void { Reflect.apply(FILL, bytes, [0]); }
+function wipe(bytes: Uint8Array) { Reflect.apply(FILL, bytes, [0]); }

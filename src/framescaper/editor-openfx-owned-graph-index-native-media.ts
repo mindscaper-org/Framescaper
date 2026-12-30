@@ -43,7 +43,7 @@ export function prepareFramescaperOwnedOpenFxGraphIndexNativeMedia(value: Unifie
 	INDICES.set(plan, index); return index;
 }
 
-export function framescaperOwnedOpenFxGraphIndexNativeMedia(plan: UnifiedExactRenderPlanV14): FramescaperOwnedOpenFxGraphIndexNativeMedia | null {
+export function framescaperOwnedOpenFxGraphIndexNativeMedia(plan: UnifiedExactRenderPlanV14) {
 	return INDICES.get(plan) ?? null;
 }
-function targetKey(context: OfxContext, targetId: string): string { return `${context}\0${targetId}`; }
+function targetKey(context: OfxContext, targetId: string) { return `${context}\0${targetId}`; }

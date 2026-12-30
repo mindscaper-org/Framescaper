@@ -169,15 +169,15 @@ export function prepareFramescaperSessionClipboardPasteV13(
 			sourceId,
 		);
 		return Object.freeze({
-			type: 'image-clip/set' as const,
+			type: 'image-clip/set',
 			clipId: targetClipId,
 			expectedClip: null,
 			expectedPlacement: null,
 			clip: placed,
-			placement: Object.freeze({ scope: 'timeline' as const, trackId: targetTrackId }),
+			placement: Object.freeze({ scope: 'timeline', trackId: targetTrackId }),
 		});
 	});
-	const commands: FramescaperProjectCommandTimelineImage[] = [
+	const commands = [
 		foundationCommand as FramescaperProjectCommandTimelineImage,
 		...collisions.commands,
 		...sourceCommands,
@@ -185,8 +185,8 @@ export function prepareFramescaperSessionClipboardPasteV13(
 	];
 	return Object.freeze({
 		foundationCommand: foundationCommand as FramescaperProjectCommandTimelineImage,
-		command: commands.length === 1 ? commands[0]! : Object.freeze({
-			type: 'batch' as const,
+		command: commands.length === 1 ? commands[0] : Object.freeze({
+			type: 'batch',
 			commands: Object.freeze(commands),
 		}),
 		imageSourceIdMap: sourceIdMap,
@@ -250,7 +250,7 @@ export async function stageFramescaperSessionClipboardImageBodiesV13(
 	return Object.freeze({
 		publicationCount: publications.length,
 		complete() { complete = true; },
-		async rollback(): Promise<void> {
+		async rollback() {
 			if (complete) return;
 			const failures: unknown[] = [];
 			for (const publication of [...publications].reverse()) {
@@ -330,7 +330,7 @@ async function reuseImageDestination(
 	store: FramescaperImageClipboardBodyStoreV13,
 	transfer: FramescaperImageClipboardBodyTransferV13,
 	signal?: AbortSignal,
-): Promise<boolean> {
+) {
 	const existing = await awaitScapeReadOperation(() => store.getMediaAssetMetadata(transfer.toStorageKey), signal);
 	if (existing == null) return false;
 	await requireImageBody(store, transfer.toStorageKey, transfer.source, signal, existing);
@@ -343,7 +343,7 @@ async function requireImageBody(
 	source: FramescaperImageSourceV1,
 	signal?: AbortSignal,
 	knownMetadata?: unknown,
-): Promise<Blob> {
+) {
 	cancelled(signal);
 	const metadata = knownMetadata ?? await awaitScapeReadOperation(() => store.getMediaAssetMetadata(storageKey), signal);
 	assertMetadata(metadata, source, storageKey);
@@ -363,7 +363,7 @@ async function requireImageBody(
 	return body;
 }
 
-function assertMetadata(value: unknown, source: FramescaperImageSourceV1, storageKey: string): void {
+function assertMetadata(value: unknown, source: FramescaperImageSourceV1, storageKey: string) {
 	const metadata = record(value, `V13 image body ${storageKey} metadata`);
 	if (metadata.sourceId !== storageKey || metadata.size !== source.assetByteLength
 		|| metadata.sha256 !== source.contentSha256
@@ -404,13 +404,13 @@ function addTransfer(
 	transfers: FramescaperImageClipboardBodyTransferV13[],
 	targets: Set<string>,
 	transfer: FramescaperImageClipboardBodyTransferV13,
-): void {
+) {
 	if (targets.has(transfer.toStorageKey)) return;
 	targets.add(transfer.toStorageKey);
 	transfers.push(transfer);
 }
 
-function sameBodyAuthority(left: FramescaperImageSourceV1, right: FramescaperImageSourceV1): boolean {
+function sameBodyAuthority(left: FramescaperImageSourceV1, right: FramescaperImageSourceV1) {
 	return left.contentSha256 === right.contentSha256
 		&& left.assetByteLength === right.assetByteLength
 		&& left.original.byteLength === right.original.byteLength
@@ -436,9 +436,9 @@ function sequenceForTrack(project: FramescaperProjectTimelineImage, trackId: str
 	throw new ReferenceError(`V13 target track ${trackId} has no sequence.`);
 }
 
-function findPaste(command: unknown): DataRecord {
+function findPaste(command: unknown) {
 	const matches: DataRecord[] = [];
-	const visit = (value: unknown): void => {
+	const visit = (value: unknown) => {
 		const candidate = record(value, 'V13 paste command');
 		if (candidate.type === 'clipboard/paste') matches.push(candidate);
 		else if (candidate.type === 'batch') {
@@ -448,11 +448,11 @@ function findPaste(command: unknown): DataRecord {
 	};
 	visit(command);
 	if (matches.length !== 1) throw new RangeError('V13 paste requires exactly one clipboard/paste command.');
-	return matches[0]!;
+	return matches[0];
 }
 
-function collectProjectIdentities(project: FramescaperProjectTimelineImage): Set<string> {
-	return new Set<string>([
+function collectProjectIdentities(project: FramescaperProjectTimelineImage) {
+	return new Set([
 		String(project.id),
 		...project.sources.map(({ id }) => String(id)),
 		...project.clips.map(({ id }) => String(id)),
@@ -462,7 +462,7 @@ function collectProjectIdentities(project: FramescaperProjectTimelineImage): Set
 	]);
 }
 
-function freshId(createId: IdFactory, prefix: string, occupied: Set<string>): string {
+function freshId(createId: IdFactory, prefix: string, occupied: Set<string>) {
 	for (let attempt = 0; attempt < 1_000; attempt += 1) {
 		const candidate = stableId(createId(prefix), `fresh ${prefix} ID`);
 		if (!occupied.has(candidate)) return candidate;
@@ -470,7 +470,7 @@ function freshId(createId: IdFactory, prefix: string, occupied: Set<string>): st
 	throw new Error(`V13 could not allocate a fresh ${prefix} ID.`);
 }
 
-function roundedScale(value: number, numerator: number, denominator: number): number {
+function roundedScale(value: number, numerator: number, denominator: number) {
 	const scaled = (BigInt(value) * BigInt(numerator) + BigInt(Math.floor(denominator / 2))) / BigInt(denominator);
 	if (scaled > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('V13 pasted geometry exceeds exact integers.');
 	return Number(scaled);
@@ -492,24 +492,24 @@ function assertWriter(value: unknown): asserts value is OwnedMediaAssetWriter {
 	}
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`V13 ${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`V13 ${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`V13 ${name} must be non-negative.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	return value as DataRecord;
 }
@@ -518,6 +518,6 @@ function signalOptions(signal?: AbortSignal): Readonly<{ signal?: AbortSignal }>
 	return signal ? { signal } : {};
 }
 
-function cancelled(signal?: AbortSignal): void {
+function cancelled(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('V13 image body staging was cancelled.', 'AbortError');
 }

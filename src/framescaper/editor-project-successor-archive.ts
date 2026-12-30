@@ -81,10 +81,10 @@ export async function exportFramescaperSuccessorArchive(record: FramescaperMigra
 	});
 }
 
-async function verifyEntry(entry: ScapeArchiveEntry, descriptor: ScapeDescriptor, signal?: AbortSignal): Promise<void> {
+async function verifyEntry(entry: ScapeArchiveEntry, descriptor: ScapeDescriptor, signal?: AbortSignal) {
 	if (!entry?.getData) throw new TypeError('Migration archive asset is unreadable.');
 	const digest = sha256.create(); let size = 0;
-	await entry.getData(new WritableStream<Uint8Array>({ write(chunk) {
+	await entry.getData(new WritableStream({ write(chunk) {
 		signal?.throwIfAborted(); size += chunk.byteLength;
 		if (size > descriptor.size) throw new RangeError('Migration archive asset exceeds its byte contract.');
 		digest.update(chunk);

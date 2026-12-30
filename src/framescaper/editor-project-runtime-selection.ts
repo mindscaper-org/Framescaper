@@ -277,7 +277,7 @@ function createHistory(profile: unknown, project: unknown): FramescaperProjectHi
 	});
 }
 
-function writableHistory(profile: unknown, history: unknown): FramescaperProjectHistory {
+function writableHistory(profile: unknown, history: unknown) {
 	const descriptor = history && typeof history === 'object'
 		? Object.getOwnPropertyDescriptor(history, 'present') : undefined;
 	if (!descriptor || !Object.hasOwn(descriptor, 'value') || !descriptor.enumerable) {
@@ -316,7 +316,7 @@ function profiledLockOptions(value: Record<string, unknown>): Record<string, unk
 	};
 }
 
-function selectedStoreOptions(value: AudioEditorProjectStoreOptions | unknown): AudioEditorProjectStoreOptions {
+function selectedStoreOptions(value: AudioEditorProjectStoreOptions | unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Prepared Framescaper store options must be a record.');
 	}

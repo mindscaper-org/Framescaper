@@ -144,7 +144,7 @@ export function createFramescaperAssistanceHighlightPublication(
 function selectProposals(
 	proposals: readonly FramescaperAssistanceHighlightProposalV1[],
 	value: unknown,
-): readonly FramescaperAssistanceHighlightProposalV1[] {
+) {
 	if (!Array.isArray(value) || value.length > proposals.length) {
 		throw new RangeError('The selected highlight proposal set is out of range.');
 	}
@@ -194,11 +194,11 @@ function normalizeAuthority(
 function assertSelectionAuthority(
 	selection: LocalAssistanceSelectedVideoAuthority,
 	fence: AssistanceWorkflowFenceV1,
-): void {
+) {
 	const selected = validateAssistanceSelectionFence(selection.fence);
 	const ranges = fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'video');
 	if (ranges.length !== 1) throw new TypeError('Highlight publication requires one video authority.');
-	const range = ranges[0]!;
+	const range = ranges[0];
 	const expectedRetime = selection.timingAuthority.mapping === 'forward-retime-v2'
 		? 'monotonic-forward' : 'identity';
 	const aggregateOccurrences = fence.sourceRanges.flatMap(({ occurrenceIds }) => occurrenceIds).sort();
@@ -278,7 +278,7 @@ function bindHighlight(
 		);
 		assertWithinRange(audio.range, audioSourceStartFrame, audioSourceEndFrame, 'audio');
 	}
-	if (proposal.cropKeyframes[0]!.sourceFrame !== videoSourceStartFrame
+	if (proposal.cropKeyframes[0].sourceFrame !== videoSourceStartFrame
 		|| proposal.cropKeyframes.at(-1)!.sourceFrame !== videoSourceEndFrame - 1
 		|| proposal.cropKeyframes.some(({ sourceFrame }) => (
 			sourceFrame < videoSourceStartFrame || sourceFrame >= videoSourceEndFrame
@@ -303,7 +303,7 @@ function occurrence(
 		range.mediaKind === mediaKind && range.occurrenceIds.includes(occurrenceId)
 	));
 	if (ranges.length !== 1) throw new RangeError(`Highlight ${mediaKind} occurrence authority must be unique.`);
-	const range = ranges[0]!;
+	const range = ranges[0];
 	const source = recordArray(project.sources, 'project sources').find(({ id }) => id === range.sourceId);
 	const clip = recordArray(project.clips, 'project clips').find(({ id }) => id === occurrenceId);
 	const track = recordArray(project.tracks, 'project tracks').find(({ clipIds }) => (
@@ -323,7 +323,7 @@ function occurrence(
 function publicationCommand(
 	dependencies: FramescaperAssistanceHighlightPublicationDependencies,
 	authority: NormalizedAuthority,
-): FramescaperProjectCommandAssistance {
+) {
 	const occupied = occupiedIds(authority.project);
 	const commands: FramescaperProjectCommandAssistance[] = [];
 	for (const highlight of authority.highlights) {
@@ -338,7 +338,7 @@ function highlightCommands(
 	authority: NormalizedAuthority,
 	highlight: BoundHighlight,
 ): readonly FramescaperProjectCommandAssistance[] {
-	const next = (prefix: string): string => uniqueId(createId(prefix), occupied);
+	const next = (prefix: string) => uniqueId(createId(prefix), occupied);
 	const sequenceId = next('assistance-highlight-sequence');
 	const videoTrackId = next('assistance-highlight-video-track');
 	const audioTrackId = highlight.audio === null ? null : next('assistance-highlight-audio-track');
@@ -417,9 +417,9 @@ function highlightCommands(
 	] as FramescaperProjectCommandAssistance[]);
 }
 
-function cropKeyframes(highlight: BoundHighlight): DataRecord {
+function cropKeyframes(highlight: BoundHighlight) {
 	const anchors = highlight.proposal.cropKeyframes.map(({ crop }, index) => Object.freeze({
-		position: fraction(BigInt(highlight.cropLocalFrames[index]!), 1n),
+		position: fraction(BigInt(highlight.cropLocalFrames[index]), 1n),
 		crop,
 	}));
 	const parameterIds = ['bottom', 'left', 'right', 'top'] as const;
@@ -450,7 +450,7 @@ function assertAuthorityCurrent(
 	fence: AssistanceWorkflowFenceV1,
 	proposals: readonly FramescaperAssistanceHighlightProposalV1[],
 	expected: NormalizedAuthority,
-): void {
+) {
 	const current = normalizeAuthority(dependencies.currentAuthority(), fence, proposals);
 	if (current.fingerprint !== expected.fingerprint) throw new AssistanceProposalStaleError();
 }
@@ -460,7 +460,7 @@ function assertWithinRange(
 	startFrame: number,
 	endFrame: number,
 	name: string,
-): void {
+) {
 	if (startFrame < range.sourceStartFrame || endFrame > range.sourceEndFrame
 		|| endFrame <= startFrame) throw new RangeError(`Highlight ${name} timing escapes its aggregate fence.`);
 }
@@ -478,7 +478,7 @@ function exactSequenceFrame(
 	return result;
 }
 
-function fraction(numeratorValue: bigint, denominatorValue: bigint): Readonly<{ num: number; den: number }> {
+function fraction(numeratorValue: bigint, denominatorValue: bigint) {
 	const divisor = greatestCommonDivisor(numeratorValue, denominatorValue);
 	const numerator = Number(numeratorValue / divisor);
 	const denominator = Number(denominatorValue / divisor);
@@ -489,14 +489,14 @@ function fraction(numeratorValue: bigint, denominatorValue: bigint): Readonly<{ 
 	return Object.freeze({ num: numerator, den: denominator });
 }
 
-function greatestCommonDivisor(leftValue: bigint, rightValue: bigint): bigint {
+function greatestCommonDivisor(leftValue: bigint, rightValue: bigint) {
 	let left = leftValue < 0n ? -leftValue : leftValue;
 	let right = rightValue < 0n ? -rightValue : rightValue;
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left || 1n;
 }
 
-function occupiedIds(project: FramescaperProjectAssistance): Set<string> {
+function occupiedIds(project: FramescaperProjectAssistance) {
 	const result = new Set<string>();
 	for (const collection of [project.sources, project.clips, project.tracks, project.sequences,
 		(project.projectBin as DataRecord).clips]) {
@@ -510,7 +510,7 @@ function occupiedIds(project: FramescaperProjectAssistance): Set<string> {
 	return result;
 }
 
-function uniqueId(value: unknown, occupied: Set<string>): string {
+function uniqueId(value: unknown, occupied: Set<string>) {
 	const result = stableId(value, 'created highlight identity');
 	if (occupied.has(result)) throw new RangeError(`Duplicate highlight identity ${result}.`);
 	occupied.add(result);
@@ -523,7 +523,7 @@ function rationalRate(value: unknown, name: string): RationalRate {
 		den: integer(record.den, 1, `${name} denominator`) });
 }
 
-function exactRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`The ${name} must be a plain record.`);
 	const keys = Reflect.ownKeys(value);
@@ -547,27 +547,27 @@ function recordArray(value: unknown, name: string): readonly DataRecord[] {
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${name} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError(`The ${name} is invalid.`);
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${name} overflowed.`);
 	return result;
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function assertDependencies(value: FramescaperAssistanceHighlightPublicationDependencies): void {
+function assertDependencies(value: FramescaperAssistanceHighlightPublicationDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.createId !== 'function' || typeof value.commit !== 'function') {

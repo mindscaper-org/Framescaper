@@ -146,7 +146,7 @@ function createFrameStream(options: MotionFrameProviderOptions) {
 	};
 }
 
-async function disposeExtractor(extractor: MotionFrameExtractorFinishing, failure: unknown): Promise<void> {
+async function disposeExtractor(extractor: MotionFrameExtractorFinishing, failure: unknown) {
 	try {
 		await extractor.dispose();
 	} catch (cleanupError) {
@@ -165,7 +165,7 @@ async function loadOriginal(
 	source: Readonly<Record<string, unknown>>,
 	storageKey: string,
 	signal?: AbortSignal,
-): Promise<Blob | null> {
+) {
 	const options = signal ? { signal } : {};
 	const owned = await store.loadMediaAsset(storageKey, options);
 	throwIfAborted(signal);
@@ -176,7 +176,7 @@ async function loadOriginal(
 	return linked ? browserBlob(linked.blob, signal) : null;
 }
 
-async function browserBlob(value: BlobLike, signal?: AbortSignal): Promise<Blob> {
+async function browserBlob(value: BlobLike, signal?: AbortSignal) {
 	if (value instanceof Blob) return value;
 	const buffer = await value.arrayBuffer();
 	throwIfAborted(signal);
@@ -204,7 +204,7 @@ async function sourceTimestampResolver(
 			throw new Error(`The selected finishing motion-analysis timing asset is ${loaded.status}.`);
 		}
 		const timing: VideoSourceTimingView = Object.freeze({
-			kind: 'vfr' as const,
+			kind: 'vfr',
 			reference: source.timingAsset as Readonly<VideoTimingAssetReference>,
 			index: loaded.index,
 		});
@@ -220,7 +220,7 @@ async function sourceTimestampResolver(
 function midpointSeconds(
 	start: Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>,
 	end: Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>,
-): number {
+) {
 	return exactVideoMidpointSeconds(start, end,
 		'The selected finishing motion-analysis presentation timestamp is unsupported.');
 }
@@ -237,7 +237,7 @@ async function decodeGrayImage(
 	body: Blob,
 	_frameNumber: number,
 	signal?: AbortSignal,
-): Promise<GrayVideoFrameV1> {
+) {
 	throwIfAborted(signal);
 	if (typeof globalThis.createImageBitmap !== 'function') {
 		throw new Error('Browser image decoding is unavailable for selected finishing motion analysis.');
@@ -260,7 +260,7 @@ async function decodeGrayImage(
 
 async function grayFrameFromPixels(
 	width: number, height: number, rgba: Uint8Array | Uint8ClampedArray, signal?: AbortSignal,
-): Promise<GrayVideoFrameV1> {
+) {
 	throwIfAborted(signal);
 	const pixelCount = width * height;
 	if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1
@@ -270,7 +270,7 @@ async function grayFrameFromPixels(
 	const samples = new Array<number>(pixelCount);
 	for (let pixel = 0, offset = 0; pixel < samples.length; pixel += 1, offset += 4) {
 		samples[pixel] = (
-			0.2126 * rgba[offset]! + 0.7152 * rgba[offset + 1]! + 0.0722 * rgba[offset + 2]!
+			0.2126 * rgba[offset] + 0.7152 * rgba[offset + 1] + 0.0722 * rgba[offset + 2]
 		) / 255;
 	}
 	throwIfAborted(signal);
@@ -278,7 +278,7 @@ async function grayFrameFromPixels(
 	return module.createGrayVideoFrameV1({ width, height, samples });
 }
 
-function createCanvas(width: number, height: number): HTMLCanvasElement {
+function createCanvas(width: number, height: number) {
 	const document = globalThis.document;
 	if (!document?.createElement) {
 		throw new Error('Browser canvas creation is unavailable for selected finishing motion analysis.');
@@ -289,7 +289,7 @@ function createCanvas(width: number, height: number): HTMLCanvasElement {
 	return canvas;
 }
 
-function sourceRecord(value: unknown): Readonly<Record<string, unknown>> {
+function sourceRecord(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('A selected finishing video source is required.');
 	}
@@ -313,28 +313,28 @@ function rationalRate(value: unknown): Readonly<{ readonly num: number; readonly
 function progress(
 	listener: (value: FramescaperMotionAnalysisProgressFinishing) => void,
 	value: FramescaperMotionAnalysisProgressFinishing,
-): void {
+) {
 	listener(Object.freeze({ ...value }));
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? new DOMException('Motion frame decoding was cancelled.', 'AbortError');
 }

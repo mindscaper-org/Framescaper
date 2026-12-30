@@ -167,7 +167,7 @@ export function cloneFramescaperVisualFoundationFields(candidate: Record<string,
 export function restoreFramescaperProjectFinishingEnvelopes(
 	project: Record<string, unknown>,
 	authored: Readonly<Record<string, unknown>>,
-): void {
+) {
 	const master = record(authored.master, 'authored master');
 	record(project.master, 'consumer master').envelope = structuredClone(master.envelope ?? []);
 	const owners = new Map(records(authored.tracks, 'authored tracks')
@@ -179,7 +179,7 @@ export function restoreFramescaperProjectFinishingEnvelopes(
 	}
 }
 
-function stripOwnedDialogueChains(project: Record<string, unknown>, sampleRate: unknown): void {
+function stripOwnedDialogueChains(project: Record<string, unknown>, sampleRate: unknown) {
 	for (const track of records(project.tracks, 'tracks')) {
 		if (track.type !== 'audio') continue;
 		track.effects = withoutFramescaperDialogueChainsFinishing(
@@ -197,7 +197,7 @@ function withoutOwned(manifest: ProjectFeatureRequirementsManifest): ProjectFeat
 	});
 }
 
-function assertNoPublisherConflict(manifest: ProjectFeatureRequirementsManifest): void {
+function assertNoPublisherConflict(manifest: ProjectFeatureRequirementsManifest) {
 	for (const row of manifest.requirements) {
 		const ownsId = OWNED_IDS.has(row.id);
 		const ownsFeature = OWNED_FEATURE_IDS.has(row.featureId);
@@ -208,7 +208,7 @@ function assertNoPublisherConflict(manifest: ProjectFeatureRequirementsManifest)
 	}
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, {
 		data,
 		records: (value, key) => records(data(value, key), key),
@@ -235,12 +235,12 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return candidate;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

@@ -85,7 +85,7 @@ export interface FramescaperDesktopExtensionBodyReference {
 	readonly timing: Readonly<VideoTimingAssetReference> | null;
 }
 
-const BASE_KINDS = new Set<string>(['video-original', 'video-proxy', 'video-timing']);
+const BASE_KINDS = new Set(['video-original', 'video-proxy', 'video-timing']);
 const EXTENSION_KINDS = new Set<string>(FRAMESCAPER_DESKTOP_EXTENSION_BODY_KINDS);
 const BODY_FIELDS = [
 	'kind', 'encoding', 'sourceId', 'storageKey', 'mimeType', 'byteLength', 'sha256',
@@ -173,7 +173,7 @@ export function validateFramescaperDesktopBodies(
 }
 
 /** V12 owns ordinary originals/proxies/timing; baseline owns sequence inventory and pack bodies. */
-export function framescaperDesktopCoreBodyProject(project: FramescaperProject): FramescaperProject {
+export function framescaperDesktopCoreBodyProject(project: FramescaperProject) {
 	return structuredClone(project);
 }
 
@@ -328,7 +328,7 @@ function assertKindEncoding(kind: FramescaperDesktopBodyKind, encoding: string):
 	if (encoding !== expected[kind]) throw new TypeError(`baseline desktop ${kind} encoding is unsupported.`);
 }
 
-function assertRoleBound(value: FramescaperDesktopBodyDescriptor): void {
+function assertRoleBound(value: FramescaperDesktopBodyDescriptor) {
 	if (value.kind === FRAMESCAPER_DESKTOP_TIMELINE_IMAGE_BODY_KIND && value.mimeType !== FRAMESCAPER_IMAGE_ASSET_MIME_TYPE) {
 		throw new RangeError('Framescaper desktop timeline image body has an unsupported media type.');
 	}
@@ -398,7 +398,7 @@ function validateAssistanceBodyDescriptor(
 	});
 }
 
-function bodyKey(value: Pick<FramescaperDesktopBodyDescriptor, 'kind' | 'storageKey'>): string {
+function bodyKey(value: Pick<FramescaperDesktopBodyDescriptor, 'kind' | 'storageKey'>) {
 	return JSON.stringify([value.kind, value.storageKey]);
 }
 
@@ -433,19 +433,19 @@ function own(value: object, field: PropertyKey): unknown {
 	return descriptor.value;
 }
 
-function text(value: unknown, label: string): string {
+function text(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
 		throw new TypeError(`baseline desktop ${label} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) throw new TypeError(`baseline desktop ${label} digest is invalid.`);
 	return value;
 }
 
-function bodyLength(value: unknown): number {
+function bodyLength(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError('baseline desktop body length is invalid.');
 	}

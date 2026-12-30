@@ -70,7 +70,7 @@ function exactDataRecord(
 	value: unknown,
 	name: string,
 	fields: readonly string[],
-): Record<string, unknown> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed plain data record.`);
@@ -81,7 +81,7 @@ function exactDataRecord(
 		|| keys.some((key) => typeof key !== 'string' || (key !== 'pictureCadence' && !fields.includes(key)))) {
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys as string[]) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {

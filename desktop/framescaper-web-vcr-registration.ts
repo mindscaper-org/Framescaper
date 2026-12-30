@@ -151,7 +151,7 @@ export function registerFramescaperWebVcrDesktopV1(
 		dispose: cleanup,
 	});
 
-	function trustedOwner(event: IpcEvent, requireFocus: boolean): object {
+	function trustedOwner(event: IpcEvent, requireFocus: boolean) {
 		const window = seams.windowFor();
 		if (disposed || !window || window.isDestroyed() || (requireFocus && !window.isFocused())
 			|| event.sender !== window.webContents || !event.senderFrame
@@ -163,7 +163,7 @@ export function registerFramescaperWebVcrDesktopV1(
 		return reference(seams.ownerFor(event), 'Web VCR renderer owner');
 	}
 
-	function emitSnapshot(owner: object, snapshot: Readonly<WebVcrSnapshot>): void {
+	function emitSnapshot(owner: object, snapshot: Readonly<WebVcrSnapshot>) {
 		const window = seams.windowFor();
 		if (disposed || !window || window.isDestroyed()) return;
 		try {
@@ -193,7 +193,7 @@ export function registerFramescaperWebVcrDesktopV1(
 		}
 	}
 
-	function cleanup(): void {
+	function cleanup() {
 		if (disposed) return;
 		disposed = true;
 		for (const channel of HANDLER_CHANNELS) seams.removeHandler(channel);
@@ -205,7 +205,7 @@ export function registerFramescaperWebVcrDesktopV1(
 	}
 }
 
-function registrationOptions(value: RegistrationOptions): RegistrationOptions {
+function registrationOptions(value: RegistrationOptions) {
 	if (!value || typeof value !== 'object' || value.productId !== 'framescaper'
 		|| typeof value.desktopRoot !== 'string' || !value.desktopRoot
 		|| typeof value.enabled !== 'boolean'
@@ -237,11 +237,11 @@ function validateSmokeTrust(
 	});
 }
 
-function defaultOpaqueId(): string {
+function defaultOpaqueId() {
 	return randomUUID().replaceAll('-', '');
 }
 
-function reference(value: unknown, label: string): object {
+function reference(value: unknown, label: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) throw new TypeError(`${label} is invalid.`);
 	return value;
 }

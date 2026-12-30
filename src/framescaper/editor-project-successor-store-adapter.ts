@@ -29,7 +29,7 @@ export function createFramescaperSuccessorStoreAdapter({ media, owners, runtime,
 		known.set(receipt.project.id, { ownerDigest: receipt.ownerDigest, projectDigest: digest(receipt.project) });
 		const project = runtime.retainStoredHistory(receipt.history); linkedTiming.retain(receipt.history); return project;
 	}
-	function captureOwnerDigest(value: unknown): string {
+	function captureOwnerDigest(value: unknown) {
 		const project = normalizeFramescaperSuccessorProject(value); const expected = known.get(project.id);
 		if (!expected || expected.projectDigest !== digest(project)) throw new FramescaperCompositionLinkOwnerConflictError('Successor stored owner changed; reload before publishing.'); return expected.ownerDigest;
 	}
@@ -75,8 +75,8 @@ export function createFramescaperSuccessorStoreAdapter({ media, owners, runtime,
 		const receipt = await owners.loadOwner(id); if (!receipt) return [];
 		return [receipt.project, ...receipt.history.undoStack.map(entry => entry.project), ...receipt.history.redoStack.map(entry => entry.project)].map(project => ({ revision: Number(project.revision), project }));
 	};
-	const unavailable = async (): Promise<never> => { throw new Error('Use the successor custody workflow for this project operation.'); };
-	const post = async <T extends ProjectDocument | null>(operation: Promise<T>, maintenance?: ProjectPostCommitMaintenance): Promise<T> => {
+	const unavailable = async () => { throw new Error('Use the successor custody workflow for this project operation.'); };
+	const post = async <T extends ProjectDocument | null>(operation: Promise<T>, maintenance?: ProjectPostCommitMaintenance) => {
 		const result = await operation; if (result !== null) { try { await maintenance?.(); } catch (error) { throw new ProjectCommittedMaintenanceError(result, error); } } return result;
 	};
 	const projectRepository: ProjectRepositoryPort = Object.freeze({ load, list, listRevisions: revisions,

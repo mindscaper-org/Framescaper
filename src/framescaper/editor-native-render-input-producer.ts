@@ -157,7 +157,7 @@ export function createFramescaperNativeRenderInputProducerNativeMedia(
 			);
 			assertFramescaperNativeRenderOperationCurrentNativeMedia(operation);
 			result = Object.freeze([Object.freeze({
-				role: 'evaluated-rgba-frame-pack' as const,
+				role: 'evaluated-rgba-frame-pack',
 				byteLength: carrier.byteLength,
 				sha256: carrier.sha256,
 				bytes: carrier.bytes,
@@ -301,7 +301,7 @@ async function executeCarrier<Result>(
  */
 function plainTimingMap<Timing>(
 	value: ReadonlyMap<string, Timing>,
-): ReadonlyMap<string, Timing> {
+) {
 	if (!isVideoExportTimingMap(value)) return value;
 	return new Map(videoExportTimingMapEntries(
 		value as ReadonlyMap<string, never>,
@@ -517,7 +517,7 @@ function exactBlobStore(store: NativeRenderInputStoreNativeMedia) {
 		return canonicalMediaContentBlob(value);
 	} });
 }
-function assertReady(operation: ProductNativeRenderInputOperation): void {
+function assertReady(operation: ProductNativeRenderInputOperation) {
 	if (operation.signal.aborted) throw operation.signal.reason ?? new DOMException('nativeMedia carrier production was cancelled.', 'AbortError');
 	operation.assertCurrent();
 }
@@ -525,7 +525,7 @@ async function cleanupResources(
 	renderer: VideoKeyframeOfflineRgbaRenderer | null,
 	resolver: FramescaperNativeCarrierSourceResolverNativeMedia | null,
 	exact: FramescaperVideoExportExactExecutionFinishing,
-): Promise<void> {
+) {
 	const results = await Promise.allSettled([
 		Promise.resolve().then(() => renderer?.dispose()),
 		Promise.resolve().then(() => resolver?.dispose()),

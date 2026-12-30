@@ -110,7 +110,7 @@ export function createFramescaperProjectUnifiedExactRenderPlanV15(
 	projectValue: unknown,
 	authorityValue: unknown,
 	deliveryValue: FramescaperProjectDeliveryAuthorityV15,
-): UnifiedExactRenderPlanV15 {
+) {
 	return createFramescaperProjectUnifiedRenderDeliveryBundleV15(
 		profile, projectValue, authorityValue, deliveryValue,
 	).plan;
@@ -199,7 +199,7 @@ function createCaptionAdapter(
 	plan: ReturnType<typeof finalizeFramescaperUnifiedRenderPlan>,
 	deliveryProfile: NativeMediaV14EncodeProfileId,
 	request: FramescaperCaptionDeliveryRequest,
-): FramescaperCaptionDeliveryAdapter {
+) {
 	const finishing = plan.nodes.find((node) => node.kind === 'finishing');
 	if (!finishing) throw new Error('Selected V15 caption delivery has no finishing authority.');
 	const track = finishing.captionTracks.find(({ id }) => id === request.trackId);
@@ -231,7 +231,7 @@ function snapshotDeliveryAuthority(value: unknown): SnapshotDeliveryAuthorityV15
 function optionalCaptionRequest(
 	record: Readonly<Record<string, unknown>>,
 	name: string,
-): FramescaperCaptionDeliveryRequest | null {
+) {
 	if (!Object.hasOwn(record, 'captionRequest')) return null;
 	const value = readClosedDomainField(record, 'captionRequest', name);
 	return value === null ? null : snapshotFramescaperCaptionDeliveryRequest(value);
@@ -240,7 +240,7 @@ function optionalCaptionRequest(
 function optionalCompanionAudioChoice(
 	record: Readonly<Record<string, unknown>>,
 	name: string,
-): PlatformImageSequenceCompanionAudioChoiceV1 | null {
+) {
 	if (!Object.hasOwn(record, 'companionAudio')) return null;
 	const value = readClosedDomainField(record, 'companionAudio', name);
 	if (value === null) return null;
@@ -330,7 +330,7 @@ function assertDerivedCompanionAudioPlan(
 	}
 }
 
-function exactV15Envelope(value: NativeMediaPlanEnvelopeV3): FramescaperNativeMediaPlanEnvelopeV15 {
+function exactV15Envelope(value: NativeMediaPlanEnvelopeV3) {
 	if (value.planVersion !== 15 || value.plan.version !== 15) {
 		throw new Error('Selected V15 delivery did not create an exact V15 envelope.');
 	}

@@ -66,8 +66,8 @@ export function prepareFramescaperSessionClipboardPasteCommandV11(
 	);
 	const finishingCommands = createFinishingCommands(afterVisual, pasted);
 	const commands = [foundationCommand, ...collisions.commands, ...visualCommands, ...finishingCommands];
-	return commands.length === 1 ? commands[0]! : Object.freeze({
-		type: 'batch' as const,
+	return commands.length === 1 ? commands[0] : Object.freeze({
+		type: 'batch',
 		commands: Object.freeze(commands),
 	});
 }
@@ -278,7 +278,7 @@ function createVisualCommands(
 	});
 	const originalById = new Map(clipboard.finishing.visual.clips.map((clip) => [clip.id, clip]));
 	const bindingByClipId = new Map(clipboard.clipBindings.map((binding) => [binding.clipId, binding]));
-	const clipIdMap = new Map(clipboard.finishing.visual.clips.map((clip, index) => [clip.id, pasted.visual.clips[index]!.id]));
+	const clipIdMap = new Map(clipboard.finishing.visual.clips.map((clip, index) => [clip.id, pasted.visual.clips[index].id]));
 	const trackMap = record(paste.trackMap, 'V11 paste track map');
 	for (const clip of pasted.visual.clips) {
 		const sourceId = [...clipIdMap].find(([, target]) => target === clip.id)?.[0];
@@ -356,7 +356,7 @@ function placeVisualClip(
 function createFinishingCommands(
 	project: FramescaperProjectFinishing,
 	pasted: FramescaperFinishingClipboardPasteV11,
-): FramescaperProjectCommandFinishing[] {
+) {
 	const commands: FramescaperProjectCommandFinishing[] = [];
 	for (const context of pasted.colorContexts) {
 		const expected = project.videoColorContexts.find(({ sequenceId }) => sequenceId === context.sequenceId);
@@ -404,9 +404,9 @@ function pastedEffectTargets(
 	return targets;
 }
 
-function findPasteCommand(command: unknown): DataRecord {
+function findPasteCommand(command: unknown) {
 	const matches: DataRecord[] = [];
-	const visit = (value: unknown): void => {
+	const visit = (value: unknown) => {
 		const candidate = record(value, 'V11 foundation paste command');
 		if (candidate.type === 'clipboard/paste') matches.push(candidate);
 		else if (candidate.type === 'batch') {
@@ -416,10 +416,10 @@ function findPasteCommand(command: unknown): DataRecord {
 	};
 	visit(command);
 	if (matches.length !== 1) throw new RangeError('V11 paste requires exactly one foundation clipboard/paste command.');
-	return matches[0]!;
+	return matches[0];
 }
 
-function sequenceForTrack(project: FramescaperProjectFinishing, trackId: string): string {
+function sequenceForTrack(project: FramescaperProjectFinishing, trackId: string) {
 	return sequenceRecordForTrack(project, trackId).id;
 }
 
@@ -446,14 +446,14 @@ function sequenceRecordForTrack(
 	throw new ReferenceError(`V11 destination track ${trackId} has no sequence.`);
 }
 
-function freshId(createId: IdFactory, prefix: string, occupied: Set<string>): string {
+function freshId(createId: IdFactory, prefix: string, occupied: Set<string>) {
 	const value = dataString(createId(prefix), `fresh ${prefix} ID`);
 	if (occupied.has(value)) throw new RangeError(`V11 fresh ${prefix} ID collides with existing state.`);
 	occupied.add(value);
 	return value;
 }
 
-function collectStrings(value: unknown): Set<string> {
+function collectStrings(value: unknown) {
 	const result = new Set<string>();
 	const pending = [value];
 	const visited = new Set<object>();
@@ -468,35 +468,35 @@ function collectStrings(value: unknown): Set<string> {
 	return result;
 }
 
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
+function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
 
-function dataStringOrNull(value: unknown): string | null {
+function dataStringOrNull(value: unknown) {
 	return value === undefined ? null : dataString(value, 'V11 mapped identity');
 }
 
-function dataString(value: unknown, name: string): string {
+function dataString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable identity.`);
 	}
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

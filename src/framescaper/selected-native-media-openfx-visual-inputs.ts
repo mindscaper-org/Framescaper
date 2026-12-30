@@ -56,7 +56,7 @@ export async function materializeFramescaperSelectedOpenFxVisualsNativeMedia(
 function requiredSoundWindow(
 	read: ((entry: UnifiedExactRenderVisualFrameEntryV13) => Promise<FramescaperSoundVisualizerWindow>) | undefined,
 	entry: UnifiedExactRenderVisualFrameEntryV13,
-): Promise<FramescaperSoundVisualizerWindow> {
+) {
 	if (!read) throw new Error('A sound visualizer requires its exact PCM window.');
 	return read(entry);
 }
@@ -103,7 +103,7 @@ export function framescaperSelectedOpenFxFrozenFrameResolverNativeMedia(
 				width: plan.output.canvas.width, height: plan.output.canvas.height, signal,
 			});
 			return Object.freeze({ width: value.width, height: value.height,
-				pixels: value.pixels.slice() as Uint8Array<ArrayBuffer> });
+				pixels: value.pixels.slice() });
 		} catch (error) {
 			if (signal.aborted) throw error;
 			return null;

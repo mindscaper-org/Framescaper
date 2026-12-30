@@ -56,7 +56,7 @@ export function applyVideoPresentationLinear(
 	executed: Set<string>,
 ): void {
 	if (clipIds.length !== 1) return;
-	const clipId = clipIds[0]!;
+	const clipId = clipIds[0];
 	const sourceId = sourceIdByClipId.get(clipId);
 	if (!sourceId) throw new ReferenceError(`finishing presentation source for clip ${clipId} is unavailable.`);
 	const presentations = finishing.visualPresentations.filter(({ enabled, owner }) => enabled && (
@@ -73,7 +73,7 @@ export function applyVideoPresentationLinear(
 	}
 	if (opacity === 1 && blendMode === 'normal' && maskIds.size === 0) return;
 	const content = Object.freeze({
-		width, height, pixels: working.pixels.slice() as Float64Array<ArrayBuffer>,
+		width, height, pixels: working.pixels.slice(),
 	});
 	for (const maskId of [...maskIds].sort(compareCodeUnits)) {
 		const mask = masksById.get(maskId);
@@ -81,14 +81,14 @@ export function applyVideoPresentationLinear(
 		const alpha = evaluateVideoMaskMatteRgbaV13(mask.graph, width, height, maskInputs);
 		for (let index = 0; index < alpha.length; index += 1) {
 			for (let channel = 0; channel < 4; channel += 1) {
-				content.pixels[index * 4 + channel] = content.pixels[index * 4 + channel]! * alpha[index]! / 255;
+				content.pixels[index * 4 + channel] = content.pixels[index * 4 + channel] * alpha[index] / 255;
 			}
 		}
 		executed.add(mask.nodeId);
 	}
 	if (opacity !== 1) {
 		for (let offset = 0; offset < content.pixels.length; offset += 1) {
-			content.pixels[offset] = content.pixels[offset]! * opacity;
+			content.pixels[offset] = content.pixels[offset] * opacity;
 		}
 	}
 	const backdrop = createUnifiedExactLinearPremultipliedFrameV13(
@@ -118,10 +118,10 @@ export function managedVisualFrame(
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		if (offset % (frame.width * 4) === 0) throwIfAborted(signal);
 		const output = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared,
-			frame.pixels[offset]! / 255, frame.pixels[offset + 1]! / 255,
-			frame.pixels[offset + 2]! / 255, frame.pixels[offset + 3]! / 255);
+			frame.pixels[offset] / 255, frame.pixels[offset + 1] / 255,
+			frame.pixels[offset + 2] / 255, frame.pixels[offset + 3] / 255);
 		for (let channel = 0; channel < 4; channel += 1) {
-			pixels[offset + channel] = Math.round(output[channel]! * 255);
+			pixels[offset + channel] = Math.round(output[channel] * 255);
 		}
 	}
 	return Object.freeze({ width: frame.width, height: frame.height, pixels });
@@ -156,7 +156,7 @@ export function applyAdjustment(
 		if (blendModes.size > 1) {
 			throw new Error('finishing adjustment flatten requires one track blend authority.');
 		}
-		const preservedBlendMode = entries[0]!.blendMode;
+		const preservedBlendMode = entries[0].blendMode;
 		const target = flattenUnifiedExactLinearCompositionV13(width, height, entries);
 		adjustLinearContent(target, adjustment, grades, luts, maskInputs, width, height, signal);
 		trackEntries.set(trackId, [Object.freeze({ frame: target, blendMode: preservedBlendMode })]);
@@ -180,10 +180,10 @@ export function backgroundLinear(
 	const channels = videoDeliveryColorChannels(String(record(canvasValue, 'finishing visual canvas').backgroundColor));
 	if (!channels) throw new TypeError('finishing visual background is invalid.');
 	const interpretation: VideoSourceColorInterpretationV1 = Object.freeze({
-		schemaVersion: 1 as const, sourceId: 'finishing-output-background', sourceKind: 'still' as const,
-		primaries: outputSpace === 'srgb' ? 'srgb' as const : 'bt709' as const,
-		transfer: outputSpace === 'srgb' ? 'srgb' as const : 'bt709' as const,
-		matrix: 'rgb' as const, range: 'full' as const, provenance: 'user-override' as const,
+		schemaVersion: 1, sourceId: 'finishing-output-background', sourceKind: 'still',
+		primaries: outputSpace === 'srgb' ? 'srgb' : 'bt709',
+		transfer: outputSpace === 'srgb' ? 'srgb' : 'bt709',
+		matrix: 'rgb', range: 'full', provenance: 'user-override',
 	});
 	return applyManagedSdrGradeStackLinearPixelV1({
 		rgba: [channels.red, channels.green, channels.blue, channels.alpha],
@@ -202,8 +202,8 @@ export function decodeEncodedPicture(
 	const working = createUnifiedExactLinearPremultipliedFrameV13(width, height);
 	for (let offset = 0; offset < target.length; offset += 4) {
 		const linear = decodeManagedSdrOutputPixelV1([
-			target[offset]! / 255, target[offset + 1]! / 255,
-			target[offset + 2]! / 255, target[offset + 3]! / 255,
+			target[offset] / 255, target[offset + 1] / 255,
+			target[offset + 2] / 255, target[offset + 3] / 255,
 		], outputSpace);
 		const alpha = linear[3];
 		working.pixels[offset] = linear[0] * alpha;
@@ -219,7 +219,7 @@ export function combinedGraphs(
 	width: number,
 	height: number,
 	inputs: ReadonlyMap<string, UnifiedExactRenderVisualRgbaV13>,
-): Uint8Array<ArrayBuffer> {
+) {
 	return multiplyVisualMaskPlanes(
 		graphs,
 		width * height,
@@ -274,10 +274,10 @@ function gradeLinearStraightFrame(
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		if (offset % (frame.width * 4) === 0) throwIfAborted(signal);
 		const output = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared,
-			frame.pixels[offset]! / 255, frame.pixels[offset + 1]! / 255,
-			frame.pixels[offset + 2]! / 255, frame.pixels[offset + 3]! / 255);
+			frame.pixels[offset] / 255, frame.pixels[offset + 1] / 255,
+			frame.pixels[offset + 2] / 255, frame.pixels[offset + 3] / 255);
 		for (let channel = 0; channel < 4; channel += 1) {
-			pixels[offset + channel] = Math.round(output[channel]! * 255);
+			pixels[offset + channel] = Math.round(output[channel] * 255);
 		}
 	}
 	return Object.freeze({ width: frame.width, height: frame.height, pixels });
@@ -298,7 +298,7 @@ function visualPresentations(
 function requiredInterpretation(
 	finishing: UnifiedExactRenderFinishingNode,
 	sourceId: string,
-): VideoSourceColorInterpretationV1 {
+) {
 	const result = finishing.sourceInterpretations.find((value) => value.sourceId === sourceId);
 	if (!result) throw new ReferenceError(`finishing visual source interpretation ${sourceId} is unavailable.`);
 	return result;
@@ -309,11 +309,11 @@ export function sourceState(entry: UnifiedExactRenderVisualFrameEntryV13): Reado
 	return record(entry.authoredState.source, 'finishing visual entry source');
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('finishing visual export was cancelled.', 'AbortError');
 }

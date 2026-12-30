@@ -21,7 +21,7 @@ const MAXIMUM_BATCH_COMMANDS = AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS.maxim
 /** Identify the exact new video occurrences that retime may initialize with neutral keyframes. */
 export function framescaperRetimeExplicitFreshVideoIds(command: unknown): ReadonlySet<string> {
 	const result = new Set<string>();
-	const pending: unknown[] = [command];
+	const pending = [command];
 	while (pending.length > 0) {
 		const candidate = pending.pop();
 		const type = commandType(candidate);
@@ -109,7 +109,7 @@ function collectClipboardVideoIds(command: unknown, result: Set<string>): void {
 	}
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const record = dataRecord(value, 'Framescaper retime command');
 	const type = dataProperty(record, 'type', 'Framescaper retime command');
 	if (typeof type !== 'string' || type.length === 0) {
@@ -118,7 +118,7 @@ function commandType(value: unknown): string {
 	return type;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -133,7 +133,7 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}

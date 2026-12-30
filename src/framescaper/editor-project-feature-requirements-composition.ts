@@ -113,7 +113,7 @@ export function createFramescaperProjectFeatureCompatibilityServiceComposition(
 		.map(({ featureId }) => featureId));
 	return Object.freeze({ evaluate });
 
-	function evaluate(project: unknown): ProjectFeatureRequirementsReport | null {
+	function evaluate(project: unknown) {
 		if (project === null || typeof project !== 'object' || Array.isArray(project)) return null;
 		const candidate = project as Record<string, unknown>;
 		if (optionalDataProperty(candidate, 'schemaFamily', 'Framescaper project') !== 'framescaper'
@@ -193,14 +193,14 @@ function assertNoCompositionRequirementConflict(manifest: ProjectFeatureRequirem
 	return index;
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, {
 		data: (value, key) => dataProperty(value, key, 'Framescaper composition project'),
 		records: (value, key) => dataArray(value, key, 'Framescaper composition project'),
 	});
 }
 
-function copyDataRecord(value: Record<string, unknown>, name: string): Record<string, unknown> {
+function copyDataRecord(value: Record<string, unknown>, name: string) {
 	const result: Record<string, unknown> = {};
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol properties.`);
@@ -209,7 +209,7 @@ function copyDataRecord(value: Record<string, unknown>, name: string): Record<st
 	return result;
 }
 
-function dataArray(value: Record<string, unknown>, key: string, name: string): Record<string, unknown>[] {
+function dataArray(value: Record<string, unknown>, key: string, name: string) {
 	const candidate = dataProperty(value, key, name);
 	if (!Array.isArray(candidate)) throw new TypeError(`${name}.${key} must be an array.`);
 	return candidate.map((item, index) => dataRecord(item, `${name}.${key}[${String(index)}]`));
@@ -232,7 +232,7 @@ function optionalDataProperty(value: Record<string, unknown>, key: string, name:
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

@@ -337,7 +337,7 @@ export function configureFramescaperCaptureSessionSecurityV1(
 	session.on('will-download', cancelDownload);
 
 	return Object.freeze({
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			session.setPermissionCheckHandler(null);
@@ -352,7 +352,7 @@ export function configureFramescaperCaptureSessionSecurityV1(
 
 function validateOptions(
 	value: FramescaperCaptureSessionSecurityOptions,
-): FramescaperCaptureSessionSecurityOptions {
+) {
 	if (!value || typeof value !== 'object' || typeof value.productId !== 'string'
 		|| typeof value.trustedOrigin !== 'string' || typeof value.capture !== 'object'
 		|| typeof value.session !== 'object' || typeof value.windowFor !== 'function'
@@ -417,7 +417,7 @@ function emitPermissionWitness(
 	pending: boolean,
 	systemPicker: boolean,
 	allowed: boolean,
-): void {
+) {
 	const window = seams.windowFor();
 	const windowLive = Boolean(window && !window.isDestroyed());
 	const focused = Boolean(windowLive && window?.isFocused());
@@ -435,7 +435,7 @@ function emitPermissionWitness(
 function emitWitness(
 	seams: FramescaperCaptureSessionSecurityOptions,
 	value: FramescaperWebVcrDisplaySecurityWitnessV1,
-): void {
+) {
 	try { seams.onWebVcrDisplaySecurityWitness?.(value); } catch {
 		// Packaged diagnostic observation can never alter capture admission.
 	}
@@ -446,7 +446,7 @@ function trustedCaptureOwner(
 	webContents: unknown,
 	requestingUrl: string | undefined,
 	requestingOrigin: string | undefined,
-): object | null {
+) {
 	const window = trustedFocusedWindow(seams);
 	if (!window || webContents !== window.webContents
 		|| !trustedOrigin(requestingOrigin, seams.trustedOrigin)) return null;
@@ -461,7 +461,7 @@ function trustedAppDocument(
 	webContents: unknown,
 	requestingUrl: string | undefined,
 	requestingOrigin: string | undefined,
-): boolean {
+) {
 	const window = seams.windowFor();
 	if (!window || window.isDestroyed() || webContents !== window.webContents
 		|| !trustedOrigin(requestingOrigin, seams.trustedOrigin)) return false;
@@ -470,7 +470,7 @@ function trustedAppDocument(
 
 function trustedFocusedWindow(
 	seams: FramescaperCaptureSessionSecurityOptions,
-): WindowReference | null {
+) {
 	const window = seams.windowFor();
 	return window && !window.isDestroyed() && window.isFocused() ? window : null;
 }
@@ -478,15 +478,15 @@ function trustedFocusedWindow(
 function currentOwner(
 	seams: FramescaperCaptureSessionSecurityOptions,
 	webContents: object,
-): object | null {
+) {
 	try { return seams.currentOwnerFor(webContents); } catch { return null; }
 }
 
-function trustedOrigin(candidate: string | undefined, expected: string): boolean {
+function trustedOrigin(candidate: string | undefined, expected: string) {
 	return String(candidate || '').replace(/\/+$/u, '') === expected.replace(/\/+$/u, '');
 }
 
-function originForDocument(value: string): string {
+function originForDocument(value: string) {
 	try {
 		const url = new URL(value);
 		return `${url.protocol}//${url.host}`;

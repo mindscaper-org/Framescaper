@@ -72,7 +72,7 @@ export function configureFramescaperWebVcrGuestSecurityV1(
 	value.on('will-download', denyDownload);
 	let disposed = false;
 	return Object.freeze({
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			value.setPermissionCheckHandler(null);
@@ -104,7 +104,7 @@ export function configureFramescaperWebVcrSmokeCertificateTrustV1(
 	value.setCertificateVerifyProc(verify);
 	let disposed = false;
 	return Object.freeze({
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			value.setCertificateVerifyProc(null);
@@ -112,7 +112,7 @@ export function configureFramescaperWebVcrSmokeCertificateTrustV1(
 	});
 }
 
-function guestSession(value: FramescaperWebVcrGuestSecuritySession): FramescaperWebVcrGuestSecuritySession {
+function guestSession(value: FramescaperWebVcrGuestSecuritySession) {
 	if (!value || typeof value !== 'object' || typeof value.setPermissionCheckHandler !== 'function'
 		|| typeof value.setPermissionRequestHandler !== 'function'
 		|| typeof value.setDevicePermissionHandler !== 'function'
@@ -149,7 +149,7 @@ function smokeCertificate(value: FramescaperWebVcrSmokeCertificateV1): Readonly<
 	return Object.freeze({ hostname: origin.hostname, fingerprint: value.fingerprint });
 }
 
-function certificateFingerprint(data: unknown): string | null {
+function certificateFingerprint(data: unknown) {
 	if (typeof data !== 'string') return null;
 	try { return new X509Certificate(data).fingerprint256; }
 	catch { return null; }

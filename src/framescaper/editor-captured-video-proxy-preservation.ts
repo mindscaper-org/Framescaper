@@ -146,7 +146,7 @@ export function framescaperCapturedVideoProxyProjectFingerprint(
 	schemaVersion: FramescaperCapturedVideoProxySchemaVersion,
 	profile: EditorProjectRuntimeProfile,
 	project: unknown,
-): string {
+) {
 	return fingerprint(cloneProject(schemaVersion, profile, project));
 }
 
@@ -204,7 +204,7 @@ function assertExactTransition(
 	project: FramescaperCapturedVideoProxyProject,
 	sourceId: string,
 	attachment: Readonly<VideoProxyAttachmentV18>,
-): void {
+) {
 	const timestamp = new Date(String(project.updatedAt));
 	const baseTimestamp = new Date(String(expected.updatedAt));
 	if (Number.isNaN(timestamp.getTime()) || Number.isNaN(baseTimestamp.getTime())
@@ -268,7 +268,7 @@ async function publishInTransaction(
 function assertClaims(
 	claims: Readonly<ConsumedVideoProxyPreservationClaims>,
 	publication: NormalizedPublication,
-): void {
+) {
 	for (const claim of [claims.proxy, claims.timing]) {
 		if (claim.projectId !== publication.projectId
 			|| claim.sourceId !== publication.sourceId
@@ -339,7 +339,7 @@ function rollbackClaims(
 	published: FramescaperCapturedVideoProxyProject,
 	sourceId: string,
 	values: readonly unknown[],
-): readonly Readonly<VideoProxyClaimRecord>[] {
+) {
 	if (!Array.isArray(values) || values.length > 2) {
 		throw new RangeError('Captured proxy rollback cleanup claims are invalid.');
 	}
@@ -376,7 +376,7 @@ function cloneProject(
 function assertProfile(
 	_schemaVersion: FramescaperCapturedVideoProxySchemaVersion,
 	profile: EditorProjectRuntimeProfile,
-): void {
+) {
 	assertFramescaperProjectRuntimeProfile(profile);
 }
 
@@ -391,7 +391,7 @@ function reconcileRequirements(
 function exactSource(
 	project: FramescaperCapturedVideoProxyProject,
 	sourceId: string,
-): Record<string, unknown> & { kind: unknown; proxyAttachment: VideoProxyAttachmentV18 | null } {
+) {
 	const sources = (project as unknown as { sources: readonly Record<string, unknown>[] }).sources;
 	const matches = sources.filter((source) => source.id === sourceId);
 	if (matches.length !== 1) throw new Error('The captured proxy source is missing or ambiguous.');
@@ -401,39 +401,39 @@ function exactSource(
 	};
 }
 
-function fingerprint(project: FramescaperCapturedVideoProxyProject): string {
+function fingerprint(project: FramescaperCapturedVideoProxyProject) {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(serializeScapeProjectDocument(project))));
 }
 
-function sameProject(value: unknown, expected: FramescaperCapturedVideoProxyProject): boolean {
+function sameProject(value: unknown, expected: FramescaperCapturedVideoProxyProject) {
 	try { return serializeScapeProjectDocument(value) === serializeScapeProjectDocument(expected); }
 	catch { return false; }
 }
 
-function revisionKey(projectId: string, value: number): string {
+function revisionKey(projectId: string, value: number) {
 	return `${projectId}:${String(value).padStart(12, '0')}`;
 }
 
-function revision(value: unknown, label: string): number {
+function revision(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The captured proxy ${label} revision is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeNextRevision(value: number): number {
+function safeNextRevision(value: number) {
 	if (value === Number.MAX_SAFE_INTEGER) throw new RangeError('The captured proxy revision cannot advance.');
 	return value + 1;
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError(`A bounded printable captured proxy ${name} is required.`);
 	}
 	return value;
 }
 
-function record(value: unknown): Record<string, unknown> | null {
+function record(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? value as Record<string, unknown>
 		: null;

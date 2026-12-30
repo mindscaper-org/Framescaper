@@ -56,7 +56,7 @@ function upgradeFinishing(
 	foundation: FramescaperProjectFinishing,
 	nativeSources: ReadonlyMap<string, NativeSourceState>,
 	ofxEffects: readonly OfxEffectStateV26[],
-): FramescaperProjectNativeMedia {
+) {
 	const project = structuredClone(foundation) as unknown as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_NATIVE_MEDIA_SCHEMA_VERSION;
 	project.sources = records(project.sources, 'sources').map((source) => {
@@ -90,7 +90,7 @@ function captureNativeSources(value: unknown): ReadonlyMap<string, NativeSourceS
 	return result;
 }
 
-function v27SourceInputs(value: unknown): Record<string, unknown>[] | undefined {
+function v27SourceInputs(value: unknown) {
 	if (value === undefined) return undefined;
 	return records(value, 'sources').map((source) => {
 		if (source.kind !== 'video') return source;
@@ -102,10 +102,10 @@ function v27SourceInputs(value: unknown): Record<string, unknown>[] | undefined 
 	});
 }
 
-function recordsOrEmpty(value: unknown): Record<string, unknown>[] {
+function recordsOrEmpty(value: unknown) {
 	return value === undefined ? [] : records(value, 'sources');
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name}[${String(index)}] must be an object.`);

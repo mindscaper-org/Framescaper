@@ -80,7 +80,7 @@ export function createFramescaperVideoExportStrategySuccessor(options: Options):
 		const captured = ownedRequest(request);
 		return consumeFramescaperVideoFrames(captured.authority.delegate, { ...request, canonicalProject: captured.authority.inherited, generatedSources: captured.generated }, consume);
 	});
-	function ownedExport(value: object, canonical?: object): Authority {
+	function ownedExport(value: object, canonical?: object) {
 		const authority = exports.get(value); if (!authority || (canonical && authority.canonical !== canonical)) throw new TypeError('Successor export requires its exact canonical project.');
 		if (canonical && !sameProjectSnapshot(normalizeFramescaperSuccessorProject(canonical), authority.project)) throw new Error('The successor export projection is stale.');
 		return authority;
@@ -108,7 +108,7 @@ function generatedSources(project: FramescaperSuccessorProject, plan: ProductVid
 		let drawable: Drawable;
 		try { drawable = (options.createDrawable ?? createDrawable)(source.width, source.height); } catch (error) { await frames.dispose(); throw error; }
 		let disposed = false;
-		const presentation: VideoKeyframeOfflineSourcePresentation = Object.freeze({ sourceId, identity: source.contentSha256!, drawable: drawable.drawable,
+		const presentation: VideoKeyframeOfflineSourcePresentation = Object.freeze({ sourceId, identity: source.contentSha256, drawable: drawable.drawable,
 			decodedWidth: source.width, decodedHeight: source.height, displayWidth: source.width, displayHeight: source.height,
 			async present(value: Readonly<Record<string, unknown>>, { signal }: Readonly<{ signal: AbortSignal }>) { if (disposed) throw new Error('Composition export presentation is closed.');
 				const frame = await frames.capture(value, signal); if (!frame) throw new ReferenceError('Composition export source disappeared.'); drawable.present(frame.pixels, frame.width, frame.height); },

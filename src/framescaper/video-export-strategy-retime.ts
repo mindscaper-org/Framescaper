@@ -163,7 +163,7 @@ export function createFramescaperVideoExportStrategyRetime(
 function ownedPlan(
 	request: ProductVideoExportStrategyEncodeRequest,
 	authorities: WeakMap<object, PlanAuthority>,
-): VideoKeyframeExportPlanV7 {
+) {
 	assertVideoKeyframeExportPlanV7(request.plan);
 	const authority = authorities.get(request.plan);
 	if (!authority
@@ -176,7 +176,7 @@ function ownedPlan(
 
 function assertFallbackFreeDelivery(
 	delivery: ProductVideoExportProjectRequest['delivery'],
-): void {
+) {
 	if (dataProperty(delivery, 'audioRenderedFallback', 'retime video export delivery') !== null
 		|| dataProperty(delivery, 'videoRenderedFallback', 'retime video export delivery') !== null
 		|| !emptyArray(dataProperty(delivery, 'requiredAudioSourceIds', 'retime video export delivery'))
@@ -186,11 +186,11 @@ function assertFallbackFreeDelivery(
 	dataRecord(dataProperty(delivery, 'project', 'retime video export delivery'), 'retime delivery project');
 }
 
-function emptyArray(value: unknown): boolean {
+function emptyArray(value: unknown) {
 	return Array.isArray(value) && value.length === 0;
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
@@ -207,7 +207,7 @@ function dataProperty(value: object, key: string, name: string): unknown {
 
 function freezeExportProject(
 	value: Readonly<Record<string, unknown>>,
-): Readonly<Record<string, unknown>> {
+) {
 	const stack: object[] = [value];
 	const seen = new WeakSet<object>();
 	const order: object[] = [];
@@ -280,7 +280,7 @@ function snapshotDependencies(value: unknown): FramescaperVideoExportStrategyRet
 function dataFunction(
 	value: object,
 	key: 'encodeOffline' | 'encodeOfflineToSink' | 'consumeOfflineFrames',
-): (...arguments_: never[]) => unknown {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
 		|| typeof descriptor.value !== 'function') {

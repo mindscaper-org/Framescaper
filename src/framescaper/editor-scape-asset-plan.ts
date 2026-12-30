@@ -39,7 +39,7 @@ export async function planFramescaperScapeExportAssets(
 	store: FramescaperDurableScapeMetadataStore,
 	signal?: AbortSignal,
 	warningOptions: FileSizeWarningOptions = {},
-): Promise<readonly PlannedScapeExportAsset[]> {
+) {
 	return planFramescaperDurableScapeExportAssets(
 		collectFramescaperScapeAssetReferences(project), store, 'Framescaper', signal, warningOptions,
 	);
@@ -48,7 +48,7 @@ export async function planFramescaperScapeExportAssets(
 export function validateFramescaperScapeImportAssets(
 	project: FramescaperProject,
 	manifest: ScapeManifest,
-): Readonly<FramescaperScapeImportValidation> {
+) {
 	return validateFramescaperDurableScapeImportAssets(
 		collectFramescaperScapeAssetReferences(project), manifest, 'Framescaper',
 	) as Readonly<FramescaperScapeImportValidation>;
@@ -58,14 +58,14 @@ export async function validateFramescaperScapeExportAssetBody(
 	asset: PlannedScapeExportAsset,
 	body: Blob,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	return validateFramescaperDurableScapeExportAssetBody(asset, body, 'Framescaper', signal);
 }
 
 export function validateFramescaperScapeAssetReferenceBytes(
 	reference: FramescaperScapeAssetReference,
 	bytes: Uint8Array,
-): void {
+) {
 	validateFramescaperDurableScapeAssetReferenceBytes(reference, bytes, 'Framescaper');
 }
 
@@ -96,17 +96,17 @@ function projectLuts(project: FramescaperProject): readonly VideoCubeLutReferenc
 	].filter((value): value is VideoCubeLutReferenceV1 => value !== null);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is missing.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function recordOrNull(value: unknown): Record<string, unknown> | null {
+function recordOrNull(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? value as Record<string, unknown>
 		: null;

@@ -2,7 +2,6 @@
 
 import { compareCodeUnits } from '../common/editor/code-unit-order.ts';
 import type {
-	PlaybackProjectProjection,
 	PlaybackProjectService,
 	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
@@ -96,7 +95,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 
 	function projectForActivationAdmission<Project extends object>(
 		project: Project,
-	): PlaybackProjectProjection<Project> {
+	) {
 		if (!hasFramescaperProjectIdentity(project)) {
 			return opaqueFramescaperPlaybackProjection(project);
 		}
@@ -123,7 +122,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 
 	function projectForPlayback<Project extends object>(
 		project: Project,
-	): PlaybackProjectProjection<Project> {
+	) {
 		if (!hasFramescaperProjectIdentity(project)) {
 			return opaqueFramescaperPlaybackProjection(project);
 		}
@@ -152,11 +151,11 @@ export function createFramescaperPlaybackProjectServiceRetime(
 	}
 }
 
-function frozenSourceIds(...groups: readonly (readonly string[])[]): readonly string[] {
+function frozenSourceIds(...groups: readonly (readonly string[])[]) {
 	return Object.freeze([...new Set(groups.flat())].sort(compareCodeUnits));
 }
 
-function multicameraMemberSourceIds(project: FramescaperProjectRetime): readonly string[] {
+function multicameraMemberSourceIds(project: FramescaperProjectRetime) {
 	const groups = project.multicameraGroups as unknown as readonly Readonly<{
 		readonly members: readonly Readonly<{ readonly sourceId: string }>[];
 	}>[];
@@ -191,20 +190,20 @@ function snapshotOptions(value: unknown): Readonly<FramescaperPlaybackProjectSer
 	});
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Framescaper playback activation was cancelled.', 'AbortError');
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}

@@ -53,13 +53,13 @@ type Mechanics = EditorProjectHistoryRevision<
 	FramescaperProjectCommandTimelineImage, FramescaperProjectCommandOptionsTimelineImage
 >;
 
-const document = (project: FramescaperProjectTimelineImage): EditorHistoryDocument => (
+const document = (project: FramescaperProjectTimelineImage) => (
 	project as unknown as EditorHistoryDocument
 );
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommandTimelineImage>,
-): FramescaperProjectHistoryTimelineImage => state as unknown as FramescaperProjectHistoryTimelineImage;
+) => state as unknown as FramescaperProjectHistoryTimelineImage;
 
 function revisionFor(profile: unknown): Mechanics {
 	return {

@@ -32,7 +32,7 @@ export function admitFramescaperProjectRetimeStructure(
 	return limits;
 }
 
-function resolveLimits(value: unknown): Readonly<AudioEditorProjectValidationLimits> {
+function resolveLimits(value: unknown) {
 	const limits = readClosedDomainRecord(value, 'Framescaper retime validation limits', [
 		'maximumTraversalNodes', 'maximumTraversalDepth',
 	], []);

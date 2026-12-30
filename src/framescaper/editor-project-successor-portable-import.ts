@@ -88,7 +88,7 @@ export async function importFramescaperSuccessorPortableArchive(input: ScapeProj
 				signal?.throwIfAborted(); const stage = await assets.stage(asset); stages.push(stage);
 				const entry = envelope.entryByName.get(createFramescaperLinkedAssetDescriptor(asset).entry)!;
 				if (!entry.getData) throw new RangeError('Linked archive original is unavailable.');
-				await entry.getData(new WritableStream<Uint8Array>({ async write(chunk) {
+				await entry.getData(new WritableStream({ async write(chunk) {
 					if (!(chunk instanceof Uint8Array)) throw new RangeError('Linked archive body is not bytes.');
 					for (let offset = 0; offset < chunk.length; offset += 4 * 1024 * 1024) { signal?.throwIfAborted(); await stage.write(chunk.slice(offset, offset + 4 * 1024 * 1024)); }
 				} }), { signal, strictness: 'strict' }); await stage.finish();
@@ -121,7 +121,7 @@ export async function importFramescaperSuccessorPortableArchive(input: ScapeProj
 }
 
 /** Validate the retained variant before it can be used for recovery. Original migration records are never rewritten. */
-export function loadFramescaperSuccessorPortableCustody(id: string, options: FramescaperSuccessorPortableImportOptions): Promise<FramescaperSuccessorPortableCustody | null> {
+export function loadFramescaperSuccessorPortableCustody(id: string, options: FramescaperSuccessorPortableImportOptions) {
 	return withPortableCustody(id, options, async record => record);
 }
 export function restoreFramescaperSuccessorPortableCustody(id: string, media: AudioEditorProjectStore, options: FramescaperSuccessorPortableImportOptions): Promise<string | null> {
@@ -145,7 +145,7 @@ async function withPortableCustody<T>(id: string, options: FramescaperSuccessorP
 		});
 	} finally { database.close(); }
 }
-function admitArchive(input: ScapeProjectInput, maximum: number | undefined): ScapeProjectInput {
+function admitArchive(input: ScapeProjectInput, maximum: number | undefined) {
 	const limit = resolveScapeBlobMaximumBytes(maximum);
 	if (input instanceof Blob) input = canonicalMediaContentBlob(input); else assertScapeArchiveByteSource(input);
 	if (input.size > limit) throw new RangeError('Successor portable custody exceeds its archive Blob admission.');

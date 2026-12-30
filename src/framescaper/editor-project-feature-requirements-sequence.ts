@@ -168,7 +168,7 @@ export function createFramescaperProjectFeatureCompatibilityServiceSequence(
 		.map(({ featureId }) => featureId));
 	return Object.freeze({ evaluate });
 
-	function evaluate(project: unknown): ProjectFeatureRequirementsReport | null {
+	function evaluate(project: unknown) {
 		if (project === null || typeof project !== 'object' || Array.isArray(project)) return null;
 		const candidate = project as Record<string, unknown>;
 		if (optionalDataProperty(candidate, 'schemaFamily', 'Framescaper project') !== 'framescaper'
@@ -188,7 +188,7 @@ export function createFramescaperProjectFeatureCompatibilityServiceSequence(
 	}
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, {
 		data: (value, key) => dataProperty(value, key, 'Framescaper sequence project'),
 		records: (value, key) => dataArray(value, key, 'Framescaper sequence project'),
@@ -198,7 +198,7 @@ function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequ
 function assertNoOwnedRequirementConflict(
 	manifest: ProjectFeatureRequirementsManifest,
 	owned: OwnedFeatureSequence,
-): number {
+) {
 	const expected = owned.requirement;
 	const ownedIndex = manifest.requirements.findIndex(
 		(requirement) => requirement.id === expected.id,
@@ -222,7 +222,7 @@ function assertNoOwnedRequirementConflict(
 function ownedRequirementMatches(
 	requirement: ProjectFeatureRequirement | undefined,
 	expected: ProjectFeatureRequirement,
-): boolean {
+) {
 	return Boolean(
 		requirement
 		&& requirement.featureId === expected.featureId
@@ -232,11 +232,11 @@ function ownedRequirementMatches(
 	);
 }
 
-function projectHasNestedSequences(project: Record<string, unknown>): boolean {
+function projectHasNestedSequences(project: Record<string, unknown>) {
 	return dataArray(project, 'subsequences', 'Framescaper sequence project').length > 0;
 }
 
-function projectHasMulticameraGroups(project: Record<string, unknown>): boolean {
+function projectHasMulticameraGroups(project: Record<string, unknown>) {
 	return dataArray(project, 'multicameraGroups', 'Framescaper sequence project').length > 0;
 }
 
@@ -255,7 +255,7 @@ function dataArray(
 	value: Record<string, unknown>,
 	key: string,
 	name: string,
-): readonly Record<string, unknown>[] {
+) {
 	const candidate = dataProperty(value, key, name);
 	if (!Array.isArray(candidate)) throw new TypeError(`${name}.${key} must be an array.`);
 	return candidate as readonly Record<string, unknown>[];
@@ -278,7 +278,7 @@ function optionalDataProperty(value: Record<string, unknown>, key: string, name:
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

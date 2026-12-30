@@ -179,7 +179,7 @@ async function commitImportedSequence(
 	projectBinClip: Readonly<Record<string, unknown>>,
 	assertMirrorCurrent: () => void,
 	activation?: Readonly<{ generation: number; projectId: string }>,
-): Promise<void> {
+) {
 	assertCurrentProject(options, project, activation);
 	const source = createFramescaperImageSequenceSourceAdmissionCommandProfessionalMedia(sourceValue);
 	if (own(projectBinClip, 'sourceId') !== source.source.id) {
@@ -216,7 +216,7 @@ async function commitImportedSequence(
 		}
 		await options.owner.actions.project.save();
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		// Document mutation installs history before notifying observers. A failing
 		// notification can leave the exact source owned by the document or history.
 		if (attemptedCommit && !committed && !project.sources.some(row => row.id === source.source.id)) {
@@ -330,7 +330,7 @@ function bodySpec(asset: 'pack' | 'inventory', value: Readonly<Record<string, un
 	});
 }
 
-function assertBodyMetadata(value: unknown, spec: BodySpec): void {
+function assertBodyMetadata(value: unknown, spec: BodySpec) {
 	const row = record(value, 'nativeMedia image-sequence body metadata');
 	if (row.sourceId !== spec.storageKey || row.kind !== spec.kind
 		|| row.encoding !== spec.encoding || row.mimeType !== spec.mimeType
@@ -373,7 +373,7 @@ function assertCurrentProject(
 	options: BindFramescaperNativeImageSequenceActionNativeMediaOptions,
 	expected: FramescaperProjectNativeMedia,
 	activation?: Readonly<{ generation: number; projectId: string }>,
-): void {
+) {
 	const current = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	if (!sameActivation(options, activation) || current.id !== expected.id || current.revision !== expected.revision) {
 		throw new Error('The selected nativeMedia project changed during image-sequence admission.');
@@ -381,7 +381,7 @@ function assertCurrentProject(
 }
 
 function sameActivation(options: BindFramescaperNativeImageSequenceActionNativeMediaOptions,
-	expected: Readonly<{ generation: number; projectId: string }> | undefined): boolean {
+	expected: Readonly<{ generation: number; projectId: string }> | undefined) {
 	if (!expected) return true;
 	try {
 		const current = options.owner.captureProjectGeneration?.();
@@ -411,14 +411,14 @@ function serialize<Request, Result>(
 ): (request: Request) => Promise<Result> {
 	let tail = Promise.resolve();
 	return (request) => {
-		const run = (): Promise<Result> => operation(request);
+		const run = () => operation(request);
 		const result = tail.then(run, run);
 		tail = result.then(() => undefined, () => undefined);
 		return result;
 	};
 }
 
-function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
@@ -433,28 +433,28 @@ function own(value: Readonly<Record<string, unknown>>, field: string): unknown {
 	return descriptor.value;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError(`The nativeMedia image-sequence ${label} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('The nativeMedia image-sequence body digest is invalid.');
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new TypeError(`The nativeMedia image-sequence ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new TypeError(`The nativeMedia image-sequence ${label} is invalid.`);
 	}

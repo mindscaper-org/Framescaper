@@ -2,7 +2,7 @@
 
 /** Context-aware selected-baseline OpenFX execution over explicit intermediate RGBA planes. */
 
-import type { OfxInputBindingV1, OfxPluginAvailability } from '../common/editor/native-ofx-binding.ts';
+import type { OfxPluginAvailability } from '../common/editor/native-ofx-binding.ts';
 import type { OfxContext } from '../common/editor/native-ofx-descriptor.ts';
 import type { OfxRenderBackendV1 } from '../common/editor/native-ofx-host-contract.ts';
 import { framescaperOwnedOpenFxGraphIndexNativeMedia } from './editor-openfx-owned-graph-index-native-media.ts';
@@ -203,7 +203,7 @@ export function createFramescaperOpenFxFrameGraphNativeMedia(options: Readonly<{
 	return Object.freeze(graph);
 }
 
-function admittedPlan(value: unknown): UnifiedExactRenderPlanV14 {
+function admittedPlan(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Selected nativeMedia OpenFX frame execution requires a V14 plan.');
 	}
@@ -215,7 +215,7 @@ function admittedPlan(value: unknown): UnifiedExactRenderPlanV14 {
 	for (const node of plan.nodes) if (node.kind === 'openfx') {
 		assertOfxEffectStateV26(node.state);
 	}
-	const output = plan.output as UnifiedExactRenderPlanV14['output'];
+	const output = plan.output;
 	positive(output.frameCount, 'OpenFX output frame count');
 	positive(output.canvas.width, 'OpenFX canvas width');
 	positive(output.canvas.height, 'OpenFX canvas height');
@@ -278,14 +278,14 @@ function bindInputs(
 ) {
 	assertContextInputs(state);
 	const byIdentity = new Map(planes.map((plane) => [plane.identity, plane.rgba]));
-	return Object.freeze(state.inputs.map((input: OfxInputBindingV1) => {
+	return Object.freeze(state.inputs.map((input) => {
 		const value = primary?.identity === input.sourceRef ? current : byIdentity.get(input.sourceRef);
 		if (!value) throw new ReferenceError(`OpenFX named input ${input.name} (${input.sourceRef}) has no exact intermediate plane.`);
 		return Object.freeze({ name: input.name, sourceRef: input.sourceRef, rgba: frame(value, plan, `OpenFX ${input.name}`) });
 	}));
 }
 
-function assertContextInputs(state: OfxEffectStateV26): void {
+function assertContextInputs(state: OfxEffectStateV26) {
 	const names = new Set(state.inputs.map(({ name }) => name));
 	const exact = (...expected: string[]) => names.size === expected.length && expected.every((name) => names.has(name));
 	if (state.parameters.some(({ name }) => name === 'Transition' || name === 'SourceTime')) {
@@ -317,7 +317,7 @@ function standardParameters(
 function exactFallback(
 	state: OfxEffectStateV26,
 	value: OfxFrozenFallbackV26 | null,
-): OfxFrozenFallbackV26 | null {
+) {
 	if (value === null || state.frozenFallback === null) return null;
 	if (JSON.stringify(value) !== JSON.stringify(state.frozenFallback)) {
 		throw new Error('OpenFX frozen recovery does not match exact authored fallback authority.');
@@ -339,7 +339,7 @@ function disposition(
 	});
 }
 
-function frame(value: unknown, plan: UnifiedExactRenderPlanV14, name: string): FramescaperOpenFxFrameNativeMedia {
+function frame(value: unknown, plan: UnifiedExactRenderPlanV14, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be RGBA.`);
 	const candidate = value as Partial<FramescaperOpenFxFrameNativeMedia>;
 	const width = positive(candidate.width, `${name} width`);
@@ -367,14 +367,14 @@ function transparent(plan: UnifiedExactRenderPlanV14): FramescaperOpenFxFrameNat
 	});
 }
 
-function positive(value: unknown, name: string): number {
+function positive(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a bounded positive integer.`);
 	}
 	return Number(value);
 }
 
-function unit(value: unknown, name: string): number | null {
+function unit(value: unknown, name: string) {
 	if (value === undefined) return null;
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be between zero and one.`);

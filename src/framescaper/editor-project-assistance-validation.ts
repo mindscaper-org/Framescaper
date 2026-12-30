@@ -65,16 +65,16 @@ export function validateFramescaperProjectAssistance(
 	return true;
 }
 
-function exactProject(value: unknown): Record<string, unknown> {
+function exactProject(value: unknown) {
 	const project = record(value, 'Framescaper assistance project');
 	const expected = new Set(FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS);
 	const keys = Reflect.ownKeys(project);
 	if (keys.length !== expected.size || keys.some((key) => (
-		typeof key !== 'string' || !expected.has(key as (typeof FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS)[number])
+		typeof key !== 'string' || !expected.has(key)
 	))) {
 		const unexpected = keys.find((key) => (
 			typeof key !== 'string'
-			|| !expected.has(key as (typeof FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS)[number])
+			|| !expected.has(key)
 		));
 		throw new TypeError(`Framescaper assistance project contains unsupported field ${String(unexpected)}.`);
 	}
@@ -87,7 +87,7 @@ function exactProject(value: unknown): Record<string, unknown> {
 	return project;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

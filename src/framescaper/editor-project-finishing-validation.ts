@@ -212,7 +212,7 @@ function assertPresentationOwner(
 	clipIds: ReadonlySet<string>,
 	adjustmentIds: ReadonlySet<string>,
 	maskIds: ReadonlySet<string>,
-): void {
+) {
 	const { kind, id: ownerId } = presentation.owner;
 	const valid = kind === 'source' ? sourceById.has(ownerId)
 		: kind === 'clip' ? clipIds.has(ownerId)
@@ -222,7 +222,7 @@ function assertPresentationOwner(
 	if (!valid) throw new ReferenceError(`Visual presentation ${presentation.id} has a missing ${kind} owner.`);
 }
 
-function assertNoDormantNativeState(project: Record<string, unknown>): void {
+function assertNoDormantNativeState(project: Record<string, unknown>) {
 	for (const field of ['nativeVideoSources', 'ofxEffects']) {
 		if (Object.hasOwn(project, field)) throw new TypeError(`Framescaper finishing does not admit dormant native state ${field}.`);
 	}
@@ -233,7 +233,7 @@ function assertNoDormantNativeState(project: Record<string, unknown>): void {
 	}
 }
 
-function exactProject(value: unknown): Record<string, unknown> {
+function exactProject(value: unknown) {
 	const project = record(value, 'Framescaper finishing project');
 	const expected = new Set(PROJECT_FIELDS);
 	const keys = Reflect.ownKeys(project);
@@ -245,8 +245,8 @@ function exactProject(value: unknown): Record<string, unknown> {
 	return project;
 }
 
-function projectIdentities(project: Record<string, unknown>): Set<string> {
-	const identities = new Set<string>([String(data(project, 'id'))]);
+function projectIdentities(project: Record<string, unknown>) {
+	const identities = new Set([String(data(project, 'id'))]);
 	for (const field of [
 		'sources', 'clips', 'tracks', 'sequences', 'subsequences', 'multicameraGroups',
 		'videoAdjustmentLayers', 'videoVisualPresets', 'videoMaskMattes',
@@ -273,7 +273,7 @@ function canonicalCollection<Item>(
 	return normalized;
 }
 
-function assertExactReferences(actual: readonly string[], expected: ReadonlySet<string>, name: string): void {
+function assertExactReferences(actual: readonly string[], expected: ReadonlySet<string>, name: string) {
 	const seen = new Set<string>();
 	for (const id of actual) {
 		if (seen.has(id)) throw new RangeError(`${name} ${id} is duplicated.`);
@@ -284,7 +284,7 @@ function assertExactReferences(actual: readonly string[], expected: ReadonlySet<
 	}
 }
 
-function uniqueMap<Item extends Readonly<{ id: string }>>(items: readonly Item[], name: string): Map<string, Item> {
+function uniqueMap<Item extends Readonly<{ id: string }>>(items: readonly Item[], name: string) {
 	const result = new Map<string, Item>();
 	for (const item of items) {
 		if (result.has(item.id)) throw new RangeError(`${name} identity ${item.id} is duplicated.`);
@@ -293,16 +293,16 @@ function uniqueMap<Item extends Readonly<{ id: string }>>(items: readonly Item[]
 	return result;
 }
 
-function addIdentity(identities: Set<string>, id: string, name: string): void {
+function addIdentity(identities: Set<string>, id: string, name: string) {
 	if (identities.has(id)) throw new RangeError(`finishing ${name} identity ${id} collides with project identity.`);
 	identities.add(id);
 }
 
-function assertCanonical(actual: unknown, expected: unknown, name: string): void {
+function assertCanonical(actual: unknown, expected: unknown, name: string) {
 	if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new TypeError(`Framescaper finishing ${name} is not canonical.`);
 }
 
-function id(value: Record<string, unknown>, name: string): string {
+function id(value: Record<string, unknown>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
 }
@@ -319,12 +319,12 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return result;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

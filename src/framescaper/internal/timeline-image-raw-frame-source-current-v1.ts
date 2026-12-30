@@ -18,7 +18,7 @@ import { prepareFramescaperRawImageWorkingCurrentV1, FRAMESCAPER_RAW_IMAGE_AUTHO
 
 const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const FILL = Uint8Array.prototype.fill;
-function wipe(value: Uint8Array<ArrayBuffer>): void { if (Reflect.apply(SIZE, value.buffer, []) !== 0) Reflect.apply(FILL, value, [0]); }
+function wipe(value: Uint8Array<ArrayBuffer>) { if (Reflect.apply(SIZE, value.buffer, []) !== 0) Reflect.apply(FILL, value, [0]); }
 
 /** Source4's FramePack1 contains a byte presentation cache. Only its authenticated
  * retained Original can produce authoring/Develop pixels. Every native worker
@@ -65,7 +65,7 @@ export async function openFramescaperRawImageFrameSourceCurrentV1(store: Framesc
 					...(purpose === 'canonical-authoring' ? { authoringBytes: FRAMESCAPER_RAW_IMAGE_AUTHORING_BYTES_CURRENT_V1 } : {}) });
 				return owner.run(admitted => developInput(develop, consume, admitted), external, true);
 			},
-			readOriginal(external?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+			readOriginal(external?: AbortSignal) {
 				return owner.run(async admitted => {
 					let staged: Uint8Array<ArrayBuffer> | undefined;
 					try {

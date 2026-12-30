@@ -66,7 +66,7 @@ export function framescaperProjectTransitionsFoundationVisual(
 ): FramescaperProjectTransitions {
 	assertFramescaperProjectVisualCandidateProfile(profile);
 	const candidate = record(project, 'Framescaper visual project');
-	const result = structuredClone(candidate) as Record<string, unknown>;
+	const result = structuredClone(candidate);
 	stripVisualState(result);
 	const visualClipIds = new Set(records(candidate.clips, 'visual clips')
 		.filter((clip) => clip.kind === 'still' || clip.kind === 'generator')
@@ -177,11 +177,11 @@ function validateVisualModels(project: Record<string, unknown>): void {
 	}
 }
 
-function assertCanonical(value: unknown, normalized: unknown, name: string): void {
+function assertCanonical(value: unknown, normalized: unknown, name: string) {
 	if (JSON.stringify(value) !== JSON.stringify(normalized)) throw new RangeError(`visual ${name} is not canonical.`);
 }
 
-function addIdentity(identities: Set<string>, id: string, name: string): void {
+function addIdentity(identities: Set<string>, id: string, name: string) {
 	if (identities.has(id)) throw new RangeError(`visual ${name} identity ${id} collides with project identity.`);
 	identities.add(id);
 }
@@ -198,12 +198,12 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return candidate;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

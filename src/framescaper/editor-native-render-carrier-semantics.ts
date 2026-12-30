@@ -20,7 +20,7 @@ import { isFramescaperVideoVisualPlanFinishing } from './video-export-visual-pla
 export function assertFramescaperNativeCarrierFamiliesNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
 	project: FramescaperProjectNativeMedia,
-): void {
+) {
 	for (const node of plan.nodes) {
 		if (node.kind !== 'professional-media') continue;
 		const source = plan.sources.find(({ nodeId }) => nodeId === node.sourceNodeId);
@@ -112,7 +112,7 @@ function carrierRenderAuthority(
 		...delivery, outputRate, includeAudio: false, audioLayout: null,
 		...(pictureCadence !== undefined && (delivery.outputRate.num !== outputRate.num || delivery.outputRate.den !== outputRate.den)
 			? { pictureCadence: undefined } : {}),
-		format: Object.freeze({ container: 'mp4' as const, extension: 'mp4' as const, mimeType: 'video/mp4' as const }),
+		format: Object.freeze({ container: 'mp4', extension: 'mp4', mimeType: 'video/mp4' }),
 		codecs: Object.freeze({
 			video: 'h264', videoEncoder: 'libx264', audio: null, audioEncoder: null,
 			pixelFormat: 'yuv420p',
@@ -123,7 +123,7 @@ function carrierRenderAuthority(
 
 export function framescaperNativeCarrierPlanningRateNativeMedia(
 	value: Readonly<{ readonly num: number; readonly den: number }>,
-): Readonly<{ readonly num: number; readonly den: number }> {
+) {
 	return BigInt(value.num) > 30n * BigInt(value.den)
 		? Object.freeze({ num: 30, den: 1 }) : value;
 }
@@ -131,7 +131,7 @@ export function framescaperNativeCarrierPlanningRateNativeMedia(
 export function assertFramescaperNativeCarrierDispositionNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
 	disposition: FramescaperVideoExportPictureDispositionFinishing,
-): void {
+) {
 	if (disposition.unexplainedOmittedNodeIds.length !== 0) {
 		throw new Error('Selected nativeMedia Web Core omitted inherited exact render nodes.');
 	}
@@ -221,7 +221,7 @@ export function framescaperNativeCarrierPictureCanvasNativeMedia(plan: ProductVi
 	});
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

@@ -8,7 +8,7 @@ const PUBLICATION_ID = /^[a-f0-9]{48}$/u;
 export function digestFramescaperDesktopProjectLibraryChunks(
 	chunks: readonly Uint8Array[],
 	byteLength: number,
-): string {
+) {
 	const hash = createHash('sha256');
 	let offset = 0;
 	for (const chunk of chunks) { hash.update(chunk); offset += chunk.byteLength; }
@@ -22,7 +22,7 @@ export function framescaperDesktopProjectLibraryBinary(value: unknown): Uint8Arr
 	throw new TypeError('Framescaper 1.0 publication chunk must be binary');
 }
 
-export function framescaperDesktopProjectLibraryPublicationId(value: unknown): string {
+export function framescaperDesktopProjectLibraryPublicationId(value: unknown) {
 	if (typeof value !== 'string' || !PUBLICATION_ID.test(value)) {
 		throw new TypeError('Framescaper 1.0 publication id is invalid');
 	}
@@ -65,33 +65,33 @@ export function framescaperDesktopProjectLibraryClosedRecord<const Field extends
 	return output;
 }
 
-export function framescaperDesktopProjectLibraryText(value: unknown, label: string): string {
+export function framescaperDesktopProjectLibraryText(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`Framescaper 1.0 ${label} is invalid`);
 	}
 	return value;
 }
 
-export function framescaperDesktopProjectLibraryNonNegative(value: unknown, label: string): number {
+export function framescaperDesktopProjectLibraryNonNegative(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`Framescaper 1.0 ${label} is invalid`);
 	}
 	return value;
 }
 
-export function framescaperDesktopProjectLibraryPositive(value: unknown, label: string): number {
+export function framescaperDesktopProjectLibraryPositive(value: unknown, label: string) {
 	const result = framescaperDesktopProjectLibraryNonNegative(value, label);
 	if (result < 1) throw new RangeError(`Framescaper 1.0 ${label} must be positive`);
 	return result;
 }
 
-export function framescaperDesktopProjectLibraryDigest(value: unknown, label: string): string {
+export function framescaperDesktopProjectLibraryDigest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) {
 		throw new TypeError(`Framescaper 1.0 ${label} digest is invalid`);
 	}
 	return value;
 }
 
-export function framescaperDesktopProjectLibrarySha256(value: string | Uint8Array): string {
+export function framescaperDesktopProjectLibrarySha256(value: string | Uint8Array) {
 	return createHash('sha256').update(value).digest('hex');
 }

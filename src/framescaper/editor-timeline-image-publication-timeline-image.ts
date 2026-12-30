@@ -216,7 +216,7 @@ export class FramescaperTimelineImagePublisherTimelineImage {
 		}
 	}
 
-	async #cleanupOwnedBody(source: Pick<FramescaperImageSourceV1, 'storageKey' | 'mimeType' | 'assetByteLength' | 'contentSha256'>): Promise<void> {
+	async #cleanupOwnedBody(source: Pick<FramescaperImageSourceV1, 'storageKey' | 'mimeType' | 'assetByteLength' | 'contentSha256'>) {
 		const metadata = await this.#store.getMediaAssetMetadata(source.storageKey);
 		if (metadata === null) return;
 		if (metadata.sha256 !== source.contentSha256
@@ -296,7 +296,7 @@ function publishMemory(port: StorageRepositoryPort, publication: PreparedPublica
 	return true;
 }
 
-function assertBaseRevision(value: unknown, publication: PreparedPublication): void {
+function assertBaseRevision(value: unknown, publication: PreparedPublication) {
 	const row = record(value, 'timelineImage image base revision');
 	const key = revisionKey(publication.projectId, publication.baseRevision);
 	if (row.key !== key || row.projectId !== publication.projectId
@@ -331,12 +331,12 @@ function assertStore(value: unknown): asserts value is FramescaperTimelineImageP
 	}
 }
 
-function optionalSignal(value: unknown): AbortSignal | undefined {
+function optionalSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	if (!(value instanceof AbortSignal)) throw new TypeError('timelineImage image publication signal must be an AbortSignal.');
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('timelineImage image publication cancelled.', 'AbortError');
 }

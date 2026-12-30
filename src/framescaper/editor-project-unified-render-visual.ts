@@ -64,7 +64,7 @@ export function createFramescaperUnifiedVisualRenderNodes(
 				clip: normalizeVideoGeneratorClipV1(clip),
 			});
 		const modelKind = authoredState.source.kind === 'still'
-			? 'still' as const
+			? 'still'
 			: generatorKind(authoredState.source.generator);
 		const modelId = String(clip.id);
 		const node = visualNode(
@@ -118,7 +118,7 @@ function pushAdjustmentNodes(
 	}
 }
 
-function videoEffectIds(owner: Readonly<Record<string, unknown>>): string[] {
+function videoEffectIds(owner: Readonly<Record<string, unknown>>) {
 	return records(array(owner, 'videoEffects'), 'video effects').map(effect => id(effect, 'video effect'));
 }
 
@@ -137,8 +137,8 @@ function pushFreeze(
 		throw new ReferenceError('visual freeze fallback does not bind an exact rendered external source.');
 	}
 	const authoredState = Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'video-freeze' as const,
+		schemaVersion: 1,
+		kind: 'video-freeze',
 		renderedSourceId,
 	});
 	const node = visualNode(
@@ -204,7 +204,7 @@ function visualNode(
 	const fallbackDisposition = frozenFallback === null
 		? null : classifyVideoFreezeFallbackV1(frozenFallback, freshness);
 	return Object.freeze({
-		kind: 'visual' as const,
+		kind: 'visual',
 		nodeId: generatedNodeId('visual', modelId, projectIdentities),
 		modelId, modelKind, authoredState, placement, freshness,
 		authoredFallback: frozenFallback,
@@ -224,7 +224,7 @@ function rawFreshnessForModel(
 function assertExactFreshnessMap(
 	value: ReadonlyMap<string, VideoFreezeFreshnessInputV1>,
 	required: ReadonlySet<string>,
-): void {
+) {
 	if (!(value instanceof Map)) throw new TypeError('visual visual freshness authority must be an actual Map.');
 	const entries = [...Map.prototype.entries.call(value) as MapIterator<[unknown, unknown]>];
 	if (entries.length > required.size
@@ -236,7 +236,7 @@ function assertExactFreshnessMap(
 function placementIntersects(
 	placement: Readonly<Record<string, unknown>>,
 	foundation: FramescaperUnifiedRenderFoundation,
-): boolean {
+) {
 	const startFrame = integer(placement.sequenceStartFrame, 'visual placement start', 0);
 	const count = integer(placement.sequenceFrameCount, 'visual placement duration', 1);
 	if (!Number.isSafeInteger(startFrame + count)) throw new RangeError('Visual placement range overflows.');
@@ -250,7 +250,7 @@ function placementIntersects(
 	return start < outputEnd && end > foundation.authority.sampleStart;
 }
 
-function generatorKind(value: unknown): UnifiedExactRenderVisualNode['modelKind'] {
+function generatorKind(value: unknown) {
 	const generator = record(value, 'generator source.generator');
 	const kind = generator.kind;
 	if (!['title', 'text', 'shape', 'solid', 'test-image', 'noise', 'sound-visualizer', 'external-generator'].includes(String(kind))) {
@@ -265,21 +265,21 @@ function array(value: Readonly<Record<string, unknown>>, key: string): unknown[]
 	return result;
 }
 
-function records(value: unknown[], name: string): Record<string, unknown>[] {
+function records(value: unknown[], name: string) {
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function id(value: Record<string, unknown>, name: string): string {
+function id(value: Record<string, unknown>, name: string) {
 	if (typeof value.id !== 'string' || value.id.length === 0) throw new TypeError(`${name}.id must be nonempty.`);
 	return value.id;
 }
 
-function integer(value: unknown, name: string, minimum: number): number {
+function integer(value: unknown, name: string, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError(`${name} is invalid.`);
 	return Number(value);
 }

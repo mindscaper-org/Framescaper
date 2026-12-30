@@ -188,7 +188,7 @@ function ownedPlanAuthority(
 	request: ProductVideoExportStrategyEncodeRequest,
 	exports: WeakMap<object, ExportAuthorityNativeMedia>,
 	plans: WeakMap<object, ExportAuthorityNativeMedia>,
-): ExportAuthorityNativeMedia {
+) {
 	const authority = currentAuthority(profile, request, exports);
 	if (plans.get(request.plan) !== authority) {
 		throw new TypeError('The nativeMedia export plan is not owned by this exact project snapshot.');
@@ -215,14 +215,14 @@ function assertBrowserFoundationOnly(project: Readonly<Record<string, unknown>>,
 	}
 }
 
-function projectKey(value: Readonly<{ readonly id?: unknown; readonly revision?: unknown }>): string {
+function projectKey(value: Readonly<{ readonly id?: unknown; readonly revision?: unknown }>) {
 	if (typeof value.id !== 'string' || !Number.isSafeInteger(value.revision)) {
 		throw new TypeError('Selected nativeMedia OpenFX export project identity is invalid.');
 	}
 	return `${value.id}\0${String(value.revision)}`;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Selected nativeMedia source characteristics are invalid.');
 	}

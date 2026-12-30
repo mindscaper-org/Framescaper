@@ -149,7 +149,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	const result = Object.freeze(foundation) as FramescaperNestedPlaybackFoundationV17;
 	validateAudioEditorProjectV17(result);
 	if (origins) for (const [index, { clip, effectIds }] of materialized.entries()) {
-		const occurrence = flattened[index]!;
+		const occurrence = flattened[index];
 		origins.set(String(clip.id), effectIds === undefined ? occurrence : Object.freeze({ ...occurrence, effectIds }));
 	}
 	if (visuals) {
@@ -161,7 +161,7 @@ export function materializeFramescaperNestedPlaybackFoundationSequence(
 	return result;
 }
 
-function isFinishingVisual(clip: Readonly<Record<string, unknown>>): boolean {
+function isFinishingVisual(clip: Readonly<Record<string, unknown>>) {
 	return clip.kind === 'still' || clip.kind === 'generator';
 }
 
@@ -342,7 +342,7 @@ function materializeAudioClip(
 function assertAudioTrimStateIsRepresentable(
 	source: Readonly<Record<string, unknown>>,
 	wholeClip: boolean,
-): void {
+) {
 	if (wholeClip) return;
 	const envelope = source.envelope;
 	if (source.fadeInFrames !== 0 || source.fadeOutFrames !== 0
@@ -356,7 +356,7 @@ function exactRatioInteger(
 	right: number,
 	denominator: number,
 	name: string,
-): number {
+) {
 	const numerator = BigInt(left) * BigInt(right);
 	const divisor = BigInt(denominator);
 	if (numerator % divisor !== 0n) {
@@ -374,7 +374,7 @@ function sequenceFrameToSample(
 	sequence: Readonly<Record<string, unknown>>,
 	sampleRate: number,
 	name: string,
-): number {
+) {
 	const rate = dataRecord(sequence.rate, `${name} sequence rate`);
 	const rateNum = positiveSafeInteger(rate.num, `${name} sequence rate numerator`);
 	const rateDen = positiveSafeInteger(rate.den, `${name} sequence rate denominator`);
@@ -390,7 +390,7 @@ function sequenceFrameToSample(
 	return Number(result);
 }
 
-function occurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>): string {
+function occurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>) {
 	const key = JSON.stringify([
 		occurrence.clipId,
 		occurrence.trackId,
@@ -404,7 +404,7 @@ function occurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceCli
 	return bytesToHex(sha256(TEXT_ENCODER.encode(key))).slice(0, 32);
 }
 
-function trackOccurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>, cache: Map<string, string>): string {
+function trackOccurrenceIdentity(occurrence: Readonly<FramescaperFlattenedSequenceClipSequence>, cache: Map<string, string>) {
 	const key = JSON.stringify([
 		occurrence.trackId,
 		occurrence.sequencePath,
@@ -474,7 +474,7 @@ function freezeRecords<Value extends Readonly<Record<string, unknown>>>(values: 
 	return Object.freeze(values.map((value) => Object.freeze(value)));
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
@@ -484,18 +484,18 @@ function recordArray(value: unknown, name: string): readonly Readonly<Record<str
 	return value.map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
 }
 
-function assertEmptyCollection(value: unknown, name: string): void {
+function assertEmptyCollection(value: unknown, name: string) {
 	if (!Array.isArray(value) || value.length !== 0) {
 		throw new RangeError(`${name} must be empty for exact nested playback materialization.`);
 	}
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} exceeds the safe-integer range.`);
 	return result;

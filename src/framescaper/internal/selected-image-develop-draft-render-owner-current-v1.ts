@@ -48,7 +48,7 @@ const PROFILE = Object.freeze({ source: PIXELS, render: PIXELS });
  * immutable canonical scope. This private owner borrows resources and creates
  * no store, writer, history transition or persistent source identity. */
 export async function withFramescaperImageDevelopDraftFrameCurrentV1<Result>(host: FramescaperImageDevelopDraftFrameHostCurrentV1,
-	request: unknown, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, signal?: AbortSignal): Promise<Result> {
+	request: unknown, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, signal?: AbortSignal) {
 	return withDraft(host, request, consume, signal);
 }
 
@@ -56,7 +56,7 @@ export async function withFramescaperImageDevelopDraftFrameCurrentV1<Result>(hos
  * remains installed-only and keeps its exact closed request admission. */
 export async function withFramescaperImageDevelopBrushDraftFrameCurrentV1<Result>(host: FramescaperImageDevelopDraftFrameHostCurrentV1,
 	request: unknown, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, signal: AbortSignal | undefined,
-	override: Readonly<{ reference: Readonly<BrushMaskResourceReferenceV1>; source: Readonly<MaskRasterSourcePortV1> }>): Promise<Result> {
+	override: Readonly<{ reference: Readonly<BrushMaskResourceReferenceV1>; source: Readonly<MaskRasterSourcePortV1> }>) {
 	return withDraft(host, request, consume, signal, override);
 }
 async function withDraft<Result>(host: FramescaperImageDevelopDraftFrameHostCurrentV1,
@@ -96,13 +96,13 @@ async function withDraft<Result>(host: FramescaperImageDevelopDraftFrameHostCurr
 			for (const reference of retained.brushes) { check(); await brushes.withBytes(reference, () => undefined, { signal }); check(); }
 		}
 		for (const reference of references.luts) { check(); await luts.withBytes(reference, () => undefined, { signal }); check(); }
-		const maskSource: Readonly<MaskRasterSourcePortV1> = override ? Object.freeze({ withBytes<Result>(reference: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
+		const maskSource: Readonly<MaskRasterSourcePortV1> = override ? Object.freeze({ withBytes<Result>(reference: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
 			return reference.storageKey === override.reference.storageKey ? override.source.withBytes(reference, consume, options) : brushes.withBytes(reference, consume, options);
 		} }) : brushes;
 		for (const reference of references.brushes) { check(); await maskSource.withBytes(reference, () => undefined, { signal }); check(); }
-		const borrow = <Value>(accept: (frame: Readonly<PixelFrameV1>) => Value | Promise<Value>): Promise<Value> => developInput
-			? Reflect.apply(developInput, host, [develop, accept, { signal }]) as Promise<Value>
-			: Reflect.apply(original, host, [accept, { signal }]) as Promise<Value>;
+		const borrow = <Value>(accept: (frame: Readonly<PixelFrameV1>) => Value | Promise<Value>) => developInput
+			? Reflect.apply(developInput, host, [develop, accept, { signal }])
+			: Reflect.apply(original, host, [accept, { signal }]);
 		return await borrow(async frame => {
 			let outcome: { value: Result } | { error: unknown };
 			try {

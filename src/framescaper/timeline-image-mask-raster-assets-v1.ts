@@ -44,7 +44,7 @@ export function validateFramescaperMaskRasterArchiveAssetsV1(project: Framescape
 		if (!row || Object.entries(expected).some(([key, value]) => row[key as keyof ScapeAssetDescriptor] !== value)) throw new Error('Frame brush descriptor differs from its complete source reference.'); }
 	return Object.freeze({ references, descriptors });
 }
-export async function validateFramescaperMaskRasterArchiveBodyV1(asset: PlannedScapeExportAsset, body: Blob, signal?: AbortSignal): Promise<void> {
+export async function validateFramescaperMaskRasterArchiveBodyV1(asset: PlannedScapeExportAsset, body: Blob, signal?: AbortSignal) {
 	const source = record(asset.source, 'Frame mask plan source', ['name', 'maskRasterReference']);
 	const raw = record(field(source, 'maskRasterReference', 'Frame mask plan'), 'Frame mask reference', ['storageKey', 'sha256', 'width', 'height', 'byteLength']);
 	const value = normalizeBrushMaskResourceReferenceV1(field(raw, 'storageKey', 'Frame mask reference'));
@@ -52,7 +52,7 @@ export async function validateFramescaperMaskRasterArchiveBodyV1(asset: PlannedS
 	if (!value || asset.storageKey !== value.storageKey || asset.expectedSha256 !== value.sha256 || Object.entries(descriptor(value)).some(([key, expected]) => asset[key === 'sha256' ? 'expectedSha256' : key as keyof PlannedScapeExportAsset] !== expected)) throw new TypeError('Frame brush planned body lost its exact scalar identity.');
 	await authenticate(value, body, signal);
 }
-export async function stageFramescaperMaskRasterArchiveAssetsV1(request: Readonly<ScapeProjectAssetExtensionImportRequest>, validation: FramescaperMaskRasterArchiveValidationV1): Promise<void> {
+export async function stageFramescaperMaskRasterArchiveAssetsV1(request: Readonly<ScapeProjectAssetExtensionImportRequest>, validation: FramescaperMaskRasterArchiveValidationV1) {
 	const source = createFramescaperMaskRasterSourceTimelineImageV1(request.store);
 	try { for (const reference of validation.references) {
 		check(request.signal); const row = validation.descriptors.get(reference.storageKey)!, entry = request.entryByName.get(row.entry);
@@ -89,13 +89,13 @@ async function stage(reference: Readonly<BrushMaskResourceReferenceV1>, bytes: U
 		throw primary;
 	}
 }
-async function authenticate(reference: Readonly<BrushMaskResourceReferenceV1>, body: Blob, signal?: AbortSignal): Promise<void> {
+async function authenticate(reference: Readonly<BrushMaskResourceReferenceV1>, body: Blob, signal?: AbortSignal) {
 	check(signal); if (Number(Reflect.apply(BLOB_SIZE, body, [])) !== reference.byteLength) throw new Error('Frame brush body has a stale native size.');
-	const backing = await Reflect.apply(READ, body, []) as ArrayBuffer, bytes = new Uint8Array(backing);
+	const backing = await Reflect.apply(READ, body, []), bytes = new Uint8Array(backing);
 	try { await withBrushMaskResourceV1({ reference, bytes, signal }, () => undefined); } finally { if (Number(Reflect.apply(SIZE, backing, [])) !== 0) Reflect.apply(FILL, new Uint8Array(backing), [0]); }
 }
-function assertMetadata(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>): void {
+function assertMetadata(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>) {
 	if (!value || typeof value !== 'object') throw new Error('Frame brush native body is missing.'); const row = value as Readonly<Record<string, unknown>>;
 	if (row.size !== reference.byteLength || row.sha256 !== reference.sha256 || (row.mimeType && row.mimeType !== MIME)) throw new Error('Frame brush native metadata differs from its exact declaration.');
 }
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

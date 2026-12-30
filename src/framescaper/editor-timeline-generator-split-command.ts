@@ -26,7 +26,7 @@ export function prepareTimelineGeneratorSplitCommand(project: FramescaperProject
 	collectPrepared(command);
 	return visit(command);
 
-	function collectPrepared(value: FramescaperProjectCommandTimelineImage): void {
+	function collectPrepared(value: FramescaperProjectCommandTimelineImage) {
 		if (value.type === 'batch') {
 			for (const child of (value as FramescaperProjectCommandBatchTimelineImage).commands) collectPrepared(child);
 		} else if (value.type === 'video-visual-presentation/set') {

@@ -77,7 +77,7 @@ export function cloneFramescaperProjectTransitions(
 	return foundation as FramescaperProjectTransitions;
 }
 
-export function normalizeFramescaperProjectTransitionsTransitions(project: Record<string, unknown>): void {
+export function normalizeFramescaperProjectTransitionsTransitions(project: Record<string, unknown>) {
 	const overlaps = framescaperProjectProperOverlapsTransitions(project);
 	const overlapsByTrack = new Map<string, Map<unknown, (typeof overlaps)[number]>>();
 	for (const overlap of overlaps) {
@@ -115,7 +115,7 @@ function ownValue(value: object, key: string): unknown {
 	return Object.getOwnPropertyDescriptor(value, key)?.value;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) {

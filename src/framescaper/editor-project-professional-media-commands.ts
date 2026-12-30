@@ -128,7 +128,7 @@ function snapshot(value: unknown, budget: SnapshotBudget, depth: number): Frames
 	);
 	budget.active.add(record);
 	try {
-		return Object.freeze({ type: 'batch' as const,
+		return Object.freeze({ type: 'batch',
 			commands: Object.freeze(commands.map((child) => snapshot(child, budget, depth + 1))) });
 	} finally {
 		budget.active.delete(record);
@@ -140,7 +140,7 @@ function applyNormalized(
 	project: FramescaperProjectProfessionalMedia,
 	command: FramescaperProjectCommandProfessionalMedia,
 	options: FramescaperProjectCommandOptionsProfessionalMedia,
-): FramescaperProjectProfessionalMedia {
+) {
 	if (isBatch(command)) return applyBatch(profile, project, command, options);
 	if (!isStateCommand(command) && !isCollectionCommand(command)) {
 		return applyInheritedFramescaperProjectCommandProfessionalMedia(profile, project, command, options);
@@ -176,7 +176,7 @@ function applyBatch(
 	project: FramescaperProjectProfessionalMedia,
 	command: FramescaperProjectCommandBatchProfessionalMedia,
 	options: FramescaperProjectCommandOptionsProfessionalMedia,
-): FramescaperProjectProfessionalMedia {
+) {
 	let current = project;
 	for (const child of command.commands) current = applyNormalized(profile, current, child, options);
 	const draft = structuredClone(current) as unknown as Record<string, unknown>;
@@ -202,7 +202,7 @@ function applyState(
 	project: FramescaperProjectProfessionalMedia,
 	draft: Record<string, unknown>,
 	command: FramescaperProfessionalSourceStateSetCommandProfessionalMedia,
-): void {
+) {
 	const source = videoSources(project).find(({ id }) => id === command.sourceId);
 	if (!source) throw new ReferenceError(`Framescaper professionalMedia video source ${command.sourceId} does not exist.`);
 	const expected = normalizeStateForSource(source, command.expectedState);
@@ -237,13 +237,13 @@ function stateFromSource(source: FramescaperProfessionalVideoSourceProfessionalM
 		imageSequence: source.imageSequence, proxyAttachment: source.proxyAttachment }));
 }
 
-function videoSources(project: FramescaperProjectProfessionalMedia): FramescaperProfessionalVideoSourceProfessionalMedia[] {
+function videoSources(project: FramescaperProjectProfessionalMedia) {
 	return project.sources.filter(
 		(source): source is FramescaperProfessionalVideoSourceProfessionalMedia => source.kind === 'video',
 	);
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Framescaper professionalMedia command must be an object.');
 	const type = field(value as Readonly<Record<string, unknown>>, 'type');
 	if (typeof type !== 'string') throw new TypeError('Framescaper professionalMedia command.type must be a string.');
@@ -254,12 +254,12 @@ function field(record: Readonly<Record<string, unknown>>, name: string): unknown
 	return readClosedDomainField(record, name, 'Framescaper professionalMedia command');
 }
 
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError('Framescaper professionalMedia sourceId must be a stable ID.');
 	return value;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`Framescaper professionalMedia ${name} must be an array.`);
 	return value.map((item) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`Framescaper professionalMedia ${name} item must be an object.`);
@@ -269,14 +269,14 @@ function records(value: unknown, name: string): Record<string, unknown>[] {
 
 function advanceBookkeeping(
 	draft: Record<string, unknown>, project: FramescaperProjectProfessionalMedia, options: FramescaperProjectCommandOptionsProfessionalMedia,
-): void {
+) {
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper professionalMedia revision overflowed.');
 	draft.revision = revision;
 	draft.updatedAt = timestamp(options.now);
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value === undefined ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper professionalMedia timestamp is invalid.');
 	return date.toISOString();

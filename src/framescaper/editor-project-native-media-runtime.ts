@@ -17,7 +17,7 @@ type ConsumerProjectionKind = 'runtime' | 'command' | 'edit-clipboard';
 export function framescaperProjectForRuntimeConsumersNativeMedia(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'runtime');
 }
 
@@ -25,7 +25,7 @@ export function framescaperProjectForRuntimeConsumersNativeMedia(
 export function framescaperProjectForCommandConsumersNativeMedia(
 	profile: unknown,
 	projectValue: unknown,
-): Readonly<DataRecord> {
+) {
 	return projectForConsumers(profile, projectValue, 'command');
 }
 
@@ -47,7 +47,7 @@ function projectForConsumers(
 	profile: unknown,
 	projectValue: unknown,
 	kind: 'runtime' | 'command',
-): Readonly<DataRecord> {
+) {
 	validateFramescaperProjectNativeMedia(profile, projectValue);
 	const project = projectValue as FramescaperProjectNativeMedia;
 	const foundation = framescaperProjectFinishingFoundationShapeNativeMedia(project);
@@ -62,7 +62,7 @@ function mergeNativeState(
 	projected: DataRecord,
 	project: FramescaperProjectNativeMedia,
 	kind: ConsumerProjectionKind,
-): DataRecord {
+) {
 	const sources = new Map(records(project.sources, 'nativeMedia canonical sources').map((source) => [String(source.id), source]));
 	if (kind === 'runtime') projected.schemaVersion =  1;
 	projected.sources = records(projected.sources, 'nativeMedia projected sources').map((source) => {
@@ -80,7 +80,7 @@ function mergeNativeState(
 	return projected;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name}[${String(index)}] must be an object.`);

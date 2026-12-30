@@ -74,7 +74,7 @@ export function admitFramescaperImageProjectBinThumbnailResourcesTimelineImage(
 	return admit('Project Bin thumbnail', admitted, {
 		retainedFrameBytes: 0n,
 		drawableBackingBytes: 0n,
-		requestOutputBytes: scaledFrameBytes(admitted.contexts[0]!),
+		requestOutputBytes: scaledFrameBytes(admitted.contexts[0]),
 		uniqueFrameCacheBytes: 0n,
 		transientScaledFrameBytes: 0n,
 	});
@@ -100,7 +100,7 @@ export function admitFramescaperImageTimelineFilmstripResourcesTimelineImage(
 export function assertFramescaperImagePreviewReaderMetadataTimelineImage(
 	sourceValue: FramescaperCurrentImageSourceTimelineImage,
 	byteLength: number,
-): void {
+) {
 	const source = normalizeFramescaperImageSourceCurrentV1(sourceValue);
 	if (!Number.isSafeInteger(byteLength) || byteLength < 0
 		|| byteLength > conservativeReaderMetadataBytes(source)) {
@@ -192,7 +192,7 @@ function admit(
 	});
 }
 
-function conservativeReaderMetadataBytes(source: FramescaperCurrentImageSourceTimelineImage): number {
+function conservativeReaderMetadataBytes(source: FramescaperCurrentImageSourceTimelineImage) {
 	const indexBytes = source.canonical.frameCount * FRAMESCAPER_IMAGE_FRAME_PACK_INDEX_BYTES;
 	const fixedBytes = FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES
 		+ source.original.byteLength + indexBytes + source.canonical.frameCount;
@@ -206,11 +206,11 @@ function conservativeReaderMetadataBytes(source: FramescaperCurrentImageSourceTi
 	);
 }
 
-function rawFrameBytes(source: FramescaperCurrentImageSourceTimelineImage): bigint {
+function rawFrameBytes(source: FramescaperCurrentImageSourceTimelineImage) {
 	return BigInt(source.canonical.width) * BigInt(source.canonical.height) * 4n;
 }
 
-function scaledFrameBytes(context: FramescaperImagePreviewResourceContextTimelineImage): bigint {
+function scaledFrameBytes(context: FramescaperImagePreviewResourceContextTimelineImage) {
 	const pixels = context.width * context.height;
 	if (pixels > FRAMESCAPER_IMAGE_PREVIEW_MAXIMUM_FITTED_PIXELS_TIMELINE_IMAGE) {
 		throw new RangeError('A timelineImage image preview frame may contain at most 33554432 pixels.');
@@ -218,21 +218,21 @@ function scaledFrameBytes(context: FramescaperImagePreviewResourceContextTimelin
 	return BigInt(pixels) * 4n;
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}
 	return Number(value);
 }
 
-function maximum(values: readonly bigint[]): bigint {
+function maximum(values: readonly bigint[]) {
 	return values.reduce(maximumBigInt, 0n);
 }
 
-function maximumBigInt(left: bigint, right: bigint): bigint {
+function maximumBigInt(left: bigint, right: bigint) {
 	return left > right ? left : right;
 }
 
-function minimumBigInt(left: bigint, right: bigint): bigint {
+function minimumBigInt(left: bigint, right: bigint) {
 	return left < right ? left : right;
 }

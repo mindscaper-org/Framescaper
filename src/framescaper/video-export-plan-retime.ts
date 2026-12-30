@@ -210,7 +210,7 @@ function snapshotRange(value: unknown): FramescaperVideoExportRangeRequestRetime
 	});
 }
 
-function snapshotCanvas(value: unknown): Readonly<Record<string, unknown>> {
+function snapshotCanvas(value: unknown) {
 	const canvas = closedRecord(value, CANVAS_FIELDS, 'Framescaper keyed export canvas');
 	const result: Record<string, unknown> = {};
 	for (const key of CANVAS_FIELDS) {
@@ -235,7 +235,7 @@ function snapshotCanvas(value: unknown): Readonly<Record<string, unknown>> {
  * same canvas rules as every other one, and the encoder's own frame-byte limit
  * refuses what it cannot stream when the plan is built.
  */
-function snapshotSize(value: unknown): Readonly<{ width: number; height: number }> {
+function snapshotSize(value: unknown) {
 	const size = closedRecord(value, ['width', 'height'], 'Framescaper keyed export canvas size');
 	return Object.freeze({
 		width: positiveInteger(data(size, 'width', 'canvas.size'), 'canvas.size.width'),
@@ -243,7 +243,7 @@ function snapshotSize(value: unknown): Readonly<{ width: number; height: number 
 	});
 }
 
-function snapshotRate(value: unknown, name: string): number | Readonly<{ num: number; den: number }> {
+function snapshotRate(value: unknown, name: string) {
 	if (typeof value === 'number') {
 		if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be positive.`);
 		return value;
@@ -260,7 +260,7 @@ function snapshotRate(value: unknown, name: string): number | Readonly<{ num: nu
 export function assertFramescaperVideoKeyframeExportCanvasAuthorityRetime(
 	canvas: ExactCanvas,
 	clips: readonly Readonly<Record<string, unknown>>[],
-): void {
+) {
 	if (canvas.referenceClipId === null || canvas.referenceSourceId === null) {
 		throw new RangeError('A keyed export range requires one exact canvas reference clip/source pair.');
 	}
@@ -270,7 +270,7 @@ export function assertFramescaperVideoKeyframeExportCanvasAuthorityRetime(
 	}
 }
 
-function assertSameIds(left: readonly string[], right: readonly string[], kind: string): void {
+function assertSameIds(left: readonly string[], right: readonly string[], kind: string) {
 	if (left.length !== right.length || left.some((value, index) => value !== right[index])) {
 		throw new Error(`Framescaper keyed export ${kind} inventory changed during planning.`);
 	}
@@ -280,7 +280,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
@@ -303,14 +303,14 @@ function data(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;

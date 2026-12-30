@@ -83,7 +83,7 @@ function snapshot(value: unknown, budget: SnapshotBudget, depth: number): Frames
 	budget.active.add(record);
 	try {
 		return Object.freeze({
-			type: 'batch' as const,
+			type: 'batch',
 			commands: Object.freeze(commands.map((child) => snapshot(child, budget, depth + 1))),
 		});
 	} finally {
@@ -96,7 +96,7 @@ function applyNormalized(
 	project: FramescaperProjectVisual,
 	command: FramescaperProjectCommandVisual,
 	options: FramescaperProjectCommandOptionsVisual,
-): FramescaperProjectVisual {
+) {
 	if (isBatch(command)) return applyBatch(profile, project, command, options);
 	if (!isFramescaperOwnedVisualCommandTypeVisual(command.type)) {
 		return applyInheritedFramescaperProjectCommandVisual(profile, project, command, options);
@@ -119,7 +119,7 @@ function applyBatch(
 	project: FramescaperProjectVisual,
 	command: FramescaperProjectCommandBatchVisual,
 	options: FramescaperProjectCommandOptionsVisual,
-): FramescaperProjectVisual {
+) {
 	// Connected transition clips share blend and order. The inherited transaction
 	// validates that shared state once all compositions have been applied.
 	if (command.commands.every(child => child.type === 'video-composition/set')) {
@@ -127,12 +127,12 @@ function applyBatch(
 	}
 	let current = project;
 	let inheritedSegment: FramescaperProjectCommandVisual[] = [];
-	const flushInheritedSegment = (): void => {
+	const flushInheritedSegment = () => {
 		if (inheritedSegment.length === 0) return;
 		const inherited = inheritedSegment.length === 1
-			? inheritedSegment[0]!
+			? inheritedSegment[0]
 			: Object.freeze({
-				type: 'batch' as const,
+				type: 'batch',
 				commands: Object.freeze([...inheritedSegment]),
 			});
 		current = applyInheritedFramescaperProjectCommandVisual(
@@ -156,7 +156,7 @@ function applyBatch(
 	return draft as unknown as FramescaperProjectVisual;
 }
 
-function canJoinInheritedBatchSegment(command: FramescaperProjectCommandVisual): boolean {
+function canJoinInheritedBatchSegment(command: FramescaperProjectCommandVisual) {
 	if (isBatch(command) || isFramescaperOwnedVisualCommandTypeVisual(command.type)) return false;
 	// composition composition and transitions transition commands own validation boundaries.
 	// Foundation commands stay grouped so temporarily incomplete media pairs are
@@ -164,7 +164,7 @@ function canJoinInheritedBatchSegment(command: FramescaperProjectCommandVisual):
 	return command.type !== 'video-composition/set' && command.type !== 'video-transition/set';
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Framescaper visual command must be an object.');
 	}
@@ -179,14 +179,14 @@ function advanceBookkeeping(
 	draft: Record<string, unknown>,
 	project: FramescaperProjectVisual,
 	options: FramescaperProjectCommandOptionsVisual,
-): void {
+) {
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper visual revision overflowed.');
 	draft.revision = revision;
 	draft.updatedAt = timestamp(options.now);
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value === undefined ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper visual timestamp is invalid.');
 	return date.toISOString();

@@ -322,7 +322,7 @@ function normalizeMembers(
 	return members;
 }
 
-function validateGroupOwnership(index: ProjectIndex, group: FramescaperMulticameraGroupSequence): void {
+function validateGroupOwnership(index: ProjectIndex, group: FramescaperMulticameraGroupSequence) {
 	if (!index.sequences.has(group.sequenceId)) throw new ReferenceError(`Multicamera group ${group.id} references a missing sequence.`);
 	const clip = index.clips.get(group.outputClipId);
 	if (!clip || clip.kind !== 'video') {
@@ -423,7 +423,7 @@ function invertMembership(
 	return result;
 }
 
-function projectEnvelope(value: unknown): FramescaperProjectSequence {
+function projectEnvelope(value: unknown) {
 	const project = dataRecord(value, 'Framescaper sequence multicamera project');
 	if (dataProperty(project, 'schemaFamily', 'Framescaper multicamera project') !== 'framescaper'
 		|| dataProperty(project, 'schemaVersion', 'Framescaper multicamera project') !== 1) {
@@ -456,7 +456,7 @@ function runtimeRequest(value: unknown): FramescaperMulticameraRuntimeRequestSeq
 	};
 }
 
-function commandRecord(value: unknown): Record<string, unknown> {
+function commandRecord(value: unknown) {
 	return dataRecord(value, 'Framescaper sequence multicamera command');
 }
 
@@ -477,13 +477,13 @@ function commandFields(type: FramescaperMulticameraCommandSequence['type']): Rea
 	return new Set(fields);
 }
 
-function exactDataRecord(value: unknown, fields: ReadonlySet<string>, name: string): Record<string, unknown> {
+function exactDataRecord(value: unknown, fields: ReadonlySet<string>, name: string) {
 	const record = dataRecord(value, name);
 	exactFields(record, fields, name);
 	return record;
 }
 
-function exactFields(value: Record<string, unknown>, fields: ReadonlySet<string>, name: string): void {
+function exactFields(value: Record<string, unknown>, fields: ReadonlySet<string>, name: string) {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !fields.has(key)) throw new TypeError(`${name} has an unsupported field.`);
 	}
@@ -500,7 +500,7 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
@@ -513,17 +513,17 @@ function dataProperty(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function signedSafeInteger(value: unknown, name: string): number {
+function signedSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a signed safe integer.`);
 	return Number(value);
 }

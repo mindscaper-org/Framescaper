@@ -71,14 +71,14 @@ export function framescaperProjectForPlaybackFoundationSequence(
 export function framescaperProjectForAuthoredFoundationSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	project: FramescaperProjectSequence | unknown,
-): FramescaperProjectRuntimeFoundationV17 {
+) {
 	return v17Foundation(profile, activeAngleProject(profile, project));
 }
 
 function activeAngleProject(
 	profile: EditorProjectRuntimeProfile | unknown,
 	project: FramescaperProjectSequence | unknown,
-): FramescaperProjectSequence {
+) {
 	assertFramescaperProjectSequenceProfile(profile);
 	validateFramescaperProjectSequence(profile, project);
 	const canonical = project as FramescaperProjectSequence;
@@ -90,7 +90,7 @@ function activeAngleProject(
 function v17Foundation(
 	profile: EditorProjectRuntimeProfile | unknown,
 	playback: FramescaperProjectSequence,
-): FramescaperProjectRuntimeFoundationV17 {
+) {
 	const sources = playback.sources.map((source) => {
 		const foundationSource: Record<string, unknown> = { ...source };
 		delete foundationSource.proxyAttachment;
@@ -164,7 +164,7 @@ export function prepareFramescaperPersistedProjectCommandDraftSequence(
 	validateFramescaperProjectSequence(profile, draft);
 }
 
-function sameAttachment(left: unknown, right: unknown): boolean {
+function sameAttachment(left: unknown, right: unknown) {
 	if (left === right) return true;
 	if (left === null || right === null || left === undefined || right === undefined) return false;
 	return JSON.stringify(normalizeVideoProxyAttachmentV18(left))
@@ -179,7 +179,7 @@ function dataProperty(value: DataRecord, key: string, sourceId: string): unknown
 	return descriptor.value;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {

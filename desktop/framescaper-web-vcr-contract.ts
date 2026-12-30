@@ -196,7 +196,7 @@ export function validateWebVcrCaptureStateRequestV1(
 	return record.state === 'preparing'
 		? Object.freeze({
 			...reference,
-			state: 'preparing' as const,
+			state: 'preparing',
 			recordingToken: opaqueId(record.recordingToken, 'recording token'),
 		})
 		: Object.freeze({
@@ -242,7 +242,7 @@ export function validateWebVcrDispatchResultV1(value: unknown): Readonly<WebVcrD
 function validateSurface(
 	value: Readonly<{ readonly width: number; readonly height: number }>,
 	resolution: WebVcrResolution,
-): void {
+) {
 	const expected = resolution === '720p'
 		? { width: 1280, height: 720 }
 		: resolution === '1080p'
@@ -253,21 +253,21 @@ function validateSurface(
 	}
 }
 
-function positiveGeneration(value: unknown): number {
+function positiveGeneration(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
 		throw new RangeError('Web VCR generation must be a positive safe integer.');
 	}
 	return Number(value);
 }
 
-function nonnegativeInteger(value: unknown, label: string): number {
+function nonnegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`Web VCR ${label} must be a nonnegative safe integer.`);
 	}
 	return Number(value);
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) {
 		throw new TypeError(`Web VCR ${label} is invalid.`);
 	}
@@ -278,7 +278,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {

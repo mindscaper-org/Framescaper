@@ -65,7 +65,7 @@ export function createFramescaperSuccessorController(value: unknown, presentatio
 export function framescaperSuccessorControllerContext(controller: object) {
 	const context = CONTEXTS.get(controller); if (!context) throw new TypeError('An exact successor controller is required.'); return context;
 }
-function canonicalSourceProject(project: object, source: object): object | null {
+function canonicalSourceProject(project: object, source: object) {
 	const associated = framescaperSuccessorPlaybackCanonicalProject(project); if (associated) return associated;
 	if (Object.getOwnPropertyDescriptor(project, 'schemaVersion')?.value === 2) return project;
 	const mime = Object.getOwnPropertyDescriptor(source, 'mimeType')?.value;

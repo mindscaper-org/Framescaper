@@ -86,7 +86,7 @@ export async function exactCleanupChunks(
 	return true;
 }
 
-export function sameCleanupBodyRow(value: unknown, claim: Readonly<VideoProxyClaimRecord>): boolean {
+export function sameCleanupBodyRow(value: unknown, claim: Readonly<VideoProxyClaimRecord>) {
 	if (!value || typeof value !== 'object') return false;
 	const row = value as Record<string, unknown>;
 	const identity = claim.rowIdentity;
@@ -105,7 +105,7 @@ export function isLiveCleanupClaim(
 	claim: Readonly<VideoProxyClaimRecord>,
 	row: unknown,
 	now: number,
-): boolean {
+) {
 	if (claim.expiresAt > now) return true;
 	if (!row || typeof row !== 'object') return false;
 	const grace = Date.parse(String((row as Record<string, unknown>).pendingProjectUntil ?? ''));
@@ -120,18 +120,18 @@ export function groupCleanupClaims(
 	return result;
 }
 
-export function appendCleanupMapValue<Value>(target: Map<string, Value[]>, key: string, value: Value): void {
+export function appendCleanupMapValue<Value>(target: Map<string, Value[]>, key: string, value: Value) {
 	const values = target.get(key) ?? [];
 	values.push(value);
 	target.set(key, values);
 }
 
-export function cleanupPhysicalKey(value: Readonly<VideoProxyCleanupTombstoneRecord>): string {
+export function cleanupPhysicalKey(value: Readonly<VideoProxyCleanupTombstoneRecord>) {
 	return value.claim.rowIdentity.storage === 'opfs'
 		? `path:${value.path}` : `chunks:${value.mediaChunkToken}`;
 }
 
-export function cleanupPhysicalKeyForClaim(value: Readonly<VideoProxyClaimRecord>): string {
+export function cleanupPhysicalKeyForClaim(value: Readonly<VideoProxyClaimRecord>) {
 	return value.rowIdentity.storage === 'opfs'
 		? `path:${String(value.rowIdentity.path)}` : `chunks:${String(value.rowIdentity.mediaChunkToken)}`;
 }
@@ -139,7 +139,7 @@ export function cleanupPhysicalKeyForClaim(value: Readonly<VideoProxyClaimRecord
 export function sameCleanupTombstone(
 	value: unknown,
 	expected: Readonly<VideoProxyCleanupTombstoneRecord>,
-): boolean {
+) {
 	try { return JSON.stringify(normalizeVideoProxyCleanupTombstoneRecord(value)) === JSON.stringify(expected); }
 	catch { return false; }
 }
@@ -169,7 +169,7 @@ export function cleanupClosedRecord<const Fields extends readonly string[]>(
 	value: unknown,
 	fields: Fields,
 	name: string,
-): Record<Fields[number], unknown> {
+) {
 	return cleanupOptionalClosedRecord(value, fields, fields, name) as Record<Fields[number], unknown>;
 }
 
@@ -200,7 +200,7 @@ export function cleanupOptionalClosedRecord(
 	return result;
 }
 
-export function boundedCleanupInventory(value: unknown): number {
+export function boundedCleanupInventory(value: unknown) {
 	if (value === undefined) return MAX_VIDEO_PROXY_CLAIMS;
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError('The sequence cleanup inventory limit must be a positive safe integer.');
@@ -208,16 +208,16 @@ export function boundedCleanupInventory(value: unknown): number {
 	return Math.min(Number(value), MAX_VIDEO_PROXY_CLAIMS);
 }
 
-export function safeCleanupNow(value: unknown): number {
+export function safeCleanupNow(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('The sequence cleanup clock is invalid.');
 	return Number(value);
 }
 
-export function isCleanupNotFound(error: unknown): boolean {
+export function isCleanupNotFound(error: unknown) {
 	return Boolean(error && typeof error === 'object' && (error as { readonly name?: unknown }).name === 'NotFoundError');
 }
 
-function cleanupIdentifier(value: unknown, name: string): string {
+function cleanupIdentifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError(`A bounded printable cleanup ${name} is required.`);
 	}

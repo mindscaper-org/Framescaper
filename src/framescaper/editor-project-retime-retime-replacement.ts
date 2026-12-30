@@ -42,13 +42,13 @@ export function conformFramescaperVideoRetimeReplacementSnapshots(
 			} else anchors.push({ index, outerFrame, sourceFrame });
 		}
 		const segments = anchors.slice(0, -1).map((left, index): VideoRetimeCurveSegment => {
-			const right = anchors[index + 1]!;
+			const right = anchors[index + 1];
 			const delta = subtract(fraction(right.sourceFrame), fraction(left.sourceFrame));
 			if (delta.num === 0n) return { mode: 'freeze' };
-			const original = snapshot.retimeMap.segments[left.index]!;
+			const original = snapshot.retimeMap.segments[left.index];
 			if (right.index === left.index + 1 && (original.mode === 'ramp-forward' || original.mode === 'ramp-reverse')) {
 				const oldDelta = subtract(fraction(snapshot.retimeMap.points[right.index]!.sourceFrame), fraction(snapshot.retimeMap.points[left.index]!.sourceFrame));
-				const oldSpan = snapshot.retimeMap.points[right.index]!.outerFrame - snapshot.retimeMap.points[left.index]!.outerFrame;
+				const oldSpan = snapshot.retimeMap.points[right.index].outerFrame - snapshot.retimeMap.points[left.index].outerFrame;
 				const scale = divide(multiply(delta, { num: BigInt(oldSpan), den: BigInt(right.outerFrame - left.outerFrame) }), oldDelta);
 				return { mode: original.mode,
 					startVelocity: publicFraction(multiply(fraction(original.startVelocity), scale)),
@@ -63,7 +63,7 @@ export function conformFramescaperVideoRetimeReplacementSnapshots(
 
 function replacementSources(command: DataRecord): ReadonlySet<string> {
 	const result = new Set<string>();
-	const visit = (candidate: DataRecord): void => {
+	const visit = (candidate: DataRecord) => {
 		if (candidate.type === 'project-bin/replace-media') {
 			for (const replacement of candidate.replacements as DataRecord[]) result.add(String(replacement.oldSourceId));
 		} else if (candidate.type === 'batch') for (const child of candidate.commands as DataRecord[]) visit(child);
@@ -81,7 +81,7 @@ function sourceMap(project: DataRecord): ReadonlyMap<string, DataRecord> {
 	return new Map((project.sources as DataRecord[]).map(source => [String(source.id), source]));
 }
 
-function sourceTime(source: DataRecord, ordinal: Fraction): Fraction {
+function sourceTime(source: DataRecord, ordinal: Fraction) {
 	const index = registeredVideoTimingIndex(source);
 	if (!index) {
 		const rate = source.frameRate as VideoRetimeCurveRational;
@@ -89,13 +89,13 @@ function sourceTime(source: DataRecord, ordinal: Fraction): Fraction {
 	}
 	const whole = Number(ordinal.num / ordinal.den);
 	if (whole >= index.frameCount) return { num: index.endTicks, den: BigInt(index.timescale) };
-	const from = index.presentationTicks[whole]!;
-	const to = whole + 1 === index.frameCount ? index.endTicks : index.presentationTicks[whole + 1]!;
+	const from = index.presentationTicks[whole];
+	const to = whole + 1 === index.frameCount ? index.endTicks : index.presentationTicks[whole + 1];
 	return { num: from * ordinal.den + (ordinal.num - BigInt(whole) * ordinal.den) * (to - from),
 		den: ordinal.den * BigInt(index.timescale) };
 }
 
-function sourceFrameAtTime(source: DataRecord, time: Fraction): Fraction {
+function sourceFrameAtTime(source: DataRecord, time: Fraction) {
 	const index = registeredVideoTimingIndex(source);
 	if (!index) {
 		const rate = source.frameRate as VideoRetimeCurveRational;
@@ -107,11 +107,11 @@ function sourceFrameAtTime(source: DataRecord, time: Fraction): Fraction {
 	let high = index.frameCount;
 	while (low + 1 < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (index.presentationTicks[middle]! * time.den <= ticks) low = middle;
+		if (index.presentationTicks[middle] * time.den <= ticks) low = middle;
 		else high = middle;
 	}
-	const from = index.presentationTicks[low]!;
-	const to = high === index.frameCount ? index.endTicks : index.presentationTicks[high]!;
+	const from = index.presentationTicks[low];
+	const to = high === index.frameCount ? index.endTicks : index.presentationTicks[high];
 	const den = time.den * (to - from);
 	return { num: BigInt(low) * den + ticks - from * time.den, den };
 }
@@ -120,12 +120,12 @@ function fraction(value: VideoRetimeCurveRational): Fraction { return { num: Big
 function multiply(left: Fraction, right: Fraction): Fraction { return { num: left.num * right.num, den: left.den * right.den }; }
 function divide(left: Fraction, right: Fraction): Fraction { return { num: left.num * right.den, den: left.den * right.num }; }
 function subtract(left: Fraction, right: Fraction): Fraction { return { num: left.num * right.den - right.num * left.den, den: left.den * right.den }; }
-function clamp(value: Fraction, start: number, end: number): Fraction {
+function clamp(value: Fraction, start: number, end: number) {
 	return value.num < BigInt(start) * value.den ? { num: BigInt(start), den: 1n }
 		: value.num > BigInt(end) * value.den ? { num: BigInt(end), den: 1n } : value;
 }
-function nearest(num: bigint, den: bigint): number { return Number((2n * num + den) / (2n * den)); }
-function integer(value: unknown): number {
+function nearest(num: bigint, den: bigint) { return Number((2n * num + den) / (2n * den)); }
+function integer(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new RangeError('Replacement curve binding requires non-negative whole frames.');
 	return value;
 }

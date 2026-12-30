@@ -121,7 +121,7 @@ export function createFramescaperSelectedRenderSessionNativeMedia(
 export function bindFramescaperSelectedRenderSessionRuntimeNativeMedia(
 	profile: unknown,
 	controller: Readonly<{ readonly project: unknown }>,
-): void {
+) {
 	if (!controller || typeof controller !== 'object') {
 		throw new TypeError('The selected nativeMedia render-session owner must be a controller.');
 	}
@@ -136,16 +136,16 @@ export function bindFramescaperSelectedRenderSessionRuntimeNativeMedia(
 
 export function framescaperSelectedRenderSessionRuntimeNativeMediaFor(
 	owner: unknown,
-): FramescaperSelectedRenderSessionRuntimeNativeMedia | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_RUNTIMES.get(owner as object) ?? null : null;
+		? OWNER_RUNTIMES.get(owner) ?? null : null;
 }
 
 /** Product-version adapter seam; the runtime still executes exact selected nativeMedia authority. */
 export function bindFramescaperSelectedRenderSessionRuntimeNativeMediaInstance(
 	owner: object,
 	runtime: FramescaperSelectedRenderSessionRuntimeNativeMedia,
-): void {
+) {
 	if (!owner || typeof owner !== 'object' || typeof runtime?.create !== 'function') {
 		throw new TypeError('A selected nativeMedia render-session runtime and owner are required.');
 	}
@@ -170,7 +170,7 @@ function bindExactTiming(
 	return result;
 }
 
-function exactOptions(value: unknown): FramescaperSelectedRenderSessionOptionsNativeMedia {
+function exactOptions(value: unknown) {
 	const options = record(value, 'Selected nativeMedia render-session options');
 	const fields = ['profile', 'project', 'authority'];
 	const keys = Reflect.ownKeys(options);
@@ -192,7 +192,7 @@ function array(value: unknown, name: string): unknown[] {
 	return value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

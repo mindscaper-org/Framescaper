@@ -31,12 +31,12 @@ const APPLIED_SELECTION = Promise.resolve();
 export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPreviewPorts): VideoProxyPreviewActions {
 	const modes = new Map<string, PreviewSelection<FramescaperVideoProxyModeRetime>>();
 	const pressures = new Map<string, PreviewSelection<Readonly<FramescaperVideoProxyPressureRetime>>>();
-	const previewKey = (sourceId: string): string => {
+	const previewKey = (sourceId: string) => {
 		const projectId = (options.getProject() as Readonly<{ id?: unknown }> | null)?.id;
 		return `${typeof projectId === 'string' ? projectId : ''}\u0000${sourceId}`;
 	};
 	return {
-		mode(sourceId: string): FramescaperVideoProxyModeRetime {
+		mode(sourceId: string) {
 			return modes.get(previewKey(identifier(sourceId)))?.value ?? 'auto';
 		},
 		previewTrust(sourceIdValue: string): FramescaperVideoProxyPreviewTrust {
@@ -45,7 +45,7 @@ export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPre
 			if (source.proxyAttachment === null) return 'unavailable';
 			return options.previewTrust?.(sourceId, source.proxyAttachment) ?? 'unverified';
 		},
-		async setMode(sourceId: string, mode: FramescaperVideoProxyModeRetime): Promise<void> {
+		async setMode(sourceId: string, mode: FramescaperVideoProxyModeRetime) {
 			const id = identifier(sourceId);
 			if (mode !== 'original' && mode !== 'proxy' && mode !== 'auto') {
 				throw new RangeError('The Framescaper video-proxy mode is unsupported.');
@@ -59,13 +59,13 @@ export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPre
 			}
 			return recordPreviewSelection(modes, key, mode, () => options.refresh(id));
 		},
-		pressure(sourceId: string): Readonly<FramescaperVideoProxyPressureRetime> | null {
+		pressure(sourceId: string) {
 			return pressures.get(previewKey(identifier(sourceId)))?.value ?? null;
 		},
 		async reportPreviewPressure(
 			sourceId: string,
 			value: Readonly<FramescaperVideoProxyPressureRetime>,
-		): Promise<void> {
+		) {
 			const id = identifier(sourceId);
 			const key = previewKey(id);
 			const captured = snapshotPressure(value);
@@ -86,7 +86,7 @@ export function createFramescaperVideoProxyPreviewActions(options: VideoProxyPre
 /** Hold the optimistic value until its visual refresh succeeds or its predecessor resumes. */
 function recordPreviewSelection<Value>(
 	selections: Map<string, PreviewSelection<Value>>, key: string, value: Value, apply?: () => Promise<void>,
-): Promise<void> {
+) {
 	if (!apply) {
 		selections.set(key, { value, operation: APPLIED_SELECTION, previous: undefined, status: 'applied' });
 		return APPLIED_SELECTION;

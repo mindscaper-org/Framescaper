@@ -35,7 +35,7 @@ export async function openFramescaperImageHdrMergeSessionCurrentV1(binding: Read
 		return prepareFramescaperHdrMergeCanonicalSourceCurrentV1(source);
 	});
 	if (new Set(plans.map(value => value.source.id)).size !== plans.length) throw new RangeError('Frame HDR requires distinct canonical source Originals.');
-	if (plans.some(value => value.descriptor.width !== plans[0]!.descriptor.width || value.descriptor.height !== plans[0]!.descriptor.height)) throw new RangeError('Frame HDR canonical Original extents must match.');
+	if (plans.some(value => value.descriptor.width !== plans[0].descriptor.width || value.descriptor.height !== plans[0].descriptor.height)) throw new RangeError('Frame HDR canonical Original extents must match.');
 	let sealed = false, publishing = false, closing: Promise<void> | undefined;
 	const pending = new Set<Promise<unknown>>();
 	const isCurrent = () => {
@@ -49,7 +49,7 @@ export async function openFramescaperImageHdrMergeSessionCurrentV1(binding: Read
 	current(); await binding.prepareCurrentProject(); current();
 	const suspension = await suspendVideoPreviewForAuthoringV1(controller, signal);
 	try { current(); } catch (error) { suspension.release(); throw error; }
-	const rows = Object.freeze(plans.map((value, index) => Object.freeze({ key: ids[index]!, label: value.source.original.fileName,
+	const rows = Object.freeze(plans.map((value, index) => Object.freeze({ key: ids[index], label: value.source.original.fileName,
 		width: value.descriptor.width, height: value.descriptor.height, exposureSeconds: null, aperture: null, iso: null })));
 	const authoringSelection: Readonly<ImageHdrMergeAuthoringSelectionCurrentV1> = Object.freeze({ schemaVersion: 1, sources: rows, suggestedExposureMultipliers: null });
 	const selection = Object.freeze({ projectId: project.id, revision: project.revision, inputs: rows });
@@ -71,7 +71,7 @@ export async function openFramescaperImageHdrMergeSessionCurrentV1(binding: Read
 			inputs: Object.freeze(plans.map((plan, index) => Object.freeze({ product: 'framescaper', ownerId: project.id, sourceId: plan.source.id, revision: project.revision,
 				original: { fileName: plan.source.original.fileName, mimeType: plan.source.original.mimeType, sha256: plan.source.original.sha256,
 					byteLength: plan.source.original.byteLength, width: plan.descriptor.width, height: plan.descriptor.height },
-				descriptor: plan.descriptor, exposureMultiplier: numerical.inputs[index]!.exposureMultiplier }))) });
+				descriptor: plan.descriptor, exposureMultiplier: numerical.inputs[index].exposureMultiplier }))) });
 		const ports: Readonly<ImageHdrMergePortsCurrentV1> = Object.freeze({
 			withCanonicalFrame: <Result>(index: number, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, nativeSignal?: AbortSignal) => {
 				current(); const plan = plans[index]; if (!plan) throw new RangeError('Frame HDR canonical index is outside its captured selection.');
@@ -139,7 +139,7 @@ export async function openFramescaperImageHdrMergeSessionCurrentV1(binding: Read
 	});
 }
 
-function captureOptionsSignal(value: Readonly<{ signal?: AbortSignal }>): AbortSignal | undefined {
+function captureOptionsSignal(value: Readonly<{ signal?: AbortSignal }>) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'signal');
 	if (descriptor && !Object.hasOwn(descriptor, 'value')) throw new TypeError('Frame HDR signal must be own data.');
 	const signal = captureRepairSignalV1(descriptor?.value); record(value, 'Frame HDR operation options', ['signal'], []); return signal;

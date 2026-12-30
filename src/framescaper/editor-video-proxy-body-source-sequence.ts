@@ -106,7 +106,7 @@ function assertAttachmentNames(
 	projectId: string,
 	sourceId: string,
 	expected: FramescaperVideoProxyExpectedBodySequence,
-): void {
+) {
 	const record = (project && typeof project === 'object' ? project : null) as
 		| Readonly<{ id?: unknown; sources?: readonly Readonly<Record<string, unknown>>[] }>
 		| null;
@@ -131,7 +131,7 @@ function assertAttachmentNames(
 	}
 }
 
-function nonEmpty(value: unknown, name: string): string {
+function nonEmpty(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) {
 		throw new TypeError(`A Framescaper sequence proxy body ${name} is required.`);
 	}

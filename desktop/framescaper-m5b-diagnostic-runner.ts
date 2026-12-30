@@ -129,7 +129,7 @@ export async function runFramescaperM5bDiagnostic(
 	const lifetime = new AbortController();
 	let active = true;
 	const sink: FramescaperM5bDiagnosticSink = Object.freeze({
-		observe(metricIdValue: string, sampleValue: number): void {
+		observe(metricIdValue: string, sampleValue: number) {
 			if (!active || lifetime.signal.aborted) {
 				throw lifetime.signal.reason ?? new Error('Framescaper M5B diagnostic is no longer active.');
 			}
@@ -204,7 +204,7 @@ function validateRequest(value: unknown): Readonly<FramescaperM5bDiagnosticReque
 	});
 }
 
-function validateAdapter(value: unknown): FramescaperM5bDiagnosticAdapter {
+function validateAdapter(value: unknown) {
 	if (!value || typeof value !== 'object' || typeof (value as FramescaperM5bDiagnosticAdapter).run !== 'function') {
 		throw new TypeError('Framescaper M5B diagnostics require a production workload adapter.');
 	}
@@ -214,7 +214,7 @@ function validateAdapter(value: unknown): FramescaperM5bDiagnosticAdapter {
 function validateObservedProfile(
 	value: unknown,
 	expectedCapabilities: readonly string[],
-): Readonly<FramescaperM5bObservedRuntimeProfile> {
+) {
 	const record = exactRecord(value, PROFILE_FIELDS, 'observed runtime profile');
 	for (const field of PROFILE_FIELDS) {
 		if (field === 'exercisedCapabilityIds' || field === 'rendererClass'
@@ -239,7 +239,7 @@ function validateObservedProfile(
 
 function exactRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
@@ -251,7 +251,7 @@ function exactRecord<const Field extends string>(
 	return value as Readonly<Record<Field, unknown>>;
 }
 
-function boundedString(value: unknown, label: string): string {
+function boundedString(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 1_024) {
 		throw new TypeError(`${label} must be a bounded string.`);
 	}

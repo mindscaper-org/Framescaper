@@ -46,7 +46,7 @@ function segmentAvLinkKinds(
 	return kinds;
 }
 
-function commandClip(command: unknown, type: string): DataRecord {
+function commandClip(command: unknown, type: string) {
 	const record = dataRecord(command, `Framescaper retime ${type} command`);
 	return dataRecord(
 		dataProperty(record, 'clip', `Framescaper retime ${type} command`),
@@ -54,7 +54,7 @@ function commandClip(command: unknown, type: string): DataRecord {
 	);
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const record = dataRecord(value, 'Framescaper retime command');
 	const type = dataProperty(record, 'type', 'Framescaper retime command');
 	if (typeof type !== 'string' || type.length === 0) {
@@ -63,7 +63,7 @@ function commandType(value: unknown): string {
 	return type;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

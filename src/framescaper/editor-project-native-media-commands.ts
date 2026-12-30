@@ -134,15 +134,15 @@ function applyBatch(
 	project: FramescaperProjectNativeMedia,
 	commands: readonly FramescaperProjectCommandNativeMedia[],
 	options: FramescaperProjectCommandOptionsNativeMedia,
-): FramescaperProjectNativeMedia {
+) {
 	let current = project;
 	let inherited: FramescaperProjectCommandFinishing[] = [];
 	// Preserve finishing batch atomicity across adjacent inherited children while nativeMedia
 	// commands continue to advance and validate their own native authority.
-	const flushInherited = (): void => {
+	const flushInherited = () => {
 		if (inherited.length === 0) return;
-		const command: FramescaperProjectCommandFinishing = inherited.length === 1
-			? inherited[0]!
+		const command = inherited.length === 1
+			? inherited[0]
 			: { type: 'batch', commands: inherited };
 		current = applyInherited(profile, current, command, options);
 		inherited = [];
@@ -187,7 +187,7 @@ function applyInherited(
 export function projectFramescaperInheritedCommandForFinishingNativeMedia(
 	project: FramescaperProjectNativeMedia,
 	command: FramescaperProjectCommandFinishing,
-): FramescaperProjectCommandFinishing {
+) {
 	return projectInheritedCommandNativeMedia(
 		command,
 		nativeSourceStateNativeMedia(project),
@@ -197,7 +197,7 @@ export function projectFramescaperInheritedCommandForFinishingNativeMedia(
 function nativeSourceStateNativeMedia(
 	project: FramescaperProjectNativeMedia,
 ): Map<string, NativeSourceAuthorityNativeMedia> {
-	return new Map<string, NativeSourceAuthorityNativeMedia>(records(project.sources, 'sources')
+	return new Map(records(project.sources, 'sources')
 		.filter(({ kind }) => kind === 'video')
 		.map((source) => [String(source.id), snapshotNativeSourceNativeMedia(source)]));
 }
@@ -316,7 +316,7 @@ function restoreNativeSourceNativeMedia(
 function imageSequenceAuthorityUnchanged(
 	before: NativeSourceAuthorityNativeMedia,
 	after: Readonly<Record<string, unknown>>,
-): boolean {
+) {
 	return ['id', 'storageKey', 'contentSha256', 'sourceFrameCount', 'frameRate']
 		.every((field) => same(before[field], after[field]));
 }
@@ -331,14 +331,14 @@ function restoreImageSequenceNativeMedia(value: unknown, name: unknown): unknown
 	return restored;
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function applyOpenFx(
 	profile: unknown, project: FramescaperProjectNativeMedia,
 	command: FramescaperOpenFxEffectSetCommandOpenFx, options: FramescaperProjectCommandOptionsNativeMedia,
-): FramescaperProjectNativeMedia {
+) {
 	const current = project.ofxEffects.find(({ instanceId }) => instanceId === command.instanceId) ?? null;
 	if (JSON.stringify(current) !== JSON.stringify(command.expectedEffect)) {
 		throw new Error('The expected nativeMedia OpenFX effect is stale.');
@@ -358,7 +358,7 @@ function applyOpenFx(
 function applyProfessionalState(
 	profile: unknown, project: FramescaperProjectNativeMedia,
 	command: FramescaperProfessionalSourceStateSetCommandProfessionalMedia, options: FramescaperProjectCommandOptionsNativeMedia,
-): FramescaperProjectNativeMedia {
+) {
 	const draft = structuredClone(project) as unknown as Record<string, unknown>;
 	const source = records(draft.sources, 'sources').find(({ id, kind }) => (
 		id === command.sourceId && kind === 'video'
@@ -379,7 +379,7 @@ function applyProfessionalState(
 function finalize(
 	profile: unknown, prior: FramescaperProjectNativeMedia, draft: Record<string, unknown>,
 	options: FramescaperProjectCommandOptionsNativeMedia,
-): FramescaperProjectNativeMedia {
+) {
 	const revision = Number(prior.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper nativeMedia revision overflowed.');
 	draft.revision = revision;
@@ -404,24 +404,24 @@ function isProfessionalStateCommand(
 ): command is FramescaperProfessionalSourceStateSetCommandProfessionalMedia {
 	return command.type === 'video-source/professional-state-set' && Object.hasOwn(command, 'expectedState');
 }
-function isNativeMediaOwnedCommand(command: FramescaperProjectCommandNativeMedia): boolean {
+function isNativeMediaOwnedCommand(command: FramescaperProjectCommandNativeMedia) {
 	return isOpenFxCommand(command) || isProfessionalStateCommand(command)
 		|| isFramescaperProfessionalSourceCollectionCommandTypeProfessionalMedia(command.type);
 }
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Framescaper nativeMedia command must be an object.');
 	const type = readClosedDomainField(value as Record<string, unknown>, 'type', 'Framescaper nativeMedia command');
 	if (typeof type !== 'string') throw new TypeError('Framescaper nativeMedia command.type must be a string.');
 	return type;
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name}[${String(index)}] must be an object.`);
 		return item as Record<string, unknown>;
 	});
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

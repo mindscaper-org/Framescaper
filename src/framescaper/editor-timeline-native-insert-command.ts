@@ -94,7 +94,7 @@ export function prepareTimelineNativeInsertCommand(project: FramescaperProjectTi
 		}
 		return commands.length ? { type: 'batch', commands: [...commands, value] } : value;
 
-		function append(child: FramescaperProjectCommandTimelineImage): void { commands.push(child); observe(child); }
+		function append(child: FramescaperProjectCommandTimelineImage) { commands.push(child); observe(child); }
 	}
 }
 

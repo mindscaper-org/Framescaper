@@ -51,7 +51,7 @@ export async function reconcileLandedCapturedVideoProxyProject(
 	if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Captured proxy cleanup failed.');
 	throwIfAborted(signal);
 	const ownsTicket = controllerTicket === undefined;
-	let ticket: CapturedVideoProxyControllerTicket | null = controllerTicket ?? null;
+	let ticket = controllerTicket ?? null;
 	let primaryFailure: unknown = null;
 	try {
 		if (ownsTicket) {
@@ -96,7 +96,7 @@ export async function reconcileLandedCapturedVideoProxyProject(
 	}
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Captured video proxy reconciliation was cancelled.', 'AbortError');

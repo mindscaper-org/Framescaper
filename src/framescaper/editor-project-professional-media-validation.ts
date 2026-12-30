@@ -79,7 +79,7 @@ export function framescaperProjectVisualFoundationProfessionalMedia(
 export function normalizeFramescaperProjectProfessionalMediaProfessionalMedia(
 	profile: unknown,
 	project: Record<string, unknown>,
-): void {
+) {
 	assertFramescaperProjectProfessionalMediaCandidateProfile(profile);
 	for (const source of records(data(project, 'sources'), 'sources')) {
 		if (source.kind !== 'video') continue;
@@ -105,7 +105,7 @@ export function normalizeFramescaperProjectProfessionalMediaProfessionalMedia(
 export function normalizeFramescaperProfessionalVideoSourceProfessionalMedia(
 	value: unknown,
 ): FramescaperProfessionalVideoSourceProfessionalMedia {
-	const source = structuredClone(record(value, 'Framescaper professionalMedia video source')) as Record<string, unknown>;
+	const source = structuredClone(record(value, 'Framescaper professionalMedia video source'));
 	if (source.kind !== 'video') throw new TypeError('Framescaper professionalMedia professional media requires a video source.');
 	if (!Object.hasOwn(source, 'imageSequence')) throw new TypeError('professionalMedia video source imageSequence is required.');
 	source.characteristics = normalizeVideoSourceCharacteristicsV25(source.characteristics, {
@@ -119,7 +119,7 @@ export function normalizeFramescaperProfessionalVideoSourceProfessionalMedia(
 	return source as FramescaperProfessionalVideoSourceProfessionalMedia;
 }
 
-function validateProfessionalSourceOwnership(project: Record<string, unknown>): void {
+function validateProfessionalSourceOwnership(project: Record<string, unknown>) {
 	for (const source of records(data(project, 'sources'), 'sources')) {
 		if (source.kind !== 'video') {
 			if (Object.hasOwn(source, 'imageSequence')) {
@@ -134,7 +134,7 @@ function validateProfessionalSourceOwnership(project: Record<string, unknown>): 
 	}
 }
 
-function validateProfessionalVideoSource(source: Record<string, unknown>): void {
+function validateProfessionalVideoSource(source: Record<string, unknown>) {
 	const characteristics = normalizeVideoSourceCharacteristicsV25(source.characteristics, {
 		rate: framescaperVideoSourceRateProfessionalMedia(source),
 	});
@@ -167,7 +167,7 @@ function validateProfessionalVideoSource(source: Record<string, unknown>): void 
 	}
 }
 
-function assertCanonical(value: unknown, normalized: unknown, name: string): void {
+function assertCanonical(value: unknown, normalized: unknown, name: string) {
 	if (JSON.stringify(value) !== JSON.stringify(normalized)) throw new RangeError(`professionalMedia ${name} is not canonical.`);
 }
 
@@ -177,12 +177,12 @@ function data(value: Record<string, unknown>, key: string): unknown {
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

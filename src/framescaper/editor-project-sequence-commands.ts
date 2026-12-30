@@ -88,7 +88,7 @@ function applySequenceCommand(
 	project: FramescaperProjectSequence,
 	command: FramescaperSequenceCommandSequence,
 	options: FramescaperProjectCommandOptionsSequence,
-): FramescaperProjectSequence {
+) {
 	const draft = structuredClone(project) as unknown as Record<string, unknown>;
 	const sequences = draft.sequences as Record<string, unknown>[];
 	if (command.type === 'sequence/create') {
@@ -112,7 +112,7 @@ function applySubsequenceCommand(
 	project: FramescaperProjectSequence,
 	command: FramescaperSubsequenceCommandSequence,
 	options: FramescaperProjectCommandOptionsSequence,
-): FramescaperProjectSequence {
+) {
 	const draft = structuredClone(project) as unknown as Record<string, unknown>;
 	const subsequences = (draft.subsequences ??= []) as Record<string, unknown>[];
 	if (command.type === 'subsequence/add') {
@@ -135,7 +135,7 @@ function applyMulticameraCommand(
 	project: FramescaperProjectSequence,
 	command: FramescaperMulticameraCommandSequence,
 	options: FramescaperProjectCommandOptionsSequence,
-): FramescaperProjectSequence {
+) {
 	const plan = planFramescaperMulticameraCommandSequence(
 		profile,
 		project,
@@ -152,7 +152,7 @@ function finalizeDraft(
 	project: FramescaperProjectSequence,
 	draft: Record<string, unknown>,
 	options: FramescaperProjectCommandOptionsSequence,
-): FramescaperProjectSequence {
+) {
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper sequence project revision overflowed.');
 	draft.revision = revision;
@@ -167,7 +167,7 @@ function finalizeDraft(
 	return draft as FramescaperProjectSequence;
 }
 
-function snapshotSubsequence(value: unknown): Record<string, unknown> {
+function snapshotSubsequence(value: unknown) {
 	const fields = [
 		'id', 'sequenceId', 'sourceSequenceId', 'sequenceStartFrame',
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
@@ -175,7 +175,7 @@ function snapshotSubsequence(value: unknown): Record<string, unknown> {
 	return snapshotFields(value, fields, 'Framescaper subsequence command');
 }
 
-function snapshotChanges(value: unknown): Record<string, unknown> {
+function snapshotChanges(value: unknown) {
 	const fields = [
 		'sequenceId', 'sourceSequenceId', 'sequenceStartFrame',
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
@@ -188,7 +188,7 @@ function snapshotFields(
 	fields: readonly string[],
 	name: string,
 	partial = false,
-): Record<string, unknown> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	const record = value as Record<string, unknown>;
 	const allowed = new Set(fields);
@@ -210,7 +210,7 @@ function snapshotFields(
 	return result;
 }
 
-function commandString(value: object, key: string): string {
+function commandString(value: object, key: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
 		|| typeof descriptor.value !== 'string' || descriptor.value.length === 0) {
@@ -219,7 +219,7 @@ function commandString(value: object, key: string): string {
 	return descriptor.value;
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value instanceof Date ? value : new Date(value ?? Date.now());
 	if (Number.isNaN(date.getTime())) throw new TypeError('A valid sequence command timestamp is required.');
 	return date.toISOString();

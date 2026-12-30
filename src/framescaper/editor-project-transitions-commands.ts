@@ -224,7 +224,7 @@ function snapshotTransitionSet(value: unknown): FramescaperVideoTransitionSetCom
 	});
 }
 
-function snapshotInheritedCarrier(value: unknown): FramescaperProjectCommandTransitions {
+function snapshotInheritedCarrier(value: unknown) {
 	const record = recordValue(value, 'Framescaper transitions inherited command');
 	const allocationDescriptor = Object.getOwnPropertyDescriptor(record, 'videoTransitionAllocations');
 	if (allocationDescriptor && (!allocationDescriptor.enumerable || !Object.hasOwn(allocationDescriptor, 'value'))) {
@@ -259,7 +259,7 @@ function stripAllocations(command: FramescaperProjectCommandTransitions): Record
 	return result;
 }
 
-function transitionMap(project: FramescaperProjectTransitions): Map<string, VideoTransitionV1> {
+function transitionMap(project: FramescaperProjectTransitions) {
 	const output = new Map<string, VideoTransitionV1>();
 	for (const track of project.tracks) {
 		if (track.type !== 'video') continue;
@@ -270,7 +270,7 @@ function transitionMap(project: FramescaperProjectTransitions): Map<string, Vide
 	return output;
 }
 
-function assertSetIdentity(command: FramescaperVideoTransitionSetCommandTransitions, current: VideoTransitionV1): void {
+function assertSetIdentity(command: FramescaperVideoTransitionSetCommandTransitions, current: VideoTransitionV1) {
 	for (const transition of [command.expectedTransition, command.transition]) {
 		if (transition.id !== command.transitionId || transition.id !== current.id
 			|| transition.outgoingClipId !== current.outgoingClipId
@@ -306,7 +306,7 @@ function clipEdge(
 	};
 }
 
-function applyClipEdge(project: Record<string, unknown>, edge: CanonicalTransitionClipEdgeV1): void {
+function applyClipEdge(project: Record<string, unknown>, edge: CanonicalTransitionClipEdgeV1) {
 	const clip = (project.clips as Record<string, unknown>[]).find(({ id }) => id === edge.clipId);
 	if (!clip) throw new ReferenceError(`Video clip ${edge.clipId} does not exist.`);
 	Object.assign(clip, {
@@ -323,24 +323,24 @@ function advanceBookkeeping(
 	draft: Record<string, unknown>,
 	project: FramescaperProjectTransitions,
 	options: FramescaperProjectCommandOptionsTransitions,
-): void {
+) {
 	const revision = project.revision + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper transitions revision overflowed.');
 	draft.revision = revision;
 	draft.updatedAt = timestamp(options.now);
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value instanceof Date ? value : new Date(value ?? Date.now());
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper transitions timestamp is invalid.');
 	return date.toISOString();
 }
 
-function allocationKey(allocation: VideoTransitionAllocationV1): string {
+function allocationKey(allocation: VideoTransitionAllocationV1) {
 	return JSON.stringify([allocation.trackId, allocation.outgoingClipId, allocation.incomingClipId]);
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const record = recordValue(value, 'Framescaper transitions command');
 	const type = readClosedDomainField(record, 'type', 'Framescaper transitions command');
 	if (typeof type !== 'string') throw new TypeError('Framescaper transitions command type must be a string.');
@@ -355,21 +355,21 @@ function isTransitionSetCommand(
 		&& Object.hasOwn(command, 'expectedEdges');
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function tracks(project: Record<string, unknown>): Record<string, unknown>[] {
+function tracks(project: Record<string, unknown>) {
 	if (!Array.isArray(project.tracks)) throw new TypeError('Framescaper transitions tracks must be an array.');
 	return project.tracks as Record<string, unknown>[];
 }
 
-function recordValue(value: unknown, name: string): Record<string, unknown> {
+function recordValue(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

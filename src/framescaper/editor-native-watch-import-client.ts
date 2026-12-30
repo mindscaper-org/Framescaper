@@ -86,12 +86,12 @@ export function createFramescaperNativeWatchImportClient(
 	let timer: unknown = null;
 	let tail: Promise<boolean> | null = null;
 
-	const pollNow = (): Promise<boolean> => {
+	const pollNow = () => {
 		if (!available || disposal) return Promise.resolve(false);
 		tail ??= poll().finally(() => { tail = null; });
 		return tail;
 	};
-	const queueNext = (): void => {
+	const queueNext = () => {
 		if (!available || disposal || timer !== null) return;
 		timer = schedule(() => {
 			timer = null;
@@ -103,7 +103,7 @@ export function createFramescaperNativeWatchImportClient(
 	return Object.freeze({
 		available,
 		pollNow,
-		dispose(): Promise<void> {
+		dispose() {
 			disposal ??= Promise.resolve().then(async () => {
 				if (timer !== null) cancelSchedule(timer);
 				timer = null;
@@ -183,7 +183,7 @@ export function createFramescaperNativeWatchImportClient(
 		}
 	}
 
-	async function watchImportsAuthorized(): Promise<boolean> {
+	async function watchImportsAuthorized() {
 		const capabilities = await bridge!.capabilities!();
 		if (disposal) return false;
 		assertNativeMediaCapabilitySnapshotV1(capabilities);
@@ -214,12 +214,12 @@ export function createFramescaperNativeWatchImportClient(
 		return file;
 	}
 
-	function assertWorkCurrent(project: WatchImportProject): void {
+	function assertWorkCurrent(project: WatchImportProject) {
 		if (disposal) throw new Error('The watch import client is closing.');
 		assertSameProject(controller.project, project);
 	}
 
-	async function flushExact(project: WatchImportProject): Promise<void> {
+	async function flushExact(project: WatchImportProject) {
 		assertSameProject(controller.project, project);
 		await controller.actions.project.flush({ forceCurrentSnapshot: true });
 		assertSameProject(controller.project, project);
@@ -229,7 +229,7 @@ export function createFramescaperNativeWatchImportClient(
 		claim: WatchImportClaim,
 		committedSourceId: string,
 		project: WatchImportProject,
-	): Promise<boolean> {
+	) {
 		for (let attempt = 0; attempt < 3 && !disposal && sameProject(controller.project, project); attempt += 1) {
 			try {
 				await flushExact(project);
@@ -244,7 +244,7 @@ export function createFramescaperNativeWatchImportClient(
 		committedSourceId: string | null,
 		committedProjectRevision: number,
 		success: boolean,
-	): Promise<boolean> {
+	) {
 		return bridge!.completeWatchImport!({
 			schemaFamily: 'framescaper', schemaVersion: 1,
 			claimId: claim.claimId, projectId: claim.projectId,
@@ -253,7 +253,7 @@ export function createFramescaperNativeWatchImportClient(
 		});
 	}
 
-	function report(error: unknown): void {
+	function report(error: unknown) {
 		try { options.onError?.(error); } catch { /* Error reporting owns no authority. */ }
 	}
 }
@@ -289,7 +289,7 @@ function watchClaim(value: unknown): WatchImportClaim {
 	return Object.freeze({ ...claim });
 }
 
-function assertClaimTarget(claim: WatchImportClaim, before: WatchImportProject): void {
+function assertClaimTarget(claim: WatchImportClaim, before: WatchImportProject) {
 	if (claim.projectId !== before.id || claim.projectRevision !== before.revision) {
 		throw new Error('A watch-import claim targets a stale selected project.');
 	}
@@ -299,17 +299,17 @@ function newlyImportedSource(
 	project: WatchImportProject,
 	claim: WatchImportClaim,
 	previousSourceIds: ReadonlySet<string>,
-): WatchVideoSource {
+) {
 	const matching = project.sources.filter((candidate) => candidate.kind === 'video'
 		&& typeof candidate.id === 'string' && !previousSourceIds.has(candidate.id)
 		&& candidate.contentSha256 === claim.contentSha256);
 	if (matching.length !== 1) throw new Error('The watched digest did not create one exact video source.');
-	return sourceInSelectedBin(project, String(matching[0]!.id), claim.contentSha256);
+	return sourceInSelectedBin(project, String(matching[0].id), claim.contentSha256);
 }
 
 function sourceInSelectedBin(
 	project: WatchImportProject, sourceId: string, contentSha256: string,
-): WatchVideoSource {
+) {
 	const matching = project.sources.filter((candidate) => candidate.kind === 'video'
 		&& candidate.id === sourceId && candidate.contentSha256 === contentSha256
 		&& Object.hasOwn(candidate, 'proxyAttachment'));
@@ -320,7 +320,7 @@ function sourceInSelectedBin(
 	return matching[0] as WatchVideoSource;
 }
 
-function proxyAttached(source: WatchVideoSource, contentSha256: string): boolean {
+function proxyAttached(source: WatchVideoSource, contentSha256: string) {
 	const attachment = source.proxyAttachment;
 	return !!attachment && attachment.originalSha256 === contentSha256
 		&& typeof attachment.sha256 === 'string' && SHA256.test(attachment.sha256);
@@ -335,7 +335,7 @@ function exactClaimFile(blob: unknown, claim: WatchImportClaim): Blob {
 	return file;
 }
 
-function exactProject(value: unknown): WatchImportProject | null {
+function exactProject(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 	const project = value as Partial<WatchImportProject>;
 	if (project.schemaFamily !== 'framescaper' || project.schemaVersion !== 1
@@ -349,7 +349,7 @@ function exactProject(value: unknown): WatchImportProject | null {
 
 function exactRevision(
 	value: unknown, previous: WatchImportProject, revision: number,
-): WatchImportProject {
+) {
 	const current = exactProject(value);
 	if (!current || current.id !== previous.id || current.revision !== revision) {
 		throw new Error('The selected watch mutation did not commit one exact project revision.');
@@ -357,18 +357,18 @@ function exactRevision(
 	return current;
 }
 
-function sameProject(value: unknown, expected: WatchImportProject): boolean {
+function sameProject(value: unknown, expected: WatchImportProject) {
 	const current = exactProject(value);
 	return current?.id === expected.id && current.revision === expected.revision;
 }
 
-function assertSameProject(value: unknown, expected: WatchImportProject): void {
+function assertSameProject(value: unknown, expected: WatchImportProject) {
 	if (!sameProject(value, expected)) {
 		throw new Error('The active selected project changed during watch import.');
 	}
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 60_000) {
 		throw new RangeError(`Invalid ${label}.`);
 	}

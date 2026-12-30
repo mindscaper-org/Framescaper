@@ -60,7 +60,7 @@ export async function createFramescaperCaptionRaster(
 			context.putImageData(new ImageData(pixels, width, bandHeight), 0, bandTop);
 			let bottom = canvas.height - bottomMarginPx + boxBorderPx;
 			for (let cueIndex = active.length - 1; cueIndex >= 0 && bottom > 0; cueIndex--) {
-				const cue = active[cueIndex]!;
+				const cue = active[cueIndex];
 				const top = bottom - cue.height;
 				context.font = `600 ${fontSizePx}px ${fontFamily(cue.fontSubset)}`;
 				const widest = cue.widest ??= Math.min(maxWidth, Math.max(...cue.lines.map((line) => context.measureText(line).width)));
@@ -82,6 +82,6 @@ export async function createFramescaperCaptionRaster(
 	};
 }
 
-function fontFamily(subset: string): string {
+function fontFamily(subset: string) {
 	return `framescaper-captions-${subset}`;
 }

@@ -135,7 +135,7 @@ export async function createTimelineImageExecutionCore(options: Readonly<{
 				assertReady({ ...options, signal: request.signal }, currentMode);
 				assertCanvas(options.foundationPlan, request.width, request.height);
 				const sequenceFrame = floorRational(request.sequencePosition);
-				const activeContexts = activeContextIndexes(sequenceFrame).map(index => contexts[index]!);
+				const activeContexts = activeContextIndexes(sequenceFrame).map(index => contexts[index]);
 				const resolved = resolvedImageContexts(activeContexts, project, sequenceFrame);
 				admitResolvedImageFrames(resolved, resources, request.width, request.height);
 				retainCachedFrames(frameCache, new Set(resolved.map(({ context, frameIndex }) => (
@@ -226,7 +226,7 @@ function admitImageReaderMetadata(
 	resources: ImageExecutionBaseResourcesTimelineImage,
 	retainedBytes: bigint,
 	candidateBytes: bigint,
-): void {
+) {
 	if (executionBaseBytes(resources, retainedBytes + candidateBytes)
 		> resources.maximumWorkingBytes) {
 		throw new RangeError('timelineImage active image reader metadata exceeds its working byte bound.');
@@ -238,7 +238,7 @@ function admitResolvedImageFrames(
 	resources: ImageExecutionResourcesTimelineImage,
 	width: number,
 	height: number,
-): void {
+) {
 	const frames = new Map<string, FramescaperCurrentImageSourceTimelineImage>();
 	for (const { context, frameIndex } of resolved) {
 		frames.set(imageFrameKey(context.source.id, frameIndex), context.source);
@@ -297,7 +297,7 @@ function indexActiveImageContexts(contexts: readonly Readonly<{ clip: Framescape
 	})).sort((left, right) => left.timelineStartFrame - right.timelineStartFrame);
 	const select = createLabeledClipIntervalIndex(intervals);
 	return (sequenceFrame: number) => select(sequenceFrame, sequenceFrame)
-		.map(index => intervals[index]!.index).sort((left, right) => left - right);
+		.map(index => intervals[index].index).sort((left, right) => left - right);
 }
 
 function resolvedImageContexts(
@@ -362,7 +362,7 @@ function sequenceRate(project: FramescaperProjectTimelineImage, sequenceId: stri
 	return sequence.rate;
 }
 
-function floorRational(value: Readonly<{ readonly num: number; readonly den: number }>): number {
+function floorRational(value: Readonly<{ readonly num: number; readonly den: number }>) {
 	if (!Number.isSafeInteger(value?.num) || !Number.isSafeInteger(value?.den) || value.den < 1 || value.num < 0) {
 		throw new RangeError('The timelineImage image export sequence position is invalid.');
 	}
@@ -371,7 +371,7 @@ function floorRational(value: Readonly<{ readonly num: number; readonly den: num
 	return result;
 }
 
-function assertCanvas(plan: ImagePlan, width: number, height: number): void {
+function assertCanvas(plan: ImagePlan, width: number, height: number) {
 	if (plan.output.canvas.width !== width || plan.output.canvas.height !== height) {
 		throw new RangeError('The timelineImage image export canvas changed after planning.');
 	}
@@ -381,7 +381,7 @@ function assertReady(options: Readonly<{
 	readonly signal: AbortSignal;
 	readonly assertCurrent: () => void;
 	readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-}>, currentMode: boolean): void {
+}>, currentMode: boolean) {
 	if (currentMode) {
 		Reflect.apply(CHECK, options.signal, []);
 		try { options.assertCurrent(); }
@@ -414,7 +414,7 @@ function disposeExecutionState(
 function retainCachedFrames(
 	cache: Map<string, CachedImageFrameTimelineImage>,
 	keys: ReadonlySet<string>,
-): void {
+) {
 	for (const [key, cached] of cache) {
 		if (keys.has(key)) continue;
 		cached.frame.pixels.fill(0);
@@ -422,12 +422,12 @@ function retainCachedFrames(
 	}
 }
 
-function disposeFrameCache(cache: Map<string, CachedImageFrameTimelineImage>): void {
+function disposeFrameCache(cache: Map<string, CachedImageFrameTimelineImage>) {
 	for (const cached of cache.values()) cached.frame.pixels.fill(0);
 	cache.clear();
 }
 
-function decodedFrameBytes(source: FramescaperCurrentImageSourceTimelineImage): bigint {
+function decodedFrameBytes(source: FramescaperCurrentImageSourceTimelineImage) {
 	const size = framescaperImageDimensionsTimelineImage(source);
 	return BigInt(size.width) * BigInt(size.height) * 4n;
 }
@@ -435,20 +435,20 @@ function decodedFrameBytes(source: FramescaperCurrentImageSourceTimelineImage): 
 function executionBaseBytes(
 	resources: ImageExecutionBaseResourcesTimelineImage,
 	readerMetadataBytes: bigint,
-): bigint {
+) {
 	return resources.snapshotBytes + resources.maximumAssetBytes
 		+ rangeReadChunkBytes() + readerMetadataBytes + resources.recipeWorkingBytes;
 }
 
-function rangeReadChunkBytes(): bigint {
+function rangeReadChunkBytes() {
 	return BigInt(FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_CHUNK_BYTES);
 }
 
-function imageFrameKey(sourceId: string, frameIndex: number): string {
+function imageFrameKey(sourceId: string, frameIndex: number) {
 	return `${sourceId}\0${String(frameIndex)}`;
 }
 
-function maximumBigInt(left: bigint, right: bigint): bigint {
+function maximumBigInt(left: bigint, right: bigint) {
 	return left > right ? left : right;
 }
 

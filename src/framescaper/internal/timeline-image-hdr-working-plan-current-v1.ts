@@ -36,10 +36,10 @@ export function prepareFramescaperHdrImageWorkingCurrentV1(value: unknown, optio
 	return Object.freeze({ maximumWorkingBytes: MAXIMUM_WORKING_BYTES, descriptor,
 		decodePeakBytes: pack * 3n + decode, renderPeakBytes: pack * 3n + maximum(render, presentation, repair), peakWorkingBytes, recipeWorkingBytes: pack + working });
 }
-function bounded(input: Readonly<Record<string, unknown>>, key: string, maximum: number): number {
+function bounded(input: Readonly<Record<string, unknown>>, key: string, maximum: number) {
 	if (!Object.hasOwn(input, key)) return 0;
 	const value = field(input, key, 'Frame HDR working options');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > maximum) throw new RangeError('Frame HDR retained work exceeds its byte bound.');
 	return value;
 }
-function maximum(...values: readonly bigint[]): bigint { return values.reduce((left, right) => left > right ? left : right, 0n); }
+function maximum(...values: readonly bigint[]) { return values.reduce((left, right) => left > right ? left : right, 0n); }

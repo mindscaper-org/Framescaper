@@ -53,7 +53,7 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 	const states = new Map<string, State>();
 	let disposed = false;
 
-	function update(entry: UnifiedExactRenderVisualFrameEntryV13, timelineSample: number, outputOrdinal: number): void {
+	function update(entry: UnifiedExactRenderVisualFrameEntryV13, timelineSample: number, outputOrdinal: number) {
 		if (disposed) throw new Error('The sound visualizer preview is disposed.');
 		if (entry.modelKind !== 'sound-visualizer') return;
 		let state = states.get(entry.modelId);
@@ -76,7 +76,7 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 		if (!state.pending) request(state);
 	}
 
-	function request(state: State): void {
+	function request(state: State) {
 		const target = state.target;
 		if (!target || disposed || options.signal.aborted) return;
 		state.pending = true;
@@ -105,14 +105,14 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 		});
 	}
 
-	function settleFailure(state: State, target: Target, cause: unknown): void {
+	function settleFailure(state: State, target: Target, cause: unknown) {
 		state.pending = false;
 		if (disposed || options.signal.aborted) return;
 		if (state.target !== target) { request(state); return; }
 		state.failure = cause instanceof Error ? cause : new Error(String(cause));
 	}
 
-	function paint(state: State): void {
+	function paint(state: State) {
 		const target = state.target;
 		if (!target || !('source' in target.entry.authoredState)) return;
 		const source = target.entry.authoredState.source;
@@ -139,13 +139,13 @@ export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<
 		for (const graph of target.entry.masks) {
 			const mask = evaluateVideoMaskMatteRgbaV13(graph, frame.width, frame.height, new Map());
 			for (let index = 0; index < mask.length; index += 1) {
-				pixels[index * 4 + 3] = Math.round(pixels[index * 4 + 3]! * mask[index]! / 255);
+				pixels[index * 4 + 3] = Math.round(pixels[index * 4 + 3] * mask[index] / 255);
 			}
 		}
 		context.putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		states.clear();

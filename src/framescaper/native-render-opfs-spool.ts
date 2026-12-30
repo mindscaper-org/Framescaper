@@ -179,7 +179,7 @@ class OpfsByteSpool implements FramescaperNativeOpfsByteSpool {
 			if (file.size !== this.#byteLength) throw new Error('The native OPFS carrier changed length.');
 			const exposed = new Blob([file], { type });
 			this.#completed = exposed;
-			const release = async (): Promise<void> => { await this.#directory.removeEntry(this.#name); };
+			const release = async () => { await this.#directory.removeEntry(this.#name); };
 			RELEASE.set(exposed, release);
 			return Object.freeze({
 				bytes: exposed,
@@ -202,14 +202,14 @@ class OpfsByteSpool implements FramescaperNativeOpfsByteSpool {
 	}
 }
 
-async function opfsRoot(): Promise<FileSystemDirectoryHandle> {
+async function opfsRoot() {
 	if (!globalThis.navigator?.storage || typeof navigator.storage.getDirectory !== 'function') {
 		throw new Error('Selected nativeMedia direct carrier staging requires OPFS.');
 	}
 	return navigator.storage.getDirectory();
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason
 		?? new DOMException('Native OPFS carrier production was cancelled.', 'AbortError');
 }

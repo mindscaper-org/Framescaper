@@ -90,7 +90,7 @@ function currentAuthority(
 		readonly exportProject: Readonly<Record<string, unknown>>;
 	}>,
 	exports: WeakMap<object, ExportAuthorityAssistance>,
-): ExportAuthorityAssistance {
+) {
 	const authority = exports.get(request.exportProject);
 	if (!authority || authority.canonicalProject !== request.canonicalProject) {
 		throw new TypeError('The browser export projection is not owned by this exact assistance project.');
@@ -113,7 +113,7 @@ function ownedPlanAuthority(
 	request: ProductVideoExportStrategyEncodeRequest,
 	exports: WeakMap<object, ExportAuthorityAssistance>,
 	plans: WeakMap<object, ExportAuthorityAssistance>,
-): ExportAuthorityAssistance {
+) {
 	const authority = currentAuthority(request, exports);
 	if (plans.get(request.plan) !== authority) {
 		throw new TypeError('The assistance export plan is not owned by this exact project snapshot.');

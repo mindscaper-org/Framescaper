@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type {
-	PlaybackProjectProjection,
 	PlaybackProjectService,
 	PreparedPlaybackActivation,
 } from '../common/editor/controller/source/playback-project-service.ts';
@@ -61,7 +60,7 @@ export function createFramescaperPlaybackProjectServiceFinishing(
 		);
 	}
 
-	function projectForAdmission<Project extends object>(project: Project): PlaybackProjectProjection<Project> {
+	function projectForAdmission<Project extends object>(project: Project) {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectFinishing(profile, project);
 		const foundation = framescaperProjectRetimeFoundationFinishing(
@@ -72,7 +71,7 @@ export function createFramescaperPlaybackProjectServiceFinishing(
 		);
 	}
 
-	function projectForPlayback<Project extends object>(project: Project): PlaybackProjectProjection<Project> {
+	function projectForPlayback<Project extends object>(project: Project) {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectFinishing(profile, project);
 		const runtime = framescaperProjectForRuntimeConsumersFinishing(profile, project) as unknown as Project;

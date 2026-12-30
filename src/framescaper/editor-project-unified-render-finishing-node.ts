@@ -39,7 +39,7 @@ export function createFramescaperUnifiedFinishingNode(
 		kind: 'finishing',
 		nodeId: generatedNodeId('finishing', sequenceId, foundation.projectIdentities),
 		sequenceId,
-		colorContext: colorContexts[0]!,
+		colorContext: colorContexts[0],
 		sourceInterpretations: [...project.videoSourceColorInterpretations].sort(compareSourceIds),
 		visualPresentations: project.videoVisualPresentations.filter(({ owner }) => {
 			if (owner.kind === 'source' || owner.kind === 'generator') return sourceIds.has(owner.id);
@@ -61,7 +61,7 @@ export function createFramescaperUnifiedFinishingNode(
 	};
 }
 
-function effectIds(value: unknown): string[] {
+function effectIds(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('finishing render audio effects must be an array.');
 	return value.map((effect, index) => {
 		if (!effect || typeof effect !== 'object' || Array.isArray(effect)
@@ -72,17 +72,17 @@ function effectIds(value: unknown): string[] {
 	}).sort(compareCodeUnits);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

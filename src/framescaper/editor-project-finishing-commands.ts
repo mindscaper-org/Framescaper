@@ -71,7 +71,7 @@ export function snapshotFramescaperProjectCommandFinishing(value: unknown): Fram
 export function createFramescaperVideoProxyDetachCommandFinishing(
 	sourceId: string,
 	expectedAttachment: unknown,
-): Readonly<FramescaperVideoProxyDetachCommandRetime> {
+) {
 	return snapshotFramescaperVideoProxyDetachCommandRetime({
 		type: 'framescaper/video-proxy-detach', sourceId, expectedAttachment,
 	});
@@ -116,7 +116,7 @@ function snapshot(
 	budget.active.add(record);
 	try {
 		return Object.freeze({
-			type: 'batch' as const,
+			type: 'batch',
 			commands: Object.freeze(commands.map((child) => snapshot(child, budget, depth + 1))),
 		});
 	} finally {
@@ -129,7 +129,7 @@ function applyNormalized(
 	project: FramescaperProjectFinishing,
 	command: FramescaperProjectCommandFinishing,
 	options: FramescaperProjectCommandOptionsFinishing,
-): FramescaperProjectFinishing {
+) {
 	if (isBatch(command)) return applyBatch(profile, project, command, options);
 	if (isMixerSurfaceCommandV21(command)) {
 		const draft = structuredClone(project) as unknown as Record<string, unknown>;
@@ -174,16 +174,16 @@ function applyBatch(
 	project: FramescaperProjectFinishing,
 	command: FramescaperProjectCommandBatchFinishing,
 	options: FramescaperProjectCommandOptionsFinishing,
-): FramescaperProjectFinishing {
+) {
 	let current = project;
 	let inheritedSegment: FramescaperInheritedProjectCommandFinishing[] = [];
 	let ownedSegment: FramescaperOwnedFinishingCommandFinishing[] = [];
-	const flushInheritedSegment = (): void => {
+	const flushInheritedSegment = () => {
 		if (inheritedSegment.length === 0) return;
 		const inherited = inheritedSegment.length === 1
-			? inheritedSegment[0]!
+			? inheritedSegment[0]
 			: Object.freeze({
-				type: 'batch' as const,
+				type: 'batch',
 				commands: Object.freeze([...inheritedSegment]),
 			});
 		current = applyInheritedFramescaperProjectCommandFinishing(
@@ -191,7 +191,7 @@ function applyBatch(
 		);
 		inheritedSegment = [];
 	};
-	const flushOwnedSegment = (): void => {
+	const flushOwnedSegment = () => {
 		if (ownedSegment.length === 0) return;
 		const draft = structuredClone(current) as unknown as Record<string, unknown>;
 		for (const owned of ownedSegment) applyFramescaperOwnedFinishingCommandFinishing(draft, owned);
@@ -229,7 +229,7 @@ function finalizeDraft(
 	prior: FramescaperProjectFinishing,
 	draft: Record<string, unknown>,
 	options: FramescaperProjectCommandOptionsFinishing,
-): FramescaperProjectFinishing {
+) {
 	advanceBookkeeping(draft, prior, options);
 	normalizeFramescaperProjectFinishingStateFinishing(draft);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsFinishing(profile, draft);
@@ -237,7 +237,7 @@ function finalizeDraft(
 	return draft as unknown as FramescaperProjectFinishing;
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Framescaper finishing command must be an object.');
 	}
@@ -252,14 +252,14 @@ function advanceBookkeeping(
 	draft: Record<string, unknown>,
 	project: FramescaperProjectFinishing,
 	options: FramescaperProjectCommandOptionsFinishing,
-): void {
+) {
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper finishing revision overflowed.');
 	draft.revision = revision;
 	draft.updatedAt = timestamp(options.now);
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value === undefined ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper finishing timestamp is invalid.');
 	return date.toISOString();

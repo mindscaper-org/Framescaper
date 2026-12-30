@@ -46,7 +46,7 @@ export function reconcileFramescaperProjectFeatureRequirementsAssistance(
 function canonicalInheritedRequirements(
 	project: Record<string, unknown>,
 	manifest: ProjectFeatureRequirementsManifest,
-): ProjectFeatureRequirementsManifest {
+) {
 	let inherited = framescaperProjectTimelineImageFoundationShapeAssistance({
 		...project, featureRequirements: manifest,
 	}).featureRequirements;
@@ -94,7 +94,7 @@ export function createFramescaperProjectFeatureCompatibilityServiceAssistance(pr
 	} });
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, ASSISTANCE_ACCESSORS);
 }
 
@@ -109,14 +109,14 @@ const ASSISTANCE_ACCESSORS = Object.freeze({
 	records: (value: Record<string, unknown>, key: string) => records(value[key], key),
 });
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

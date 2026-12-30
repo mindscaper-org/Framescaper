@@ -54,7 +54,7 @@ export function createFramescaperVideoVisualPlanFinishing(
 	const placements = activeVisualPlacements(project, sequence, range, sampleRate, sequenceRate);
 	if (placements.length < 1) throw new RangeError('finishing visual export range has no active still or generator.');
 	const format = getVideoExportFormat(request.format);
-	const canvas = visualCanvas(request.canvas, placements[0]!.source, sequenceRate, format.pixelFormat);
+	const canvas = visualCanvas(request.canvas, placements[0].source, sequenceRate, format.pixelFormat);
 	if (isBundledVideoDelivery(format.id)) assertBundledVideoGeometry(format.id, canvas);
 	const pictureCadence = pictureCadenceOverride === undefined ? selectSequencePictureCadence({
 		sampleStart: range.startFrame, sampleDuration: range.durationFrames, sampleRate, sequenceRate, outputRate: canvas.frameRate,
@@ -283,20 +283,20 @@ function visualCanvas(value: unknown, source: Readonly<Record<string, unknown>>,
 	});
 }
 
-function primarySequence(project: FramescaperProjectFinishing): Readonly<Record<string, unknown>> {
+function primarySequence(project: FramescaperProjectFinishing) {
 	const sequence = records(project.sequences, 'finishing visual sequences')
 		.find(({ id }) => id === project.primarySequenceId);
 	if (!sequence) throw new ReferenceError('finishing visual export primary sequence is unavailable.');
 	return sequence as unknown as Readonly<Record<string, unknown>>;
 }
 
-function positiveRate(value: unknown, name: string): Rational {
+function positiveRate(value: unknown, name: string) {
 	const result = normalizeRational(value as never);
 	if (result.num <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function boundedRate(value: unknown, name: string): Rational {
+function boundedRate(value: unknown, name: string) {
 	const result = positiveRate(value, name);
 	if (result.num > VIDEO_CANVAS_MAXIMUM_FRAME_RATE * result.den) {
 		throw new RangeError(`${name} must be at most ${String(VIDEO_CANVAS_MAXIMUM_FRAME_RATE)}.`);
@@ -304,9 +304,9 @@ function boundedRate(value: unknown, name: string): Rational {
 	return result;
 }
 
-function rate(value: unknown, name: string): Rational { return positiveRate(value, name); }
+function rate(value: unknown, name: string) { return positiveRate(value, name); }
 
-function evenExtent(value: unknown, name: string): number {
+function evenExtent(value: unknown, name: string) {
 	const result = positiveInteger(value, name);
 	if (result % 2 !== 0 || result > VIDEO_CANVAS_MAXIMUM_EXTENT) {
 		throw new RangeError(`${name} must be an even bounded extent.`);
@@ -314,23 +314,23 @@ function evenExtent(value: unknown, name: string): number {
 	return result;
 }
 
-function optionalPositive(value: unknown, fallback: number, name: string): number {
+function optionalPositive(value: unknown, fallback: number, name: string) {
 	return value === undefined ? fallback : positiveInteger(value, name);
 }
 
-function positiveSum(left: unknown, right: unknown, name: string): number {
+function positiveSum(left: unknown, right: unknown, name: string) {
 	const result = nonNegativeInteger(left, name) + positiveInteger(right, name);
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} overflows.`);
 	return result;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result < 1) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
@@ -342,12 +342,12 @@ function strings(value: unknown, name: string): readonly string[] {
 	return value;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

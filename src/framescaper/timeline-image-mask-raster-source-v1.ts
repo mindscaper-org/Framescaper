@@ -18,7 +18,7 @@ export function createFramescaperMaskRasterSourceTimelineImageV1(store: unknown)
 		withBytes<Result>(reference: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
 			if (sealed) return Promise.reject(new Error('The Frame brush source is closed.'));
 			if (busy) return Promise.reject(new Error('The Frame brush source cannot overlap active bodies.'));
-			busy = true; let complete!: () => void; drain = new Promise<void>(resolve => { complete = resolve; });
+			busy = true; let complete!: () => void; drain = new Promise(resolve => { complete = resolve; });
 			const work = read(reference, consume, options); void work.then(settle, settle); return work;
 			function settle() { busy = false; drain = undefined; complete(); }
 		},
@@ -35,7 +35,7 @@ export function createFramescaperMaskRasterSourceTimelineImageV1(store: unknown)
 		if (sealed) throw new Error('The Frame brush source closed during admission.');
 		const blob = await Reflect.apply(load, store, [reference.storageKey, signal === undefined ? {} : { signal }]) as BlobLike | null; check();
 		if (blob === null || Number(Reflect.apply(BLOB_SIZE, blob, [])) !== reference.byteLength) throw new RangeError('The exact native Frame brush body is missing or stale.');
-		const backing = await Reflect.apply(READ, blob, []) as ArrayBuffer, bytes = new Uint8Array(backing);
+		const backing = await Reflect.apply(READ, blob, []), bytes = new Uint8Array(backing);
 		let outcome: { value: Result } | { error: unknown };
 		try { check(); outcome = { value: await withBrushMaskResourceV1({ reference, bytes, signal }, () => consume(bytes)) }; } catch (error) { outcome = { error }; }
 		let cleanup: { error: unknown } | undefined;
@@ -44,7 +44,7 @@ export function createFramescaperMaskRasterSourceTimelineImageV1(store: unknown)
 		if (cleanup) throw cleanup.error; return outcome.value;
 	}
 }
-function captureLoad(store: unknown): Load {
+function captureLoad(store: unknown) {
 	if (!store || typeof store !== 'object') throw new TypeError('A Frame brush media store is required.'); let owner: object | null = store;
 	for (let depth = 0; owner && depth < 32; depth++) { const descriptor = Object.getOwnPropertyDescriptor(owner, 'loadMediaAsset');
 		if (descriptor) { if (!Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError('Frame brush loading requires a data method.'); return descriptor.value as Load; } owner = Object.getPrototypeOf(owner) as object | null; }

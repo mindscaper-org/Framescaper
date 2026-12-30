@@ -71,7 +71,7 @@ export function applyFramescaperWebVcrTargetObservationV1(
 function sameObservedTarget(
 	left: FramescaperWebVcrRuntimeSessionV1['target'],
 	right: FramescaperWebVcrRuntimeSessionV1['target'],
-): boolean {
+) {
 	return left === null ? right === null : right !== null
 		&& left.targetId === right.targetId
 		&& left.generation === right.generation
@@ -116,7 +116,7 @@ async function installRecordingFence(
 	state: FramescaperWebVcrRuntimeSessionV1,
 	request: Extract<WebVcrCaptureStateRequestV1, { readonly state: 'preparing' }>,
 	isCurrent: () => boolean,
-): Promise<boolean> {
+) {
 	if (state.navigation.isLoading || targetAlreadyEnded(state)) return false;
 	const previousNavigation = state.navigation.generation;
 	const previousTarget = state.target;
@@ -149,14 +149,14 @@ async function installRecordingFence(
 	return true;
 }
 
-function targetAlreadyEnded(state: FramescaperWebVcrRuntimeSessionV1): boolean {
+function targetAlreadyEnded(state: FramescaperWebVcrRuntimeSessionV1) {
 	return state.target?.mediaState === 'ended';
 }
 
 function sameTarget(
 	left: FramescaperWebVcrRuntimeSessionV1['target'],
 	right: FramescaperWebVcrRuntimeSessionV1['target'],
-): boolean {
+) {
 	return left === null ? right === null : right !== null
 		&& left.targetId === right.targetId && left.generation === right.generation;
 }

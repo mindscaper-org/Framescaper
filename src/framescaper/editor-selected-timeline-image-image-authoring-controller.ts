@@ -66,9 +66,9 @@ const RESULTS = new WeakMap<object, FramescaperTimelineImageImportResultTimeline
 
 export function framescaperSelectedImageImportResultTimelineImageFor(
 	owner: unknown,
-): FramescaperTimelineImageImportResultTimelineImage | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? RESULTS.get(owner as object) ?? null : null;
+		? RESULTS.get(owner) ?? null : null;
 }
 
 /** Bind the timelineImage multi-file timeline import to Generate > Add Images only. */
@@ -86,7 +86,7 @@ export function bindFramescaperSelectedImageAuthoringControllerTimelineImage(
 		...(options.now ? { now: options.now } : {}),
 	});
 	let queue: { projectId: string; abort: AbortController; tail: Promise<void>; pending: number; stop: (() => void) | null } | null = null;
-	const run = (): Promise<void> => {
+	const run = () => {
 		const projectId = exactProject(controller.project).id;
 		if (queue?.projectId !== projectId || queue.abort.signal.aborted) {
 			queue?.abort.abort(projectChanged());
@@ -96,7 +96,7 @@ export function bindFramescaperSelectedImageAuthoringControllerTimelineImage(
 		if (owner.pending++ === 0) owner.stop = controller.subscribe?.(() => {
 			if (controller.project?.id !== projectId) owner.abort.abort(projectChanged());
 		}) ?? null;
-		const start = (): Promise<void> => raceAbortableRead(() => importSelected(projectId, owner.abort.signal), owner.abort.signal);
+		const start = () => raceAbortableRead(() => importSelected(projectId, owner.abort.signal), owner.abort.signal);
 		const operation = owner.tail.then(start, start).finally(() => {
 			if (--owner.pending === 0) { const stop = owner.stop; owner.stop = null; stop?.(); }
 		});
@@ -114,7 +114,7 @@ export function bindFramescaperSelectedImageAuthoringControllerTimelineImage(
 	bindFramescaperCandidateAuthoringActionRuntime(controller as object,
 		createFramescaperCandidateAuthoringActionSubsetRuntime(surfaces, actions));
 
-	async function importSelected(projectId: string, signal: AbortSignal): Promise<void> {
+	async function importSelected(projectId: string, signal: AbortSignal) {
 		assertProjectCurrent(projectId, signal);
 		const fileService = options.fileService;
 		if (!options.selectFiles && fileService?.isDesktop) {
@@ -130,7 +130,7 @@ export function bindFramescaperSelectedImageAuthoringControllerTimelineImage(
 		await importFiles(await selectFiles(signal), projectId, signal);
 	}
 
-	async function importFiles(files: readonly FramescaperImageImportFileTimelineImage[], projectId: string, signal: AbortSignal): Promise<void> {
+	async function importFiles(files: readonly FramescaperImageImportFileTimelineImage[], projectId: string, signal: AbortSignal) {
 		if (files.length === 0) return;
 		assertProjectCurrent(projectId, signal);
 		const project = exactProject(controller.project);
@@ -188,9 +188,9 @@ async function selectImageFiles(signal: AbortSignal): Promise<readonly Framescap
 			try { resolve(snapshotFiles(selected())); }
 			catch (error) { reject(error); }
 		};
-		const change = (): void => finish(() => [...input.files ?? []]);
-		const cancel = (): void => finish(() => []);
-		const abort = (): void => finish(() => { throw signal.reason; });
+		const change = () => finish(() => [...input.files ?? []]);
+		const cancel = () => finish(() => []);
+		const abort = () => finish(() => { throw signal.reason; });
 		input.addEventListener('change', change, { once: true });
 		input.addEventListener('cancel', cancel, { once: true });
 		signal.addEventListener('abort', abort, { once: true });
@@ -209,19 +209,19 @@ function snapshotFiles(value: readonly FramescaperImageImportFileTimelineImage[]
 	return Object.freeze([...value]);
 }
 
-function exactProject(value: FramescaperProjectTimelineImage | null): FramescaperProjectTimelineImage {
+function exactProject(value: FramescaperProjectTimelineImage | null) {
 	assertFramescaperProjectIdentity(value);
 	return value as FramescaperProjectTimelineImage;
 }
 
-function playheadSample(value: unknown): number {
+function playheadSample(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError('Add Images requires an exact non-negative playhead sample.');
 	}
 	return Number(value);
 }
 
-function importFailureMessage(result: FramescaperTimelineImageImportResultTimelineImage): string {
+function importFailureMessage(result: FramescaperTimelineImageImportResultTimelineImage) {
 	const imported = result.files.filter(({ status }) => status === 'imported').length;
 	const details = result.files.filter(({ status }) => status === 'failed').map(({ fileName, message }) => (
 		`${fileName}: ${message ?? 'Image import failed.'}`

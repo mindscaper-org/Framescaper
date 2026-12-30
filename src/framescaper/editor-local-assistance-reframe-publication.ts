@@ -150,7 +150,7 @@ function normalizeAuthority(
 	if (ranges.length !== 1 || request.fence.sourceRanges.length !== 1) {
 		throw new TypeError('Reframe publication requires one exact video source range.');
 	}
-	const range = ranges[0]!;
+	const range = ranges[0];
 	const expectedRetime = value.selection.timingAuthority.mapping === 'forward-retime-v2'
 		? 'monotonic-forward' : 'identity';
 	if (request.fence.sequenceId !== selectedFence.sequenceId
@@ -179,7 +179,7 @@ function assertPathAuthority(
 	selection: LocalAssistanceSelectedVideoAuthority,
 	source: DataRecord,
 	result: AssistanceOwnedReframePathV1,
-): void {
+) {
 	const display = resolveVideoSourceDisplaySize(source);
 	if (!display || result.authority.width !== display.width || result.authority.height !== display.height) {
 		throw new RangeError('The reviewed Reframe geometry disagrees with its selected video source.');
@@ -204,7 +204,7 @@ function assertPathAuthority(
 	}
 }
 
-function publicationCommand(authority: NormalizedAuthority): FramescaperProjectCommandAssistance {
+function publicationCommand(authority: NormalizedAuthority) {
 	const clipId = identifier(authority.clip.id, 'selected video clip ID');
 	const duration = integer(authority.clip.sequenceFrameCount, 1, 'video clip duration');
 	const composition = normalizeVideoClipComposition(authority.clip.videoComposition,
@@ -216,7 +216,7 @@ function publicationCommand(authority: NormalizedAuthority): FramescaperProjectC
 	const crops = compactReframePublicationCrops(mappedCrops(authority, current, duration));
 	const nextComposition = normalizeVideoClipComposition({
 		...composition,
-		crop: crops[0]!.crop,
+		crop: crops[0].crop,
 	}, 'Reframe composition');
 	const retained = current.curves.filter(({ target }) => target.kind !== 'composition'
 		|| !CROP_PARAMETER_IDS.has(target.parameterId));
@@ -245,7 +245,7 @@ function mappedCrops(
 	authority: NormalizedAuthority,
 	current: VideoKeyframeCurves,
 	duration: number,
-): readonly MappedCrop[] {
+) {
 	const clipStart = integer(authority.clip.sequenceStartFrame, 0, 'video clip sequence start');
 	const result: MappedCrop[] = [];
 	for (const keyframe of authority.result.path.keyframes) {
@@ -287,7 +287,7 @@ function cropCurves(crops: readonly MappedCrop[]): readonly DataRecord[] {
 function assertCropAspect(
 	authority: NormalizedAuthority,
 	crop: AssistanceOwnedReframePathV1['path']['keyframes'][number]['crop'],
-): void {
+) {
 	const visibleWidth = authority.result.authority.width * (1 - crop.left - crop.right);
 	const visibleHeight = authority.result.authority.height * (1 - crop.top - crop.bottom);
 	const expected = authority.result.path.targetAspect.width / authority.result.path.targetAspect.height;
@@ -301,7 +301,7 @@ function assertAuthorityCurrent(
 	dependencies: FramescaperAssistanceReframePublicationDependencies,
 	request: FramescaperAssistanceReframeAcceptanceRequest,
 	expected: NormalizedAuthority,
-): void {
+) {
 	const current = normalizeAuthority(dependencies.currentAuthority(), request);
 	if (current.fingerprint !== expected.fingerprint) throw new AssistanceProposalStaleError();
 }
@@ -322,7 +322,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${name} must be a plain record.`);
@@ -335,20 +335,20 @@ function exactRecord(
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`The ${name} is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${name} is invalid.`);
 	}
 	return Number(value);
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }

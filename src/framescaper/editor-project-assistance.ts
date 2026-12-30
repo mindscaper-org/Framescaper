@@ -52,7 +52,7 @@ export function cloneFramescaperProjectAssistance(
 	return reconcile(profile, draft);
 }
 
-function reconcile(profile: unknown, draft: Record<string, unknown>): FramescaperProjectAssistance {
+function reconcile(profile: unknown, draft: Record<string, unknown>) {
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsAssistance(profile, draft);
 	validateFramescaperProjectAssistance(profile, draft);
 	return draft as unknown as FramescaperProjectAssistance;

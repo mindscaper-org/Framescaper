@@ -58,7 +58,7 @@ export function createFramescaperSequenceActionsSequence(
 	});
 }
 
-function subsequence(value: unknown): FramescaperSubsequenceSequence {
+function subsequence(value: unknown) {
 	const result = exactFields(value, [
 		'id', 'sequenceId', 'sourceSequenceId', 'sequenceStartFrame',
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
@@ -67,7 +67,7 @@ function subsequence(value: unknown): FramescaperSubsequenceSequence {
 	return result as unknown as FramescaperSubsequenceSequence;
 }
 
-function changes(value: unknown): FramescaperSubsequenceChangesSequence {
+function changes(value: unknown) {
 	const result = exactFields(value, [
 		'sequenceId', 'sourceSequenceId', 'sequenceStartFrame',
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
@@ -84,7 +84,7 @@ function exactFields(
 	fields: readonly string[],
 	partial: boolean,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	const input = value as Record<string, unknown>;
 	const allowed = new Set(fields);
@@ -124,19 +124,19 @@ function validateFields(value: Readonly<Record<string, unknown>>, name: string):
 	}
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`Framescaper ${name} must be a non-empty string.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`Framescaper ${name} must be a safe integer of at least ${String(minimum)}.`);
 	}
 	return Number(value);
 }
 
-function safeSum(left: unknown, right: unknown, name: string): void {
+function safeSum(left: unknown, right: unknown, name: string) {
 	if (!Number.isSafeInteger(Number(left) + Number(right))) {
 		throw new RangeError(`Framescaper ${name} exceeds the safe-integer range.`);
 	}

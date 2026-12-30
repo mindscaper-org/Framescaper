@@ -52,15 +52,15 @@ export function prepareFramescaperVideoTransitionAllocationsTimelineImage(
 	let current = project;
 	const output: FramescaperProjectCommandTimelineImage[] = [];
 	let inherited: FramescaperProjectCommandNativeMedia[] = [];
-	const apply = (prepared: FramescaperProjectCommandTimelineImage): void => {
+	const apply = (prepared: FramescaperProjectCommandTimelineImage) => {
 		current = applyFramescaperProjectCommandTimelineImage(profile, current, prepared, {
 			now: String((current as Readonly<{ updatedAt: unknown }>).updatedAt),
 		});
 	};
-	const flushInherited = (): void => {
+	const flushInherited = () => {
 		if (inherited.length === 0) return;
 		const carrier = inherited.length === 1
-			? inherited[0]!
+			? inherited[0]
 			: { type: 'batch' as const, commands: inherited };
 		const prepared = prepareFramescaperVideoTransitionAllocationsNativeMedia(
 			FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE,

@@ -117,7 +117,7 @@ export function createFramescaperVideoProxyActions(
 	async function generate(
 		sourceIdValue: string,
 		operationOptions: FramescaperVideoProxyOperationOptions,
-	): Promise<void> {
+	) {
 		return publishCandidate(
 			sourceIdValue,
 			operationOptions,
@@ -130,7 +130,7 @@ export function createFramescaperVideoProxyActions(
 		sourceIdValue: string,
 		candidate: Blob,
 		operationOptions: FramescaperVideoProxyOperationOptions,
-	): Promise<void> {
+	) {
 		if (!options.createAttachExistingScheduler) {
 			throw new Error('This runtime cannot attach an existing video proxy.');
 		}
@@ -163,7 +163,7 @@ export function createFramescaperVideoProxyActions(
 		progress(operationOptions, 'queued', 0);
 		const scheduler = createScheduler();
 		let abortDisposal: Promise<void> | null = null;
-		const onAbort = (): void => {
+		const onAbort = () => {
 			abortDisposal ??= scheduler.dispose();
 			void abortDisposal.catch(() => undefined);
 		};
@@ -183,11 +183,11 @@ export function createFramescaperVideoProxyActions(
 		}
 	}
 
-	async function detach(sourceIdValue: string): Promise<void> {
+	async function detach(sourceIdValue: string) {
 		await detachPointer(sourceIdValue);
 	}
 
-	async function detachPointer(sourceIdValue: string): Promise<void> {
+	async function detachPointer(sourceIdValue: string) {
 		const sourceId = identifier(sourceIdValue);
 		const project = exactProject(options.owner.project);
 		const source = videoSource(project, sourceId);
@@ -301,7 +301,7 @@ export function createFramescaperVideoProxyActions(
 				classification === 'changed-content' ? {
 					allowChangedContent: true,
 					changedContentProxyInvalidation: {
-						commit(): void {
+						commit() {
 							if (invalidatedProject) return;
 							const beforeInvalidation = options.owner.project;
 							if (expectedProxyAttachment === null) {
@@ -331,7 +331,7 @@ export function createFramescaperVideoProxyActions(
 								throw new Error('Changed-content relink did not atomically invalidate the old proxy.');
 							}
 						},
-						confirmBindingPublished(): void { bindingPublished = true; },
+						confirmBindingPublished() { bindingPublished = true; },
 					},
 				} : {},
 			);
@@ -368,7 +368,7 @@ export function createFramescaperVideoProxyActions(
 		return 'relinked';
 	}
 
-	async function refreshIfCurrent(sourceId: string, requireCurrentSource: () => unknown): Promise<void> {
+	async function refreshIfCurrent(sourceId: string, requireCurrentSource: () => unknown) {
 		if (currentVideoProxyTarget(requireCurrentSource) !== undefined) await refresh(sourceId);
 	}
 
@@ -405,7 +405,7 @@ export function createFramescaperVideoProxyActions(
 		throw mutationError;
 	}
 
-	async function refresh(sourceId: string): Promise<void> {
+	async function refresh(sourceId: string) {
 		await options.owner.actions.video.reloadSourceVisual(sourceId);
 	}
 }
@@ -442,7 +442,7 @@ function progress(
 	options.onProgress?.(Object.freeze({ phase, completed, total: 1 }));
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Video proxy generation was cancelled.', 'AbortError');
 }
 
@@ -451,13 +451,13 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 		&& typeof (value as Readonly<{ then?: unknown }>).then === 'function');
 }
 
-function secureSessionId(): string {
+function secureSessionId() {
 	const uuid = globalThis.crypto?.randomUUID?.();
 	if (!uuid) throw new Error('Secure random generation is required for editorial proxies.');
 	return `editorial-proxy-${uuid}`;
 }
 
-function assertOptions(options: FramescaperVideoProxyActionsOptions): void {
+function assertOptions(options: FramescaperVideoProxyActionsOptions) {
 	if (!options?.owner || typeof options.owner !== 'object'
 		|| typeof options.createScheduler !== 'function'
 		|| (options.previewTrust !== undefined && typeof options.previewTrust !== 'function')

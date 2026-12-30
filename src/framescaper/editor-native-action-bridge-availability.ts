@@ -31,7 +31,7 @@ export function framescaperNativeOpenFxActionBridgeAvailableNativeMedia(
 	return bridgeHasMethods(value, OPEN_FX_METHODS);
 }
 
-function bridgeHasMethods(value: unknown, methods: readonly string[]): boolean {
+function bridgeHasMethods(value: unknown, methods: readonly string[]) {
 	if (!value || typeof value !== 'object') return false;
 	try {
 		if (Array.isArray(value)) return false;

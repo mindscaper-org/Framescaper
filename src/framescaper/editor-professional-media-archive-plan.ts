@@ -67,7 +67,7 @@ function addAsset(
 	byId: Map<string, FramescaperProfessionalMediaArchiveAsset>,
 	assets: FramescaperProfessionalMediaArchiveAsset[],
 	asset: FramescaperProfessionalMediaArchiveAsset,
-): void {
+) {
 	const prior = byId.get(asset.sourceId);
 	if (prior) {
 		if (JSON.stringify(prior) !== JSON.stringify(asset)) {
@@ -80,12 +80,12 @@ function addAsset(
 	assets.push(asset);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

@@ -393,7 +393,7 @@ function createCanvasDrawable(request: Readonly<{
 	let revision = 0;
 	const video = Object.freeze({
 		drawable: canvas, videoWidth: request.width, videoHeight: request.height,
-		readyState: 4 as const, currentTime: 0 as const, pause() {},
+		readyState: 4, currentTime: 0, pause() {},
 	});
 	registerVideoPreviewDrawableRevision(video, () => revision);
 	return Object.freeze({
@@ -413,7 +413,7 @@ function createCanvasDrawable(request: Readonly<{
 	});
 }
 
-function assertDrawable(value: FramescaperImagePreviewDrawableTimelineImage, width: number, height: number): void {
+function assertDrawable(value: FramescaperImagePreviewDrawableTimelineImage, width: number, height: number) {
 	if (!value || typeof value !== 'object' || typeof value.present !== 'function'
 		|| typeof value.dispose !== 'function' || !value.video
 		|| value.video.videoWidth !== width || value.video.videoHeight !== height) {
@@ -421,16 +421,16 @@ function assertDrawable(value: FramescaperImagePreviewDrawableTimelineImage, wid
 	}
 }
 
-function disposeClipDrawables(clips: ImageClipPreviewTimelineImage[]): void {
+function disposeClipDrawables(clips: ImageClipPreviewTimelineImage[]) {
 	for (const clip of clips) disposeDrawable(clip.drawable);
 	clips.length = 0;
 }
 
-function disposeDrawable(drawable: FramescaperImagePreviewDrawableTimelineImage): void {
+function disposeDrawable(drawable: FramescaperImagePreviewDrawableTimelineImage) {
 	try { drawable.dispose(); } catch { /* Continue releasing sibling preview resources. */ }
 }
 
-function disposeInheritedSession(session: ProductVideoVisualPreviewSession | null): void {
+function disposeInheritedSession(session: ProductVideoVisualPreviewSession | null) {
 	try { session?.dispose(); } catch { /* Continue releasing timelineImage image resources. */ }
 }
 
@@ -438,7 +438,7 @@ function admittedProject(
 	profile: unknown,
 	value: unknown,
 	cloneProject: ((profile: unknown, project: unknown) => FramescaperProjectTimelineImage) | undefined,
-): FramescaperProjectTimelineImage {
+) {
 	return (cloneProject ?? cloneFramescaperProjectTimelineImage)(profile, value);
 }
 
@@ -460,26 +460,26 @@ function previewCanvas(
 	});
 }
 
-function positiveDimension(value: unknown, name: string): number {
+function positiveDimension(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}
 	return Number(value);
 }
 
-function timelinePosition(value: unknown): number {
+function timelinePosition(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('timelineImage preview sample must be non-negative.');
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function uniqueSorted(values: readonly string[]): readonly string[] {
+function uniqueSorted(values: readonly string[]) {
 	return Object.freeze([...new Set(values)].sort(compareText));
 }
 

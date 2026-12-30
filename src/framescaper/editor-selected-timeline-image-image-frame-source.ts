@@ -149,18 +149,18 @@ export function framescaperImageSourceForClipTimelineImage(
 	return normalized;
 }
 
-export function throwIfFramescaperImagePreviewAbortedTimelineImage(signal?: AbortSignal): void {
+export function throwIfFramescaperImagePreviewAbortedTimelineImage(signal?: AbortSignal) {
 	throwIfAborted(signal);
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) {
 		throw signal.reason ?? new DOMException('The timelineImage image preview was aborted.', 'AbortError');
 	}

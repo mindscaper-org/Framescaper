@@ -119,7 +119,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		});
 	}
 
-	async function open(ownerValue: object, requestValue: unknown): Promise<Readonly<WebVcrSnapshot>> {
+	async function open(ownerValue: object, requestValue: unknown) {
 		assertOperational();
 		const owner = reference(ownerValue, 'runtime owner');
 		const request = validateWebVcrOpenRequestV1(requestValue);
@@ -224,7 +224,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		return snapshotResult(next);
 	}
 
-	function clearGuestBrowserData(state: RuntimeSession, nonce: string): Promise<Readonly<WebVcrDispatchResultV1>> {
+	function clearGuestBrowserData(state: RuntimeSession, nonce: string) {
 		const { owner, reference: guest, resolution } = state;
 		const clearing = host.clearBrowserData(owner, guest, nonce);
 		clearingGuest = state;
@@ -244,14 +244,14 @@ export function createFramescaperWebVcrRuntimeV1(
 		}).finally(() => { if (clearingGuest === state) clearingGuest = null; });
 	}
 
-	function prepareCapture(ownerValue: object, referenceValue: unknown): Readonly<WebVcrCaptureGrantV1> {
+	function prepareCapture(ownerValue: object, referenceValue: unknown) {
 		assertOperational();
 		const state = ownedSession(ownerValue, referenceValue);
 		assertCaptureReady(state);
 		return captureAuthority.prepare(state.owner, state.window.webContents.mainFrame, state.reference);
 	}
 
-	async function setCaptureState(ownerValue: object, requestValue: unknown): Promise<boolean> {
+	async function setCaptureState(ownerValue: object, requestValue: unknown) {
 		if (disposed) return false;
 		let request: Readonly<WebVcrCaptureStateRequestV1>;
 		let state: RuntimeSession;
@@ -306,7 +306,7 @@ export function createFramescaperWebVcrRuntimeV1(
 				return true;
 			} catch { return false; }
 		},
-		revokeOwner(ownerValue: object): boolean {
+		revokeOwner(ownerValue: object) {
 			if (disposed) return false;
 			const clearingRevoked = clearingGuest?.owner === ownerValue;
 			if (clearingRevoked) clearingGuest = null;
@@ -318,7 +318,7 @@ export function createFramescaperWebVcrRuntimeV1(
 			const hostRevoked = host.revokeOwner(ownerValue);
 			return captureRevoked || hostRevoked || clearingRevoked;
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			revokeCurrent();
@@ -424,7 +424,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		contents.on('did-navigate-in-page', (...args) => observeNavigationCommit(state, args, true));
 	}
 
-	async function navigate(state: RuntimeSession, urlValue: string): Promise<void> {
+	async function navigate(state: RuntimeSession, urlValue: string) {
 		await loadFramescaperWebVcrNavigation(
 			state,
 			urlValue,
@@ -455,7 +455,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		state: RuntimeSession,
 		args: readonly unknown[],
 		sameDocument: boolean,
-	): void {
+	) {
 		if (current !== state) return;
 		const rawUrl = committedNavigation(args, sameDocument);
 		if (rawUrl === null) return;
@@ -474,20 +474,20 @@ export function createFramescaperWebVcrRuntimeV1(
 	function observeTarget(
 		state: RuntimeSession,
 		observation: Readonly<FramescaperWebVcrResolvedTargetObservationV1>,
-	): void {
+	) {
 		if (current !== state) return;
 		const update = applyFramescaperWebVcrTargetObservationV1(state, observation);
 		if (update === 'target-lost') recoverSession(state, 'The selected media target changed during capture.');
 		else if (update === 'changed' && !state.captureTransitionPending) emit(state, snapshot(state));
 	}
 
-	function failSession(state: RuntimeSession, message: string): void {
+	function failSession(state: RuntimeSession, message: string) {
 		if (current !== state) return;
 		retireFramescaperWebVcrFailedGuest(state, message, captureAuthority, host);
 		emit(state, snapshot(state));
 	}
 
-	function recoverSession(state: RuntimeSession, message: string): void {
+	function recoverSession(state: RuntimeSession, message: string) {
 		if (current !== state || !enterFramescaperWebVcrRecoveryV1(state, message)) return;
 		captureAuthority.revokeOwner(state.owner);
 		host.setPhase(state.owner, state.reference, 'recovery');
@@ -508,7 +508,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		return snapshotResult(closedSnapshot(resolution, state.reference.generation));
 	}
 
-	function closeCurrent(state: RuntimeSession): void {
+	function closeCurrent(state: RuntimeSession) {
 		if (current !== state) return;
 		state.observer.dispose();
 		captureAuthority.revokeOwner(state.owner);
@@ -516,14 +516,14 @@ export function createFramescaperWebVcrRuntimeV1(
 		current = null;
 	}
 
-	function observeGuestClosure(state: RuntimeSession): void {
+	function observeGuestClosure(state: RuntimeSession) {
 		if (current !== state || state.captureState === 'failed' || state.captureState === 'recovery') return;
 		if (captureSetupLocked(state)) { failSession(state, 'Web VCR guest window was closed.'); return; }
 		try { revokeCurrent(); } catch { /* The closed guest cannot be used even if observer cleanup fails. */ }
 		options.emitSnapshot(state.owner, closedSnapshot(state.resolution, state.reference.generation));
 	}
 
-	function revokeCurrent(): void {
+	function revokeCurrent() {
 		const state = current;
 		if (!state) return;
 		current = null;
@@ -534,7 +534,7 @@ export function createFramescaperWebVcrRuntimeV1(
 		}
 	}
 
-	function ownedSession(ownerValue: object, referenceValue: unknown): RuntimeSession {
+	function ownedSession(ownerValue: object, referenceValue: unknown) {
 		const owner = reference(ownerValue, 'runtime owner');
 		const requested = validateWebVcrSessionReferenceV1({
 			version: (referenceValue as { version?: unknown })?.version,
@@ -548,19 +548,19 @@ export function createFramescaperWebVcrRuntimeV1(
 		return current;
 	}
 
-	function snapshot(state: RuntimeSession): Readonly<WebVcrSnapshot> {
+	function snapshot(state: RuntimeSession) {
 		return createFramescaperWebVcrSnapshotV1(state, capability);
 	}
 
-	function closedSnapshot(resolution: WebVcrResolution, generation: number): Readonly<WebVcrSnapshot> {
+	function closedSnapshot(resolution: WebVcrResolution, generation: number) {
 		return createClosedFramescaperWebVcrSnapshotV1(resolution, generation, capability);
 	}
 
-	function emit(state: RuntimeSession, value: Readonly<WebVcrSnapshot>): void {
+	function emit(state: RuntimeSession, value: Readonly<WebVcrSnapshot>) {
 		if (!disposed && current === state) options.emitSnapshot(state.owner, value);
 	}
 
-	function assertOperational(): void {
+	function assertOperational() {
 		if (disposed) throw new Error('Web VCR runtime is disposed.');
 	}
 

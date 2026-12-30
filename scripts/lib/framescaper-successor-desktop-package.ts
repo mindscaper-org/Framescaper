@@ -37,7 +37,7 @@ export async function verifyFramescaperSuccessorDesktopStage(root: string, targe
 	if (JSON.stringify(files) !== JSON.stringify(stage.files)) throw new Error('Successor stage inventory or digest changed.');
 	await auditDesktopFfmpegAbsence({ root, label: 'Framescaper successor staged resources' }); return stage;
 }
-export async function verifyFramescaperSuccessorPackagedResources(root: string, stage: SuccessorStage): Promise<void> {
+export async function verifyFramescaperSuccessorPackagedResources(root: string, stage: SuccessorStage) {
 	const asar = join(root, 'app.asar'), files: FileIdentity[] = [];
 	for (const entry of listPackage(asar, { isPack: false })) {
 		const path = entry.replaceAll(sep, '/').replace(/^\//u, ''), metadata = statFile(asar, path, false);
@@ -54,7 +54,7 @@ export async function verifyFramescaperSuccessorPackagedResources(root: string, 
 	if (JSON.stringify(files) !== JSON.stringify(stage.files)) throw new Error('Successor packaged resource inventory differs from the authenticated stage.');
 	await auditDesktopFfmpegAbsence({ root, label: 'Framescaper successor packaged resources' });
 }
-async function regularFiles(root: string, directory: string, allowMissing = false): Promise<string[]> {
+async function regularFiles(root: string, directory: string, allowMissing = false) {
 	const details = await lstat(join(root, directory)).catch((error: unknown) => { if (allowMissing && (error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; });
 	if (!details) return []; if (!details.isDirectory() || details.isSymbolicLink()) throw new Error('Successor package directory must be regular.');
 	const result: string[] = [];

@@ -75,7 +75,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 	localStore: Store,
 	renderer: FramescaperDesktopProjectLibraryRenderer,
 ): ProxyHandler<Store> {
-	async function deleteProjectSnapshot(projectValue: unknown): Promise<boolean> {
+	async function deleteProjectSnapshot(projectValue: unknown) {
 		const project = cloneFramescaperProject(profile, projectValue);
 		const lifecycle = localStore.linkedOriginalStoreService;
 		if (typeof lifecycle?.deleteProject !== 'function') {
@@ -227,7 +227,7 @@ function loadOptions(value: unknown): Readonly<{ revision?: number; signal?: Abo
 	}
 	return Object.freeze({
 		...(raw.revision === undefined ? {} : { revision: Number(raw.revision) }),
-		...(raw.signal === undefined ? {} : { signal: raw.signal as AbortSignal }),
+		...(raw.signal === undefined ? {} : { signal: raw.signal }),
 	});
 }
 
@@ -235,7 +235,7 @@ function allowedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Partial<Record<Field, unknown>>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
@@ -250,7 +250,7 @@ function exactRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	const record = allowedRecord(value, fields, label);
 	if (Reflect.ownKeys(record).length !== fields.length) {
 		throw new TypeError(`${label} is incomplete.`);

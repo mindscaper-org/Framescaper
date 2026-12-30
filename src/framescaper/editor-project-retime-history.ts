@@ -62,13 +62,13 @@ type Mechanics = EditorProjectHistoryRevision<
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommandRetime>,
-): FramescaperProjectHistoryRetime => state as unknown as FramescaperProjectHistoryRetime;
+) => state as unknown as FramescaperProjectHistoryRetime;
 
 /** A retime document is snapshotted by validating it either side of the copy. */
 function snapshotProject(
 	profile: FramescaperProjectRetimeProfile | unknown,
 	project: unknown,
-): EditorHistoryDocument {
+) {
 	validateFramescaperProjectRetime(profile, project);
 	const snapshot = structuredClone(project) as FramescaperProjectRetime;
 	validateFramescaperProjectRetime(profile, snapshot);

@@ -19,7 +19,7 @@ export interface ExportAuthorityFinishing {
 	readonly retimeExportProject: Data;
 }
 
-export function hasFramescaperCubeEnvelopesV16(project: FramescaperProjectFinishing): boolean {
+export function hasFramescaperCubeEnvelopesV16(project: FramescaperProjectFinishing) {
 	return hasSelectedCubeLutPictureV2(project);
 }
 
@@ -57,7 +57,7 @@ export function ownedPlanAuthority(profile: unknown, request: ProductVideoExport
 	return authority;
 }
 
-export function captureFramescaperExportSnapshot(profile: unknown, project: Data): FramescaperProjectFinishing {
+export function captureFramescaperExportSnapshot(profile: unknown, project: Data) {
 	return cloneFramescaperProjectFinishing(profile, project);
 }
 
@@ -87,16 +87,16 @@ export function restoreFramescaperResourceCarrierLayersV16(layers: readonly unkn
 				if (!authored.some(value => value.id === effect.id && JSON.stringify(value) === JSON.stringify(effect))) throw new Error('Current16 encoder resource authority changed.');
 			}
 			let index = 0;
-			return { ...entry, effects: authored.map(effect => effect.type === 'cube-lut-profile-v1' ? effect : legacy[index++]!) };
+			return { ...entry, effects: authored.map(effect => effect.type === 'cube-lut-profile-v1' ? effect : legacy[index++]) };
 		}) };
 	});
 }
 
-export function framescaperResourceExportNeedsV16(authority: ExportAuthorityFinishing, _plan: ProductVideoExportPlan): boolean {
+export function framescaperResourceExportNeedsV16(authority: ExportAuthorityFinishing, _plan: ProductVideoExportPlan) {
 	return hasFramescaperCubeEnvelopesV16(authority.canonicalSnapshot);
 }
 
-function rows(value: unknown): readonly Data[] {
+function rows(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('Current Frame clips must retain their owning array.');
 	return value as readonly Data[];
 }

@@ -22,7 +22,7 @@ function indexPortableAssetDescriptors(closure: Closure) {
 	return new Map(closure.ordinaryManifest.assets.map(asset => [asset.sourceId, asset]));
 }
 
-function portableStorageAssetId(source: Closure['ordinary']['sources'][number]): string {
+function portableStorageAssetId(source: Closure['ordinary']['sources'][number]) {
 	return source.kind === 'image' ? `framescaper:image:${source.id}` : source.id;
 }
 

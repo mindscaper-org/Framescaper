@@ -10,7 +10,7 @@ export function acquireFramescaperActivationTiming(
 	signal?: AbortSignal,
 ): PreparedPlaybackActivation | void {
 	const leases: VideoTimingIndexLease[] = [];
-	function release(): void {
+	function release() {
 		try {
 			while (leases.length) leases.pop()!.release();
 		} finally {

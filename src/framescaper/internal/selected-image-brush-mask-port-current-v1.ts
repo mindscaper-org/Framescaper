@@ -85,7 +85,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 	const port = Object.freeze<ImageBrushMaskResourcePortV1<FramescaperImageBrushMaskAcknowledgementCurrentV1> & { readonly projectId: string }>({
 		schemaVersion: 1, projectId: project.id,
 		source: Object.freeze({ withBytes<Result>(value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
-			return Reflect.apply(operation, host, [async (signal: AbortSignal) => {
+			return Reflect.apply(operation, host, [async (signal) => {
 				check(signal); let reference: Readonly<BrushMaskResourceReferenceV1>;
 				try { reference = admitReference(value); if (typeof consume !== 'function') throw new TypeError('Frame brush borrowing requires a consumer.');
 					if (!allowed.has(reference.storageKey)) throw new RangeError('The brush is neither retained nor acknowledged by this selected Frame Session.'); preflight(reference); check(signal);
@@ -95,7 +95,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 			}, options]) as Promise<Result>;
 		} }),
 		install(referenceValue: unknown, bytesValue: unknown, options?: Readonly<{ signal?: AbortSignal }>): Promise<Readonly<FramescaperImageBrushMaskAcknowledgementCurrentV1>> {
-			return Reflect.apply(operation, host, [async (signal: AbortSignal) => {
+			return Reflect.apply(operation, host, [async (signal) => {
 				check(signal); let body: Readonly<FramescaperImageBrushBodyCurrentV1>;
 				try { body = prepareFramescaperImageBrushBodyCurrentV1(referenceValue, bytesValue); } catch (error) { check(signal); throw error; }
 				let outcome: { value: Readonly<FramescaperImageBrushMaskAcknowledgementCurrentV1> } | { error: unknown };
@@ -121,7 +121,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 	function receipt(reference: Readonly<BrushMaskResourceReferenceV1>, created: boolean, cleanupFailed = false): Readonly<FramescaperImageBrushMaskAcknowledgementCurrentV1> {
 		return Object.freeze({ schemaVersion: 1, projectId: project.id, reference, created, notices: Object.freeze(cleanupFailed ? ['cleanup-failed'] as const : []) });
 	}
-	async function publish(body: Readonly<FramescaperImageBrushBodyCurrentV1>, signal: AbortSignal): Promise<Readonly<FramescaperImageBrushMaskAcknowledgementCurrentV1>> {
+	async function publish(body: Readonly<FramescaperImageBrushBodyCurrentV1>, signal: AbortSignal) {
 		const reference = body.reference, options = { signal }, writer = await begin(reference.storageKey,
 			{ name: reference.storageKey, kind: KIND, encoding: ENCODING, mimeType: MIME }, { expectedBytes: reference.byteLength, expectedSha256: reference.sha256, signal });
 		let publication: OwnedMediaAssetPublication | undefined;
@@ -142,18 +142,18 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 		}
 	}
 }
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	const input = record(value, 'Frame brush reference', ['storageKey', 'sha256', 'width', 'height', 'byteLength']);
 	const canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'Frame brush reference'));
 	for (const key of ['storageKey', 'sha256', 'width', 'height', 'byteLength'] as const) if (field(input, key, 'Frame brush reference') !== canonical[key]) throw new TypeError('Frame brush reference differs from its exact canonical identity.');
 	return canonical;
 }
-function assertMetadata(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>): void {
+function assertMetadata(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>) {
 	if (!value || typeof value !== 'object') throw new RangeError('The Frame brush native body is missing.');
 	const row = value as Readonly<Record<string, unknown>>;
 	if (row.sourceId !== reference.storageKey || row.size !== reference.byteLength || row.sha256 !== reference.sha256 || row.kind !== KIND || row.encoding !== ENCODING || row.mimeType !== MIME) throw new TypeError('Frame brush native metadata differs from its exact declaration.');
 }
-function method<Method extends (...args: never[]) => unknown>(receiver: object, key: string): Method {
+function method<Method extends (...args: never[]) => unknown>(receiver: object, key: string) {
 	let owner: object | null = receiver;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

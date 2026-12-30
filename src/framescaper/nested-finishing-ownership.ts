@@ -158,6 +158,6 @@ function nestedRecords(value: unknown): readonly Data[] {
 	});
 }
 
-function nestedVideoIdentity(kind: string, ...components: string[]): string {
+function nestedVideoIdentity(kind: string, ...components: string[]) {
 	return `framescaper-flat-${kind}-${fingerprintNativeMediaPlan(components).sha256.slice(0, 32)}`;
 }

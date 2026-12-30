@@ -206,11 +206,11 @@ export function createFramescaperWebVcrTargetObserverV1(
 		}
 	};
 
-	function assertStarting(): void {
+	function assertStarting() {
 		if (disposed) throw new DOMException('Web VCR target observer is disposed.', 'AbortError');
 	}
 
-	function sendStartupCommand(method: string, parameters?: unknown): Promise<unknown> {
+	function sendStartupCommand(method: string, parameters?: unknown) {
 		assertStarting();
 		return options.debuggerPort.sendCommand(method, parameters);
 	}
@@ -254,7 +254,7 @@ export function createFramescaperWebVcrTargetObserverV1(
 				throw error;
 			}
 		},
-		async setRecordingToken(value: string | null): Promise<void> {
+		async setRecordingToken(value: string | null) {
 			const token = value === null ? null : opaqueId(value);
 			const contextId = mainExecutionContextId;
 			if (disposed || !started || contextId === null) {
@@ -286,7 +286,7 @@ export function createFramescaperWebVcrTargetObserverV1(
 		slot: number,
 		generation: number,
 		liveIdentityKeys: Set<string>,
-	): string {
+	) {
 		const key = `${String(navigation)}:${String(slot)}:${String(generation)}`;
 		liveIdentityKeys.add(key);
 		let identity = identities.get(key);
@@ -297,14 +297,14 @@ export function createFramescaperWebVcrTargetObserverV1(
 		return identity;
 	}
 
-	function pruneIdentities(liveIdentityKeys: ReadonlySet<string>): void {
+	function pruneIdentities(liveIdentityKeys: ReadonlySet<string>) {
 		for (const key of identities.keys()) {
 			if (identities.size <= MAX_CANDIDATES * 4) return;
 			if (!liveIdentityKeys.has(key)) identities.delete(key);
 		}
 	}
 
-	function disposeObserver(): void {
+	function disposeObserver() {
 		if (disposed) return;
 		disposed = true;
 		options.debuggerPort.removeListener('message', receive);
@@ -407,7 +407,7 @@ function positionComponent(value: unknown, label: string) {
 	});
 }
 
-function validateOptions(value: ObserverOptions): ObserverOptions {
+function validateOptions(value: ObserverOptions) {
 	if (!value || typeof value !== 'object' || !value.debuggerPort
 		|| typeof value.debuggerPort.isAttached !== 'function'
 		|| typeof value.debuggerPort.attach !== 'function' || typeof value.debuggerPort.detach !== 'function'
@@ -421,7 +421,7 @@ function validateOptions(value: ObserverOptions): ObserverOptions {
 	return value;
 }
 
-function closedRecord(value: unknown, fields: readonly string[], label: string): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a closed record.`);
 	}
@@ -446,27 +446,27 @@ function mainFrameIdFromTree(value: unknown): string {
 	return frame.id;
 }
 
-function positiveInteger(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function positiveInteger(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0 || Number(value) > maximum) {
 		throw new RangeError(`${label} must be a bounded positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveNumber(value: unknown, label: string, maximum: number): number {
+function positiveNumber(value: unknown, label: string, maximum: number) {
 	const result = boundedNumber(value, label, 0, maximum);
 	if (result === 0) throw new RangeError(`${label} must be positive.`);
 	return result;
 }
 
-function boundedNumber(value: unknown, label: string, minimum: number, maximum: number): number {
+function boundedNumber(value: unknown, label: string, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${label} is outside its numeric bound.`);
 	}
 	return Object.is(value, -0) ? 0 : value;
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{32}$/u.test(value)) {
 		throw new TypeError('Web VCR target observer opaque identity is invalid.');
 	}

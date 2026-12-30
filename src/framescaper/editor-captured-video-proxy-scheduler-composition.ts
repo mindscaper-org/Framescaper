@@ -140,7 +140,7 @@ export function capturedVideoProxySchedulerDependencies(
 
 function candidateObserver(
 	composition: FramescaperCapturedVideoProxyRuntimeComposition,
-): VideoProxyCandidateObserver | null {
+) {
 	if (!composition || typeof composition !== 'object') {
 		throw new TypeError('Captured proxy runtime composition is required.');
 	}
@@ -150,7 +150,7 @@ function candidateObserver(
 	return createVideoProxyCandidateObserverForRuntime(composition.runtime, composition);
 }
 
-function assertSession(value: unknown): CapturedVideoProxySessionController {
+function assertSession(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('Captured proxy scheduling requires its session.');
 	for (const method of [
 		'getSnapshot', 'captureProjectHistory', 'assertProjectHistoryToken',

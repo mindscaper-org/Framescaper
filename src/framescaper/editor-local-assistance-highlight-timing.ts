@@ -118,14 +118,14 @@ function sliceForwardRetime(
 		sourceFrame: publicRational(mapper.mapOuterFrame(outerFrame)),
 	}));
 	const segments = outerPoints.slice(0, -1).map((left, index) => {
-		const right = outerPoints[index + 1]!;
+		const right = outerPoints[index + 1];
 		const sourceIndex = normalized.points.findIndex((point, pointIndex) => (
 			pointIndex < normalized.segments.length && point.outerFrame <= left
-				&& normalized.points[pointIndex + 1]!.outerFrame >= right
+				&& normalized.points[pointIndex + 1].outerFrame >= right
 		));
 		if (sourceIndex < 0) throw new RangeError('Highlight retime slice lost a source segment.');
-		return sliceSegment(normalized.segments[sourceIndex]!, normalized.points[sourceIndex]!.outerFrame,
-			normalized.points[sourceIndex + 1]!.outerFrame, left, right);
+		return sliceSegment(normalized.segments[sourceIndex], normalized.points[sourceIndex].outerFrame,
+			normalized.points[sourceIndex + 1].outerFrame, left, right);
 	});
 	const result = normalizeVideoRetimeCurveV16({ feature: 'video-retime', version: 2,
 		points, segments }, { sequenceFrameCount: outerEnd - outerStart,
@@ -166,23 +166,23 @@ function interpolateVelocity(
 	})));
 }
 
-function fraction(value: VideoRetimeCurveRational): Fraction {
+function fraction(value: VideoRetimeCurveRational) {
 	return reduce({ numerator: BigInt(value.num), denominator: BigInt(value.den) });
 }
 
-function add(left: Fraction, right: Fraction): Fraction {
+function add(left: Fraction, right: Fraction) {
 	return reduce({ numerator: left.numerator * right.denominator
 		+ right.numerator * left.denominator,
 	denominator: left.denominator * right.denominator });
 }
 
-function subtract(left: Fraction, right: Fraction): Fraction {
+function subtract(left: Fraction, right: Fraction) {
 	return reduce({ numerator: left.numerator * right.denominator
 		- right.numerator * left.denominator,
 	denominator: left.denominator * right.denominator });
 }
 
-function multiply(left: Fraction, right: Fraction): Fraction {
+function multiply(left: Fraction, right: Fraction) {
 	return reduce({ numerator: left.numerator * right.numerator,
 		denominator: left.denominator * right.denominator });
 }
@@ -205,14 +205,14 @@ function reduce(value: Fraction): Fraction {
 		denominator: sign * value.denominator / divisor });
 }
 
-function greatestCommonDivisor(leftValue: bigint, rightValue: bigint): bigint {
+function greatestCommonDivisor(leftValue: bigint, rightValue: bigint) {
 	let left = leftValue < 0n ? -leftValue : leftValue;
 	let right = rightValue < 0n ? -rightValue : rightValue;
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left || 1n;
 }
 
-function equalsInteger(value: Fraction, expected: number): boolean {
+function equalsInteger(value: Fraction, expected: number) {
 	return value.numerator === BigInt(expected) * value.denominator;
 }
 
@@ -221,7 +221,7 @@ function array(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${name} is invalid.`);
 	}

@@ -145,7 +145,7 @@ export async function applyVideoExactBrowserEffectsFinishing(
 }
 
 type ScopedFrame = Readonly<{ descriptor: Readonly<{ width: number; height: number }>; pixels: Uint8Array<ArrayBuffer> }>;
-async function cloneScopedOutput(borrow: (consume: (frame: ScopedFrame) => UnifiedExactRenderRgbaFrameV13) => Promise<UnifiedExactRenderRgbaFrameV13>): Promise<UnifiedExactRenderRgbaFrameV13> {
+async function cloneScopedOutput(borrow: (consume: (frame: ScopedFrame) => UnifiedExactRenderRgbaFrameV13) => Promise<UnifiedExactRenderRgbaFrameV13>) {
 	const owner: { pixels: Uint8Array<ArrayBuffer> | null } = { pixels: null };
 	try {
 		return await borrow(frame => {
@@ -169,7 +169,7 @@ function readAdmittedFrame(value: unknown, signal: AbortSignal): UnifiedExactRen
 		pixels: new Uint8Array(source.pixels.buffer, source.pixels.byteOffset, plan.byteLength) });
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	Reflect.apply(CHECK_ABORT, signal, []);
 }
 

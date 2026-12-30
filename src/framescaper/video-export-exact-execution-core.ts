@@ -115,7 +115,7 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 			assertCurrent: options.request.assertCurrent, confirmFileSizeWarning: options.request.confirmFileSizeWarning,
 		});
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		try { visual.dispose(); } catch (cleanupError) { failures.push(cleanupError); }
 		try { await sourceFrames.dispose(); } catch (cleanupError) { failures.push(cleanupError); }
 		if (failures.length > 1) {
@@ -144,7 +144,7 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 			options.request.assertCurrent();
 		}
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		try { await disposeSupplementalCandidate(supplementalCandidate); } catch (cleanupError) {
 			failures.push(cleanupError);
 		}
@@ -196,12 +196,12 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 		}
 		return Object.freeze({
 			...visual.disposition(),
-			...(caption ? { captionDisposition: 'burn-in' as const, captionTrackIds: Object.freeze([caption.trackId]) } : {}),
+			...(caption ? { captionDisposition: 'burn-in', captionTrackIds: Object.freeze([caption.trackId]) } : {}),
 			openFxDispositions: Object.freeze([...openFxDispositions]),
 			reportsOpenFxDegradation,
 		});
 	}
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		const failures: unknown[] = [];
 		try { await supplemental?.dispose(); } catch (error) { failures.push(error); }
 		try { captionRaster?.dispose(); } catch (error) { failures.push(error); }
@@ -210,7 +210,7 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 		try { visual.dispose(); } catch (error) { failures.push(error); }
 		if (failures.length > 0) throw new AggregateError(failures, 'finishing exact export cleanup failed.');
 	}
-	const rgbaOutput = Object.freeze({ encoding: visual.outputColorSpace, alphaMode: 'straight' as const, precision: 'unorm8' as const });
+	const rgbaOutput = Object.freeze({ encoding: visual.outputColorSpace, alphaMode: 'straight', precision: 'unorm8' });
 	return Object.freeze({ compositor, outputColorSpace: visual.outputColorSpace, rgbaOutput, disposition, dispose });
 }
 
@@ -227,7 +227,7 @@ function assertSupplementalExecution(
 	}
 }
 
-async function disposeSupplementalCandidate(value: unknown): Promise<void> {
+async function disposeSupplementalCandidate(value: unknown) {
 	if (!value || typeof value !== 'object') return;
 	const dispose = Reflect.get(value, 'dispose') as unknown;
 	if (typeof dispose === 'function') await Reflect.apply(dispose, value, []) as unknown;
@@ -243,7 +243,7 @@ function rawTiming(request: ProductVideoExportStrategyEncodeRequest) {
 function exactSequencePosition(
 	frame: VideoKeyframeExportFrame,
 	plan: PlanCore,
-): Readonly<{ num: number; den: number }> {
+) {
 	if (plan.timebase.pictureCadence !== undefined) {
 		return Object.freeze({ num: sequenceFrameAtSample(frame.timelineSample, plan.timebase.sequenceRate, plan.timebase.sampleRate), den: 1 });
 	}

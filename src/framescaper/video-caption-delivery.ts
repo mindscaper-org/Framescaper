@@ -148,8 +148,8 @@ export function createFramescaperCaptionDeliveryAdapter(
 	});
 	const burnInLosses = burnInStage === null ? Object.freeze([]) : reportFramescaperCaptionBurnInLosses(track);
 	const burnInPlan = burnInStage === null ? null : Object.freeze({
-		schemaVersion: 1 as const,
-		renderingMode: 'legacy-fixed-style-v1' as const,
+		schemaVersion: 1,
+		renderingMode: 'legacy-fixed-style-v1',
 		trackId: track.id,
 		sourceCaptionSha256: cueSetSha256,
 		stage: burnInStage,
@@ -203,7 +203,7 @@ export function resolveFramescaperCaptionBurnInStage(
 }
 
 function burnInTrack(track: VideoCaptionTrackV1, canvas: FramescaperCaptionDeliveryContext['canvas'],
-	sampleRate: number): VideoBurnInStage | null {
+	sampleRate: number) {
 	return resolveVideoBurnInStage(track.cues.map(({ startFrame, endFrame, text }) => ({
 		startFrame, endFrame, title: text,
 	})), canvas, sampleRate);
@@ -308,7 +308,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed plain record.`);
@@ -327,10 +327,10 @@ function closedRecord(
 	return row;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	return digestText(JSON.stringify(value));
 }
 
-function digestText(value: string): string {
+function digestText(value: string) {
 	return bytesToHex(sha256(new TextEncoder().encode(value)));
 }

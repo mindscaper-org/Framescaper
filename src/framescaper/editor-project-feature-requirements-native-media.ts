@@ -90,13 +90,13 @@ export function createFramescaperProjectFeatureCompatibilityServiceNativeMedia(p
 	} });
 }
 
-function appendOnce(rows: ProjectFeatureRequirement[], requirement: ProjectFeatureRequirement): void {
+function appendOnce(rows: ProjectFeatureRequirement[], requirement: ProjectFeatureRequirement) {
 	if (!rows.some(({ id, featureId }) => id === requirement.id || featureId === requirement.featureId)) {
 		rows.push(requirement);
 	}
 }
 
-function assertNoNativeRequirementConflict(manifest: ProjectFeatureRequirementsManifest): void {
+function assertNoNativeRequirementConflict(manifest: ProjectFeatureRequirementsManifest) {
 	for (const row of manifest.requirements) {
 		for (const owned of NATIVE_REQUIREMENTS) {
 			const ownsId = row.id === owned.id;
@@ -108,22 +108,22 @@ function assertNoNativeRequirementConflict(manifest: ProjectFeatureRequirementsM
 	}
 }
 
-function normalizeManifest(project: Record<string, unknown>): ProjectFeatureRequirementsManifest {
+function normalizeManifest(project: Record<string, unknown>) {
 	return normalizeFramescaperProjectFeatureManifest(project, {
 		data: (value, key) => value[key],
 		records: (value, key) => records(value[key], key),
 	});
 }
 
-function array(value: Record<string, unknown>, key: string): unknown[] {
+function array(value: Record<string, unknown>, key: string) {
 	if (!Array.isArray(value[key])) throw new TypeError(`${key} must be an array.`);
 	return value[key] as unknown[];
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

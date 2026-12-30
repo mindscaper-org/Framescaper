@@ -34,7 +34,7 @@ export function registerFramescaperWebVcrTrustedPreloadV1(
 	}
 	let disposed = false;
 	return Object.freeze({
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			options.trustedAppSession.unregisterPreloadScript(preloadId);
@@ -44,7 +44,7 @@ export function registerFramescaperWebVcrTrustedPreloadV1(
 
 function validateOptions(
 	value: FramescaperWebVcrTrustedPreloadOptions,
-): FramescaperWebVcrTrustedPreloadOptions {
+) {
 	if (!value || typeof value !== 'object' || typeof value.productId !== 'string'
 		|| typeof value.preloadPath !== 'string' || !isAbsolute(value.preloadPath)
 		|| !value.trustedAppSession

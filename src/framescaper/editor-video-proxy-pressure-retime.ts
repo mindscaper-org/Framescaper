@@ -36,11 +36,11 @@ export function snapshotFramescaperVideoProxyPressureRetime(
 
 export function framescaperVideoProxyPressureSelectsProxyRetime(
 	value: Readonly<FramescaperVideoProxyPressureRetime> | null,
-): boolean {
+) {
 	return value !== null && framescaperVideoProxyPressureExceedsThresholds(snapshotFramescaperVideoProxyPressureRetime(value));
 }
 
-export function framescaperVideoProxyPressureExceedsThresholds(pressure: FramescaperVideoProxyPressureRetime | null): boolean {
+export function framescaperVideoProxyPressureExceedsThresholds(pressure: FramescaperVideoProxyPressureRetime | null) {
 	return pressure !== null && (
 		pressure.droppedFrameRatio >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDroppedFrameRatio
 		|| pressure.decodeQueueDepth >= FRAMESCAPER_VIDEO_PROXY_ADAPTIVE_POLICY_RETIME.minimumDecodeQueueDepth
@@ -48,7 +48,7 @@ export function framescaperVideoProxyPressureExceedsThresholds(pressure: Framesc
 	);
 }
 
-function finitePressureField(value: object, field: string, label: string): number {
+function finitePressureField(value: object, field: string, label: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
 		throw new TypeError(`Framescaper retime adaptive proxy pressure.${field} must be an own data property.`);

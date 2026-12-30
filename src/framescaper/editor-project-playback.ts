@@ -63,7 +63,7 @@ export function createFramescaperPlaybackProjectService(
 		if (!isCurrent(project)) return opaqueFramescaperPlaybackProjection(project);
 		return baselineProjection(selected.projectForActivationAdmission!(
 			project,
-		)) as PlaybackProjectProjection<Project>;
+		));
 	}
 
 	function projectForPlayback<Project extends object>(project: Project): PlaybackProjectProjection<Project> {
@@ -84,7 +84,7 @@ export function createFramescaperPlaybackProjectService(
 	}
 }
 
-function isCurrent(project: unknown): boolean {
+function isCurrent(project: unknown) {
 	try {
 		return classifyProjectSchemaIdentity(
 			project,
@@ -110,7 +110,7 @@ function baselineProjection<Project extends object>(
 	});
 }
 
-function preserveRuntimeProjectionBrand<Project extends object>(source: Project, project: Project): Project {
+function preserveRuntimeProjectionBrand<Project extends object>(source: Project, project: Project) {
 	return isRuntimeProjectProjection(source)
 		? brandRuntimeProjectProjection(project as Project & RuntimeClipProject)
 		: project;

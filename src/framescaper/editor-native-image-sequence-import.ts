@@ -31,7 +31,6 @@ import { editorProjectRuntimeProfileDefinition } from '../common/editor/project-
 import { sampleFrameToVideoFrame, videoFrameToSampleFrame } from '../common/editor/timeline-time.ts';
 import {
 	normalizeVideoSourceCharacteristicsV25,
-	type VideoSourceCharacteristicsV25,
 } from '../common/editor/video-source-professional-characteristics-v25.ts';
 import {
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
@@ -195,7 +194,7 @@ export async function composeFramescaperImageSequenceImport(
 				catch { /* The main-owned recovery manifest settles an acknowledged project commit. */ }
 			} catch (error) {
 				if (error instanceof FramescaperImageSequencePublishedError) throw error;
-				const failures: unknown[] = [error];
+				const failures = [error];
 				if (inventoryPublished) {
 					try { await options.ports.cleanupInventory(inventory.reference); }
 					catch (cleanupError) { failures.push(cleanupError); }
@@ -213,7 +212,7 @@ export async function composeFramescaperImageSequenceImport(
 async function settleImageSequenceSelection(
 	operation: Promise<void>,
 	release: () => Awaitable<void>,
-): Promise<void> {
+) {
 	try { await operation; }
 	catch (error) {
 		try { await release(); }
@@ -228,7 +227,7 @@ async function settleImageSequenceSelection(
 	await release();
 }
 
-function assertProjectCapabilities(profile: unknown): void {
+function assertProjectCapabilities(profile: unknown) {
 	const runtime = editorProjectRuntimeProfileDefinition(profile);
 	const capability = editorProjectFeatureCapabilityProfileDefinition(runtime.capabilityProfile);
 	for (const key of REQUIRED_PROJECT_CAPABILITIES) {
@@ -312,7 +311,7 @@ function admissionRequest(input: Readonly<{
 function admissionCharacteristics(
 	value: unknown,
 	request: FramescaperImageSequenceNativeAdmissionRequest,
-): VideoSourceCharacteristicsV25 {
+) {
 	const result = exactRecord(value, ADMISSION_RESPONSE_KEYS, 'image-sequence admission result');
 	if (result.kind !== request.kind || result.admitted !== true
 		|| result.schemaFamily !== request.schemaFamily
@@ -424,7 +423,7 @@ function mimeType(extension: string): string {
 	throw new RangeError('The candidate image-sequence MIME type is unsupported.');
 }
 
-function exactRecord(value: unknown, keys: readonly string[], name: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A candidate ${name} must be a plain record.`);
@@ -442,12 +441,12 @@ function exactRecord(value: unknown, keys: readonly string[], name: string): Rec
 	return value as Record<string, unknown>;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`Candidate ${label} is invalid.`);
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new TypeError(`Candidate ${label} must be a non-negative safe integer.`);
 	}

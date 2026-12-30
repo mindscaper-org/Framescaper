@@ -145,7 +145,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		});
 	}
 
-	assertCanUse(): void {
+	assertCanUse() {
 		if (this.#closed) throw new Error('Framescaper desktop 1.0 writer is closed');
 		if (this.#fenced !== null) throw new Error('Framescaper desktop 1.0 writer is fenced', { cause: this.#fenced });
 		if (Date.now() >= this.#lease.expiresAtMs) {
@@ -167,7 +167,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		});
 	}
 
-	assertLeaseInTransaction(database: DatabaseSync): void {
+	assertLeaseInTransaction(database: DatabaseSync) {
 		this.assertCanUse();
 		if (database !== this.#database) throw new Error('Framescaper 1.0 lease checked against another database');
 		const row = database.prepare(`
@@ -229,7 +229,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		});
 	}
 
-	async publicationMaterialized(value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>): Promise<void> {
+	async publicationMaterialized(value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>) {
 		this.#updateJournal(value.publicationId, 'prepared', 'materialized', null);
 		this.#checkpoint?.('materialized');
 	}
@@ -237,7 +237,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 	assertCanCommit(
 		database: DatabaseSync,
 		value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>,
-	): void {
+	) {
 		this.assertLeaseInTransaction(database);
 		const row = database.prepare(`
 			SELECT state, lease_id AS leaseId, fencing_token AS fencingToken
@@ -252,12 +252,12 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 	async publicationCommitted(
 		value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>,
 		result: unknown,
-	): Promise<void> {
+	) {
 		this.#updateJournal(value.publicationId, 'materialized', 'committed', JSON.stringify(result));
 		this.#checkpoint?.('committed');
 	}
 
-	async publicationComplete(value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>): Promise<void> {
+	async publicationComplete(value: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration>) {
 		this.#completeCommittedPublication(value.publicationId);
 		this.#checkpoint?.('complete');
 	}
@@ -352,7 +352,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		} finally { this.#closed = true; }
 	}
 
-	#publicationBodies(publicationId: string): Record<string, unknown>[] {
+	#publicationBodies(publicationId: string) {
 		return this.#database.prepare(`
 			SELECT body_file AS bodyFile, body_kind AS bodyKind, storage_key AS storageKey
 			FROM publication_body_journal WHERE publication_id = ? ORDER BY body_file
@@ -362,7 +362,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 	async #reclaimPublication(
 		journal: Record<string, unknown>,
 		bodies: readonly Record<string, unknown>[],
-	): Promise<void> {
+	) {
 		const documentFile = sqlText(journal.documentFile, 'journal document');
 		const document = this.#database.prepare('SELECT 1 FROM projects WHERE document_file = ?')
 			.get(documentFile);
@@ -379,7 +379,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		}
 	}
 
-	#bodyReferences(): Set<string> {
+	#bodyReferences() {
 		const references = new Set<string>();
 		const rows = this.#database.prepare('SELECT bodies_json AS bodiesJson FROM projects')
 			.all() as Record<string, unknown>[];
@@ -400,7 +400,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		return references;
 	}
 
-	#updateJournal(publicationId: string, previous: string, next: string, result: string | null): void {
+	#updateJournal(publicationId: string, previous: string, next: string, result: string | null) {
 		this.#transaction(() => {
 			this.assertLeaseInTransaction(this.#database);
 			const updated = this.#database.prepare(`
@@ -411,7 +411,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		});
 	}
 
-	#renew(): void {
+	#renew() {
 		if (this.#closed || this.#fenced !== null) return;
 		try {
 			const expiresAtMs = Date.now() + this.#leaseTtlMs;
@@ -432,7 +432,7 @@ class FramescaperDesktopProjectLibraryWriter implements FramescaperDesktopProjec
 		try { this.#onLeaseLost(error); } catch { /* The fence remains authoritative. */ }
 	}
 
-	#transaction(operation: () => void): void {
+	#transaction(operation: () => void) {
 		withProjectLibraryImmediateTransaction(this.#database, operation, { rollbackWhenInactive: true });
 	}
 }
@@ -486,26 +486,26 @@ function timingOptions(testControl: Readonly<FramescaperDesktopProjectLibraryTes
 	return Object.freeze({ leaseTtlMs, renewIntervalMs });
 }
 
-function lowerOnly(value: unknown, ceiling: number, label: string): number {
+function lowerOnly(value: unknown, ceiling: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > ceiling) {
 		throw new RangeError(`Framescaper 1.0 test-control ${label} is outside its lower-only range`);
 	}
 	return Number(value);
 }
 
-function sqlText(value: unknown, label: string): string {
+function sqlText(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1) throw new Error(`Framescaper 1.0 ${label} is invalid`);
 	return value;
 }
 
-function sqlNonNegative(value: unknown, label: string): number {
+function sqlNonNegative(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new Error(`Framescaper 1.0 ${label} is invalid`);
 	}
 	return Number(value);
 }
 
-function containedDocument(root: string, value: string): string {
+function containedDocument(root: string, value: string) {
 	if (!value || value.includes('\0')) throw new Error('Framescaper 1.0 journal document is invalid');
 	const result = resolve(root, value);
 	const relation = relative(resolve(root), result);
@@ -515,7 +515,7 @@ function containedDocument(root: string, value: string): string {
 	return result;
 }
 
-function containedBody(root: string, value: string): string {
+function containedBody(root: string, value: string) {
 	if (!value || value.includes('\0')) throw new Error('Framescaper 1.0 journal body file is invalid');
 	const result = resolve(root, value);
 	const relation = relative(resolve(root), result);
@@ -525,6 +525,6 @@ function containedBody(root: string, value: string): string {
 	return result;
 }
 
-function bodyReference(kind: string, storageKey: string): string {
+function bodyReference(kind: string, storageKey: string) {
 	return JSON.stringify([kind, storageKey]);
 }

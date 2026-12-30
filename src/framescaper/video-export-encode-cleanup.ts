@@ -18,7 +18,7 @@ export async function runFramescaperFinishingEncode<Result>(
 	return result;
 }
 
-function finishingEncodeCleanupError(primary: unknown, cleanup: unknown): AggregateError {
+function finishingEncodeCleanupError(primary: unknown, cleanup: unknown) {
 	return new AggregateError(
 		[primary, cleanup], 'finishing picture export and cleanup failed.', { cause: primary },
 	);

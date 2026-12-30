@@ -112,7 +112,7 @@ export async function createFramescaperSelectedTimelineFilmstripFinishing(
 				signal,
 				timelineSample: frame.timelineSample,
 				mediaLayers: [mediaLayer(active, plate?.decoded ?? null)],
-			}]) as Awaited<ReturnType<typeof renderExact>>;
+			}]);
 			const pixels = readExactOutput(rendered.layers, signal, options.createOutput === undefined);
 			output.push(Object.freeze({
 				key: frame.key,
@@ -199,7 +199,7 @@ function mediaLayer(
  * an image but not as a connection, so fetching one is refused outright. An
  * image element is the load the policy is written for.
  */
-async function loadFilmstripImage(url: string, signal: AbortSignal): Promise<HTMLImageElement> {
+async function loadFilmstripImage(url: string, signal: AbortSignal) {
 	throwIfAborted(signal);
 	const image = globalThis.document.createElement('img');
 	image.decoding = 'async';
@@ -265,7 +265,7 @@ function readExactOutput(
 		`timeline filmstrip output layer ${String(layerIndex)} entries`,
 	));
 	if (entries.length !== 1) throw new RangeError('Timeline filmstrip exact output must have one entry.');
-	const video = record(entries[0]!.video, 'timeline filmstrip exact output drawable');
+	const video = record(entries[0].video, 'timeline filmstrip exact output drawable');
 	const width = positiveInteger(video.videoWidth, 'timeline filmstrip exact output width');
 	const height = positiveInteger(video.videoHeight, 'timeline filmstrip exact output height');
 	const drawable = video.drawable;
@@ -313,36 +313,36 @@ function filmstripFrames(value: unknown): ProductVideoTimelineFilmstripRequest['
 	}));
 }
 
-function evenDimension(value: unknown, name: string): number {
+function evenDimension(value: unknown, name: string) {
 	const number = positiveInteger(value, name);
 	return Math.max(2, number - number % 2);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function text(value: unknown, name: string, maximum: number): string {
+function text(value: unknown, name: string, maximum: number) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > maximum) {
 		throw new TypeError(`${name} must be non-empty bounded text.`);
 	}
 	return value;
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
@@ -352,6 +352,6 @@ function records(value: unknown, name: string): Data[] {
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []);
 }

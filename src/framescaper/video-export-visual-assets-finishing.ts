@@ -66,7 +66,7 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 	}
 	let totalBytes = 0;
 	let thresholdBytes = MAXIMUM_VISUAL_ASSET_BYTES;
-	const admitBytes = async (size: number): Promise<void> => {
+	const admitBytes = async (size: number) => {
 		totalBytes = boundedTotal(totalBytes, size);
 		if (totalBytes > thresholdBytes) {
 			await confirmFileSizeWarning(totalBytes, thresholdBytes, 'Video export visual assets', request);
@@ -90,7 +90,7 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 		assertDecodedStill(source, decoded);
 		stills.set(stableId(source.id, 'finishing still source'), Object.freeze({
 			width: decoded.width, height: decoded.height,
-			pixels: decoded.pixels.slice() as Uint8Array<ArrayBuffer>,
+			pixels: decoded.pixels.slice(),
 		}));
 	}
 	const luts = new Map<string, ParsedCubeLutV1>();
@@ -105,7 +105,7 @@ export async function loadFramescaperVideoExportVisualAssetsFinishing(
 	return Object.freeze({ stills, luts });
 }
 
-async function loadBlob(request: LoadRequest, storageKey: string, admitBytes: (size: number) => Promise<void>): Promise<Blob> {
+async function loadBlob(request: LoadRequest, storageKey: string, admitBytes: (size: number) => Promise<void>) {
 	assertReady(request);
 	const value = await request.store!.loadMediaAsset(storageKey, { signal: request.signal });
 	assertReady(request);
@@ -141,11 +141,11 @@ async function decodeStill(
 		context.clearRect(0, 0, width, height);
 		context.drawImage(bitmap, 0, 0, width, height);
 		const data = context.getImageData(0, 0, width, height).data;
-		return Object.freeze({ width, height, pixels: Uint8Array.from(data) as Uint8Array<ArrayBuffer> });
+		return Object.freeze({ width, height, pixels: Uint8Array.from(data) });
 	} finally { bitmap.close(); }
 }
 
-function assertDecodedStill(source: Readonly<Record<string, unknown>>, frame: UnifiedExactRenderVisualRgbaV13): void {
+function assertDecodedStill(source: Readonly<Record<string, unknown>>, frame: UnifiedExactRenderVisualRgbaV13) {
 	if (frame.width !== source.width || frame.height !== source.height
 		|| !(frame.pixels instanceof Uint8Array)
 		|| frame.pixels.byteLength !== frame.width * frame.height * 4) {
@@ -153,7 +153,7 @@ function assertDecodedStill(source: Readonly<Record<string, unknown>>, frame: Un
 	}
 }
 
-function assertLut(reference: VideoCubeLutReferenceV1, parsed: ParsedCubeLutV1): void {
+function assertLut(reference: VideoCubeLutReferenceV1, parsed: ParsedCubeLutV1) {
 	if (reference.sha256 !== parsed.sha256 || reference.byteLength !== parsed.byteLength
 		|| reference.size !== parsed.size
 		|| JSON.stringify(reference.domainMin) !== JSON.stringify(parsed.domainMin)
@@ -162,7 +162,7 @@ function assertLut(reference: VideoCubeLutReferenceV1, parsed: ParsedCubeLutV1):
 	}
 }
 
-function boundedTotal(total: number, added: number): number {
+function boundedTotal(total: number, added: number) {
 	const result = total + added;
 	if (!Number.isSafeInteger(result)) {
 		throw new RangeError('finishing visual export assets exceed their byte bound.');
@@ -174,31 +174,31 @@ function unique<Value>(values: readonly Value[], key: (value: Value) => string):
 	return [...new Map(values.map((value) => [key(value), value])).values()];
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function assertReady(request: LoadRequest): void {
+function assertReady(request: LoadRequest) {
 	throwIfAborted(request.signal);
 	request.assertCurrent();
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('finishing visual export was cancelled.', 'AbortError');
 }

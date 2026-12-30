@@ -33,7 +33,7 @@ function scaleRational(num: number, den: number, numerator: number, denominator:
 	return Object.freeze({ num: Number(scaledNum), den: Number(scaledDen) });
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];

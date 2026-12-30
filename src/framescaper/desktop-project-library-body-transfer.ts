@@ -304,7 +304,7 @@ function timingByStorageKey(project: FramescaperProject): ReadonlyMap<string, Re
 function addTiming(
 	result: Map<string, Readonly<VideoTimingAssetReference>>,
 	value: Readonly<VideoTimingAssetReference>,
-): void {
+) {
 	const prior = result.get(value.storageKey);
 	if (prior && JSON.stringify(prior) !== JSON.stringify(value)) {
 		throw new Error(`baseline desktop timing body ${value.storageKey} has conflicting references.`);
@@ -317,7 +317,7 @@ async function loadVerifiedBlob(
 	reference: Readonly<TransferReference>,
 	metadata: TrustedMetadata,
 	signal?: AbortSignal,
-): Promise<Blob> {
+) {
 	throwIfScapeAborted(signal);
 	const blob = canonicalMediaContentBlob(await store.loadMediaAsset(reference.descriptor.storageKey, { signal }));
 	if (reference.extension?.timelineImage) {
@@ -333,14 +333,14 @@ async function loadVerifiedBlob(
 	return blob;
 }
 
-function validateSemanticBytes(reference: Readonly<TransferReference>, bytes: Uint8Array): void {
+function validateSemanticBytes(reference: Readonly<TransferReference>, bytes: Uint8Array) {
 	if (reference.timing) validateVideoTimingAssetBytes(reference.timing, bytes);
 	if (reference.extension?.archiveReference) {
 		validateFramescaperScapeAssetReferenceBytes(reference.extension.archiveReference, bytes);
 	}
 }
 
-function requiresSemanticBytes(reference: Readonly<TransferReference>): boolean {
+function requiresSemanticBytes(reference: Readonly<TransferReference>) {
 	return reference.timing !== null
 		|| reference.extension?.archiveReference?.role === 'lut'
 		|| reference.extension?.archiveReference?.role === 'motion';
@@ -388,7 +388,7 @@ function trustedMetadataCandidate(value: unknown, kind: string): TrustedMetadata
 function assertPublication(
 	publication: OwnedMediaAssetPublication,
 	body: Readonly<FramescaperDesktopBodyDescriptor>,
-): void {
+) {
 	if (!matchesFramescaperDesktopPublicationIdentity(publication, body)) {
 		throw new Error(`Managed baseline ${body.kind} publication changed its descriptor.`);
 	}
@@ -403,18 +403,18 @@ function storageKind(kind: FramescaperDesktopBodyDescriptor['kind']): string {
 	return kind;
 }
 
-function storageEncoding(descriptor: Readonly<FramescaperDesktopBodyDescriptor>): string {
+function storageEncoding(descriptor: Readonly<FramescaperDesktopBodyDescriptor>) {
 	// Retained transcripts use the canonical JSON storage encoding. The desktop
 	// transfer descriptor keeps its existing transcript wire encoding.
 	return descriptor.kind === FRAMESCAPER_DESKTOP_ASSISTANCE_BODY_KIND ? 'canonical-json-v1' : descriptor.encoding;
 }
 
-function metadataIdentity(value: TrustedMetadata): string { return JSON.stringify(value); }
-function bodyKey(value: Pick<FramescaperDesktopBodyDescriptor, 'kind' | 'storageKey'>): string {
+function metadataIdentity(value: TrustedMetadata) { return JSON.stringify(value); }
+function bodyKey(value: Pick<FramescaperDesktopBodyDescriptor, 'kind' | 'storageKey'>) {
 	return JSON.stringify([value.kind, value.storageKey]);
 }
 
-function assertAggregateBytes(bodies: readonly Readonly<{ byteLength: number }>[]): number {
+function assertAggregateBytes(bodies: readonly Readonly<{ byteLength: number }>[]) {
 	let total = 0;
 	for (const { byteLength } of bodies) {
 		if (byteLength > Number.MAX_SAFE_INTEGER - total) {

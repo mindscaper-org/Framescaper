@@ -3,7 +3,7 @@
 import type { FramescaperProjectFinishing } from './editor-project-finishing-validation.ts';
 
 /** One joined clip cannot represent two different clip-owned finishing chains. */
-export function assertJoinedCameraFinishing(project: FramescaperProjectFinishing, command: unknown): void {
+export function assertJoinedCameraFinishing(project: FramescaperProjectFinishing, command: unknown) {
 	if (!command || typeof command !== 'object' || !('type' in command)) return;
 	if (command.type === 'batch' && 'commands' in command && Array.isArray(command.commands)) {
 		for (const child of command.commands) assertJoinedCameraFinishing(project, child);
@@ -25,7 +25,7 @@ export function assertJoinedCameraFinishing(project: FramescaperProjectFinishing
 		values.push(processing);
 		finishes.set(presentation.owner.id, values);
 	}
-	const expected = JSON.stringify(finishes.get(cameras[0]!.id) ?? []);
+	const expected = JSON.stringify(finishes.get(cameras[0].id) ?? []);
 	if (cameras.some(clip => JSON.stringify(finishes.get(clip.id) ?? []) !== expected)) {
 		throw new RangeError('Clips with different finishing processing must be rendered before joining.');
 	}

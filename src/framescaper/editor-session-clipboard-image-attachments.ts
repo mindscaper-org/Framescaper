@@ -32,7 +32,7 @@ export function authorizeClipboardImageAttachments(port: object, projectId: stri
 		complete() { finish(true); },
 		rollback() { finish(false); },
 	});
-	function finish(committed: boolean): void {
+	function finish(committed: boolean) {
 		if (finished) return;
 		finished = true;
 		for (const [id, grant] of retained) {
@@ -42,11 +42,11 @@ export function authorizeClipboardImageAttachments(port: object, projectId: stri
 	}
 }
 
-export function clipboardImageAttachmentAuthorized(port: object | undefined, projectId: string, sourceId: string, authority: string): boolean {
+export function clipboardImageAttachmentAuthorized(port: object | undefined, projectId: string, sourceId: string, authority: string) {
 	return port !== undefined && stores.get(port)?.projects.get(projectId)?.get(sourceId)?.authority === authority;
 }
 
-export function immutableImageBodyAuthority(source: Readonly<Record<string, unknown>> | FramescaperImageSourceV1): string {
+export function immutableImageBodyAuthority(source: Readonly<Record<string, unknown>> | FramescaperImageSourceV1) {
 	const { name: _name, ...authority } = source;
 	return JSON.stringify(authority);
 }

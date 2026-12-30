@@ -76,11 +76,11 @@ export function createFramescaperWebVcrPreloadBridgeV1(
 				throw new TypeError('Web VCR snapshot subscription requires a listener.');
 			}
 			let active = true;
-			const receive = (_event: unknown, payload: unknown): void => {
+			const receive = (_event: unknown, payload: unknown) => {
 				if (active) listenerValue(validateWebVcrSnapshotV1(payload));
 			};
 			options.on(FRAMESCAPER_WEB_VCR_CHANNELS.snapshot, receive);
-			return (): void => {
+			return () => {
 				if (!active) return;
 				active = false;
 				options.removeListener(FRAMESCAPER_WEB_VCR_CHANNELS.snapshot, receive);
@@ -95,7 +95,7 @@ export function createFramescaperWebVcrPreloadBridgeV1(
 	});
 }
 
-function validateOptions(value: FramescaperWebVcrPreloadOptions): FramescaperWebVcrPreloadOptions {
+function validateOptions(value: FramescaperWebVcrPreloadOptions) {
 	if (!value || typeof value !== 'object' || typeof value.invoke !== 'function'
 		|| typeof value.on !== 'function' || typeof value.removeListener !== 'function') {
 		throw new TypeError('Web VCR preload requires bounded IPC seams.');

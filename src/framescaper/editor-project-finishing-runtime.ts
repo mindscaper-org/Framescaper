@@ -101,7 +101,7 @@ export function framescaperProjectForEditClipboardConsumersFinishing(
 	return Object.freeze(projected);
 }
 
-function sourceName(sourcesValue: unknown, sourceId: unknown): string {
+function sourceName(sourcesValue: unknown, sourceId: unknown) {
 	const source = records(sourcesValue, 'finishing clipboard sources').find(({ id }) => id === sourceId);
 	return typeof source?.name === 'string' && source.name ? source.name : 'Visual';
 }
@@ -115,7 +115,7 @@ export function framescaperProjectRetimeFoundationFinishing(profile: unknown, pr
 function mergeSelectedState(
 	baseValue: DataRecord, project: FramescaperProjectFinishing, runtime: boolean, visuals?: NestedFinishingVisualPlayback,
 ): DataRecord {
-	const base = structuredClone(baseValue) as DataRecord;
+	const base = structuredClone(baseValue);
 	if (runtime) base.schemaVersion =  1;
 	const canonical = project as unknown as Readonly<DataRecord>;
 	const visualSources = records(canonical.sources, 'finishing sources').filter(isVisual);
@@ -154,7 +154,7 @@ function mergeSelectedState(
 	return base;
 }
 
-function mergeTracks(baseValue: unknown, canonicalValue: unknown, visualIds: ReadonlySet<string>): DataRecord[] {
+function mergeTracks(baseValue: unknown, canonicalValue: unknown, visualIds: ReadonlySet<string>) {
 	const canonical = new Map(records(canonicalValue, 'finishing tracks').map((track) => [stableId(track), track]));
 	return records(baseValue, 'runtime tracks').map((track) => {
 		const owner = canonical.get(stableId(track));
@@ -203,24 +203,24 @@ function runtimeClip(project: FramescaperProjectFinishing, clip: DataRecord): Da
 	return Object.freeze({ ...projection, kind, title: source.name });
 }
 
-function isVisual(value: DataRecord): boolean { return value.kind === 'still' || value.kind === 'generator'; }
+function isVisual(value: DataRecord) { return value.kind === 'still' || value.kind === 'generator'; }
 
-function stableId(value: DataRecord): string {
+function stableId(value: DataRecord) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError('finishing runtime identity must be non-empty.');
 	return value.id;
 }
 
-function ids(value: unknown): string[] {
+function ids(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('finishing runtime clipIds must be an array.');
 	return value.map(String);
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

@@ -262,7 +262,7 @@ export function createFramescaperWebVcrHostLifecycleV1(
 		ownerValue: object,
 		referenceValue: unknown,
 		confirmationNonceValue: string,
-	): Promise<void> {
+	) {
 		assertOperational();
 		const owner = reference(ownerValue, 'host owner');
 		const session = ownedSession(owner, referenceValue);
@@ -297,7 +297,7 @@ export function createFramescaperWebVcrHostLifecycleV1(
 			owners.delete(owner);
 			return true;
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			for (const state of owners.values()) if (state.session) destroySession(state.session);
@@ -305,11 +305,11 @@ export function createFramescaperWebVcrHostLifecycleV1(
 		},
 	});
 
-	function assertOperational(): void {
+	function assertOperational() {
 		if (disposed) throw new Error('Web VCR host lifecycle is disposed.');
 	}
 
-	function ownerState(owner: object): OwnerState {
+	function ownerState(owner: object) {
 		let state = owners.get(owner);
 		if (!state) {
 			state = { generation: 0, session: null };
@@ -318,7 +318,7 @@ export function createFramescaperWebVcrHostLifecycleV1(
 		return state;
 	}
 
-	function ownedSession(ownerValue: object, referenceValue: unknown): HostSession {
+	function ownedSession(ownerValue: object, referenceValue: unknown) {
 		const owner = reference(ownerValue, 'host owner');
 		const requested = validateWebVcrSessionReferenceV1(referenceValue);
 		const session = owners.get(owner)?.session;
@@ -330,7 +330,7 @@ export function createFramescaperWebVcrHostLifecycleV1(
 	}
 }
 
-function livePopups(session: HostSession): FramescaperWebVcrGuestContent[] {
+function livePopups(session: HostSession) {
 	const result: FramescaperWebVcrGuestContent[] = [];
 	for (const popup of session.popups) {
 		if (popup.isDestroyed()) session.popups.delete(popup);
@@ -339,18 +339,18 @@ function livePopups(session: HostSession): FramescaperWebVcrGuestContent[] {
 	return result;
 }
 
-function destroySession(session: HostSession): void {
+function destroySession(session: HostSession) {
 	for (const popup of session.popups) destroyContent(popup);
 	session.popups.clear();
 	destroyContent(session.primary);
 	session.confirmation = null;
 }
 
-function destroyContent(content: FramescaperWebVcrGuestContent): void {
+function destroyContent(content: FramescaperWebVcrGuestContent) {
 	if (!content.isDestroyed()) content.destroy();
 }
 
-function validateOptions(value: HostOptions): HostOptions {
+function validateOptions(value: HostOptions) {
 	if (!value || typeof value !== 'object' || typeof value.now !== 'function'
 		|| typeof value.createOpaqueId !== 'function' || !value.browserSession
 		|| typeof value.browserSession.clearAuthCache !== 'function'
@@ -361,7 +361,7 @@ function validateOptions(value: HostOptions): HostOptions {
 	return value;
 }
 
-async function clearEveryBrowserDataClass(session: BrowserSession): Promise<void> {
+async function clearEveryBrowserDataClass(session: BrowserSession) {
 	const clear = [() => session.clearAuthCache(), () => session.clearCache(), () => session.clearStorageData()];
 	const results = await Promise.allSettled(clear.map((operation) => Promise.resolve().then(operation)));
 	const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
@@ -369,7 +369,7 @@ async function clearEveryBrowserDataClass(session: BrowserSession): Promise<void
 	if (failures.length > 1) throw new AggregateError(failures, 'Web VCR browser data clearing failed.');
 }
 
-function guestContent(value: FramescaperWebVcrGuestContent): FramescaperWebVcrGuestContent {
+function guestContent(value: FramescaperWebVcrGuestContent) {
 	if (!value || typeof value !== 'object' || typeof value.isDestroyed !== 'function'
 		|| typeof value.destroy !== 'function') {
 		throw new TypeError('Web VCR guest content seam is invalid.');
@@ -377,32 +377,32 @@ function guestContent(value: FramescaperWebVcrGuestContent): FramescaperWebVcrGu
 	return value;
 }
 
-function positiveGeneration(value: unknown): number {
+function positiveGeneration(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
 		throw new RangeError('Web VCR host generation must be a positive safe integer.');
 	}
 	return Number(value);
 }
 
-function expiry(nowMs: number, ttlMs: number): number {
+function expiry(nowMs: number, ttlMs: number) {
 	if (!Number.isSafeInteger(nowMs) || nowMs < 0 || nowMs > Number.MAX_SAFE_INTEGER - ttlMs) {
 		throw new RangeError('Web VCR host clock is invalid.');
 	}
 	return nowMs + ttlMs;
 }
 
-function reference(value: unknown, label: string): object {
+function reference(value: unknown, label: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`Web VCR ${label} must be a reference.`);
 	}
 	return value;
 }
 
-function optionalReference(value: unknown): object | null {
+function optionalReference(value: unknown) {
 	return value && (typeof value === 'object' || typeof value === 'function') ? value : null;
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{32}$/u.test(value)) {
 		throw new TypeError('Web VCR opaque identity is invalid.');
 	}

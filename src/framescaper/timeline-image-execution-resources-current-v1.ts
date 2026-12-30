@@ -21,7 +21,7 @@ export interface ImageExecutionResourcesTimelineImage {
 
 export type ImageExecutionBaseResourcesTimelineImage = Omit<ImageExecutionResourcesTimelineImage, 'readerMetadataBytes'>;
 
-export async function admitActiveImageAssets(sources: readonly FramescaperCurrentImageSourceTimelineImage[], options: FileSizeWarningOptions): Promise<void> {
+export async function admitActiveImageAssets(sources: readonly FramescaperCurrentImageSourceTimelineImage[], options: FileSizeWarningOptions) {
 	const unique = new Map(sources.map((source) => [source.id, source] as const));
 	if (unique.size > MAXIMUM_ACTIVE_IMAGE_ASSETS) {
 		throw new RangeError('timelineImage active image assets exceed their count bound.');
@@ -62,5 +62,5 @@ export async function admitImageExecutionResources(
 	return Object.freeze({ maximumAssetBytes, snapshotBytes, recipeWorkingBytes, maximumWorkingBytes });
 }
 
-function rangeReadChunkBytes(): bigint { return BigInt(FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_CHUNK_BYTES); }
-function maximumBigInt(left: bigint, right: bigint): bigint { return left > right ? left : right; }
+function rangeReadChunkBytes() { return BigInt(FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_CHUNK_BYTES); }
+function maximumBigInt(left: bigint, right: bigint) { return left > right ? left : right; }

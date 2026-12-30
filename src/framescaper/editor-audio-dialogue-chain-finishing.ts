@@ -273,7 +273,7 @@ function normalizeDialogueEffect(
 	expectedType: DialogueEffectTypeFinishing,
 	expectedId: string,
 	sampleRate: number,
-): FramescaperDialogueEffectFinishing {
+) {
 	const name = `Framescaper dialogue ${expectedType} effect`;
 	const required = expectedType === 'audacity-noise-reduction'
 		? EFFECT_FIELDS
@@ -329,7 +329,7 @@ function inertParams(value: unknown, name: string): unknown {
 	return snapshot;
 }
 
-function normalizeTrackTarget(value: unknown): string {
+function normalizeTrackTarget(value: unknown) {
 	const name = 'Framescaper dialogue rack target';
 	const target = readClosedDomainRecord(value, name, ['scope', 'trackId', 'busId'], ['scope']);
 	const scope = field(target, 'scope', name);
@@ -347,7 +347,7 @@ function noisePlacement(
 	throw new RangeError('The dialogue noise-reduction placement is unsupported.');
 }
 
-function chainEffectId(chainId: string, type: DialogueEffectTypeFinishing): string {
+function chainEffectId(chainId: string, type: DialogueEffectTypeFinishing) {
 	return `${chainId}:${type === 'audacity-noise-reduction' ? 'profiled-noise-reduction' : type}`;
 }
 
@@ -375,7 +375,7 @@ function dialogueChainLengthAt(effects: readonly unknown[], index: number, sampl
 	}
 }
 
-function effectIdentity(value: unknown): Readonly<{ id: string; type: string }> | null {
+function effectIdentity(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 	const id = Object.getOwnPropertyDescriptor(value, 'id');
 	const type = Object.getOwnPropertyDescriptor(value, 'type');
@@ -385,25 +385,25 @@ function effectIdentity(value: unknown): Readonly<{ id: string; type: string }> 
 		: null;
 }
 
-function stableChainId(value: unknown): string {
+function stableChainId(value: unknown) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError('The Framescaper dialogue chain ID must be a bounded stable ID.');
 	}
 	return value;
 }
 
-function stableRackId(value: unknown, kind: 'track' | 'bus'): string {
+function stableRackId(value: unknown, kind: 'track' | 'bus') {
 	if (typeof value !== 'string' || !RACK_ID.test(value)) {
 		throw new TypeError(`The dialogue rack ${kind} ID must be a bounded stable ID.`);
 	}
 	return value;
 }
 
-function audioSampleRate(value: unknown): number {
+function audioSampleRate(value: unknown) {
 	return boundedInteger(value, 8_000, 384_000, 'dialogue chain sample rate');
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${String(minimum)} through ${String(maximum)}.`);
 	}
@@ -414,7 +414,7 @@ function exact<const Value extends number>(
 	value: unknown,
 	expected: Value,
 	name: string,
-): Value {
+) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }
@@ -423,7 +423,7 @@ function field(record: ClosedDomainRecord, key: string, name: string): unknown {
 	return readClosedDomainField(record, key, name);
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
 	for (const child of Object.values(value)) deepFreeze(child);
 	return Object.freeze(value);

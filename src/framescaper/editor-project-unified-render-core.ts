@@ -89,7 +89,7 @@ export function createFramescaperUnifiedRenderFoundation(
 			timingBySourceId.set(sourceId, boundTiming);
 			timing = boundVideoSourceTimingAuthority(boundTiming);
 		} else {
-			timing = Object.freeze({ kind: 'cfr' as const, frameCount: 1, rate: sequenceRate });
+			timing = Object.freeze({ kind: 'cfr', frameCount: 1, rate: sequenceRate });
 		}
 		return Object.freeze({
 			inputIndex, nodeId, sourceId,
@@ -160,7 +160,7 @@ export function createFramescaperUnifiedRenderFoundation(
 	if (frameCount < 1n || frameCount > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('Unified render output frame count is outside the safe exact domain.');
 	}
-	const representedIdentities = new Set<string>([String(data(project, 'id', 'project'))]);
+	const representedIdentities = new Set([String(data(project, 'id', 'project'))]);
 	for (const source of planSources) { representedIdentities.add(source.sourceId); representedIdentities.add(source.nodeId); }
 	for (const track of tracks) representedIdentities.add(track.trackId);
 	for (const node of clipNodes) {
@@ -289,9 +289,9 @@ function activePlacements(
 		const clipId = id(clip, 'timeline media clip');
 		const owners = ownerByClipId.get(clipId) ?? [];
 		if (owners.length !== 1) throw new RangeError(`Active clip ${clipId} requires exactly one video-track owner.`);
-		const trackOrder = orderById.get(owners[0]!);
+		const trackOrder = orderById.get(owners[0]);
 		if (trackOrder === undefined) throw new ReferenceError(`Active clip ${clipId} has no exact video-track state.`);
-		result.push(Object.freeze({ clip, trackId: owners[0]!, startSample, endSample, trackOrder }));
+		result.push(Object.freeze({ clip, trackId: owners[0], startSample, endSample, trackOrder }));
 	}
 	return result;
 }
@@ -319,7 +319,7 @@ function sequenceVideoTracks(
 	return Object.freeze(result);
 }
 
-function assertRepresentedInheritedPictureState(clip: Readonly<Record<string, unknown>>): void {
+function assertRepresentedInheritedPictureState(clip: Readonly<Record<string, unknown>>) {
 	const clipId = id(clip, 'video clip');
 	if (!Array.isArray(data(clip, 'videoEffects', `video clip ${clipId}`))) {
 		throw new TypeError(`Video clip ${clipId} effects must be an exact array.`);
@@ -376,7 +376,7 @@ function transitionNodesForRange(
 			}
 			const transitionId = id(transition, 'video transition');
 			nodes.push(Object.freeze({
-				kind: 'transition' as const,
+				kind: 'transition',
 				nodeId: generatedNodeId('transition', transitionId, projectIdentities),
 				transition,
 				edges: Object.freeze({
@@ -439,7 +439,7 @@ function exactTimingViews(
 }
 
 function collectProjectIdentities(project: Readonly<Record<string, unknown>>): ReadonlySet<string> {
-	const result = new Set<string>([id(project, 'project')]);
+	const result = new Set([id(project, 'project')]);
 	for (const key of [
 		'sources', 'clips', 'tracks', 'sequences', 'subsequences', 'multicameraGroups',
 		'videoAdjustmentLayers', 'videoVisualPresets', 'videoMaskMattes',
@@ -482,33 +482,33 @@ function data(value: Readonly<Record<string, unknown>>, key: string, name: strin
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function assertEmptyRecord(value: unknown, name: string): void {
+function assertEmptyRecord(value: unknown, name: string) {
 	const candidate = record(value, name);
 	if (Reflect.ownKeys(candidate).length !== 0) {
 		throw new RangeError(`${name} contains render state that is not represented by unified plans V9-V13.`);
 	}
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function strings(value: unknown, name: string): string[] {
+function strings(value: unknown, name: string) {
 	if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) throw new TypeError(`${name} must be a string array.`);
 	return [...value] as string[];
 }
 
-function id(value: Readonly<Record<string, unknown>>, name: string): string {
+function id(value: Readonly<Record<string, unknown>>, name: string) {
 	return text(data(value, 'id', name), `${name}.id`);
 }
 
-function text(value: unknown, name: string): string {
+function text(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be nonempty text.`);
 	return value;
 }
@@ -526,17 +526,17 @@ function rational(value: unknown, name: string): Readonly<{ readonly num: number
 	return Object.freeze({ num, den });
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} overflows.`);
 	return result;
@@ -553,4 +553,4 @@ function comparePlacements(left: FramescaperActiveVisualPlacement, right: Frames
 }
 
 function compareText(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }
-function gcd(left: number, right: number): number { while (right !== 0) [left, right] = [right, left % right]; return left; }
+function gcd(left: number, right: number) { while (right !== 0) [left, right] = [right, left % right]; return left; }

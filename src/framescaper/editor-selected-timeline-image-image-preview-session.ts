@@ -51,7 +51,7 @@ export function composeTimelineImagePreviewSession(options: TimelineImagePreview
 		[() => inheritedClose.call(inherited), options.disposeImages],
 	) : undefined;
 	return Object.freeze({
-		...(inherited?.exactPlaying === true ? { exactPlaying: true as const } : {}),
+		...(inherited?.exactPlaying === true ? { exactPlaying: true } : {}),
 		resolve(timelineSample: number): ProductVideoVisualPreviewFrame {
 			assertOpen();
 			const sample = options.timelinePosition(timelineSample);
@@ -70,7 +70,7 @@ export function composeTimelineImagePreviewSession(options: TimelineImagePreview
 			});
 			return Object.freeze({ ...result, frame: options.mergeFrames(result.frame, images) });
 		} } : {}),
-		dispose(): void {
+		dispose() {
 			if (close) { void close(); return; }
 			if (disposed) return;
 			disposed = true;

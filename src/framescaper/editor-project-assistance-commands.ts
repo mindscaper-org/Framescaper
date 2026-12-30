@@ -71,7 +71,7 @@ function applyAssistanceCommand(
 	project: FramescaperProjectAssistance,
 	command: AssistanceAssetUpsertCommandV1,
 	options: FramescaperProjectCommandOptionsAssistance,
-): FramescaperProjectAssistance {
+) {
 	const assistanceAssets = applyAssistanceAssetUpsertCommandV1(project.assistanceAssets, command);
 	if (command.commands.length > 0) {
 		const childCommand = command.commands.length === 1
@@ -100,7 +100,7 @@ function applyAssistanceCommand(
 	return draft as unknown as FramescaperProjectAssistance;
 }
 
-function timestamp(value: Date | string | undefined): string {
+function timestamp(value: Date | string | undefined) {
 	const date = value === undefined ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Framescaper assistance timestamp is invalid.');
 	return date.toISOString();

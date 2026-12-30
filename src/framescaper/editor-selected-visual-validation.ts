@@ -6,23 +6,23 @@ const FIELDS: Readonly<Record<string, readonly [string, string]>> = {
 	'adjustment brightness': ['ui.selectedVisualAuthoring.brightness', 'Brightness'],
 };
 export function visualAuthoringBoundFailure(error: RangeError, name: string, minimum: number, maximum: number): RangeError {
-	const [key, fallback] = Object.hasOwn(FIELDS, name) ? FIELDS[name]! : ['ui.fileValidation.visualParameter', FILE_VALIDATION_COPY.visualParameter];
-	return fileValidationFailure(error, 'editor-input', 'visual-numeric-bounds', 'visualBounds', { field: { key: key!, fallback: fallback! }, minimum, maximum });
+	const [key, fallback] = Object.hasOwn(FIELDS, name) ? FIELDS[name] : ['ui.fileValidation.visualParameter', FILE_VALIDATION_COPY.visualParameter];
+	return fileValidationFailure(error, 'editor-input', 'visual-numeric-bounds', 'visualBounds', { field: { key: key, fallback: fallback }, minimum, maximum });
 }
 
-export function boundedVisualAuthoringValue(value: unknown, minimum: number, maximum: number, name: string): number {
+export function boundedVisualAuthoringValue(value: unknown, minimum: number, maximum: number, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
 		throw visualAuthoringBoundFailure(new RangeError(`${name} is outside its finite bound.`), name, minimum, maximum);
 	}
 	return Object.is(value, -0) ? 0 : value;
 }
 
-export function positiveVisualAuthoringInteger(value: unknown, name: string): number {
+export function positiveVisualAuthoringInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-export function nonNegativeVisualAuthoringInteger(value: unknown, name: string): number {
+export function nonNegativeVisualAuthoringInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

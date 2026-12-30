@@ -121,7 +121,7 @@ export function createFramescaperSelectedOpenFxCompositionNativeMedia(options: R
 		const pixels = new Uint8Array(options.width * options.height * 4);
 		for (let index = 0; index < alpha.length; index += 1) {
 			const offset = index * 4;
-			pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = pixels[offset + 3] = alpha[index]!;
+			pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = pixels[offset + 3] = alpha[index];
 		}
 		return framescaperOpenFxRgbaPlaneNativeMedia(identity, Object.freeze({
 			width: options.width, height: options.height, pixels,

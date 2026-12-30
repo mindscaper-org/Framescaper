@@ -14,7 +14,7 @@ export function visitFramescaperRetimeClipCollections(
 	project: DataRecord,
 	visit: (clip: DataRecord, name: string, scope: FramescaperRetimeClipScope) => void,
 	accessors: FramescaperRetimeClipAccessors,
-): void {
+) {
 	visitClipArray(
 		accessors.dataProperty(project, 'clips', 'Framescaper retime project'),
 		'Framescaper retime project.clips', 'timeline', visit, accessors.record,
@@ -35,7 +35,7 @@ function visitClipArray(
 	scope: FramescaperRetimeClipScope,
 	visit: (clip: DataRecord, name: string, scope: FramescaperRetimeClipScope) => void,
 	record: FramescaperRetimeClipAccessors['record'],
-): void {
+) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));

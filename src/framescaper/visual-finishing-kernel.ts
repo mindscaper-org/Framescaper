@@ -10,7 +10,7 @@ export function multiplyVisualMaskPlanes<Source>(
 	for (const source of sources) {
 		const value = evaluate(source);
 		for (let index = 0; index < output.length; index += 1) {
-			output[index] = Math.round(output[index]! * value[index]! / 255);
+			output[index] = Math.round(output[index] * value[index] / 255);
 		}
 	}
 	return output;

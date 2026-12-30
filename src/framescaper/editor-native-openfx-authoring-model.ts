@@ -62,7 +62,7 @@ export function createFramescaperOpenFxAuthoringModelNativeMedia(
 	let presentationsByClip: ReturnType<typeof indexClipPresentations> | undefined;
 	const targets: FramescaperOpenFxAuthoringTargetNativeMedia[] = [];
 	const targetIds = new Set<string>();
-	const push = (target: FramescaperOpenFxAuthoringTargetNativeMedia): void => {
+	const push = (target: FramescaperOpenFxAuthoringTargetNativeMedia) => {
 		if (targets.length >= MAXIMUM_TARGETS) throw new RangeError('nativeMedia OpenFX authoring targets exceed their ceiling.');
 		const key = `${target.context}:${target.targetId}`;
 		if (targetIds.has(key)) {
@@ -132,7 +132,7 @@ function paintMaskForClip(
 	clipId: string,
 	presentations: ReadonlyMap<string, Record<string, unknown> | null>,
 	masksById: ReadonlyMap<string, Record<string, unknown>>,
-): Record<string, unknown> | null {
+) {
 	const presentation = presentations.get(clipId);
 	if (presentation === null) throw new RangeError('A visual clip has ambiguous OpenFX mask presentations.');
 	if (presentation === undefined) return null;
@@ -159,7 +159,7 @@ export function createFramescaperOpenFxAuthoringDraftNativeMedia(
 		context === request.context && targetId === request.targetId
 	));
 	if (targets.length !== 1) throw new Error('The selected OpenFX target is stale or ambiguous.');
-	const target = targets[0]!;
+	const target = targets[0];
 	const inputs = inputBindings(request.inputs, 'OpenFX authoring inputs');
 	if (JSON.stringify(inputs) !== JSON.stringify(target.inputs)) {
 		throw new Error('The selected OpenFX named input or source is stale.');
@@ -213,12 +213,12 @@ function defaultValue(type: FramescaperOpenFxPluginProjectionV1['parameters'][nu
 function parameterState(
 	plugin: FramescaperOpenFxPluginProjectionV1,
 	value: readonly OfxParameterStateV1[],
-): readonly OfxParameterStateV1[] {
+) {
 	const parameters = dense<OfxParameterStateV1>(value, 4_096, 'OpenFX parameter state')
 		.map((entry) => deepFreeze(structuredClone(entry)));
 	if (parameters.length !== plugin.parameters.length) throw new Error('OpenFX parameter state must be complete.');
 	for (let index = 0; index < plugin.parameters.length; index += 1) {
-		const descriptor = plugin.parameters[index]!;
+		const descriptor = plugin.parameters[index];
 		const state = parameters[index]!;
 		if (state.name !== descriptor.name || state.type !== descriptor.type
 			|| (!descriptor.animates && state.keyframes.length !== 0)) {
@@ -242,7 +242,7 @@ function customState(
 	return deepFreeze(structuredClone(state) as Record<string, string>);
 }
 
-function inputBindings(value: unknown, name: string): readonly OfxInputBindingV1[] {
+function inputBindings(value: unknown, name: string) {
 	return frozenInputs(dense(value, 16, name).map((item, index) => {
 		const input = record(item, `${name}[${String(index)}]`);
 		return { name: stableId(input.name, 'OpenFX input name'), sourceRef: stableId(input.sourceRef, 'OpenFX input source') };
@@ -254,34 +254,34 @@ function frozenInputs(value: readonly OfxInputBindingV1[]): readonly OfxInputBin
 	return Object.freeze(value.map((input) => Object.freeze({ ...input })));
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	return dense(value, MAXIMUM_TARGETS, name).map((item, index) => record(item, `${name}[${String(index)}]`));
 }
-function recordsOrEmpty(value: unknown, name: string): Record<string, unknown>[] {
+function recordsOrEmpty(value: unknown, name: string) {
 	return value === undefined ? [] : records(value, name);
 }
-function dense<Value>(value: unknown, maximum: number, name: string): Value[] {
+function dense<Value>(value: unknown, maximum: number, name: string) {
 	if (!Array.isArray(value) || value.length > maximum
 		|| Reflect.ownKeys(value).length !== value.length + 1) throw new TypeError(`${name} must be a bounded dense array.`);
 	return value as Value[];
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;
 }
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
-function label(value: Record<string, unknown>, fallback: string): string {
+function label(value: Record<string, unknown>, fallback: string) {
 	const candidate = value.name ?? value.title;
 	return typeof candidate === 'string' && candidate.length > 0 && candidate.length <= 512
 		? candidate : fallback;
 }
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

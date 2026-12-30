@@ -207,7 +207,7 @@ function snapshotCommand(
 	return inherited;
 }
 
-function countOrderedBoundary(budget: CommandSnapshotBudget): void {
+function countOrderedBoundary(budget: CommandSnapshotBudget) {
 	budget.orderedBoundaryCount += 1;
 	if (budget.orderedBoundaryCount > MAXIMUM_BATCH_ORDERED_BOUNDARIES) {
 		throw new RangeError('Framescaper retime command tree exceeds its ordered execution boundary limit.');
@@ -219,7 +219,7 @@ function applySingle(
 	project: FramescaperProjectRetime,
 	command: FramescaperProjectCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
-): FramescaperProjectRetime {
+) {
 	if (command.type === 'batch') {
 		return applyBatch(profile, project, command, options);
 	}
@@ -259,10 +259,10 @@ function applyBatch(
 	const intermediateOptions: FramescaperProjectCommandOptionsRetime = Object.freeze({
 		now: String(project.updatedAt),
 	});
-	const flushInherited = (): void => {
+	const flushInherited = () => {
 		if (inherited.length === 0) return;
-		const group = inherited.length === 1 ? inherited[0]! : Object.freeze({
-			type: 'batch' as const,
+		const group = inherited.length === 1 ? inherited[0] : Object.freeze({
+			type: 'batch',
 			commands: Object.freeze(inherited),
 		}) as FramescaperProjectCommandRetime;
 		current = applyInherited(profile, current, group, intermediateOptions);
@@ -311,7 +311,7 @@ function applyBatch(
 function restoreOuterBookkeeping(
 	project: FramescaperProjectRetime,
 	outer: FramescaperProjectRetime,
-): void {
+) {
 	const draft = project as unknown as DataRecord;
 	draft.revision = outer.revision;
 	draft.updatedAt = outer.updatedAt;
@@ -322,7 +322,7 @@ function applyVideoKeyframes(
 	project: FramescaperProjectRetime,
 	command: VideoKeyframesSetCommand,
 	options: FramescaperProjectCommandOptionsRetime,
-): FramescaperProjectRetime {
+) {
 	assertClipTrackUnlocked(project, command.clipId);
 	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
 	VIDEO_KEYFRAME_HANDLERS['video-keyframes/set'](draft, command);
@@ -335,7 +335,7 @@ function applyVideoRetime(
 	project: FramescaperProjectRetime,
 	command: FramescaperVideoRetimeCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
-): FramescaperProjectRetime {
+) {
 	if (command.scope === 'timeline') assertClipTrackUnlocked(project, command.clipId);
 	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
 	const clip = findFramescaperVideoClipRetime(draft, command.scope, command.clipId);
@@ -357,7 +357,7 @@ function applyVideoProxyDetach(
 	project: FramescaperProjectRetime,
 	command: FramescaperVideoProxyDetachCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
-): FramescaperProjectRetime {
+) {
 	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
 	detachFramescaperVideoProxyDraftRetime(draft, command);
 	finalizeDraft(profile, project, draft, options, 'retime video-proxy detach command');
@@ -369,7 +369,7 @@ function applyInherited(
 	project: FramescaperProjectRetime,
 	command: FramescaperProjectCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
-): FramescaperProjectRetime {
+) {
 	const keyframes = snapshotClipKeyframes(project);
 	const retimeMaps = snapshotFramescaperVideoRetimeMapsRetime(project);
 	const foundation = framescaperProjectCompositionFoundationRetime(profile, project);
@@ -398,7 +398,7 @@ function applyInheritedSequence(
 	keyframes: readonly KeyframeSnapshot[],
 	command: FramescaperProjectCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
-): DataRecord {
+) {
 	const foundation = framescaperProjectSequenceFoundationComposition(
 		FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE,
 		projectComposition,
@@ -419,14 +419,14 @@ function finalizeDraft(
 	draft: DataRecord,
 	options: FramescaperProjectCommandOptionsRetime,
 	owner: string,
-): void {
+) {
 	draft.revision = nextRevision(project);
 	draft.updatedAt = timestamp(options.now, owner);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsRetime(profile, draft);
 	validateFramescaperProjectRetime(profile, draft);
 }
 
-function snapshotClipKeyframes(project: FramescaperProjectRetime): readonly KeyframeSnapshot[] {
+function snapshotClipKeyframes(project: FramescaperProjectRetime) {
 	const result: KeyframeSnapshot[] = [];
 	visitClipCollections(project as unknown as DataRecord, (clip, name, scope) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
@@ -463,7 +463,7 @@ function completeClipKeyframes(
 	project: DataRecord,
 	snapshots: readonly KeyframeSnapshot[],
 	command: FramescaperProjectCommandRetime,
-): void {
+) {
 	const exact = new Map(snapshots.map((snapshot) => [occurrenceKey(snapshot.scope, snapshot.id), snapshot]));
 	const byId = new Map<string, KeyframeSnapshot | null>();
 	for (const snapshot of snapshots) byId.set(snapshot.id, byId.has(snapshot.id) ? null : snapshot);
@@ -500,7 +500,7 @@ function keyframeContext(clip: DataRecord, name: string): Readonly<Record<string
 	});
 }
 
-function assertClipTrackUnlocked(project: FramescaperProjectRetime, clipId: string): void {
+function assertClipTrackUnlocked(project: FramescaperProjectRetime, clipId: string) {
 	for (const trackValue of project.tracks) {
 		const track = dataRecord(trackValue, 'Framescaper retime track');
 		if (!Object.hasOwn(track, 'clipIds')) continue;
@@ -515,11 +515,11 @@ function assertClipTrackUnlocked(project: FramescaperProjectRetime, clipId: stri
 function visitClipCollections(
 	project: DataRecord,
 	visit: (clip: DataRecord, name: string, scope: ClipScope) => void,
-): void {
+) {
 	visitFramescaperRetimeClipCollections(project, visit, { record: dataRecord, dataProperty });
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const record = dataRecord(value, 'Framescaper retime command');
 	const type = dataProperty(record, 'type', 'Framescaper retime command');
 	if (typeof type !== 'string' || type.length === 0) {
@@ -528,7 +528,7 @@ function commandType(value: unknown): string {
 	return type;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -543,7 +543,7 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function clipDuration(clip: DataRecord, name: string): number {
+function clipDuration(clip: DataRecord, name: string) {
 	const value = dataProperty(clip, 'sequenceFrameCount', name);
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError(`${name}.sequenceFrameCount must be a positive safe integer.`);
@@ -551,16 +551,16 @@ function clipDuration(clip: DataRecord, name: string): number {
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function occurrenceKey(scope: ClipScope, id: string): string {
+function occurrenceKey(scope: ClipScope, id: string) {
 	return JSON.stringify([scope, id]);
 }
 
-function nextRevision(project: FramescaperProjectRetime): number {
+function nextRevision(project: FramescaperProjectRetime) {
 	const revision = project.revision + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper retime project revision overflowed.');
 	return revision;
@@ -569,14 +569,14 @@ function nextRevision(project: FramescaperProjectRetime): number {
 function snapshotExactProject(
 	profile: FramescaperProjectRetimeProfile,
 	project: FramescaperProjectRetime,
-): FramescaperProjectRetime {
+) {
 	validateFramescaperProjectRetime(profile, project);
-	const snapshot = structuredClone(project) as FramescaperProjectRetime;
+	const snapshot = structuredClone(project);
 	validateFramescaperProjectRetime(profile, snapshot);
 	return snapshot;
 }
 
-function timestamp(value: Date | string | undefined, owner: string): string {
+function timestamp(value: Date | string | undefined, owner: string) {
 	const date = value instanceof Date ? value : new Date(value ?? Date.now());
 	if (Number.isNaN(date.getTime())) throw new TypeError(`A valid ${owner} timestamp is required.`);
 	return date.toISOString();

@@ -48,12 +48,12 @@ export function createFramescaperOpenFxExecutionForResourceFoundationV16(options
 	const result: FramescaperSelectedOpenFxExecutionNativeMedia = Object.freeze({ plan: nativePlan,
 		async execute(request: Parameters<typeof execute>[0]) {
 			Reflect.apply(CHECK, request.signal, []); current(); Reflect.apply(CHECK, request.signal, []);
-			const value = await Reflect.apply(execute, options, [request]) as Awaited<ReturnType<typeof execute>>;
+			const value = await Reflect.apply(execute, options, [request]);
 			Reflect.apply(CHECK, request.signal, []); current(); Reflect.apply(CHECK, request.signal, []); return value;
 		},
 		...(frozen ? { async resolveFrozenFrame(...args: Parameters<NonNullable<typeof frozen>>) {
 			Reflect.apply(CHECK, args[3], []); current(); Reflect.apply(CHECK, args[3], []);
-			const value = await Reflect.apply(frozen, options, args) as Awaited<ReturnType<NonNullable<typeof frozen>>>;
+			const value = await Reflect.apply(frozen, options, args);
 			Reflect.apply(CHECK, args[3], []); current(); Reflect.apply(CHECK, args[3], []); return value;
 		} } : {}),
 	});
@@ -62,7 +62,7 @@ export function createFramescaperOpenFxExecutionForResourceFoundationV16(options
 
 /** Only this creation owner can brand a resource/native pair. Geometry alone
  * is insufficient: same-size unrelated plans cannot borrow native authority. */
-export function assertFramescaperOpenFxResourcePairV16(execution: object, plan: unknown): void {
+export function assertFramescaperOpenFxResourcePairV16(execution: object, plan: unknown) {
 	const identity = PAIRS.get(execution);
 	if (identity === undefined || identity !== canonicalizeUnifiedExactRenderPlanV16(plan)) throw new Error('A paired complete16 OpenFX resource authority is required.');
 }

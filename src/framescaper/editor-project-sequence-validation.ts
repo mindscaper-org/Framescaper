@@ -117,7 +117,7 @@ export function validateFramescaperProjectSequence(
 	return true;
 }
 
-export function framescaperProjectSequenceHasProxyAttachment(project: FramescaperProjectSequence): boolean {
+export function framescaperProjectSequenceHasProxyAttachment(project: FramescaperProjectSequence) {
 	return project.sources.some((source) => source.kind === 'video' && source.proxyAttachment !== null);
 }
 
@@ -172,7 +172,7 @@ function assertSharedIdentity(
 	storageKey: string,
 	fields: readonly unknown[],
 	name: string,
-): void {
+) {
 	const fingerprint = JSON.stringify(fields);
 	const prior = identities.get(storageKey);
 	if (prior !== undefined && prior !== fingerprint) {
@@ -181,7 +181,7 @@ function assertSharedIdentity(
 	identities.set(storageKey, fingerprint);
 }
 
-function copyDataRecord(value: Record<string, unknown>, name: string): Record<string, unknown> {
+function copyDataRecord(value: Record<string, unknown>, name: string) {
 	const copy: Record<string, unknown> = {};
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol properties.`);
@@ -208,7 +208,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

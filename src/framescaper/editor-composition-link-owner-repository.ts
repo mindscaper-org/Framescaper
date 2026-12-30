@@ -14,7 +14,7 @@ import { openFramescaperSuccessorDatabase } from './editor-project-successor-dat
 import { assertFramescaperSuccessorLine, type FramescaperSuccessorProject } from './editor-project-successor.ts';
 import { createFramescaperCompositionLink } from './editor-project-successor-link.ts';
 import type { FramescaperSuccessorHistory } from './editor-project-successor-history.ts';
-import { createFramescaperLinkOwnerRecord, normalizeFramescaperLinkOwnerStoredRecord, type FramescaperLinkOwnerStoredRecord, type FramescaperCompositionLinkOwnerRecord } from './editor-composition-link-owner-record.ts';
+import { createFramescaperLinkOwnerRecord, normalizeFramescaperLinkOwnerStoredRecord, type FramescaperCompositionLinkOwnerRecord } from './editor-composition-link-owner-record.ts';
 import { framescaperLinkRevisionKey, framescaperLinkStateKey, loadFramescaperLinkState, loadFramescaperLinkRevision, putFramescaperLinkState, type FramescaperLinkStores } from './editor-composition-link-records.ts';
 
 const STORES = ['owners', 'projects', 'pending', 'linkStates', 'linkRevisions', 'assets', 'chunks', 'staging'] as const;
@@ -69,11 +69,11 @@ export async function openFramescaperCompositionLinkOwnerRepository(options: Rea
 		const task = Promise.resolve().then(operation); tasks.add(task);
 		void task.then(() => tasks.delete(task), () => tasks.delete(task)); return task;
 	}
-	async function readStored(stores: FramescaperLinkStores, id: string): Promise<FramescaperLinkOwnerStoredRecord | null> {
+	async function readStored(stores: FramescaperLinkStores, id: string) {
 		motionId(id); const value: unknown = await request(stores.owners.get(id)); if (value === undefined) return null;
 		const row = normalizeFramescaperLinkOwnerStoredRecord(value); if (row.id !== id) throw new RangeError('Stored owner identity changed.'); return row;
 	}
-	async function readOwner(stores: FramescaperLinkStores, id: string): Promise<FramescaperCompositionLinkOwnerRecord | null> {
+	async function readOwner(stores: FramescaperLinkStores, id: string) {
 		const stored = await readStored(stores, id);
 		if (stored) return stored.deleted || stored.project === null ? null : stored as FramescaperCompositionLinkOwnerRecord;
 		const migration: unknown = await request(stores.projects.get(id)); if (migration === undefined) return null;
@@ -96,7 +96,7 @@ export async function openFramescaperCompositionLinkOwnerRepository(options: Rea
 		}
 		return freezeMotionValue({ project: record.project, history: record.history, ownerDigest: record.ownerDigest, linkStates });
 	}
-	async function assertOwnerCAS(stores: FramescaperLinkStores, id: string, expected: string | null, writeFence?: string): Promise<void> {
+	async function assertOwnerCAS(stores: FramescaperLinkStores, id: string, expected: string | null, writeFence?: string) {
 		const stored = await readStored(stores, id);
 		if (stored?.deleted) throw new FramescaperCompositionLinkOwnerConflictError('Composition link owner is retired; late writes cannot recreate it.');
 		if (stored?.writeFence !== undefined && stored.writeFence !== writeFence) throw new FramescaperCompositionLinkOwnerConflictError('Composition link owner write fence changed; this writer no longer owns publication.');
@@ -105,11 +105,11 @@ export async function openFramescaperCompositionLinkOwnerRepository(options: Rea
 		if (!prior && await request(stores.pending.get(id)) !== undefined) throw new Error('Successor migration remains pending; complete it before publishing its owner.');
 		if ((prior?.ownerDigest ?? null) !== expected) throw new FramescaperCompositionLinkOwnerConflictError('Composition link owner changed; retry against its current intent.');
 	}
-	async function writeOwner(stores: FramescaperLinkStores, record: FramescaperCompositionLinkOwnerRecord): Promise<void> {
+	async function writeOwner(stores: FramescaperLinkStores, record: FramescaperCompositionLinkOwnerRecord) {
 		const prior = await readStored(stores, record.id);
 		await request(stores.owners.put({ ...record, ...(prior?.writeFence === undefined ? {} : { writeFence: prior.writeFence }) }));
 	}
-	async function rollbackStages(stages: ReadonlyMap<string, MotionAssetStaging>): Promise<void> {
+	async function rollbackStages(stages: ReadonlyMap<string, MotionAssetStaging>) {
 		const failures: unknown[] = []; for (const stage of stages.values()) { try { await stage.rollback(); } catch (error) { failures.push(error); } }
 		if (failures.length) throw new AggregateError(failures, 'Composition link owner staging cleanup failed.');
 	}
@@ -188,7 +188,7 @@ export async function openFramescaperCompositionLinkOwnerRepository(options: Rea
 					let afterPrimaryKey: string | undefined;
 					while (true) {
 						const page = await transact(database, [name], 'readonly', (stores) => readCursorPage(stores[name], { afterPrimaryKey, limit: 1, project: (value: unknown) => motionId((value as Readonly<{ id: unknown }>).id) }));
-						if (!page.length) break; if (++visited > 8192) throw new RangeError('Owner catalog exceeds its scan budget.'); afterPrimaryKey = page[0]!; ids.add(afterPrimaryKey);
+						if (!page.length) break; if (++visited > 8192) throw new RangeError('Owner catalog exceeds its scan budget.'); afterPrimaryKey = page[0]; ids.add(afterPrimaryKey);
 					}
 				}
 				const result: { project: FramescaperSuccessorProject; ownerDigest: string }[] = []; let bytes = 0;

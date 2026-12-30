@@ -109,7 +109,7 @@ function dataProperty(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function frame(value: unknown, name: string): number {
+function frame(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}

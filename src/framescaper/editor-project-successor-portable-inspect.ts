@@ -44,7 +44,7 @@ export async function withFramescaperSuccessorPortableArchive<T>(input: ScapePro
 		for (const asset of envelope.manifest.assets) {
 			signal?.throwIfAborted(); const entry = envelope.entryByName.get(asset.entry)!; if (!entry.getData) throw new RangeError('Successor archive entry is unreadable.');
 			const digest = createScapeDigest(); let size = 0;
-			await entry.getData(new WritableStream<Uint8Array>({ write(chunk) {
+			await entry.getData(new WritableStream({ write(chunk) {
 				signal?.throwIfAborted(); if (!(chunk instanceof Uint8Array) || chunk.length > asset.size - size) throw new RangeError('Successor archive body exceeds its admitted length.');
 				size += chunk.length; digest.update(chunk);
 			} }), { signal, strictness: 'strict' });

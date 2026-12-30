@@ -73,7 +73,7 @@ export function prepareImageClipboardCollisions(project: FramescaperProjectTimel
 			{ timelineStartFrame: startSample, durationFrames: endSample - startSample });
 		return { ...trimmed, id, sequenceStartFrame: placementStart };
 	}, imageMutation);
-	const commands: FramescaperProjectCommandTimelineImage[] = [...prepared.commands];
+	const commands = [...prepared.commands];
 	if (prepared.removed.size) commands.unshift({ type: 'selection/set', startFrame: current.selection.startFrame,
 		endFrame: current.selection.endFrame, trackIds: current.selection.trackIds,
 		clipIds: current.selection.clipIds.filter(id => !prepared.removed.has(id)) });
@@ -128,7 +128,7 @@ function prepareCollisions<Clip extends ClipGeometry, Command>(current: Collisio
 	return { foundationCommand: visit(command), commands, removed };
 }
 
-function splitId(paste: Paste, id: string): string {
+function splitId(paste: Paste, id: string) {
 	const result = paste.splitClipIds?.[id];
 	if (!result) throw new TypeError(`A stable split visual clip ID is required for ${id}.`);
 	return result;

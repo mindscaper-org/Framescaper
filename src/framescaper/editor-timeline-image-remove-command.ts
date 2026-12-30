@@ -80,7 +80,7 @@ export function prepareTimelineImageRemoveCommand(project: FramescaperProjectTim
 		return { type: 'batch', commands };
 	}
 
-	function imageMutation(id: string, start: number | null): FramescaperImageClipSetCommandTimelineImage | FramescaperVideoVisualClipSetCommandVisual {
+	function imageMutation(id: string, start: number | null) {
 		const record = clips.get(id)!;
 		const expectedClip = record.kind === 'image' ? normalizeFramescaperImageClipV1(record)
 			: record.kind === 'generator' ? normalizeVideoGeneratorClipV1(record) : normalizeVideoStillClipV1(record);
@@ -94,7 +94,7 @@ export function prepareTimelineImageRemoveCommand(project: FramescaperProjectTim
 	}
 }
 
-function isOwnedVisual(clip: Readonly<Record<string, unknown>> | undefined): boolean {
+function isOwnedVisual(clip: Readonly<Record<string, unknown>> | undefined) {
 	return clip?.kind === 'image' || clip?.kind === 'still' || clip?.kind === 'generator';
 }
 

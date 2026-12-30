@@ -22,7 +22,7 @@ export function createFramescaperUnifiedProfessionalRenderNodes(
 			throw new TypeError(`Professional source ${sourceId} is missing cumulative professionalMedia authority.`);
 		}
 		return Object.freeze({
-			kind: 'professional-media' as const,
+			kind: 'professional-media',
 			nodeId: generatedNodeId('professional', sourceId, foundation.projectIdentities),
 			sourceNodeId,
 			characteristics: source.characteristics as
@@ -31,7 +31,7 @@ export function createFramescaperUnifiedProfessionalRenderNodes(
 				UnifiedExactRenderProfessionalMediaNode['imageSequence'],
 			proxyAttachment: source.proxyAttachment as
 				UnifiedExactRenderProfessionalMediaNode['proxyAttachment'],
-			exportAuthority: 'original' as const,
+			exportAuthority: 'original',
 		});
 	}));
 }

@@ -136,4 +136,4 @@ export async function materializeFramescaperCurrentImageThumbnail(store: Framesc
 	} finally { await reader.closeAndJoin(); }
 }
 
-function wipe(bytes: Uint8Array): void { const backing = bytes.buffer; if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Reflect.apply(FILL, new Uint8Array(backing), [0]); }
+function wipe(bytes: Uint8Array) { const backing = bytes.buffer; if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Reflect.apply(FILL, new Uint8Array(backing), [0]); }

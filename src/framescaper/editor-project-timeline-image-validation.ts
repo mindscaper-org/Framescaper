@@ -140,11 +140,11 @@ function validateImageModels(project: Record<string, unknown>): void {
 	}
 }
 
-function assertCanonical(value: unknown, normalized: unknown, name: string): void {
+function assertCanonical(value: unknown, normalized: unknown, name: string) {
 	if (JSON.stringify(value) !== JSON.stringify(normalized)) throw new TypeError(`timelineImage ${name} is not canonical.`);
 }
 
-function exactProject(value: unknown): Record<string, unknown> {
+function exactProject(value: unknown) {
 	const project = record(value, 'Framescaper timelineImage project');
 	const expected = new Set(FRAMESCAPER_TIMELINE_IMAGE_PROJECT_FIELDS);
 	const keys = Reflect.ownKeys(project);
@@ -159,12 +159,12 @@ function exactProject(value: unknown): Record<string, unknown> {
 	return project;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

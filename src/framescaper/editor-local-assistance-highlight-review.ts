@@ -175,7 +175,7 @@ function reviewCropKeyframe(
 	});
 }
 
-function exactRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`The ${name} must be a plain record.`);
 	const keys = Reflect.ownKeys(value);
@@ -192,12 +192,12 @@ function boundedArray(value: unknown, minimum: number, maximum: number, name: st
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${name} is invalid.`);
 	return value;
 }
 
-function title(value: unknown, name: string): string {
+function title(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 160
 		|| value !== value.trim() || INVALID_EDITORIAL_TEXT.test(value)) {
 		throw new TypeError(`The ${name} title is invalid.`);
@@ -205,11 +205,11 @@ function title(value: unknown, name: string): string {
 	return value;
 }
 
-function nullableEditorialText(value: unknown, maximum: number, name: string): string | null {
+function nullableEditorialText(value: unknown, maximum: number, name: string) {
 	return value === null ? null : editorialText(value, maximum, name);
 }
 
-function editorialText(value: unknown, maximum: number, name: string): string {
+function editorialText(value: unknown, maximum: number, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > maximum
 		|| value !== value.trim() || INVALID_EDITORIAL_TEXT.test(value)) {
 		throw new TypeError(`The ${name} is invalid.`);
@@ -217,7 +217,7 @@ function editorialText(value: unknown, maximum: number, name: string): string {
 	return value;
 }
 
-function evidenceText(value: unknown, maximum: number, name: string): string {
+function evidenceText(value: unknown, maximum: number, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > maximum
 		|| value !== value.trim() || INVALID_TEXT.test(value)) {
 		throw new TypeError(`The ${name} is invalid.`);
@@ -225,12 +225,12 @@ function evidenceText(value: unknown, maximum: number, name: string): string {
 	return value;
 }
 
-function frame(value: unknown, name: string): number {
+function frame(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`The ${name} is invalid.`);
 	return Number(value);
 }
 
-function unit(value: unknown, name: string): number {
+function unit(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1
 		|| Object.is(value, -0)) throw new RangeError(`The ${name} must be in the unit interval.`);
 	return value;

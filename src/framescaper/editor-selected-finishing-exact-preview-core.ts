@@ -84,10 +84,10 @@ export function createSelectedExactPreviewLegacyCore(options: SelectedExactPrevi
 export type SelectedExactPreviewResourceOptions = SelectedExactPreviewOptions<UnifiedExactRenderPlanV16> & Readonly<{
 	createSupplementalPictureExecution?: CreateFramescaperSupplementalPictureExecutionV16;
 }>;
-export function createSelectedExactPreviewResourceCore(options: SelectedExactPreviewResourceOptions): Promise<FramescaperSelectedExactPreviewV16> {
+export function createSelectedExactPreviewResourceCore(options: SelectedExactPreviewResourceOptions) {
 	return createPreview(options, true, true);
 }
-export function createSelectedExactPreviewJoinedLegacyCore(options: SelectedExactPreviewOptions<UnifiedExactRenderPlanV13>): Promise<FramescaperSelectedExactPreviewV16> {
+export function createSelectedExactPreviewJoinedLegacyCore(options: SelectedExactPreviewOptions<UnifiedExactRenderPlanV13>) {
 	return createPreview(options, false, true);
 }
 const CHECK = AbortSignal.prototype.throwIfAborted, ANY = AbortSignal.any, FILL = Uint8Array.prototype.fill;
@@ -121,7 +121,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 		if (resource && createSupplemental) supplemental = await Reflect.apply(createSupplemental, options, [{
 			canonicalProject: options.project, foundationPlan: options.plan as UnifiedExactRenderPlanV16,
 			timingSidecars: options.boundTimingViews, signal: options.signal, assertCurrent,
-		}]) as FramescaperVideoExportSupplementalPictureExecutionFinishing | null;
+		}]);
 		if (options.plan.version === 13 && options.createLegacySupplementalPictureExecution) {
 			const owned = await options.createLegacySupplementalPictureExecution({ plan: options.plan, signal: options.signal, assertCurrent });
 			if (owned) supplemental = {
@@ -162,10 +162,10 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 			if (active) throw new Error('The selected finishing exact preview cannot overlap frames.');
 			active = true;
 			let markIdle = (): void => undefined;
-			renderIdle = new Promise<void>((resolve) => { markIdle = resolve; });
+			renderIdle = new Promise((resolve) => { markIdle = resolve; });
 			let target: Uint8Array<ArrayBuffer> | undefined;
 			try {
-				const signal = joined ? Reflect.apply(ANY, AbortSignal, [[options.signal, request.signal ?? options.signal, retirement.signal]]) as AbortSignal : options.signal;
+				const signal = joined ? Reflect.apply(ANY, AbortSignal, [[options.signal, request.signal ?? options.signal, retirement.signal]]) : options.signal;
 				throwIfAborted(signal);
 				assertCurrent();
 				target = new Uint8Array(options.plan.output.canvas.width * options.plan.output.canvas.height * 4);
@@ -201,9 +201,9 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 					frame: exactFrameLedger(request.frame, result.consumedNodeIds),
 					...(options.compositionFrames ? { cpuFrame: Object.freeze({
 						width: options.plan.output.canvas.width, height: options.plan.output.canvas.height,
-						pixels: display === target ? display.slice() : display, encoding: 'srgb' as const, alphaMode: 'straight' as const,
+						pixels: display === target ? display.slice() : display, encoding: 'srgb', alphaMode: 'straight',
 					}) } : {}),
-					includesOutputBackground: true as const,
+					includesOutputBackground: true,
 					layers: publishedLayers,
 					renderedEffectIds: collectProductVideoVisualPreviewEffectIds(layers, request.frame),
 					openFxDispositions: result.openFxDispositions,
@@ -218,7 +218,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 			if (closing) return closing;
 			disposed = true;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+			closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 			void closing.catch(() => undefined);
 			retirement.abort(new DOMException('The selected finishing exact preview was retired.', 'AbortError'));
 			void renderIdle.then(async () => {
@@ -234,7 +234,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 			}).then(resolve, reject);
 			return closing;
 		}
-		function dispose(): void {
+		function dispose() {
 			if (joined) { void close(); return; }
 			if (disposed) return;
 			disposed = true;
@@ -247,7 +247,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 		return Object.freeze({ render, dispose, close });
 	} catch (error) {
 		if (!joined) { output.dispose(); if (sourceFrames) await sourceFrames.dispose(); throw error; }
-		const errors: unknown[] = [error];
+		const errors = [error];
 		if (acquiredExact) try { await acquiredExact.dispose(); } catch (cleanup) { if (!errors.some(value => Object.is(value, cleanup))) errors.push(cleanup); }
 		if (supplemental) try { await supplemental.dispose(); } catch (cleanup) { if (!errors.some(value => Object.is(value, cleanup))) errors.push(cleanup); }
 		try { output.dispose(); } catch (cleanup) { if (!Object.is(error, cleanup)) errors.push(cleanup); }
@@ -374,7 +374,7 @@ async function authenticatedBody(
 	storageKey: string,
 	digest: string,
 	signal: AbortSignal,
-): Promise<Blob | null> {
+) {
 	const value = await store.loadMediaAsset(storageKey, { signal });
 	if (!value) return null;
 	const body = value instanceof Blob ? value : new Blob([await value.arrayBuffer()]);
@@ -455,16 +455,16 @@ function localPosition(position: Readonly<{ num: number; den: number }>, clip: D
 	return Object.freeze({ num: Number(numerator), den: Number(denominator) });
 }
 
-function timelineSample(value: unknown): number {
+function timelineSample(value: unknown) {
 	return nonNegativeInteger(value, 'Selected finishing preview timeline sample');
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be an ID.`);
 	return value;
 }
@@ -475,7 +475,7 @@ function required<Value>(values: ReadonlyMap<string, Value>, id: string, name: s
 	return value;
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
@@ -485,7 +485,7 @@ function records(value: unknown, name: string): Data[] {
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []);
 }
 

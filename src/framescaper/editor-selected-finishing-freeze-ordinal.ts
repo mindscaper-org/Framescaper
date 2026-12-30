@@ -12,7 +12,7 @@ export function resolveFramescaperSelectedFreezeSourceOrdinalFinishing(
 	clipId: string,
 	sourceId: string,
 	timelineSample: number,
-): number {
+) {
 	const resolver = createRegisteredVideoRetimeWebCorePreviewResolver(runtimeProject);
 	return resolveVideoRetimeExactPictureOrdinal(resolver.authority, {
 		outputOrdinal: timelineSample, clipId, sourceId,
@@ -32,6 +32,6 @@ export function resolveFramescaperSelectedFreezePictureFinishing(
 		throw new ReferenceError('An exact freeze requires one authority-owned clip picture.');
 	}
 	return resolveVideoRetimeExactPictureOrdinal(resolver.authority, {
-		outputOrdinal: timelineSample, clipId, sourceId: pictures[0]!.sourceId,
+		outputOrdinal: timelineSample, clipId, sourceId: pictures[0].sourceId,
 	});
 }

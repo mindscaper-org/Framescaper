@@ -176,7 +176,7 @@ function currentAuthority(
 		readonly exportProject: Readonly<Record<string, unknown>>;
 	}>,
 	exports: WeakMap<object, ExportAuthorityTimelineImage>,
-): ExportAuthorityTimelineImage {
+) {
 	const authority = exports.get(request.exportProject);
 	if (!authority || authority.canonicalProject !== request.canonicalProject) {
 		throw new TypeError('The browser export projection is not owned by this exact timelineImage project.');
@@ -193,7 +193,7 @@ function ownedPlanAuthority(
 	request: ProductVideoExportStrategyEncodeRequest,
 	exports: WeakMap<object, ExportAuthorityTimelineImage>,
 	plans: WeakMap<object, ExportAuthorityTimelineImage>,
-): ExportAuthorityTimelineImage {
+) {
 	const authority = currentAuthority(profile, request, exports);
 	if (plans.get(request.plan) !== authority) {
 		throw new TypeError('The timelineImage export plan is not owned by this exact project snapshot.');

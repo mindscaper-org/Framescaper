@@ -10,8 +10,8 @@ import { createFramescaperCompositionSourceResolver } from './editor-composition
 import { framescaperSuccessorOpaqueProject } from './editor-project-successor-opaque.ts';
 import { opaqueFramescaperPlaybackProjection } from './editor-project-playback-projection.ts';
 const CANONICAL = new WeakMap<object, FramescaperSuccessorProject>();
-export function framescaperSuccessorPlaybackCanonicalProject(value: object): FramescaperSuccessorProject | null { return CANONICAL.get(value) ?? null; }
-function associated<T extends { readonly project: object }>(result: T, value: unknown): T {
+export function framescaperSuccessorPlaybackCanonicalProject(value: object) { return CANONICAL.get(value) ?? null; }
+function associated<T extends { readonly project: object }>(result: T, value: unknown) {
 	CANONICAL.set(result.project, normalizeFramescaperSuccessorProject(value)); return result;
 }
 /** Existing timeline evaluation receives a transient v1 shape, while session and storage retain canonical v2 intent. */

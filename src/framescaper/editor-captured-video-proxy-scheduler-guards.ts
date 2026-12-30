@@ -11,7 +11,7 @@ export function capturedVideoProxySource(
 		readonly sources: readonly Readonly<Record<string, unknown>>[];
 	}).sources;
 	const matches = sources.filter((source) => source.id === sourceId);
-	if (matches.length !== 1 || matches[0]!.kind !== 'video') {
+	if (matches.length !== 1 || matches[0].kind !== 'video') {
 		throw new ReferenceError(`Captured video proxy source ${sourceId} is missing or ambiguous.`);
 	}
 	return matches[0] as unknown as Record<string, unknown> & {
@@ -22,7 +22,7 @@ export function capturedVideoProxySource(
 export function assertMatchingCapturedVideoProxyAttachment(
 	source: Readonly<Record<string, unknown>>,
 	digest: string,
-): void {
+) {
 	const attachment = source.proxyAttachment as Readonly<Record<string, unknown>> | null;
 	if (!attachment || attachment.originalSha256 !== digest) {
 		throw new Error('The captured video already has a proxy for a different source generation.');

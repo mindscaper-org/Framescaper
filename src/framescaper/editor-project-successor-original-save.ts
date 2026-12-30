@@ -22,7 +22,7 @@ export async function saveFramescaperRetainedOriginal(input: ScapeProjectInput, 
 		types: [{ description: 'Framescaper project', accept: { [MIME_TYPE]: ['.fscape'] } }], useFileSystemAccess: source.size > DOWNLOAD_BYTES, signal });
 	if (prepared.mode === 'cancelled') return;
 	if (prepared.mode === 'blob') signal.throwIfAborted();
-	async function copy(write: (bytes: Uint8Array) => Promise<void>): Promise<void> {
+	async function copy(write: (bytes: Uint8Array) => Promise<void>) {
 		const digest = createScapeDigest();
 		for (let offset = 0; offset < source.size; offset += 1024 * 1024) {
 			signal.throwIfAborted(); const bytes = await readScapeArchiveByteRange(source, { offset, length: Math.min(1024 * 1024, source.size - offset), signal });
@@ -50,7 +50,7 @@ export async function saveFramescaperRetainedOriginal(input: ScapeProjectInput, 
 			// The caller owns cleanup independently of its completed Save action. A late Cancel cannot shorten download custody.
 			let pending: Promise<void> | undefined;
 			return Object.freeze({ cleanup() { return pending ??= (async () => {
-				await (options.awaitDownload ?? (milliseconds => new Promise<void>(resolve => setTimeout(resolve, milliseconds))))(OBJECT_URL_REVOKE_DELAY_MS);
+				await (options.awaitDownload ?? (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))))(OBJECT_URL_REVOKE_DELAY_MS);
 				await sink.remove();
 			})(); } });
 		}

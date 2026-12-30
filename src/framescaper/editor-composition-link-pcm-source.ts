@@ -42,7 +42,7 @@ export function createFramescaperCompositionPcmSource(options: Readonly<{
 				signal.throwIfAborted(); const count = Math.min(source.chunkFrames, source.frameCount - start);
 				const block = await audio.read({ sourceTime: { num: start, den: source.sampleRate }, sampleRate: source.sampleRate, sampleCount: count, channels: 2 }, signal);
 				const left = new Float32Array(count), right = new Float32Array(count);
-				for (let i = 0; i < count; i++) { left[i] = block.interleaved[i * 2]!; right[i] = block.interleaved[i * 2 + 1]!; }
+				for (let i = 0; i < count; i++) { left[i] = block.interleaved[i * 2]; right[i] = block.interleaved[i * 2 + 1]; }
 				return Object.freeze([left, right]);
 			});
 			tail = operation.then(() => undefined, () => undefined).finally(() => { pending--; }); return operation;

@@ -16,6 +16,6 @@ export function inheritFramescaperPlaybackAdmission<Project extends object>(
 	});
 }
 
-function sourceIds(...groups: readonly (readonly string[])[]): readonly string[] {
+function sourceIds(...groups: readonly (readonly string[])[]) {
 	return Object.freeze([...new Set(groups.flat())].sort(compareCodeUnits));
 }

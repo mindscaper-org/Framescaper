@@ -84,14 +84,14 @@ export function createFramescaperCubeLutActionsFinishing(options: Readonly<{
 export function bindFramescaperCubeLutActionsFinishing(
 	owner: object,
 	runtime: FramescaperCubeLutActionsFinishing,
-): void {
+) {
 	if (!owner || typeof owner !== 'object') throw new TypeError('A finishing cube LUT owner is required.');
 	RUNTIMES.set(owner, runtime);
 }
 
-export function framescaperCubeLutActionsFinishingFor(owner: unknown): FramescaperCubeLutActionsFinishing | null {
+export function framescaperCubeLutActionsFinishingFor(owner: unknown) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? RUNTIMES.get(owner as object) ?? null : null;
+		? RUNTIMES.get(owner) ?? null : null;
 }
 
 async function importCubeLut(
@@ -102,12 +102,12 @@ async function importCubeLut(
 	const fileName = cubeFileName(request.file);
 	const { owner } = options;
 	const activation = owner.assertProjectGeneration ? owner.captureProjectGeneration?.() : undefined;
-	const assertActivation = (): void => {
+	const assertActivation = () => {
 		if (activation) owner.assertProjectGeneration?.(activation);
 	};
 	const initial = projectRecord(owner.project);
 	const projectId = initial.id;
-	const currentProject = (): Readonly<Record<string, unknown>> => {
+	const currentProject = () => {
 		assertActivation();
 		return sameProject(owner.project, projectId);
 	};
@@ -183,13 +183,13 @@ function attachReference(
 	reference: VideoCubeLutReferenceV1,
 ): TargetSnapshot {
 	if (target.kind === 'presentation') return Object.freeze({
-		kind: 'presentation' as const,
+		kind: 'presentation',
 		value: normalizeVideoVisualPresentationV1({
 			...target.value, grade: { ...(target.value.grade ?? defaultGrade()), lut: reference },
 		}),
 	});
 	return Object.freeze({
-		kind: 'preset' as const,
+		kind: 'preset',
 		value: normalizeVideoFinishingPresetV1({
 			...target.value,
 			template: {
@@ -229,37 +229,37 @@ function targets(projectValue: unknown): readonly FramescaperCubeLutTargetFinish
 	return Object.freeze([
 		...records(project.videoVisualPresentations, 'finishing visual presentations').map((value) => {
 			const presentation = normalizeVideoVisualPresentationV1(value);
-			return Object.freeze({ kind: 'presentation' as const, id: presentation.id,
+			return Object.freeze({ kind: 'presentation', id: presentation.id,
 				label: `Presentation ${presentation.id}` });
 		}),
 		...presets.map(({ id, name }) => Object.freeze({
-			kind: 'preset' as const, id, label: (names.get(name) ?? 0) > 1 ? `Preset ${name} — ${id}` : `Preset ${name}`,
+			kind: 'preset', id, label: (names.get(name) ?? 0) > 1 ? `Preset ${name} — ${id}` : `Preset ${name}`,
 		})),
 	]);
 }
 
-function assertCurrent(project: Readonly<Record<string, unknown>>, expected: TargetSnapshot): void {
+function assertCurrent(project: Readonly<Record<string, unknown>>, expected: TargetSnapshot) {
 	const current = targetSnapshot(project, { kind: expected.kind, id: expected.value.id });
 	if (!same(current.value, expected.value)) {
 		throw new Error('The selected finishing cube LUT target changed before publication.');
 	}
 }
 
-function assertReplacement(project: Readonly<Record<string, unknown>>, replacement: TargetSnapshot): void {
+function assertReplacement(project: Readonly<Record<string, unknown>>, replacement: TargetSnapshot) {
 	const current = targetSnapshot(project, { kind: replacement.kind, id: replacement.value.id });
 	if (!same(current.value, replacement.value)) {
 		throw new Error('The selected finishing cube LUT history command did not publish its exact target.');
 	}
 }
 
-function sameProject(projectValue: unknown, projectId: unknown): Readonly<Record<string, unknown>> {
+function sameProject(projectValue: unknown, projectId: unknown) {
 	const project = projectRecord(projectValue);
 	if (project.id !== projectId) throw new DOMException('The cube LUT project changed before publication.', 'AbortError');
 	return project;
 }
 
 function retainsLut(currentProject: () => Readonly<Record<string, unknown>>, target: TargetSnapshot,
-	reference: VideoCubeLutReferenceV1, submitted: boolean): boolean {
+	reference: VideoCubeLutReferenceV1, submitted: boolean) {
 	try {
 		const current = targetSnapshot(currentProject(), { kind: target.kind, id: target.value.id });
 		const grade = current.kind === 'presentation' ? current.value.grade : current.value.template.grade;
@@ -273,14 +273,14 @@ function retainsLut(currentProject: () => Readonly<Record<string, unknown>>, tar
 function assertExistingBody(
 	metadata: Readonly<Record<string, unknown>>,
 	reference: VideoCubeLutReferenceV1,
-): void {
+) {
 	if ((metadata.size ?? metadata.byteLength) !== reference.byteLength
 		|| metadata.sha256 !== reference.sha256) {
 		throw new Error('The existing digest-addressed cube LUT body is corrupt or conflicting.');
 	}
 }
 
-async function rollbackBody(store: CubeLutStoreFinishing, key: string, error: unknown): Promise<void> {
+async function rollbackBody(store: CubeLutStoreFinishing, key: string, error: unknown) {
 	try {
 		const deleted = await store.deleteMediaAsset(key);
 		if (deleted === false) throw new Error('The new cube LUT body was not removed.');
@@ -291,7 +291,7 @@ async function rollbackBody(store: CubeLutStoreFinishing, key: string, error: un
 	}
 }
 
-async function cubeBytes(value: Blob): Promise<Uint8Array<ArrayBuffer>> {
+async function cubeBytes(value: Blob) {
 	if (!(value instanceof Blob)) throw new TypeError('The selected cube LUT is not a pathless file body.');
 	if (!Number.isSafeInteger(value.size) || value.size < 1
 		|| value.size > VIDEO_COLOR_LIMITS_V1.maximumCubeLutBytes) {
@@ -300,7 +300,7 @@ async function cubeBytes(value: Blob): Promise<Uint8Array<ArrayBuffer>> {
 	return new Uint8Array(await value.arrayBuffer());
 }
 
-function cubeFileName(value: Blob): string {
+function cubeFileName(value: Blob) {
 	const name = (value as Blob & Readonly<{ name?: unknown }>).name;
 	if (typeof name !== 'string' || name.length < 6 || name.length > 512
 		|| !name.toLowerCase().endsWith('.cube') || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(name)) {
@@ -317,34 +317,34 @@ function defaultGrade(): VideoColorGradeV1 {
 	});
 }
 
-function projectRecord(value: unknown): Readonly<Record<string, unknown>> {
+function projectRecord(value: unknown) {
 	assertFramescaperProjectIdentity(value);
 	const project = record(value, 'Selected finishing cube LUT project');
 	return project;
 }
 
-function records(value: unknown, name: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function assertOptions(options: Readonly<{ readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing }>): void {
+function assertOptions(options: Readonly<{ readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing }>) {
 	if (!options.owner || typeof options.owner !== 'object'
 		|| typeof options.owner.actions?.edit?.commit !== 'function') {
 		throw new TypeError('Selected finishing cube LUT import requires a controller owner.');
@@ -356,7 +356,7 @@ function assertOptions(options: Readonly<{ readonly owner: CubeLutOwnerFinishing
 	}
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? new DOMException('Cube LUT import was cancelled.', 'AbortError');
 }

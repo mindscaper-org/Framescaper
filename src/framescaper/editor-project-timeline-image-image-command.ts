@@ -46,7 +46,7 @@ export function snapshotFramescaperImageCommandTimelineImage(value: unknown): Fr
 export function applyFramescaperImageCommandTimelineImage(
 	project: Record<string, unknown>,
 	command: FramescaperImageCommandTimelineImage,
-): void {
+) {
 	if (command.type === 'image-source/set') applySource(project, command);
 	else applyClip(project, command);
 }
@@ -83,10 +83,10 @@ function clipCommand(value: unknown): FramescaperImageClipSetCommandTimelineImag
 	});
 }
 
-function applySource(project: Record<string, unknown>, command: FramescaperImageSourceSetCommandTimelineImage): void {
+function applySource(project: Record<string, unknown>, command: FramescaperImageSourceSetCommandTimelineImage) {
 	const sources = records(project.sources, 'sources');
 	const index = sources.findIndex(({ id, kind }) => id === command.sourceId && kind === 'image');
-	const current = index < 0 ? null : sources[index]!;
+	const current = index < 0 ? null : sources[index];
 	if (!same(current, command.expectedSource)) throw new Error('The expected timelineImage image source is stale.');
 	if (command.source === null) {
 		if (index < 0) throw new ReferenceError(`The timelineImage image source ${command.sourceId} is missing.`);
@@ -104,13 +104,13 @@ function applyClip(project: Record<string, unknown>, command: FramescaperImageCl
 	const tracks = records(project.tracks, 'tracks');
 	const timelineIndex = timeline.findIndex(({ id, kind }) => id === command.clipId && kind === 'image');
 	const binIndex = binClips.findIndex(({ id, kind }) => id === command.clipId && kind === 'image');
-	const current = timelineIndex >= 0 ? timeline[timelineIndex]! : binIndex >= 0 ? binClips[binIndex]! : null;
+	const current = timelineIndex >= 0 ? timeline[timelineIndex] : binIndex >= 0 ? binClips[binIndex] : null;
 	const owner = timelineIndex < 0 ? undefined : tracks.find((track) => (
 		Array.isArray(track.clipIds) && track.clipIds.includes(command.clipId)
 	));
 	const currentPlacement = current === null ? null : timelineIndex >= 0
-		? Object.freeze({ scope: 'timeline' as const, trackId: ownedTrackId(owner) })
-		: Object.freeze({ scope: 'project-bin' as const });
+		? Object.freeze({ scope: 'timeline', trackId: ownedTrackId(owner) })
+		: Object.freeze({ scope: 'project-bin' });
 	// Every refusal is raised here, before the first write, so a rejected command
 	// leaves the caller's project exactly as it found it.
 	if (!same(current, command.expectedClip) || !same(currentPlacement, command.expectedPlacement)) {
@@ -138,11 +138,11 @@ function applyClip(project: Record<string, unknown>, command: FramescaperImageCl
 }
 
 /** A timeline clip no track owns has no track identifier, so no expectation may match it. */
-function ownedTrackId(owner: Record<string, unknown> | undefined): string | null {
+function ownedTrackId(owner: Record<string, unknown> | undefined) {
 	return typeof owner?.id === 'string' ? owner.id : null;
 }
 
-function videoTrack(tracks: readonly Record<string, unknown>[], trackId: string): Record<string, unknown> {
+function videoTrack(tracks: readonly Record<string, unknown>[], trackId: string) {
 	const target = tracks.find(({ id }) => id === trackId);
 	if (!target || target.type !== 'video') {
 		throw new ReferenceError('A timelineImage image clip requires a video track.');
@@ -164,15 +164,15 @@ function optionalPlacement(value: unknown): FramescaperImageClipPlacementTimelin
 	});
 }
 
-function optional<T>(value: unknown, normalize: (candidate: unknown) => T): T | null {
+function optional<T>(value: unknown, normalize: (candidate: unknown) => T) {
 	return value === null ? null : normalize(value);
 }
 
-function assertMutation(before: unknown, after: unknown, name: string): void {
+function assertMutation(before: unknown, after: unknown, name: string) {
 	if (before === null && after === null) throw new RangeError(`A timelineImage ${name} command must mutate state.`);
 }
 
-function assertIdentity(id: string, before: unknown, after: unknown, name: string): void {
+function assertIdentity(id: string, before: unknown, after: unknown, name: string) {
 	for (const value of [before, after]) {
 		if (value !== null && (value as Readonly<{ id: string }>).id !== id) {
 			throw new RangeError(`A timelineImage ${name} command cannot change identity.`);
@@ -180,7 +180,7 @@ function assertIdentity(id: string, before: unknown, after: unknown, name: strin
 	}
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const command = record(value, 'Framescaper timelineImage image command');
 	const type = readClosedDomainField(command, 'type', 'Framescaper timelineImage image command');
 	if (typeof type !== 'string') throw new TypeError('Framescaper timelineImage image command.type must be a string.');
@@ -191,23 +191,23 @@ function field(recordValue: Readonly<Record<string, unknown>>, name: string): un
 	return readClosedDomainField(recordValue, name, 'Framescaper timelineImage image command');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`Framescaper timelineImage ${name} must be a stable ID.`);
 	return value;
 }
 
-function assertUnlocked(track: Record<string, unknown> | undefined, name: string): void {
+function assertUnlocked(track: Record<string, unknown> | undefined, name: string) {
 	if (track?.locked === true) throw new Error(`The timelineImage image clip ${name} track is locked.`);
 }
 
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
+function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

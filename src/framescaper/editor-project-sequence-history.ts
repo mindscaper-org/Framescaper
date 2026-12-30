@@ -51,16 +51,16 @@ type Mechanics = EditorProjectHistoryRevision<
 	FramescaperProjectCommandSequence, FramescaperProjectCommandOptionsSequence
 >;
 
-const document = (project: FramescaperProjectSequence): EditorHistoryDocument => (
+const document = (project: FramescaperProjectSequence) => (
 	project as unknown as EditorHistoryDocument
 );
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommandSequence>,
-): FramescaperProjectHistorySequence => state as unknown as FramescaperProjectHistorySequence;
+) => state as unknown as FramescaperProjectHistorySequence;
 
 /** A sequence command is inert data, so a structural copy is its whole snapshot. */
-function snapshotCommand(command: unknown): FramescaperProjectCommandSequence {
+function snapshotCommand(command: unknown) {
 	if (!command || typeof command !== 'object'
 		|| typeof (command as Readonly<{ type?: unknown }>).type !== 'string') {
 		throw new TypeError('Every Framescaper sequence history entry requires a command.');

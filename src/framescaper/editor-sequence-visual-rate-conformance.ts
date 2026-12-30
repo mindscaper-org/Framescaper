@@ -36,7 +36,7 @@ function sequenceRates(value: unknown): ReadonlyMap<string, RationalRate> {
 	}));
 }
 
-function record(value: unknown): DataRecord {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('Sequence rate conformance requires a canonical record.');
 	}

@@ -106,7 +106,7 @@ function trackByClipId(
 function retainedAdjustmentLayers(
 	value: unknown,
 	trackIds: ReadonlySet<string>,
-): Record<string, unknown>[] {
+) {
 	const retained: Record<string, unknown>[] = [];
 	for (const layer of records(value, 'videoAdjustmentLayers')) {
 		if (!Array.isArray(layer.targetTrackIds)) continue;
@@ -119,7 +119,7 @@ function retainedAdjustmentLayers(
 function retainedMaskMattes(
 	value: unknown,
 	sourceIds: ReadonlySet<string>,
-): Record<string, unknown>[] {
+) {
 	const retained: Record<string, unknown>[] = [];
 	for (const mask of records(value, 'videoMaskMattes')) {
 		const inputs = records(mask.inputs, 'videoMaskMattes.inputs');
@@ -168,7 +168,7 @@ function mergeCollections(
 	updatedValue: unknown,
 	ownedIdsValue: ReadonlySet<string>,
 	name: string,
-): Record<string, unknown>[] {
+) {
 	const original = records(originalValue, name);
 	const updated = records(updatedValue, name);
 	const updatedById = new Map(updated.map((item) => [String(item.id), item]));
@@ -189,7 +189,7 @@ function mergeIds(
 	originalValue: readonly unknown[],
 	updatedValue: readonly unknown[],
 	ownedIdsValue: ReadonlySet<string>,
-): string[] {
+) {
 	const updated = updatedValue.map(String);
 	const updatedSet = new Set(updated);
 	const output: string[] = [];
@@ -206,16 +206,16 @@ function ownedIds(value: unknown, owns: (value: Record<string, unknown>) => bool
 	return new Set(records(value, 'owned collection').filter(owns).map(({ id }) => String(id)));
 }
 
-function isVisual(value: Record<string, unknown>): boolean {
+function isVisual(value: Record<string, unknown>) {
 	return value.kind === 'still' || value.kind === 'generator';
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

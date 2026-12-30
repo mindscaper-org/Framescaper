@@ -82,7 +82,7 @@ export function framescaperProjectRetimeFoundationTransitions(
 ): FramescaperProjectRetime {
 	assertFramescaperProjectTransitionsCandidateProfile(profile);
 	const candidate = record(project, 'Framescaper transitions project');
-	const result = structuredClone(candidate) as Record<string, unknown>;
+	const result = structuredClone(candidate);
 	result.schemaVersion =  1;
 	result.featureRequirements = framescaperProjectFeatureRequirementsForRetimeFoundationTransitions(
 		profile,
@@ -127,7 +127,7 @@ export function framescaperProjectProperOverlapsTransitions(project: unknown): r
 	return Object.freeze(result);
 }
 
-function validateTransitionOwnership(project: Record<string, unknown>): void {
+function validateTransitionOwnership(project: Record<string, unknown>) {
 	const overlaps = framescaperProjectProperOverlapsTransitions(project);
 	const overlapByPair = new Map(overlaps.map((overlap) => [pairKey(
 		overlap.trackId, id(overlap.outgoing), id(overlap.incoming),
@@ -187,7 +187,7 @@ function validateTransitionOwnership(project: Record<string, unknown>): void {
 	}
 }
 
-function assertAtMostTwoActive(clips: readonly Record<string, unknown>[], trackId: string): void {
+function assertAtMostTwoActive(clips: readonly Record<string, unknown>[], trackId: string) {
 	const events = clips.flatMap((clip) => [
 		{ frame: start(clip), delta: 1 },
 		{ frame: safeEnd(clip), delta: -1 },
@@ -199,7 +199,7 @@ function assertAtMostTwoActive(clips: readonly Record<string, unknown>[], trackI
 	}
 }
 
-function projectIdentities(project: Record<string, unknown>): Set<string> {
+function projectIdentities(project: Record<string, unknown>) {
 	const values: unknown[] = [project];
 	for (const key of ['sources', 'clips', 'tracks', 'sequences', 'subsequences', 'multicameraGroups']) {
 		const descriptor = Object.getOwnPropertyDescriptor(project, key);
@@ -216,17 +216,17 @@ function compareClips(left: Record<string, unknown>, right: Record<string, unkno
 	return start(left) - start(right) || compareText(id(left), id(right));
 }
 
-function pairKey(trackId: string, outgoing: string, incoming: string): string {
+function pairKey(trackId: string, outgoing: string, incoming: string) {
 	return JSON.stringify([trackId, outgoing, incoming]);
 }
 
-function start(clip: Record<string, unknown>): number {
+function start(clip: Record<string, unknown>) {
 	const value = data(clip, 'sequenceStartFrame');
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('Video clip start is invalid.');
 	return Number(value);
 }
 
-function safeEnd(clip: Record<string, unknown>): number {
+function safeEnd(clip: Record<string, unknown>) {
 	const count = data(clip, 'sequenceFrameCount');
 	if (!Number.isSafeInteger(count) || Number(count) <= 0) throw new RangeError('Video clip duration is invalid.');
 	const end = start(clip) + Number(count);
@@ -234,13 +234,13 @@ function safeEnd(clip: Record<string, unknown>): number {
 	return end;
 }
 
-function id(value: Record<string, unknown>): string {
+function id(value: Record<string, unknown>) {
 	const candidate = data(value, 'id');
 	if (typeof candidate !== 'string' || candidate.length === 0) throw new TypeError('Project identity is invalid.');
 	return candidate;
 }
 
-function ids(value: unknown, name: string): string[] {
+function ids(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate) => String(candidate));
 }
@@ -253,12 +253,12 @@ function data(value: Record<string, unknown>, key: string): unknown {
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

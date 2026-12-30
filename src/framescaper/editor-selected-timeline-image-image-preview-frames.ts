@@ -101,7 +101,7 @@ export function disposeFramescaperImagePreviewFramesTimelineImage(sources: Frame
 export function createFramescaperImagePreviewPrefetchTimelineImage() {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let pending: (() => void) | undefined;
-	return (next?: () => void): void => {
+	return (next?: () => void) => {
 		pending = next;
 		if (!next) {
 			clearTimeout(timer);

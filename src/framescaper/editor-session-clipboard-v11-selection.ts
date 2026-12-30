@@ -156,7 +156,7 @@ export function normalizeFramescaperClipboardClipBindingsV11(
 function bindDescriptorClips(
 	project: FramescaperProjectFinishing,
 	descriptor: AudioEditorClipboard,
-): readonly FramescaperClipboardClipBindingV11[] {
+) {
 	const tracks = new Map(records(project.tracks, 'finishing clipboard tracks').map((track) => [id(track, 'track'), track]));
 	const result: FramescaperClipboardClipBindingV11[] = [];
 	for (const descriptorTrack of descriptor.tracks) {
@@ -180,7 +180,7 @@ function selectPresentations(
 	values: readonly VideoVisualPresentationV1[],
 	clipIds: ReadonlySet<string>,
 	sourceIds: ReadonlySet<string>,
-): readonly VideoVisualPresentationV1[] {
+) {
 	const selected = new Map<string, VideoVisualPresentationV1>();
 	let changed = true;
 	while (changed) {
@@ -203,7 +203,7 @@ function selectPresentations(
 function closeVisualGeneratorSources(
 	sourceById: ReadonlyMap<string, DataRecord>,
 	selected: Set<string>,
-): void {
+) {
 	const pending = [...selected];
 	const visited = new Set<string>();
 	while (pending.length > 0) {
@@ -228,7 +228,7 @@ function assertTransportableSourceClosure(
 	sourceById: ReadonlyMap<string, DataRecord>,
 	selected: ReadonlySet<string>,
 	descriptor: AudioEditorClipboard,
-): void {
+) {
 	const descriptorSources = new Set(collectAudioEditorClipboardSourceIds(descriptor));
 	for (const sourceId of selected) {
 		const source = sourceById.get(sourceId);
@@ -241,9 +241,9 @@ function assertTransportableSourceClosure(
 	}
 }
 
-function isVisual(value: DataRecord): boolean { return value.kind === 'still' || value.kind === 'generator'; }
+function isVisual(value: DataRecord) { return value.kind === 'still' || value.kind === 'generator'; }
 
-function exact(value: unknown, fields: readonly string[], name: string): DataRecord {
+function exact(value: unknown, fields: readonly string[], name: string) {
 	const result = record(value, name);
 	const keys = Reflect.ownKeys(result);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
@@ -252,21 +252,21 @@ function exact(value: unknown, fields: readonly string[], name: string): DataRec
 	return result;
 }
 
-function id(value: DataRecord, name: string): string { return idRef(value.id, `${name} ID`); }
+function id(value: DataRecord, name: string) { return idRef(value.id, `${name} ID`); }
 
-function idRef(value: unknown, name: string): string {
+function idRef(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable identity.`);
 	}
 	return value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

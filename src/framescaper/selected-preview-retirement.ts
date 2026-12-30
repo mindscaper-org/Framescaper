@@ -7,7 +7,7 @@ export function createSelectedPreviewRetirement(seal: () => void, cleanup: reado
 	return () => {
 		if (closing) return closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		void closing.catch(() => undefined);
 		const errors: unknown[] = [];
 		const retain = (error: unknown) => { if (!errors.some(value => Object.is(value, error))) errors.push(error); };

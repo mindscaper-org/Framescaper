@@ -249,7 +249,7 @@ export async function loadFramescaperVideoExportFinishingAssetsFinishing(
 async function loadAsset(
 	request: FramescaperVideoFinishingAssetLoadRequestFinishing,
 	reference: Readonly<{ storageKey: string; byteLength: number }>,
-): Promise<Uint8Array<ArrayBuffer>> {
+) {
 	assertReady(request);
 	const blob = await request.store!.loadMediaAsset(reference.storageKey, { signal: request.signal });
 	assertReady(request);
@@ -277,7 +277,7 @@ function exactOccurrence(
 	if (occurrences.length === 0) return null;
 	const validated = occurrences.map((occurrence) => occurrenceState(occurrence, clips, sourceIdByNodeId));
 	if (validated.length > 1) assertSharedCompositeFinishing(validated, finishing);
-	const { occurrence, clipId, clip } = validated[0]!;
+	const { occurrence, clipId, clip } = validated[0];
 	const descriptor = record(occurrence.presentationDescriptor, 'Selected finishing exact presentation');
 	const sourceFrame = nonNegativeInteger(descriptor.drawableSourceFrame, 'Selected finishing source frame');
 	const outerCell = nonNegativeInteger(descriptor.outerCell, 'Selected finishing outer cell');
@@ -333,13 +333,13 @@ function colorIdentity(value: UnifiedExactRenderFinishingNode['sourceInterpretat
 function requiredAnalysis(
 	byId: ReadonlyMap<string, VideoMotionAnalysisReferenceV1>,
 	id: string,
-): VideoMotionAnalysisReferenceV1 {
+) {
 	const reference = byId.get(id);
 	if (!reference) throw new ReferenceError(`Selected finishing motion analysis ${id} is unavailable.`);
 	return reference;
 }
 
-function uniqueBy<Value>(values: readonly Value[], key: (value: Value) => string): readonly Value[] {
+function uniqueBy<Value>(values: readonly Value[], key: (value: Value) => string) {
 	const result = new Map<string, Value>();
 	for (const value of values) {
 		const identity = key(value);
@@ -352,7 +352,7 @@ function uniqueBy<Value>(values: readonly Value[], key: (value: Value) => string
 	return Object.freeze([...result.values()]);
 }
 
-function assertLutReference(reference: VideoCubeLutReferenceV1, body: ParsedCubeLutV1): void {
+function assertLutReference(reference: VideoCubeLutReferenceV1, body: ParsedCubeLutV1) {
 	if (reference.sha256 !== body.sha256 || reference.byteLength !== body.byteLength
 		|| reference.size !== body.size
 		|| JSON.stringify(reference.domainMin) !== JSON.stringify(body.domainMin)
@@ -363,30 +363,30 @@ function assertLutReference(reference: VideoCubeLutReferenceV1, body: ParsedCube
 
 function assertReady(
 	request: Pick<FramescaperVideoExportFinishingRequestFinishing, 'signal' | 'assertCurrent'>,
-): void {
+) {
 	if (request.signal.aborted) {
 		throw request.signal.reason ?? new DOMException('Selected finishing export was cancelled.', 'AbortError');
 	}
 	request.assertCurrent();
 }
 
-function assertSameSignal(expected: AbortSignal, actual: AbortSignal): void {
+function assertSameSignal(expected: AbortSignal, actual: AbortSignal) {
 	if (actual !== expected) throw new TypeError('Selected finishing finishing requires its exact export AbortSignal.');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded identity.`);
 	}
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }

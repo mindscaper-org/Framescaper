@@ -170,7 +170,7 @@ function exactRecord<const Field extends string>(
 	return result;
 }
 
-function assertDenseArray(value: readonly unknown[], name: string): void {
+function assertDenseArray(value: readonly unknown[], name: string) {
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== value.length + 1 || keys.some((key) => (
 		key !== 'length' && (typeof key !== 'string' || !/^(?:0|[1-9][0-9]*)$/u.test(key))
@@ -183,21 +183,21 @@ function assertDenseArray(value: readonly unknown[], name: string): void {
 	}
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) {
 		throw new TypeError(`Framescaper ${name} must be a non-empty string.`);
 	}
 	return value;
 }
 
-function revision(value: unknown): number {
+function revision(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError('Framescaper project revision must be a non-negative safe integer.');
 	}
 	return Number(value);
 }
 
-function signedInteger(value: unknown, name: string): number {
+function signedInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`Framescaper ${name} must be a safe integer.`);
 	return Number(value);
 }

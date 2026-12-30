@@ -106,7 +106,7 @@ export class FramescaperDesktopProjectLibraryMain {
 	openSession(value: unknown): FramescaperDesktopProjectLibraryMainSession {
 		return this.#core.openSession(value);
 	}
-	nativeProjectState(projectId: string): Readonly<{ open: boolean; writable: boolean }> {
+	nativeProjectState(projectId: string) {
 		return this.#core.nativeProjectState(projectId);
 	}
 	nativeProjectRecord(
@@ -114,7 +114,7 @@ export class FramescaperDesktopProjectLibraryMain {
 	): ReturnType<FramescaperDesktopProjectLibraryExactGenerationMain['nativeProjectRecord']> {
 		return this.#core.nativeProjectRecord(projectId);
 	}
-	readNativeProjectBundle(projectId: string): Promise<unknown> {
+	readNativeProjectBundle(projectId: string) {
 		return this.#core.readNativeProjectBundle(projectId);
 	}
 	readNativeBody(body: unknown): Promise<Uint8Array> { return this.#core.readNativeBody(body); }

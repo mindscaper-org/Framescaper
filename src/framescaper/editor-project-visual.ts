@@ -39,7 +39,7 @@ export function createFramescaperProjectVisual(
 	options: FramescaperProjectVisualOptions = {},
 ): FramescaperProjectVisual {
 	assertFramescaperProjectVisualCandidateProfile(profile);
-	const { visualModel = {}, ...v22Options } = structuredClone(options) as FramescaperProjectVisualOptions;
+	const { visualModel = {}, ...v22Options } = structuredClone(options);
 	const visualTimelineClips = recordArray(v22Options.clips).filter(isVisual);
 	const visualBinClips = recordArray(v22Options.projectBin?.clips).filter(isVisual);
 	const visualIds = new Set([...visualTimelineClips, ...visualBinClips].map(({ id }) => String(id)));
@@ -94,11 +94,11 @@ export function cloneFramescaperProjectVisual(profile: unknown, project: unknown
 	return clone as FramescaperProjectVisual;
 }
 
-function isVisual(value: Record<string, unknown>): boolean {
+function isVisual(value: Record<string, unknown>) {
 	return value.kind === 'still' || value.kind === 'generator';
 }
 
-function recordArray(value: unknown): Record<string, unknown>[] {
+function recordArray(value: unknown) {
 	if (value === undefined) return [];
 	if (!Array.isArray(value)) throw new TypeError('visual project collections must be arrays.');
 	return value.map((item) => {

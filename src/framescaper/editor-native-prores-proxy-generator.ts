@@ -132,7 +132,7 @@ async function generate(context: Readonly<{
 	assertCurrent(context);
 	assertProxyRuntime(await store.refresh());
 	const projection = queueProjection(await context.bridge.enqueue!(Object.freeze({
-		taskKind: 'proxy-generation' as const, planVersion: 14 as const, derivedInputStageId: null,
+		taskKind: 'proxy-generation', planVersion: 14, derivedInputStageId: null,
 		schemaFamily: FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
 		planFingerprint: snapshot.planFingerprint, planPayload: snapshot.planPayload,
@@ -140,7 +140,7 @@ async function generate(context: Readonly<{
 		inputFingerprints: snapshot.inputFingerprints, rootGrantId: root.grantId,
 		relativeDestination: proxyDestination(snapshot),
 		reservations: FRAMESCAPER_NATIVE_MEDIA_RENDER_QUEUE_RESERVATIONS,
-		recoveryClass: 'atomic-restart' as const,
+		recoveryClass: 'atomic-restart',
 	})));
 	let primary: unknown;
 	try {
@@ -240,7 +240,7 @@ function proxySnapshot(
 	});
 }
 
-function videoSource(project: FramescaperProjectNativeMedia, sourceId: string): Readonly<Record<string, unknown>> {
+function videoSource(project: FramescaperProjectNativeMedia, sourceId: string) {
 	const rows = (project.sources as readonly Readonly<Record<string, unknown>>[]).filter(({ id }) => id === sourceId);
 	if (rows.length !== 1 || rows[0]?.kind !== 'video') {
 		throw new Error('The native proxy candidate source is absent or duplicated.');
@@ -270,14 +270,14 @@ function assertProxyRuntime(snapshot: Awaited<ReturnType<ReturnType<
 	}
 }
 
-function assertCurrent(context: Readonly<{ readonly signal?: AbortSignal; readonly assertCurrent: () => void }>): void {
+function assertCurrent(context: Readonly<{ readonly signal?: AbortSignal; readonly assertCurrent: () => void }>) {
 	throwIfAborted(context.signal);
 	context.assertCurrent();
 }
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? abortError('Native ProRes Proxy generation was cancelled.');
 }
-function abortError(message: string): DOMException { return new DOMException(message, 'AbortError'); }
+function abortError(message: string) { return new DOMException(message, 'AbortError'); }
 async function waitForPoll(signal?: AbortSignal): Promise<void> {
 	throwIfAborted(signal);
 	await new Promise<void>((resolve) => setTimeout(resolve, 250));
@@ -292,7 +292,7 @@ async function cancelAfterFailure(bridge: FramescaperNativeServicesBridge, jobId
 	} catch { /* preserve the generator's primary failure */ }
 }
 
-function queueProjection(value: unknown): FramescaperNativeQueueProjection {
+function queueProjection(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('A native ProRes Proxy queue projection is required.');
 	}
@@ -302,7 +302,7 @@ function queueProjection(value: unknown): FramescaperNativeQueueProjection {
 	}
 	return row;
 }
-function exactRoot(value: unknown): Readonly<{ grantId: string; revoked: boolean }> {
+function exactRoot(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A native proxy root is required.');
 	const row = value as Readonly<Record<string, unknown>>;
 	if (typeof row.grantId !== 'string' || !/^[a-f0-9]{16,64}$/u.test(row.grantId)
@@ -317,16 +317,16 @@ function exactClaim(value: unknown) {
 		|| !SHA256.test(String(row.sha256))
 		|| row.mimeType !== 'video/quicktime') throw new TypeError('The native proxy claim is invalid.');
 	return Object.freeze({ claimId: row.claimId, byteLength: Number(row.byteLength),
-		sha256: String(row.sha256), mimeType: 'video/quicktime' as const });
+		sha256: String(row.sha256), mimeType: 'video/quicktime' });
 }
-function assertRecipe(value: VideoProxyCandidateRecipe): void {
+function assertRecipe(value: VideoProxyCandidateRecipe) {
 	if (Reflect.ownKeys(value).sort().join(',') !== 'id,version'
 		|| value.id !== RECIPE.id || value.version !== RECIPE.version) {
 		throw new Error('The selected native proxy recipe changed identity.');
 	}
 }
-function proxyDestination(snapshot: Readonly<{ planFingerprint: string; inputFingerprints: readonly NativeQueueInputFingerprintV1[] }>): string {
-	const source = snapshot.inputFingerprints[0]!;
+function proxyDestination(snapshot: Readonly<{ planFingerprint: string; inputFingerprints: readonly NativeQueueInputFingerprintV1[] }>) {
+	const source = snapshot.inputFingerprints[0];
 	const bytes = new Uint8Array(16);
 	globalThis.crypto?.getRandomValues(bytes);
 	if (bytes.every((value) => value === 0)) throw new Error('Secure native proxy destination randomness is unavailable.');

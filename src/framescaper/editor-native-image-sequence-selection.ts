@@ -48,7 +48,7 @@ export async function selectFramescaperDesktopImageSequenceProfessionalMedia(
 	if (selected === null) return null;
 	const selectionId = opaqueId(Object.getOwnPropertyDescriptor(selected, 'selectionId')?.value, 'selection ID');
 	let releasePromise: Promise<void> | null = null;
-	const release = (): Promise<void> => {
+	const release = () => {
 		releasePromise ??= Promise.resolve().then(() => bridge.releaseImageSequence({ selectionId })).then((released) => {
 			if (released !== true) throw new Error('The desktop image-sequence selection was not released.');
 		});
@@ -65,7 +65,7 @@ export async function selectFramescaperDesktopImageSequenceProfessionalMedia(
 		name = explicitName ?? nativeMediaImageSequenceSourceName(stem || String(resolved.firstFrameNumber)
 			.padStart(resolved.frameNumberWidth, '0'));
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		try { await release(); } catch (releaseError) { failures.push(releaseError); }
 		if (failures.length > 1) {
 			throw new AggregateError(failures, 'Image-sequence selection validation and release both failed.', { cause: error });
@@ -88,7 +88,7 @@ export async function selectFramescaperDesktopImageSequenceProfessionalMedia(
 				maximumChunkBytes,
 				onComplete: async () => {
 					if (completed[index] === 2) return;
-					completed[index] = completed[index]! + 1;
+					completed[index] = completed[index] + 1;
 					if (completed[index] === 2 && --remaining === 0) await release();
 				},
 				onIncomplete: release,
@@ -158,7 +158,7 @@ function selectionFiles(value: unknown) {
 	});
 }
 
-function chunkCeiling(value: unknown): number {
+function chunkCeiling(value: unknown) {
 	if (value === undefined) return NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES;
 	if (!Number.isSafeInteger(value) || Number(value) < 1
 		|| Number(value) > NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES) {
@@ -177,22 +177,22 @@ function exactRate(value: unknown): NativeMediaImageSequenceRateV1 {
 	return Object.freeze({ num: Number(rate.num), den: Number(rate.den) });
 }
 
-function gcd(left: number, right: number): number {
+function gcd(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`Image-sequence ${label} is invalid.`);
 	return value;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) throw new TypeError(`Image-sequence ${label} is invalid.`);
 	return value;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Readonly<Record<string, unknown>> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== fields.length

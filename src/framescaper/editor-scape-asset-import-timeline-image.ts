@@ -68,7 +68,7 @@ async function stageImageBody(
 	entry: Parameters<typeof extractScapeVideo>[0],
 	descriptor: Parameters<typeof verifyScapeExtractedAsset>[0],
 	request: Readonly<ScapeProjectAssetExtensionImportRequest>,
-): Promise<void> {
+) {
 	const writer = await request.store.beginMediaAssetWrite(source.storageKey, {
 		name: source.name,
 		kind: 'timeline-image',
@@ -126,7 +126,7 @@ function reboundImageSource(
 	reference: FramescaperScapeImageAssetReferenceTimelineImage,
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): FramescaperImageSourceV1 {
+) {
 	const targetId = sourceIdMap.get(reference.sourceId) ?? reference.sourceId;
 	const sourceValue = records(project.sources, 'rebound timelineImage sources').find(({ id }) => id === targetId);
 	if (!sourceValue || sourceValue.kind !== 'image') {
@@ -144,7 +144,7 @@ function reboundImageSource(
 	return source;
 }
 
-function assertStoredImageMetadata(value: unknown, source: FramescaperImageSourceV1): void {
+function assertStoredImageMetadata(value: unknown, source: FramescaperImageSourceV1) {
 	const metadata = record(value, `stored timelineImage image ${source.storageKey} metadata`);
 	if (metadata.sourceId !== source.storageKey || metadata.size !== source.assetByteLength
 		|| metadata.sha256 !== source.contentSha256
@@ -157,7 +157,7 @@ function assertStoredImageMetadata(value: unknown, source: FramescaperImageSourc
 	}
 }
 
-function importValidation(value: unknown): FramescaperScapeImportValidationTimelineImage {
+function importValidation(value: unknown) {
 	const candidate = record(value, 'timelineImage Scape import validation');
 	if (Reflect.ownKeys(candidate).length !== 2
 		|| !Object.hasOwn(candidate, 'foundation') || !Object.hasOwn(candidate, 'images')) {
@@ -213,12 +213,12 @@ function assertOwnedWriter(value: unknown): asserts value is OwnedMediaAssetWrit
 	}
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Record<string, unknown>;
 }

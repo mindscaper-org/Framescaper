@@ -214,7 +214,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 			});
 	};
 	return Object.freeze({
-		...(exactPlaying ? { exactPlaying: true as const } : {}),
+		...(exactPlaying ? { exactPlaying: true } : {}),
 		close,
 		resolve: publish,
 		resolveTransitionWeight(clipId: string, timelineSample: number): number | null {
@@ -230,7 +230,7 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 			const frame = publish(request.timelineSample);
 			return exact.render({ ...request, frame });
 		},
-		dispose(): void { void close();
+		dispose() { void close();
 		},
 	});
 }
@@ -279,7 +279,7 @@ export async function createFramescaperSelectedProjectBinThumbnailFinishing(
 	});
 	const pixels = frame.pixels;
 	if (presentation.opacity !== 1) for (let index = 3; index < pixels.length; index += 4) {
-		pixels[index] = Math.round(pixels[index]! * presentation.opacity);
+		pixels[index] = Math.round(pixels[index] * presentation.opacity);
 	}
 	return Object.freeze({
 		clipId, sourceId: stableId(source.id, 'Project Bin visual source ID'),
@@ -383,7 +383,7 @@ function sequencePosition(plan: UnifiedExactRenderPlanV13 | UnifiedExactRenderPl
 }
 
 
-function hasExecutableVisualState(project: Data, sequenceId?: unknown): boolean {
+function hasExecutableVisualState(project: Data, sequenceId?: unknown) {
 	return records(project.clips, 'Selected finishing clips').some(clip => (
 		(sequenceId === undefined || clip.sequenceId === sequenceId)
 		&& (clip.kind === 'video' || clip.kind === 'still' || clip.kind === 'generator')
@@ -416,11 +416,11 @@ function previewCanvas(
 }
 
 
-function timelinePosition(value: unknown): number {
+function timelinePosition(value: unknown) {
 	return nonNegativeInteger(value, 'preview timeline sample');
 }
 
-function rational(value: unknown, name: string): Readonly<{ num: number; den: number }> {
+function rational(value: unknown, name: string) {
 	const input = record(value, name);
 	return Object.freeze({
 		num: positiveInteger(input.num, `${name} numerator`),
@@ -428,24 +428,24 @@ function rational(value: unknown, name: string): Readonly<{ num: number; den: nu
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }

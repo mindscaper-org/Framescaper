@@ -74,7 +74,7 @@ export function collectFramescaperProjectStorageRootsSequence(
 	const scope = normalizeScope(scopeValue);
 	assertAggregateInputLimit(scope, limits.maximumInputs);
 
-	const projects: FramescaperProjectSequence[] = [snapshotProject(profile, scope.currentProject)];
+	const projects = [snapshotProject(profile, scope.currentProject)];
 	for (const value of scope.retainedRevisions) {
 		projects.push(snapshotRetainedRevision(profile, value));
 	}
@@ -103,7 +103,7 @@ export function collectFramescaperProjectStorageRootsSequence(
 	return Object.freeze([...roots].sort());
 }
 
-function retentionClaimBodyKey(value: unknown): string {
+function retentionClaimBodyKey(value: unknown) {
 	try {
 		return normalizeVideoProxyClaimRecord(value).bodyKey;
 	} catch (claimError) {
@@ -159,7 +159,7 @@ function snapshotCollection(value: unknown): readonly unknown[] {
 	return [...Set.prototype.values.call(value as Set<unknown>)];
 }
 
-function assertAggregateInputLimit(scope: NormalizedScope, maximumInputs: number): void {
+function assertAggregateInputLimit(scope: NormalizedScope, maximumInputs: number) {
 	let count = 1 + scope.retainedRevisions.length
 		+ scope.pendingSaveSnapshots.length + scope.claims.length;
 	for (const { projects } of scope.histories) {
@@ -174,7 +174,7 @@ function assertAggregateInputLimit(scope: NormalizedScope, maximumInputs: number
 function snapshotRetainedRevision(
 	profile: EditorProjectRuntimeProfile,
 	value: unknown,
-): FramescaperProjectSequence {
+) {
 	const raw = closedRecord(value, REVISION_FIELDS, 'Framescaper sequence retained revision');
 	if (!Number.isSafeInteger(raw.revision) || Number(raw.revision) < 0) {
 		throw new RangeError('A retained sequence revision requires a non-negative safe integer revision.');
@@ -189,7 +189,7 @@ function snapshotRetainedRevision(
 function snapshotProject(
 	profile: EditorProjectRuntimeProfile,
 	value: unknown,
-): FramescaperProjectSequence {
+) {
 	return cloneFramescaperProjectSequence(profile, value);
 }
 
@@ -209,20 +209,20 @@ function normalizeLimits(value: FramescaperProjectRetentionLimitsSequence): Requ
 	};
 }
 
-function boundedLimit(value: unknown, ceiling: number, name: string): number {
+function boundedLimit(value: unknown, ceiling: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > ceiling) {
 		throw new RangeError(`The Framescaper sequence ${name} limit must be a positive bounded safe integer.`);
 	}
 	return Number(value);
 }
 
-function assertRootLimit(roots: ReadonlySet<string>, maximumRoots: number): void {
+function assertRootLimit(roots: ReadonlySet<string>, maximumRoots: number) {
 	if (roots.size > maximumRoots) {
 		throw new RangeError('The Framescaper sequence storage root limit was exceeded.');
 	}
 }
 
-function denseArray(value: unknown, name: string): unknown[] {
+function denseArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be a dense array.`);
 	const result: unknown[] = [];
 	for (let index = 0; index < value.length; index += 1) {
@@ -256,7 +256,7 @@ function optionalDataProperty(value: Record<string, unknown>, key: string): unkn
 	return descriptor.value;
 }
 
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
@@ -271,7 +271,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	value: unknown,
 	fields: Fields,
 	name: string,
-): Record<Fields[number], unknown> {
+) {
 	const raw = plainRecord(value, name);
 	const keys = Reflect.ownKeys(raw);
 	if (keys.length !== fields.length

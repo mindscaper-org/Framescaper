@@ -28,7 +28,7 @@ export function framescaperClipboardProjectMetadataProjectionV14(profile: unknow
 		projectBin: { ...project.projectBin, clips: project.projectBin.clips.map(withoutCube) } });
 }
 
-function withoutCube<Clip extends Readonly<Record<string, unknown>>>(clip: Clip): Clip {
+function withoutCube<Clip extends Readonly<Record<string, unknown>>>(clip: Clip) {
 	if (clip.videoEffects === undefined) return clip;
 	const effects = clip.videoEffects as readonly Readonly<Record<string, unknown>>[];
 	return { ...clip, videoEffects: effects.filter(effect => effect.type !== CUBE_LUT_PROFILE_EFFECT_TYPE_V1) };

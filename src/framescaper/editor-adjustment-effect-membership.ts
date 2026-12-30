@@ -24,7 +24,7 @@ export function adjustmentLayersAfterSplit(
 		});
 		clips.set(targetId, { ...source, id: targetId, videoEffects: cloned });
 	};
-	const visit = (value: unknown): void => {
+	const visit = (value: unknown) => {
 		const item = record(value);
 		if (!item) return;
 		if (item.type === 'batch' && Array.isArray(item.commands)) {
@@ -43,7 +43,7 @@ export function adjustmentLayersAfterSplit(
 	const surviving = new Set(appliedClips.flatMap((clip) => records(clip.videoEffects).map((effect) => String(effect.id))));
 	return layers.map((layer) => {
 		const ids = new Set(Array.isArray(layer.effectIds) ? layer.effectIds.map(String) : []);
-		const expand = (id: string): void => {
+		const expand = (id: string) => {
 			for (const target of replacements.get(id) ?? []) {
 				if (!surviving.has(target) || ids.has(target)) continue;
 				ids.add(target);
@@ -62,7 +62,7 @@ export function selectedAdjustmentEffectId(layer: Data, clip: Data): string | nu
 	return owned.length === 1 && typeof owned[0]?.id === 'string' ? owned[0].id : null;
 }
 
-export function requireSelectedAdjustmentEffectId(layer: Data, clip: Data): string {
+export function requireSelectedAdjustmentEffectId(layer: Data, clip: Data) {
 	const id = selectedAdjustmentEffectId(layer, clip);
 	if (id === null) throw new Error('The selected adjustment layer requires one owned effect.');
 	return id;

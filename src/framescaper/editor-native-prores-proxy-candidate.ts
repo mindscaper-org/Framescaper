@@ -85,7 +85,7 @@ export function createFramescaperNativeProResProxyCandidateObserver(
 function retryableGeneratorLoader(
 	options: FramescaperNativeProResProxyGeneratorOptions,
 	loadModule: DeferredFramescaperNativeProResProxyCandidateLoader,
-): () => Promise<VideoProxyCandidateGeneratorPort> {
+) {
 	let generatorPromise: Promise<VideoProxyCandidateGeneratorPort> | null = null;
 	return () => {
 		if (generatorPromise) return generatorPromise;
@@ -100,7 +100,7 @@ function retryableGeneratorLoader(
 	};
 }
 
-function exactGenerator(value: unknown): VideoProxyCandidateGeneratorPort {
+function exactGenerator(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| !Reflect.ownKeys(value).every((key) => (

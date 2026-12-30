@@ -126,7 +126,7 @@ export async function validateFramescaperScapeImageExportAssetBodyTimelineImage(
 	asset: PlannedScapeExportAsset,
 	body: Blob,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const reference = plannedReference(asset);
 	if (body.size !== asset.size) throw new Error('The timelineImage Scape image body changed size after admission.');
 	await validateFramescaperImageAssetBodyTimelineImage(reference.source, body, signal);
@@ -170,7 +170,7 @@ function imageReference(source: FramescaperImageSourceV1): FramescaperScapeImage
 	});
 }
 
-function plannedReference(asset: PlannedScapeExportAsset): FramescaperScapeImageAssetReferenceTimelineImage {
+function plannedReference(asset: PlannedScapeExportAsset) {
 	const source = record(asset.source, 'timelineImage planned image archive source');
 	const candidate = record(source.imageAssetReference, 'timelineImage planned image archive reference');
 	const imageSource = normalizeFramescaperImageSourceV1(candidate.source);
@@ -188,7 +188,7 @@ function plannedReference(asset: PlannedScapeExportAsset): FramescaperScapeImage
 function assertImageMetadata(
 	metadata: Record<string, unknown>,
 	reference: FramescaperScapeImageAssetReferenceTimelineImage,
-): void {
+) {
 	if (metadata.sourceId !== reference.storageKey || metadata.size !== reference.byteLength
 		|| metadata.sha256 !== reference.sha256
 		|| (metadata.mimeType !== undefined && metadata.mimeType !== ''
@@ -200,7 +200,7 @@ function assertImageMetadata(
 	}
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Record<string, unknown>;
 }

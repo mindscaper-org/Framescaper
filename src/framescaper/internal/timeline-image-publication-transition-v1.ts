@@ -80,7 +80,7 @@ function freshTrackCommand(
 	if (added.length !== 1 || placement.scope !== 'timeline') {
 		throw new Error('timelineImage image publication may create at most one timeline video track.');
 	}
-	const track = added[0]!;
+	const track = added[0];
 	const trackId = stableId(track);
 	if (trackId !== placement.trackId || track.type !== 'video' || track.locked === true
 		|| !Array.isArray(track.clipIds)
@@ -90,7 +90,7 @@ function freshTrackCommand(
 	const owners = records(project.sequences, 'timelineImage target sequences').filter(({ trackIds }) => (
 		Array.isArray(trackIds) && trackIds.includes(trackId)
 	));
-	if (owners.length !== 1 || owners[0]!.id !== clip.sequenceId) {
+	if (owners.length !== 1 || owners[0].id !== clip.sequenceId) {
 		throw new Error('The fresh timelineImage image track must belong only to the clip’s sequence.');
 	}
 	return {
@@ -106,24 +106,24 @@ function imagePlacement(project: FramescaperProjectTimelineImage, clipId: string
 	const bin = records(record(project.projectBin, 'timelineImage target project bin').clips, 'timelineImage target bin clips')
 		.some(({ id }) => id === clipId);
 	if (timeline === bin) throw new Error('The fresh timelineImage image clip requires one exact placement.');
-	if (bin) return Object.freeze({ scope: 'project-bin' as const });
+	if (bin) return Object.freeze({ scope: 'project-bin' });
 	const owners = records(project.tracks, 'timelineImage target tracks').filter(({ clipIds }) => (
 		Array.isArray(clipIds) && clipIds.includes(clipId)
 	));
-	if (owners.length !== 1 || owners[0]!.type !== 'video') {
+	if (owners.length !== 1 || owners[0].type !== 'video') {
 		throw new Error('The fresh timelineImage timeline image requires one video-track owner.');
 	}
-	return Object.freeze({ scope: 'timeline' as const, trackId: stableId(owners[0]!) });
+	return Object.freeze({ scope: 'timeline', trackId: stableId(owners[0]) });
 }
 
-function allClips(project: FramescaperProjectTimelineImage): Record<string, unknown>[] {
+function allClips(project: FramescaperProjectTimelineImage) {
 	return [
 		...records(project.clips, 'timelineImage timeline clips'),
 		...records(record(project.projectBin, 'timelineImage project bin').clips, 'timelineImage bin clips'),
 	];
 }
 
-function assertFreshTimestamp(before: unknown, after: unknown): void {
+function assertFreshTimestamp(before: unknown, after: unknown) {
 	const base = canonicalTimestamp(before, 'base updatedAt');
 	const next = canonicalTimestamp(after, 'target updatedAt');
 	if (Date.parse(next) <= Date.parse(base)) {
@@ -131,7 +131,7 @@ function assertFreshTimestamp(before: unknown, after: unknown): void {
 	}
 }
 
-export function canonicalTimestamp(value: unknown, name: string): string {
+export function canonicalTimestamp(value: unknown, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`timelineImage image ${name} must be a timestamp.`);
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
@@ -140,28 +140,28 @@ export function canonicalTimestamp(value: unknown, name: string): string {
 	return value;
 }
 
-function revision(value: unknown, name: string): number {
+function revision(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The timelineImage image ${name} revision must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function safeNextRevision(value: number): number {
+function safeNextRevision(value: number) {
 	if (value === Number.MAX_SAFE_INTEGER) throw new RangeError('The timelineImage image revision cannot increment safely.');
 	return value + 1;
 }
 
-export function revisionKey(projectId: string, revisionValue: number): string {
+export function revisionKey(projectId: string, revisionValue: number) {
 	return `${projectId}:${String(revisionValue).padStart(12, '0')}`;
 }
 
-export function sameProject(left: unknown, right: unknown): boolean {
+export function sameProject(left: unknown, right: unknown) {
 	try { return serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right); }
 	catch { return false; }
 }
 
-function stableId(value: Record<string, unknown>): string {
+function stableId(value: Record<string, unknown>) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError('timelineImage image identity must be non-empty.');
 	return value.id;
 }
@@ -195,7 +195,7 @@ export function record(value: unknown, name: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

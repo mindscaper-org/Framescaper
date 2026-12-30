@@ -67,7 +67,7 @@ export async function recoverFramescaperQueueDelivery(
 	return Object.freeze({ delivery, recovery });
 }
 
-export function framescaperNativeQueueDestination({ projectId, projectRevision, delivery }: FramescaperQueueDelivery): string {
+export function framescaperNativeQueueDestination({ projectId, projectRevision, delivery }: FramescaperQueueDelivery) {
 	const prefix = renderDestinationPrefix(projectId, projectRevision);
 	if (delivery.kind === 'encoded-legacy-video') {
 		const { id, format } = findNativeLegacyVideoFormat(delivery.format)!;
@@ -78,6 +78,6 @@ export function framescaperNativeQueueDestination({ projectId, projectRevision, 
 		: `${prefix}-${String(delivery.frameRate.num)}-${String(delivery.frameRate.den)}-${delivery.format}`;
 }
 
-function renderDestinationPrefix(projectId: string, projectRevision: number): string {
+function renderDestinationPrefix(projectId: string, projectRevision: number) {
 	return `renders/framescaper-${projectId}-r${String(projectRevision)}`;
 }

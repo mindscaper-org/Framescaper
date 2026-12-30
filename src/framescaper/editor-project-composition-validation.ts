@@ -69,7 +69,7 @@ export function validateFramescaperProjectComposition(
 	return true;
 }
 
-function validateTransitionCompositionComposition(project: Record<string, unknown>): void {
+function validateTransitionCompositionComposition(project: Record<string, unknown>) {
 	const clips = new Map(dataRecords(
 		dataProperty(project, 'clips', 'Framescaper project'), 'Framescaper project.clips',
 	).map((clip) => [String(dataProperty(clip, 'id', 'Framescaper project clip')), clip]));
@@ -102,11 +102,11 @@ function validateTransitionCompositionComposition(project: Record<string, unknow
 	}
 }
 
-function sequenceStart(clip: Record<string, unknown>): number {
+function sequenceStart(clip: Record<string, unknown>) {
 	return Number(dataProperty(clip, 'sequenceStartFrame', 'Framescaper video clip'));
 }
 
-function sequenceCount(clip: Record<string, unknown>): number {
+function sequenceCount(clip: Record<string, unknown>) {
 	return Number(dataProperty(clip, 'sequenceFrameCount', 'Framescaper video clip'));
 }
 
@@ -142,7 +142,7 @@ export function framescaperProjectSequenceFoundationComposition(
 	return result;
 }
 
-function validateClipCollections(project: Record<string, unknown>): void {
+function validateClipCollections(project: Record<string, unknown>) {
 	validateClipArray(dataProperty(project, 'clips', 'Framescaper project'), 'Framescaper project.clips');
 	const projectBin = dataRecord(dataProperty(project, 'projectBin', 'Framescaper project'), 'projectBin');
 	validateClipArray(
@@ -151,7 +151,7 @@ function validateClipCollections(project: Record<string, unknown>): void {
 	);
 }
 
-function validateClipArray(value: unknown, name: string): void {
+function validateClipArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	for (const [index, item] of value.entries()) {
 		const clip = dataRecord(item, `${name}[${String(index)}]`);
@@ -174,7 +174,7 @@ function validateClipArray(value: unknown, name: string): void {
 	}
 }
 
-function copyClipArray(value: unknown, name: string, retainComposition: boolean): Record<string, unknown>[] {
+function copyClipArray(value: unknown, name: string, retainComposition: boolean) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		const clip = copyDataRecord(dataRecord(item, `${name}[${String(index)}]`), `${name}[${String(index)}]`);
@@ -185,7 +185,7 @@ function copyClipArray(value: unknown, name: string, retainComposition: boolean)
 	});
 }
 
-function copyDataRecord(value: Record<string, unknown>, name: string): Record<string, unknown> {
+function copyDataRecord(value: Record<string, unknown>, name: string) {
 	const copy: Record<string, unknown> = {};
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol properties.`);
@@ -204,14 +204,14 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function dataRecords(value: unknown, name: string): Record<string, unknown>[] {
+function dataRecords(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
 }

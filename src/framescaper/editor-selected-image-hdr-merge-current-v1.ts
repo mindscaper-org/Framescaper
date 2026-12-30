@@ -48,7 +48,7 @@ export interface CapturedFramescaperImageHdrMergeBindingCurrentV1 {
 }
 const RUNTIMES = new WeakMap<object, Readonly<FramescaperImageHdrMergeRuntimeCurrentV1>>();
 
-export function framescaperImageHdrMergeForCurrentV1(controller: unknown): Readonly<FramescaperImageHdrMergeRuntimeCurrentV1> | null {
+export function framescaperImageHdrMergeForCurrentV1(controller: unknown) {
 	return typeof controller === 'object' && controller !== null ? RUNTIMES.get(controller) ?? null : null;
 }
 
@@ -94,7 +94,7 @@ export function bindFramescaperImageHdrMergeCurrentV1(options: BindFramescaperIm
 	} }));
 }
 
-function pin<Method extends (...args: never[]) => unknown>(receiver: object, key: string): Method {
+function pin<Method extends (...args: never[]) => unknown>(receiver: object, key: string) {
 	let owner: object | null = receiver;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

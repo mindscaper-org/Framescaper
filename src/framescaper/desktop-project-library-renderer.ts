@@ -178,7 +178,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 	readonly #profile: EditorProjectRuntimeProfile;
 	readonly #bridge: Bridge;
 	readonly #store: Store;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 
 	constructor(profile: EditorProjectRuntimeProfile, bridge: Bridge, store: Store) {
 		this.#profile = profile;
@@ -186,7 +186,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 		this.#store = store;
 	}
 
-	listProjects(): Promise<readonly Readonly<FramescaperDesktopProjectLibraryProjectSummary>[]> {
+	listProjects() {
 		return this.#exclusive(async () => catalog(await this.#bridge.listProjects()).projects);
 	}
 	claimProjectWriteFence(projectIdValue: string): Promise<string> {
@@ -216,7 +216,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 		});
 	}
 
-	publishProject(request: Readonly<RendererPublicationRequest>): Promise<FramescaperProject> {
+	publishProject(request: Readonly<RendererPublicationRequest>) {
 		return this.#publishProject(request);
 	}
 
@@ -406,7 +406,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 		});
 	}
 
-	#exclusive<Value>(operation: () => Promise<Value>): Promise<Value> {
+	#exclusive<Value>(operation: () => Promise<Value>) {
 		const result = this.#tail.then(operation, operation);
 		this.#tail = result.then(() => undefined, () => undefined);
 		return result;
@@ -415,7 +415,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 	async #deleteCurrentProject(projectId: string, current: Readonly<{
 		readonly project: FramescaperProject;
 		readonly bundle: Bundle;
-	}>): Promise<void> {
+	}>) {
 		const result = exactRecord(await this.#bridge.deleteProject({
 			projectId,
 			expectedMetadataRevision: current.bundle.metadataRevision,
@@ -431,11 +431,11 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 	}
 }
 
-function sameFramescaperDesktopProject(left: FramescaperProject, right: FramescaperProject): boolean {
+function sameFramescaperDesktopProject(left: FramescaperProject, right: FramescaperProject) {
 	return serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right);
 }
 
-function resolveBridge(): Bridge | null {
+function resolveBridge() {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, GLOBAL_NAME);
 	if (!descriptor) return null;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -514,7 +514,7 @@ function projectRow(value: unknown, expectedProjectId: string): Readonly<Project
 	});
 }
 
-function durableStore(profile: EditorProjectRuntimeProfile, value: unknown): Store {
+function durableStore(profile: EditorProjectRuntimeProfile, value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('The exact Framescaper shadow store is required.');
 	}

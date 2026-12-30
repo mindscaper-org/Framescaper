@@ -29,18 +29,18 @@ export async function withFramescaperImageSequenceFrames<Result>(
 		throw new RangeError('The selected image sequence exceeds the source-pack ceiling.');
 	}
 	let spool = await openSpool?.(totalBytes).catch(() => null) ?? null;
-	const discardSpool = async (): Promise<void> => {
+	const discardSpool = async () => {
 		const failed = spool;
 		spool = null;
 		await failed?.abort();
 	};
-	const stageChunk = async (chunk: Uint8Array): Promise<void> => {
+	const stageChunk = async (chunk: Uint8Array) => {
 		if (spool) await spool.write(chunk).catch(discardSpool);
 	};
 	try {
 		assertCurrent();
 		const entries: NativeMediaImageSequenceInventoryEntryV25[] = [];
-		const offsets: number[] = [0];
+		const offsets = [0];
 		for (const frame of resolved.frames) {
 			const file = orderedFiles[frame.index]!;
 			entries.push(Object.freeze({ fileName: frame.fileName, frameNumber: frame.frameNumber,
@@ -72,7 +72,7 @@ async function digestFile(
 	file: FramescaperSelectedImageSequenceFile,
 	stage: ((chunk: Uint8Array) => Promise<void>) | null,
 	assertCurrent: () => void,
-): Promise<string> {
+) {
 	const digest = sha256.create();
 	let total = 0;
 	const chunks = file.chunks();

@@ -13,7 +13,7 @@ export function prepareTimelineImageMoveCommand(project: FramescaperProjectTimel
 	command: FramescaperProjectCommandTimelineImage): FramescaperProjectCommandTimelineImage {
 	const clips = new Map(project.clips.filter(clip => clip.kind === 'image')
 		.map(clip => [clip.id, normalizeFramescaperImageClipV1(clip)]));
-	const owners = new Map<string, string>(project.tracks.flatMap(track => (Array.isArray(track.clipIds)
+	const owners = new Map(project.tracks.flatMap(track => (Array.isArray(track.clipIds)
 		? track.clipIds as readonly string[] : []).map(clipId => [clipId, track.id] as const)));
 	const sequences = new Map(project.sequences.map(sequence => [sequence.id, sequence]));
 	const trackSequences = new Map(project.sequences.flatMap(sequence => sequence.trackIds.map(id => [id, sequence.id] as const)));

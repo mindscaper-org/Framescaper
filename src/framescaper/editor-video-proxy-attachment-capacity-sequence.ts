@@ -42,7 +42,7 @@ export async function assertFramescaperVideoProxyAttachmentCapacitySequence(
 	next: FramescaperProjectSequence,
 	material: VideoProxyRelationshipPreparationMaterial,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	throwIfAborted(signal);
 	const persistent = await store.queryPersistentStorage();
 	const estimate = await store.estimateStorage();
@@ -77,7 +77,7 @@ export function acquireFramescaperVideoProxyAttachmentBudgetSequence(
 	catch (error) { return Promise.reject(error); }
 	const state = STORE_BUDGETS.get(store) ?? { active: false, waiters: [] };
 	STORE_BUDGETS.set(store, state);
-	return new Promise<() => void>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		const waiter: BudgetWaiter = {
 			...(signal ? { signal } : {}), resolve, reject, aborted: false, abortListener: null,
 		};
@@ -94,7 +94,7 @@ export function acquireFramescaperVideoProxyAttachmentBudgetSequence(
 	});
 }
 
-function settleBudgetQueue(store: object, state: BudgetState): void {
+function settleBudgetQueue(store: object, state: BudgetState) {
 	if (state.active) return;
 	let waiter = state.waiters.shift();
 	while (waiter?.aborted) {
@@ -116,7 +116,7 @@ function settleBudgetQueue(store: object, state: BudgetState): void {
 	});
 }
 
-function removeAbortListener(waiter: BudgetWaiter): void {
+function removeAbortListener(waiter: BudgetWaiter) {
 	if (waiter.signal && waiter.abortListener) {
 		waiter.signal.removeEventListener('abort', waiter.abortListener);
 	}
@@ -133,7 +133,7 @@ function knownBytes(value: unknown): value is number {
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('sequence video proxy attachment was cancelled.', 'AbortError');

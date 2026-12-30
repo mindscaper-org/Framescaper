@@ -32,7 +32,7 @@ export class FramescaperTimelineImageHdrPublisherCurrentV1 {
 		assertFramescaperProjectRuntimeProfile(profile);
 		const input = record(dependencies, 'Frame HDR publication dependencies', ['port', 'store']);
 		const port = field(input, 'port', 'Frame HDR publication dependencies') as StorageRepositoryPort;
-		this.#begin = method<Begin>(field(input, 'store', 'Frame HDR publication dependencies'), 'beginMediaAssetWrite');
+		this.#begin = method(field(input, 'store', 'Frame HDR publication dependencies'), 'beginMediaAssetWrite');
 		const database = method<StorageRepositoryPort['database']>(port, 'database');
 		const memory = Object.getOwnPropertyDescriptor(port, 'memory');
 		if (!memory || !Object.hasOwn(memory, 'value') || !memory.value || typeof memory.value !== 'object') throw new TypeError('Frame HDR publication requires its pinned native backend.');
@@ -79,7 +79,7 @@ export class FramescaperTimelineImageHdrPublisherCurrentV1 {
 				if (result !== null) { acknowledged = true; return cloneFramescaperProject(this.#profile, result); }
 				await committed.discardIfCurrent(); committed = undefined; return null;
 			} catch (error) {
-				const failures: unknown[] = [error];
+				const failures = [error];
 				if (!acknowledged) {
 					try { if (committed) await committed.discardIfCurrent(); else await writer?.abort(); }
 					catch (cleanup) { if (!Object.is(error, cleanup)) failures.push(cleanup); }
@@ -91,7 +91,7 @@ export class FramescaperTimelineImageHdrPublisherCurrentV1 {
 	}
 }
 
-function captureBytes(value: unknown, expected: number): Readonly<{ bytes: Uint8Array<ArrayBuffer>; physicalBytes: number }> {
+function captureBytes(value: unknown, expected: number) {
 	if (typeof value !== 'object' || value === null || Object.getPrototypeOf(value) !== Uint8Array.prototype
 		|| Reflect.apply(TAG, value, []) !== 'Uint8Array' || ['buffer', 'byteOffset', 'byteLength', 'length'].some(key => Object.hasOwn(value, key))) {
 		throw new TypeError('Frame HDR publication requires unshadowed native bytes.');
@@ -103,7 +103,7 @@ function captureBytes(value: unknown, expected: number): Readonly<{ bytes: Uint8
 	}
 	return Object.freeze({ bytes: new Uint8Array(backing, Number(Reflect.apply(OFFSET, value, [])), length), physicalBytes });
 }
-function method<Method extends (...args: never[]) => unknown>(receiver: unknown, key: string): Method {
+function method<Method extends (...args: never[]) => unknown>(receiver: unknown, key: string) {
 	if (!receiver || typeof receiver !== 'object') throw new TypeError('Frame HDR publication requires an owned data capability.');
 	let owner: object | null = receiver;
 	for (let depth = 0; owner && depth < 32; depth++) {

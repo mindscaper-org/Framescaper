@@ -131,7 +131,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 		return result;
 	}
 
-	function enqueue(request: FramescaperCapturedVideoProxyRequest): Promise<void> {
+	function enqueue(request: FramescaperCapturedVideoProxyRequest) {
 		const result = tail.then(() => {
 			throwIfAborted(lifetime.signal);
 			return run(request, lifetime.signal);
@@ -140,7 +140,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 		return result;
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposePromise) return disposePromise;
 		disposed = true;
 		automatic.dispose();
@@ -399,7 +399,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 			}
 			committed = true;
 			const reconciliation = Object.freeze({
-				outcome: 'committed' as const, base: latest,
+				outcome: 'committed', base: latest,
 				target: published,
 				cleanupOperation: dependencies.publishDesktopProject ? cleanupOperation : null,
 			});
@@ -466,7 +466,7 @@ async function reconcileLandedProject(
 	sourceId: string,
 	signal: AbortSignal,
 	controllerTicket?: CapturedVideoProxyControllerTicket | null,
-): Promise<void> {
+) {
 	await reconcileLandedCapturedVideoProxyProject({
 		session: dependencies.session,
 		claimCleanup: dependencies.claimCleanup,

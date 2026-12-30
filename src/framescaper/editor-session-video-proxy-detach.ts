@@ -25,7 +25,7 @@ export function bindFramescaperProxyDetachSession(port: object, session: DetachS
 	let count = 0;
 	let unsubscribe: (() => unknown) | undefined;
 
-	function stopWatchingIfIdle(): void {
+	function stopWatchingIfIdle() {
 		if (count !== 0) return;
 		unsubscribe?.();
 		unsubscribe = undefined;
@@ -58,7 +58,7 @@ export function bindFramescaperProxyDetachSession(port: object, session: DetachS
 			rollback() { finish(false); },
 		});
 
-		function finish(committed: boolean): void {
+		function finish(committed: boolean) {
 			if (settled) return;
 			settled = true;
 			retained.leases -= 1;
@@ -74,11 +74,11 @@ export function bindFramescaperProxyDetachSession(port: object, session: DetachS
 
 export function framescaperProxyDetachAuthorized(
 	port: object | undefined, projectId: string, sourceId: string, serializedAttachment: string,
-): boolean {
+) {
 	return port !== undefined
 		&& permitsByPort.get(port)?.get(projectId)?.has(permitKey(sourceId, serializedAttachment)) === true;
 }
 
-function permitKey(sourceId: string, serializedAttachment: string): string {
+function permitKey(sourceId: string, serializedAttachment: string) {
 	return JSON.stringify([sourceId, serializedAttachment]);
 }

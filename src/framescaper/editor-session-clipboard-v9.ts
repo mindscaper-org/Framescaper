@@ -70,8 +70,8 @@ export function normalizeFramescaperProfessionalMediaClipboardV9(
 		ids.add(source.id);
 	}
 	return deepFreeze({
-		schemaVersion: 9 as const,
-		kind: 'framescaper-professional-media-fragment' as const,
+		schemaVersion: 9,
+		kind: 'framescaper-professional-media-fragment',
 		originProjectId: stableId(field(input, 'originProjectId'), 'originProjectId'),
 		originRevision: nonNegativeInteger(field(input, 'originRevision')),
 		sources,
@@ -109,7 +109,7 @@ function field(record: Readonly<Record<string, unknown>>, key: string): unknown 
 	return readClosedDomainField(record, key, 'Framescaper professional-media clipboard V9');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
@@ -117,7 +117,7 @@ function stableId(value: unknown, name: string): string {
 function allocationMap(
 	value: unknown,
 	name: string,
-): ReadonlyMap<string, string> {
+) {
 	if (!value || typeof value !== 'object'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).get !== 'function'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).entries !== 'function'
@@ -128,7 +128,7 @@ function allocationMap(
 	return value as ReadonlyMap<string, string>;
 }
 
-function allocated(map: ReadonlyMap<string, string>, source: string, name: string): string {
+function allocated(map: ReadonlyMap<string, string>, source: string, name: string) {
 	const value = map.get(source);
 	if (value === undefined) throw new ReferenceError(`V9 paste has no mapping for ${name} ${source}.`);
 	return stableId(value, `mapped ${name}`);
@@ -138,7 +138,7 @@ function assertNoUnusedAllocations(
 	map: ReadonlyMap<string, string>,
 	used: ReadonlySet<string>,
 	name: string,
-): void {
+) {
 	for (const [source, target] of map) {
 		stableId(source, `${name} allocation source`);
 		stableId(target, `${name} allocation target`);
@@ -146,12 +146,12 @@ function assertNoUnusedAllocations(
 	}
 }
 
-function nonNegativeInteger(value: unknown): number {
+function nonNegativeInteger(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('originRevision is invalid.');
 	return Number(value);
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const item of Object.values(value as Record<string, unknown>)) deepFreeze(item);
 		Object.freeze(value);

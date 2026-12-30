@@ -42,7 +42,7 @@ export function prepareFramescaperSessionClipboardPasteCommandV12(
 		stableId(record(paste.clipIds, 'V12 paste clip IDs')[descriptorKey], 'pasted clip ID'),
 	]));
 	const sourceIds = new Set(clipboard.sources.map(({ id }) => id));
-	const resolve = (id: string): string => clipTargets.get(id) ?? (sourceIds.has(id) ? id : missing(id));
+	const resolve = (id: string) => clipTargets.get(id) ?? (sourceIds.has(id) ? id : missing(id));
 	const effectCommands = clipboard.ofxEffects.map((effect) => {
 		const instanceId = stableId(createId('ofx-instance'), 'fresh OFX instance ID');
 		const mapped = {
@@ -57,19 +57,19 @@ export function prepareFramescaperSessionClipboardPasteCommandV12(
 		} as OfxEffectStateV26;
 		assertOfxEffectStateV26(mapped);
 		return Object.freeze({
-			type: 'openfx-effect/set' as const,
+			type: 'openfx-effect/set',
 			instanceId,
 			expectedEffect: null,
 			effect: deepFreeze(mapped),
 		});
 	});
 	return effectCommands.length === 0 ? restoredFoundation : Object.freeze({
-		type: 'batch' as const,
+		type: 'batch',
 		commands: Object.freeze([restoredFoundation, ...effectCommands]),
 	});
 }
 
-function projectFoundationCommand(command: AudioEditorCommand): AudioEditorCommand {
+function projectFoundationCommand(command: AudioEditorCommand) {
 	const project = (value: unknown): unknown => {
 		const candidate = structuredClone(record(value, 'V12 foundation command'));
 		if (candidate.type === 'batch') {
@@ -100,7 +100,7 @@ function sourceAdds(command: unknown): ReadonlyMap<string, DataRecord> {
 function restoreProfessionalSourceAdds(
 	command: FramescaperProjectCommandNativeMedia,
 	sources: ReadonlyMap<string, DataRecord>,
-): FramescaperProjectCommandNativeMedia {
+) {
 	const restore = (value: unknown): unknown => {
 		const candidate = structuredClone(record(value, 'V12 prepared command'));
 		if (candidate.type === 'batch') {
@@ -116,14 +116,14 @@ function restoreProfessionalSourceAdds(
 	return restore(command) as FramescaperProjectCommandNativeMedia;
 }
 
-function findPaste(command: unknown): DataRecord {
+function findPaste(command: unknown) {
 	const matches: DataRecord[] = [];
 	visitCommands(command, (candidate) => { if (candidate.type === 'clipboard/paste') matches.push(candidate); });
 	if (matches.length !== 1) throw new RangeError('V12 paste requires exactly one clipboard/paste command.');
-	return matches[0]!;
+	return matches[0];
 }
 
-function visitCommands(value: unknown, visit: (command: DataRecord) => void): void {
+function visitCommands(value: unknown, visit: (command: DataRecord) => void) {
 	const command = record(value, 'V12 command');
 	visit(command);
 	if (command.type !== 'batch') return;
@@ -133,19 +133,19 @@ function visitCommands(value: unknown, visit: (command: DataRecord) => void): vo
 
 function missing(id: string): never { throw new ReferenceError(`V12 paste cannot resolve OFX reference ${id}.`); }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

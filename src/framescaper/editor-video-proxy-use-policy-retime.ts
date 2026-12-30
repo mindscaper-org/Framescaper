@@ -104,7 +104,7 @@ function assertClosed(
 	value: Readonly<Record<string, unknown>>,
 	fields: readonly string[],
 	name: string,
-): void {
+) {
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== fields.length
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {

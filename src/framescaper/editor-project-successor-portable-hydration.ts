@@ -12,9 +12,9 @@ import { retainFramescaperSuccessorMediaHistory } from './editor-project-success
 import { framescaperSuccessorPortableAssets } from './editor-project-successor-portable-assets.ts';
 
 /** Ordinary bytes acquire a conservative cache root before owner publication; no virtual source body is materialized. */
-export async function hydrateFramescaperSuccessorPortableMedia(envelope: ScapeArchiveEnvelope, closure: ReturnType<typeof admitFramescaperSuccessorPortableEnvelope>, media: AudioEditorProjectStore, signal?: AbortSignal, projectValue: unknown = closure.project): Promise<void> {
+export async function hydrateFramescaperSuccessorPortableMedia(envelope: ScapeArchiveEnvelope, closure: ReturnType<typeof admitFramescaperSuccessorPortableEnvelope>, media: AudioEditorProjectStore, signal?: AbortSignal, projectValue: unknown = closure.project) {
 	const target = framescaperSuccessorPortableAssets(projectValue);
-	const sourceIdMap = new Map(closure.baseline.sources.map((source, index) => [source.id, target.baseline.sources[index]!.id]));
+	const sourceIdMap = new Map(closure.baseline.sources.map((source, index) => [source.id, target.baseline.sources[index].id]));
 	const originalSourceIds = new Map([...sourceIdMap].map(([original, rebound]) => [rebound, original]));
 	const store = successorHydrationStore(media); const transaction = new ScapeImportTransaction(store, signal);
 	try {

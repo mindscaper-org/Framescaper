@@ -77,12 +77,12 @@ export function snapshotFramescaperNativeImageSequenceImportRequestNativeMedia(
 export function snapshotFramescaperNativeRenderDeliveryRequestNativeMedia(
 	value: unknown,
 ): FramescaperNativeRenderDeliveryRequestNativeMedia {
-	if (value === undefined) return Object.freeze({ kind: 'encoded-mov' as const });
+	if (value === undefined) return Object.freeze({ kind: 'encoded-mov' });
 	const candidate = exactRecord(value, undefined, 'selected nativeMedia native delivery request');
 	const kind = ownData(candidate, 'kind', 'selected nativeMedia native delivery request');
 	if (kind === 'encoded-mov') {
 		exactFields(candidate, ['kind'], 'selected nativeMedia MOV delivery request');
-		return Object.freeze({ kind: 'encoded-mov' as const });
+		return Object.freeze({ kind: 'encoded-mov' });
 	}
 	if (kind === 'encoded-webm') {
 		exactFields(candidate, ['kind', 'codec', 'quality'], 'native WebM delivery request');
@@ -117,7 +117,7 @@ export function snapshotFramescaperNativeRenderDeliveryRequestNativeMedia(
 		|| dispatch.atomicPublication !== 'exclusive-frame-directory-rename') {
 		throw new Error('The selected nativeMedia image-sequence profile lost its alpha output-tree authority.');
 	}
-	return Object.freeze({ kind: 'image-sequence' as const, format, frameRate, preserveAlpha: true });
+	return Object.freeze({ kind: 'image-sequence', format, frameRate, preserveAlpha: true });
 }
 
 function ownData(
@@ -154,7 +154,7 @@ export function framescaperNativeRenderDeliveryRequestFromPlanNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
 ): FramescaperNativeRenderDeliveryRequestNativeMedia {
 	if (plan.deliveryProfile === 'encode-mov-prores-422-hq') {
-		return Object.freeze({ kind: 'encoded-mov' as const });
+		return Object.freeze({ kind: 'encoded-mov' });
 	}
 	const codec = FRAMESCAPER_NATIVE_WEBM_CODECS.find((value) => `encode-webm-${value}` === plan.deliveryProfile);
 	if (codec) return Object.freeze({ kind: 'encoded-webm', codec, quality: plan.output.quality });
@@ -178,7 +178,7 @@ function descriptor(
 	return Object.freeze({ format, profile, extension, mimeType });
 }
 
-function imageSequenceFormat(value: unknown): FramescaperNativeMediaImageSequenceExportFormat {
+function imageSequenceFormat(value: unknown) {
 	if (typeof value !== 'string'
 		|| !(FRAMESCAPER_NATIVE_MEDIA_IMAGE_SEQUENCE_EXPORT_FORMATS as readonly string[]).includes(value)) {
 		throw new RangeError('The selected nativeMedia image-sequence output format is unsupported.');
@@ -201,7 +201,7 @@ function exactRate(
 	return Object.freeze({ num: Number(rate.num), den: Number(rate.den) });
 }
 
-function gcd(left: number, right: number): number {
+function gcd(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }
@@ -210,7 +210,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[] | undefined,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed plain data record.`);
@@ -224,7 +224,7 @@ function exactFields(
 	record: Readonly<Record<string, unknown>>,
 	fields: readonly string[],
 	name: string,
-): void {
+) {
 	const keys = Reflect.ownKeys(record);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string'
 		|| !fields.includes(key))) {

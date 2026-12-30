@@ -157,7 +157,7 @@ function createOpenFxActionRuntimeComposition(
 
 export function framescaperNativeOpenFxAuthoringRuntimeForNativeMedia(
 	owner: unknown,
-): FramescaperNativeOpenFxAuthoringRuntimeNativeMedia | null {
+) {
 	return registeredOpenFxRuntimeFor(owner) as FramescaperNativeOpenFxAuthoringRuntimeNativeMedia | null;
 }
 
@@ -165,13 +165,13 @@ export function framescaperNativeOpenFxAuthoringRuntimeForNativeMedia(
 export function adoptFramescaperNativeOpenFxAuthoringRuntimeNativeMedia(
 	from: object,
 	to: object,
-): void {
+) {
 	adoptRegisteredOpenFxRuntime(from, to);
 }
 
 async function loadAuthoringModel(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
-): Promise<FramescaperOpenFxAuthoringModelNativeMedia> {
+) {
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	const plugins = await enabledPlugins(options);
 	assertCurrent(options, initial);
@@ -191,7 +191,7 @@ async function addSelectedFilter(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	mintId: () => string,
 	assertActive: () => void,
-): Promise<void> {
+) {
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	const plugins = await enabledPlugins(options);
 	assertActive();
@@ -208,8 +208,8 @@ async function addSelectedFilter(
 	await commitAuthoringRequest(options, mintId, initial, model, {
 		pluginHandle: plugin.pluginHandle,
 		context: 'filter',
-		targetId: targets[0]!.targetId,
-		inputs: targets[0]!.inputs,
+		targetId: targets[0].targetId,
+		inputs: targets[0].inputs,
 		parameters: Object.freeze([]),
 		customEncodings: Object.freeze({}),
 	});
@@ -220,7 +220,7 @@ async function authorEffect(
 	mintId: () => string,
 	request: FramescaperOpenFxAuthoringRequestNativeMedia,
 	assertActive: () => void,
-): Promise<void> {
+) {
 	const initial = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	const plugins = await enabledPlugins(options);
 	assertActive();
@@ -246,7 +246,7 @@ async function commitAuthoringRequest(
 	const effect = effectWithFreshness(initial, plugin, authored);
 	assertCurrent(options, initial);
 	await commitWithRollback(options.owner, Object.freeze({
-		type: 'openfx-effect/set' as const,
+		type: 'openfx-effect/set',
 		instanceId: effect.instanceId,
 		expectedEffect: null,
 		effect,
@@ -279,7 +279,7 @@ async function commitInteractResult(
 	const effect = effectWithFreshness(initial, plugin, authored);
 	assertCurrent(options, initial);
 	await commitWithRollback(options.owner, Object.freeze({
-		type: 'openfx-effect/set' as const, instanceId: effect.instanceId,
+		type: 'openfx-effect/set', instanceId: effect.instanceId,
 		expectedEffect: request.effect, effect,
 	}));
 	assertActive();
@@ -317,7 +317,7 @@ function interactModel(
 function assertInteractCurrent(
 	project: FramescaperProjectNativeMedia,
 	request: FramescaperOpenFxInteractRequestV1,
-): void {
+) {
 	const identity = exactProjectIdentity(project);
 	if (identity.id !== request.project.id || identity.revision !== request.project.revision) {
 		throw new Error('The selected nativeMedia project revision changed during OpenFX Interact.');
@@ -397,7 +397,7 @@ async function enabledPlugins(
 	return Object.freeze(value.map(framescaperOpenFxPluginProjectionV1));
 }
 
-async function commitWithRollback(owner: OpenFxControllerNativeMedia, command: unknown): Promise<void> {
+async function commitWithRollback(owner: OpenFxControllerNativeMedia, command: unknown) {
 	let committed = false;
 	const activation = owner.captureProjectGeneration?.();
 	let published: unknown;
@@ -425,7 +425,7 @@ async function commitWithRollback(owner: OpenFxControllerNativeMedia, command: u
 
 function selectDefaultPlugin(
 	value: readonly FramescaperOpenFxPluginProjectionV1[],
-): FramescaperOpenFxPluginProjectionV1 {
+) {
 	const eligible = value.filter((plugin) => (
 		plugin.state === 'enabled' && !plugin.quarantined
 		&& plugin.supportedContexts.includes('filter')
@@ -435,7 +435,7 @@ function selectDefaultPlugin(
 	if (eligible.length !== 1) {
 		throw new Error('Selected nativeMedia OpenFX authoring requires exactly one unambiguous parameterless RGBA8 filter.');
 	}
-	return eligible[0]!;
+	return eligible[0];
 }
 
 function selectedVideoClip(project: FramescaperProjectNativeMedia): Readonly<{
@@ -460,7 +460,7 @@ function selectedVideoClip(project: FramescaperProjectNativeMedia): Readonly<{
 function assertCurrent(
 	options: BindFramescaperNativeOpenFxActionNativeMediaOptions,
 	expected: FramescaperProjectNativeMedia,
-): void {
+) {
 	const current = cloneFramescaperProjectNativeMedia(options.profile, options.owner.project);
 	if (JSON.stringify(current) !== JSON.stringify(expected)) {
 		throw new Error('The selected nativeMedia project changed during OpenFX authoring.');
@@ -474,7 +474,7 @@ function exactBridge(value: unknown): FramescaperNativeOpenFxActionBridgeNativeM
 	return value;
 }
 
-function assertOptions(options: BindFramescaperNativeOpenFxActionNativeMediaOptions): void {
+function assertOptions(options: BindFramescaperNativeOpenFxActionNativeMediaOptions) {
 	if (!options || typeof options !== 'object' || Array.isArray(options)
 		|| !options.owner || typeof options.owner !== 'object'
 		|| !options.owner.actions || typeof options.owner.actions.edit?.commit !== 'function'
@@ -486,24 +486,24 @@ function assertOptions(options: BindFramescaperNativeOpenFxActionNativeMediaOpti
 	}
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${label} is invalid.`);
 	return value;
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, label: string): Record<string, unknown>[] {
+function records(value: unknown, label: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${label} must be an array.`);
 	return value.map((entry, index) => record(entry, `${label}[${String(index)}]`));
 }
 
-function digest(value: unknown): string { return fingerprintNativeMediaPlan(value).sha256; }
+function digest(value: unknown) { return fingerprintNativeMediaPlan(value).sha256; }
 
 function deepFreeze<Value>(value: Value): Value {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -513,7 +513,7 @@ function deepFreeze<Value>(value: Value): Value {
 	return value;
 }
 
-function assertOpenFxActivation(owner: OpenFxControllerNativeMedia, expected?: EditorProjectToken): void {
+function assertOpenFxActivation(owner: OpenFxControllerNativeMedia, expected?: EditorProjectToken) {
 	if (!expected) return;
 	const actual = owner.captureProjectGeneration?.();
 	if (actual?.generation !== expected.generation || actual.projectId !== expected.projectId) throw new EditorProjectChangedError();
@@ -521,7 +521,7 @@ function assertOpenFxActivation(owner: OpenFxControllerNativeMedia, expected?: E
 
 function createOpenFxOperationQueue(owner: OpenFxControllerNativeMedia) {
 	let tail = Promise.resolve();
-	return async <Value>(operation: (assertActive: () => void) => Promise<Value>): Promise<Value> => {
+	return async <Value>(operation: (assertActive: () => void) => Promise<Value>) => {
 		const activation = owner.captureProjectGeneration?.();
 		const assertActive = () => assertOpenFxActivation(owner, activation);
 		const admitted = () => { assertActive(); return operation(assertActive); };

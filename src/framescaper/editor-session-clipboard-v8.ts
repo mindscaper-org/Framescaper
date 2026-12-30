@@ -84,8 +84,8 @@ export function normalizeFramescaperVisualClipboardV8(value: unknown): Framescap
 		throw new RangeError('V8 visual clipboard clip kind is unsupported.');
 	});
 	return Object.freeze({
-		schemaVersion: 8 as const,
-		kind: 'framescaper-visual-fragment' as const,
+		schemaVersion: 8,
+		kind: 'framescaper-visual-fragment',
 		originProjectId: text(field(record, 'originProjectId'), 'originProjectId'),
 		originRevision: integer(field(record, 'originRevision')),
 		sources: Object.freeze(sources),
@@ -122,12 +122,12 @@ export function prepareFramescaperVisualClipboardPasteV8(
 	const usedPresets = new Set<string>();
 	const usedMasks = new Set<string>();
 	const usedReferences = new Set<string>();
-	const oldIds = new Set<string>([
+	const oldIds = new Set([
 		...sourceIds.keys(), ...clipIds.keys(), ...adjustmentIds.keys(),
 		...presetIds.keys(), ...maskIds.keys(), ...references.keys(),
 	]);
 	const freshIds = new Set<string>();
-	const fresh = (map: ReadonlyMap<string, string>, used: Set<string>, source: string, name: string): string => {
+	const fresh = (map: ReadonlyMap<string, string>, used: Set<string>, source: string, name: string) => {
 		const target = allocated(map, source, name);
 		if (oldIds.has(target)) throw new RangeError(`A V8 paste ${name} allocation must be fresh.`);
 		if (freshIds.has(target)) throw new RangeError('V8 paste top-level allocations must be unique.');
@@ -135,7 +135,7 @@ export function prepareFramescaperVisualClipboardPasteV8(
 		used.add(source);
 		return target;
 	};
-	const reference = (source: string, name: string): string => {
+	const reference = (source: string, name: string) => {
 		if (sourceIds.has(source)) {
 			usedSources.add(source);
 			return allocated(sourceIds, source, name);
@@ -209,7 +209,7 @@ export function prepareFramescaperVisualClipboardPasteV8(
 	});
 }
 
-function collection(record: Readonly<Record<string, unknown>>, key: string): unknown[] {
+function collection(record: Readonly<Record<string, unknown>>, key: string) {
 	return [...readClosedDomainArray(field(record, key), `V8 clipboard ${key}`, 0, 100_000)];
 }
 
@@ -217,7 +217,7 @@ function field(record: Readonly<Record<string, unknown>>, key: string): unknown 
 	return readClosedDomainField(record, key, 'Framescaper visual clipboard V8');
 }
 
-function allocationMap(value: unknown, name: string): ReadonlyMap<string, string> {
+function allocationMap(value: unknown, name: string) {
 	if (!value || typeof value !== 'object'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).get !== 'function'
 		|| typeof (value as ReadonlyMap<unknown, unknown>).has !== 'function'
@@ -229,7 +229,7 @@ function allocationMap(value: unknown, name: string): ReadonlyMap<string, string
 	return value as ReadonlyMap<string, string>;
 }
 
-function allocated(map: ReadonlyMap<string, string>, source: string, name: string): string {
+function allocated(map: ReadonlyMap<string, string>, source: string, name: string) {
 	const value = map.get(source);
 	if (value === undefined) throw new ReferenceError(`V8 paste has no mapping for ${name} ${source}.`);
 	return stableId(value, `mapped ${name}`);
@@ -239,7 +239,7 @@ function assertNoUnusedAllocations(
 	map: ReadonlyMap<string, string>,
 	used: ReadonlySet<string>,
 	name: string,
-): void {
+) {
 	for (const [source, target] of map) {
 		stableId(source, `${name} allocation source`);
 		stableId(target, `${name} allocation target`);
@@ -254,19 +254,19 @@ function own(value: unknown, key: string): unknown {
 	return descriptor.value;
 }
 
-function text(value: unknown, name: string): string {
+function text(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 128) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function integer(value: unknown): number {
+function integer(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('originRevision is invalid.');
 	return Number(value);
 }

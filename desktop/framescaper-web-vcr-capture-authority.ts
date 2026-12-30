@@ -151,29 +151,29 @@ export function createFramescaperWebVcrCaptureAuthorityV1(
 		prepare,
 		consume,
 		consumeCurrent,
-		hasPending(ownerValue: object): boolean {
+		hasPending(ownerValue: object) {
 			if (disposed) return false;
 			const owner = optionalReference(ownerValue);
 			return Boolean(owner && currentGrant(owners.get(owner), options.now()));
 		},
 		teardown,
-		revokeOwner(ownerValue: object): boolean {
+		revokeOwner(ownerValue: object) {
 			if (disposed) return false;
 			const owner = optionalReference(ownerValue);
 			return owner ? owners.delete(owner) : false;
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			owners.clear();
 		},
 	});
 
-	function assertOperational(): void {
+	function assertOperational() {
 		if (disposed) throw new Error('Web VCR capture authority is disposed.');
 	}
 
-	function ownerState(owner: object): OwnerState {
+	function ownerState(owner: object) {
 		let state = owners.get(owner);
 		if (!state) {
 			state = { generation: 0, sessionId: null, grant: null };
@@ -206,7 +206,7 @@ export function createFramescaperWebVcrCaptureAuthorityV1(
 	}
 }
 
-function validateOptions(value: FramescaperWebVcrCaptureAuthorityOptions): FramescaperWebVcrCaptureAuthorityOptions {
+function validateOptions(value: FramescaperWebVcrCaptureAuthorityOptions) {
 	if (!value || typeof value !== 'object' || typeof value.now !== 'function'
 		|| typeof value.createOpaqueId !== 'function'
 		|| (value.onConsumed !== undefined && typeof value.onConsumed !== 'function')) {
@@ -265,7 +265,7 @@ function captureRequest(value: unknown): Readonly<FramescaperWebVcrCaptureReques
 	});
 }
 
-function currentGrant(state: OwnerState | undefined, nowMs: number): CaptureGrant | null {
+function currentGrant(state: OwnerState | undefined, nowMs: number) {
 	if (!state?.grant) return null;
 	if (state.grant.consumed || !Number.isSafeInteger(nowMs) || nowMs >= state.grant.expiresAtMs) {
 		state.grant = null;
@@ -274,25 +274,25 @@ function currentGrant(state: OwnerState | undefined, nowMs: number): CaptureGran
 	return state.grant;
 }
 
-function expiry(nowMs: number, ttlMs: number): number {
+function expiry(nowMs: number, ttlMs: number) {
 	if (!Number.isSafeInteger(nowMs) || nowMs < 0 || nowMs > Number.MAX_SAFE_INTEGER - ttlMs) {
 		throw new RangeError('Web VCR capture clock is invalid.');
 	}
 	return nowMs + ttlMs;
 }
 
-function reference(value: unknown, label: string): object {
+function reference(value: unknown, label: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`Web VCR ${label} must be a reference.`);
 	}
 	return value;
 }
 
-function optionalReference(value: unknown): object | null {
+function optionalReference(value: unknown) {
 	return value && (typeof value === 'object' || typeof value === 'function') ? value : null;
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{32}$/u.test(value)) {
 		throw new TypeError('Web VCR opaque identity is invalid.');
 	}

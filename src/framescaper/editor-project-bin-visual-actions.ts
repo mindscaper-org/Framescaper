@@ -27,7 +27,7 @@ export interface FramescaperProjectBinVisualOwner {
 }
 
 /** Keep image and generator bin transfers in their existing owned commands. */
-export function bindFramescaperProjectBinVisualActions(owner: FramescaperProjectBinVisualOwner): void {
+export function bindFramescaperProjectBinVisualActions(owner: FramescaperProjectBinVisualOwner) {
 	bindProductProjectBinActions(owner.actions.projectBin, createFramescaperProjectBinVisualActions(owner));
 }
 
@@ -42,7 +42,7 @@ export function createFramescaperProjectBinVisualActions(
 		return records(data(data(owner.project).projectBin).clips).find(clip => clip.id === id && owned(clip));
 	}
 
-	function instanceCount(id: string): number | undefined {
+	function instanceCount(id: string) {
 		const project = data(owner.project);
 		return readInstanceCount(project.clips, data(project.projectBin).clips, id);
 	}
@@ -157,7 +157,7 @@ export function createFramescaperProjectBinVisualActions(
 		});
 		const id = createId('clip');
 		const candidate = { ...clip, id, sequenceId: target.sequenceId, sequenceStartFrame: start, sequenceFrameCount: duration };
-		const commands: Data[] = target.trackCommand ? [target.trackCommand] : [];
+		const commands = target.trackCommand ? [target.trackCommand] : [];
 		commands.push(clipCommand(null, candidate, null, { scope: 'timeline', trackId: target.trackId }));
 		const presentations = createSplitVisualPresentationPlanner(records(project.videoVisualPresentations)).copy(String(clip.id), id);
 		commands.push(...presentations.map(command => ({ ...command })));
@@ -165,7 +165,7 @@ export function createFramescaperProjectBinVisualActions(
 		return id;
 	}
 
-	function blocked(): boolean {
+	function blocked() {
 		const snapshot = owner.getSnapshot();
 		return snapshot.readOnly === true || snapshot.importing === true;
 	}
@@ -204,8 +204,8 @@ function renameSourceCommand(project: Data, source: Data, name: string): Data {
 	return updates.length ? { type: 'batch', commands: [command, ...updates] } : command;
 }
 
-function owned(clip: Data): boolean { return clip.kind === 'image' || clip.kind === 'still' || clip.kind === 'generator'; }
-function data(value: unknown): Data {
+function owned(clip: Data) { return clip.kind === 'image' || clip.kind === 'still' || clip.kind === 'generator'; }
+function data(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A visual bin record is required.');
 	return value as Data;
 }

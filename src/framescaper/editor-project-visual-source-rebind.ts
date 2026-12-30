@@ -51,21 +51,21 @@ export function rebindFramescaperVisualSourceIdentitiesVisual(
 	}
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.filter((item: unknown): item is Record<string, unknown> =>
 		item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
 }
 
 function boundPresets(
 	presets: Record<string, unknown>[], modelKind: string, model: Record<string, unknown>,
-): Record<string, unknown>[] {
+) {
 	const candidates = presets.filter(preset => preset.modelKind === modelKind);
 	if (!candidates.length) return [];
 	const digest = fingerprintNativeMediaPlan(model).sha256;
 	return candidates.filter(preset => preset.authoredStateSha256 === digest);
 }
 
-function refreshPresets(presets: Record<string, unknown>[], model: Record<string, unknown>): void {
+function refreshPresets(presets: Record<string, unknown>[], model: Record<string, unknown>) {
 	if (!presets.length) return;
 	const digest = fingerprintNativeMediaPlan(model).sha256;
 	for (const preset of presets) preset.authoredStateSha256 = digest;

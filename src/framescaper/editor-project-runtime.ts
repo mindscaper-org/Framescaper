@@ -85,7 +85,7 @@ function projectForConsumers(
 	profile: unknown,
 	project: unknown,
 	kind: 'runtime' | 'command',
-): Readonly<DataRecord> {
+) {
 	validateFramescaperProject(profile, project);
 	const projected = kind === 'runtime'
 		? framescaperProjectForRuntimeConsumersAssistance(profile, project)
@@ -95,7 +95,7 @@ function projectForConsumers(
 	) as Readonly<DataRecord>;
 }
 
-function baselineProjection(value: Readonly<Record<string, unknown>>): Readonly<DataRecord> {
+function baselineProjection(value: Readonly<Record<string, unknown>>) {
 	const projected = structuredClone(value) as DataRecord;
 	projected.schemaFamily = 'framescaper';
 	projected.schemaVersion = 1;

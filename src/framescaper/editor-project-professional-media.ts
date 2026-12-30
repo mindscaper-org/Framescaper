@@ -118,12 +118,12 @@ function captureProfessionalState(value: unknown): ReadonlyMap<string, Professio
 	return result;
 }
 
-function recordsOrEmpty(value: unknown): Record<string, unknown>[] {
+function recordsOrEmpty(value: unknown) {
 	if (value === undefined) return [];
 	return records(value, 'sources');
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) {

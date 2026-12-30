@@ -94,7 +94,7 @@ export function nestedLinearPictureSourceWindow(slice: SourceSlice): { sourceInF
 	return { sourceInFrame: mappedStart, sourceFrameCount: mappedEnd - mappedStart };
 }
 
-function exactAffineInteger(base: number, left: number, right: number, denominator: number): number {
+function exactAffineInteger(base: number, left: number, right: number, denominator: number) {
 	const numerator = BigInt(base) * BigInt(denominator) + BigInt(left) * BigInt(right);
 	const divisor = BigInt(denominator);
 	if (numerator % divisor !== 0n) throw new RangeError('Nested material does not align exactly to its source frame grid.');
@@ -105,7 +105,7 @@ function exactAffineInteger(base: number, left: number, right: number, denominat
 	return Number(result);
 }
 
-export function nestedPictureFrameInteger(value: FramescaperExactSequenceFrameSequence, name: string): number {
+export function nestedPictureFrameInteger(value: FramescaperExactSequenceFrameSequence, name: string) {
 	if (value.denominator !== 1n) throw new RangeError(`Nested ${name} does not align exactly to the primary frame grid.`);
 	if (value.numerator < 0n || value.numerator > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`Nested ${name} exceeds the safe-integer range.`);
@@ -129,8 +129,8 @@ export function materializeFramescaperNestedVideoRetimeSequence(
 	const points: Array<Readonly<{ outerFrame: number; sourceFrame: VideoRetimeCurveRational }>> = [];
 	const segments: VideoRetimeCurveSegment[] = [];
 	for (let index = 0; index < curve.segments.length; index += 1) {
-		const authoredStart = curve.points[index]!.outerFrame;
-		const authoredEnd = curve.points[index + 1]!.outerFrame;
+		const authoredStart = curve.points[index].outerFrame;
+		const authoredEnd = curve.points[index + 1].outerFrame;
 		const start = Math.max(authoredStart, request.visibleStartOuterFrame);
 		const end = Math.min(authoredEnd, request.visibleEndOuterFrame);
 		if (end <= start) continue;
@@ -152,7 +152,7 @@ export function materializeFramescaperNestedVideoRetimeSequence(
 			outerFrame: rootEnd,
 			sourceFrame: inputRational(evaluateVideoRetimeCurve(curve, end), 'nested retime point'),
 		}));
-		const segment = curve.segments[index]!;
+		const segment = curve.segments[index];
 		if (segment.mode !== 'ramp-forward' && segment.mode !== 'ramp-reverse') {
 			segments.push(Object.freeze({ mode: segment.mode }));
 			continue;
@@ -230,7 +230,7 @@ function requestRecord(value: unknown): FramescaperNestedVideoRetimeRequestSeque
 	});
 }
 
-function scaledBoundary(offset: number, outerCount: number, visibleCount: number): number {
+function scaledBoundary(offset: number, outerCount: number, visibleCount: number) {
 	const numerator = BigInt(offset) * BigInt(outerCount);
 	const denominator = BigInt(visibleCount);
 	if (numerator % denominator !== 0n) {
@@ -253,25 +253,25 @@ function inputRational(value: ExactVideoRetimeRational, name: string): VideoReti
 	return Object.freeze({ num, den });
 }
 
-function exact(value: VideoRetimeCurveRational): ExactVideoRetimeRational {
+function exact(value: VideoRetimeCurveRational) {
 	return fraction(BigInt(value.num), BigInt(value.den));
 }
 
-function add(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational): ExactVideoRetimeRational {
+function add(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational) {
 	return fraction(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function subtract(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational): ExactVideoRetimeRational {
+function subtract(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational) {
 	return fraction(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function multiply(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational): ExactVideoRetimeRational {
+function multiply(left: ExactVideoRetimeRational, right: ExactVideoRetimeRational) {
 	return fraction(left.numerator * right.numerator, left.denominator * right.denominator);
 }
 
@@ -287,21 +287,21 @@ function fraction(numeratorValue: bigint, denominatorValue: bigint): ExactVideoR
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 }
 
-function gcd(leftValue: bigint, rightValue: bigint): bigint {
+function gcd(leftValue: bigint, rightValue: bigint) {
 	let left = leftValue;
 	let right = rightValue;
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left === 0n ? 1n : left;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) {
 		throw new RangeError(`Nested video-retime ${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`Nested video-retime ${name} must be positive.`);
 	return result;

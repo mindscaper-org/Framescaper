@@ -71,8 +71,8 @@ export function createFramescaperImageSequenceProductionPortsProfessionalMedia(
 	let writerCreated = false;
 	let admittedSourceId: string | null = null;
 
-	const control = (request: unknown): Promise<unknown> => options.bridge.imageSequenceImport(request);
-	const discard = async (): Promise<void> => {
+	const control = (request: unknown) => options.bridge.imageSequenceImport(request);
+	const discard = async () => {
 		if (disposed || transactionId === null) return;
 		disposed = true;
 		await control({ operation: 'discard', transactionId });
@@ -113,12 +113,12 @@ export function createFramescaperImageSequenceProductionPortsProfessionalMedia(
 			let offset = 0;
 			let committed = false;
 			return Object.freeze({
-				async write(bytes: Uint8Array): Promise<void> {
+				async write(bytes: Uint8Array) {
 					if (committed || disposed || transactionId === null) throw new Error('The source-pack writer is closed.');
 					await writeChunks(options.bridge, transactionId, 'pack', bytes, offset);
 					offset += bytes.byteLength;
 				},
-				async commit(reference: NativeMediaImageSequenceSourcePackReferenceV25): Promise<void> {
+				async commit(reference: NativeMediaImageSequenceSourcePackReferenceV25) {
 					if (committed || disposed || transactionId === null) throw new Error('The source-pack writer is closed.');
 					await control({ operation: 'commit', transactionId, asset: 'pack', reference });
 					packReference = reference;
@@ -130,7 +130,7 @@ export function createFramescaperImageSequenceProductionPortsProfessionalMedia(
 		async publishInventory(
 			bytes: Uint8Array,
 			reference: NativeMediaImageSequenceInventoryReferenceV25,
-		): Promise<void> {
+		) {
 			const id = activeTransaction(transactionId, disposed);
 			await writeChunks(options.bridge, id, 'inventory', bytes, 0);
 			await control({ operation: 'commit', transactionId: id, asset: 'inventory', reference });
@@ -148,7 +148,7 @@ export function createFramescaperImageSequenceProductionPortsProfessionalMedia(
 			admittedSourceId = request.sourceId;
 			return response.result;
 		},
-		async complete(request: FramescaperImageSequenceNativeAdmissionRequest): Promise<void> {
+		async complete(request: FramescaperImageSequenceNativeAdmissionRequest) {
 			const id = activeTransaction(transactionId, disposed);
 			if (!packReference || !inventoryReference || admittedSourceId !== request.sourceId) {
 				throw new Error('The candidate image sequence is not ready for durable settlement.');
@@ -172,7 +172,7 @@ async function writeChunks(
 	asset: 'pack' | 'inventory',
 	bytesValue: Uint8Array,
 	initialOffset: number,
-): Promise<void> {
+) {
 	if (!(bytesValue instanceof Uint8Array) || bytesValue.byteLength < 1) {
 		throw new TypeError('Candidate image-sequence publication requires non-empty bytes.');
 	}
@@ -188,12 +188,12 @@ async function writeChunks(
 	}
 }
 
-function activeTransaction(value: string | null, disposed: boolean): string {
+function activeTransaction(value: string | null, disposed: boolean) {
 	if (disposed || value === null) throw new Error('The image-sequence transaction is not active.');
 	return value;
 }
 
-function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| Reflect.ownKeys(value).length !== keys.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !keys.includes(key))) {

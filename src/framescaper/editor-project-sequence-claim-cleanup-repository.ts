@@ -246,15 +246,15 @@ async function reconcileMetadata(
 			if (committed) {
 				const pair = committedClaimPair(claim, committed, inventory.claims);
 				const rows = pair && await Promise.all(pair.map((value) => request(stores.mediaAssets.get(value.bodyKey))));
-				if (!pair || !rows?.every((value, index) => sameCleanupBodyRow(value, pair[index]!))) {
+				if (!pair || !rows?.every((value, index) => sameCleanupBodyRow(value, pair[index]))) {
 					issues.push(issue('committed-claim-mismatch', claim.bodyKey));
 					continue;
 				}
 				for (let index = 0; index < pair.length; index += 1) {
 					await request(stores.mediaAssets.put(publishSource(rows[index] as StorageRecord)));
-					await request(stores[MEDIA_ASSET_STAGING_STORE_NAME].delete(pair[index]!.key));
-					processedClaims.add(pair[index]!.key);
-					promoted.push(pair[index]!.key);
+					await request(stores[MEDIA_ASSET_STAGING_STORE_NAME].delete(pair[index].key));
+					processedClaims.add(pair[index].key);
+					promoted.push(pair[index].key);
 				}
 				continue;
 			}
@@ -474,7 +474,7 @@ function normalizeScope(
 	return { projects: Object.freeze(projects), inputCount };
 }
 
-function revisionProject(profile: FramescaperClaimCleanupProjectProfile, value: unknown): FramescaperProjectSequence {
+function revisionProject(profile: FramescaperClaimCleanupProjectProfile, value: unknown) {
 	const required = ['key', 'projectId', 'revision', 'project'] as const;
 	const raw = cleanupOptionalClosedRecord(
 		value,
@@ -496,7 +496,7 @@ function revisionProject(profile: FramescaperClaimCleanupProjectProfile, value: 
 	return project;
 }
 
-function claimMatchesAttachment(claim: Readonly<VideoProxyClaimRecord>, root: AttachmentRoot): boolean {
+function claimMatchesAttachment(claim: Readonly<VideoProxyClaimRecord>, root: AttachmentRoot) {
 	if (claim.projectId !== root.projectId || claim.sourceId !== root.sourceId) return false;
 	if (claim.bodyKind === 'proxy') {
 		return claim.bodyKey === root.attachment.storageKey
@@ -523,7 +523,7 @@ function committedClaimPair(
 		&& pair.some((value) => value.bodyKind === 'timing') ? pair : null;
 }
 
-async function deletePhysical(opfs: OpfsRepository, tombstone: Readonly<VideoProxyCleanupTombstoneRecord>): Promise<void> {
+async function deletePhysical(opfs: OpfsRepository, tombstone: Readonly<VideoProxyCleanupTombstoneRecord>) {
 	if (tombstone.claim.rowIdentity.storage !== 'opfs') return;
 	const directory = await opfs.directory();
 	if (!directory) throw new Error('OPFS cleanup is unavailable.');
@@ -540,7 +540,7 @@ async function retainCleanupFailure(
 	database: IDBDatabase,
 	expected: Readonly<VideoProxyCleanupTombstoneRecord>,
 	now: number,
-): Promise<void> {
+) {
 	await transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readwrite', async ({ mediaAssetStaging }) => {
 		const stored = await request(mediaAssetStaging.get(expected.key));
 		if (!sameCleanupTombstone(stored, expected)) return;
@@ -566,7 +566,7 @@ function issue(code: FramescaperProjectSequenceClaimCleanupIssueCode, bodyKey: s
 	return Object.freeze({ code, bodyKey });
 }
 
-function assertUniqueTombstones(values: readonly Readonly<VideoProxyCleanupTombstoneRecord>[]): void {
+function assertUniqueTombstones(values: readonly Readonly<VideoProxyCleanupTombstoneRecord>[]) {
 	const bodyKeys = new Set<string>();
 	const physical = new Set<string>();
 	for (const value of values) {
@@ -576,11 +576,11 @@ function assertUniqueTombstones(values: readonly Readonly<VideoProxyCleanupTombs
 	}
 }
 
-function addStringRoot(target: Set<string>, value: unknown): void {
+function addStringRoot(target: Set<string>, value: unknown) {
 	if (typeof value === 'string' && value.length > 0) target.add(value);
 }
 
-function remainingAfter(values: readonly unknown[], remaining: number): number {
+function remainingAfter(values: readonly unknown[], remaining: number) {
 	if (values.length > remaining) throw new CleanupInventoryError();
 	return remaining - values.length;
 }

@@ -9,33 +9,33 @@ import { motionDigest } from '../common/editor/motion-values.ts';
 import { normalizeFramescaperLinkOwnerStoredRecord } from './editor-composition-link-owner-record.ts';
 
 type Stores = Record<string, IDBObjectStore>;
-export async function assertFramescaperSuccessorPortableIdentityAbsent(stores: Stores, id: string): Promise<void> {
+export async function assertFramescaperSuccessorPortableIdentityAbsent(stores: Stores, id: string) {
 	if (await framescaperSuccessorPortableIdentityOccupied(stores, id)) {
 		throw new RangeError('Successor import identity already has retained owner custody.');
 	}
 }
 export async function framescaperSuccessorPortableIdentityOccupied(stores: Stores, id: string): Promise<boolean> {
 	for (const name of ['owners', 'projects', 'pending', 'portableArchives']) {
-		if (await request(stores[name]!.count(id)) !== 0) return true;
+		if (await request(stores[name].count(id)) !== 0) return true;
 	}
 	return false;
 }
 /** Replace may publish only over the exact active owner captured after acquiring its physical write lease. */
 export async function captureFramescaperSuccessorPortableReplacement(stores: Stores, id: string, authority: ScapeReplaceWriteAuthority) {
 	authority.assertCurrent();
-	if (await request(stores.pending!.get(id)) !== undefined) throw new RangeError('Complete interrupted migration before replacing its owner.');
-	const value: unknown = await request(stores.owners!.get(id));
+	if (await request(stores.pending.get(id)) !== undefined) throw new RangeError('Complete interrupted migration before replacing its owner.');
+	const value: unknown = await request(stores.owners.get(id));
 	if (value === undefined) throw new RangeError('Replacement requires a fenced active successor owner.');
 	const stored = normalizeFramescaperLinkOwnerStoredRecord(value);
 	if (stored.deleted || stored.project === null || stored.writeFence !== authority.writeFence) throw new RangeError('Replacement lost its successor owner write authority.');
 	return stored;
 }
-export async function retainFramescaperSuccessorPreviousPortableArchive(stores: Stores, id: string, stage?: FramescaperArchiveStage): Promise<void> {
-	const value: unknown = await request(stores.portableArchives!.get(id));
+export async function retainFramescaperSuccessorPreviousPortableArchive(stores: Stores, id: string, stage?: FramescaperArchiveStage) {
+	const value: unknown = await request(stores.portableArchives.get(id));
 	if (value === undefined) { await stage?.discard(stores); return; }
 	const prior = motionRecord(value, ['kind', 'id', 'archive', 'archiveDigest', 'project', 'binding'], 'previous portable custody', ['kind', 'id', 'archive', 'archiveDigest', 'project']);
 	const key = `retained-archive:${canonicalJsonSha256({ id, archiveDigest: prior.archiveDigest })}`;
-	const existing: unknown = await request(stores.portableArchives!.get(key));
+	const existing: unknown = await request(stores.portableArchives.get(key));
 	if (existing !== undefined) {
 		const retained = motionRecord(existing, ['kind', 'id', 'ownerProjectId', 'custody'], 'retained portable history');
 		const custody = motionRecord(retained.custody, ['kind', 'id', 'archive', 'archiveDigest', 'project', 'binding'], 'retained portable custody', ['kind', 'id', 'archive', 'archiveDigest', 'project']);
@@ -51,5 +51,5 @@ export async function retainFramescaperSuccessorPreviousPortableArchive(stores: 
 		assertFramescaperArchiveCustody(archive, digest);
 		await stage?.discard(stores);
 	}
-	await request(stores.portableArchives!.add({ kind: 'framescaper-successor-portable-history-v1', id: key, ownerProjectId: id, custody: { ...prior, archive } }));
+	await request(stores.portableArchives.add({ kind: 'framescaper-successor-portable-history-v1', id: key, ownerProjectId: id, custody: { ...prior, archive } }));
 }

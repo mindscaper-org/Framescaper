@@ -72,7 +72,7 @@ export function framescaperWebVcrPermissionAllowed(_permission: string): false {
 export function cancelFramescaperWebVcrDownload(
 	event: Readonly<{ preventDefault(): void }>,
 	item: Readonly<{ cancel(): void }>,
-): void {
+) {
 	if (!event || typeof event.preventDefault !== 'function' || !item || typeof item.cancel !== 'function') {
 		throw new TypeError('Web VCR download denial requires Electron event and item seams.');
 	}
@@ -84,7 +84,7 @@ export function webVcrPopupAllowed(value: Readonly<{
 	readonly url: string;
 	readonly phase: string;
 	readonly openPopupCount: number;
-}>): boolean {
+}>) {
 	if (!value || typeof value !== 'object' || value.phase !== 'ready'
 		|| !Number.isSafeInteger(value.openPopupCount) || value.openPopupCount < 0
 		|| value.openPopupCount >= FRAMESCAPER_WEB_VCR_POPUP_LIMIT) return false;
@@ -167,14 +167,14 @@ function validateKeyInput(value: unknown): Readonly<FramescaperWebVcrInput> {
 	});
 }
 
-function normalizedCoordinate(value: unknown): number {
+function normalizedCoordinate(value: unknown) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError('Web VCR input coordinate must be between zero and one.');
 	}
 	return value;
 }
 
-function wheelDelta(value: unknown): number {
+function wheelDelta(value: unknown) {
 	if (typeof value !== 'number' || !Number.isFinite(value)
 		|| Math.abs(value) > FRAMESCAPER_WEB_VCR_WHEEL_DELTA_LIMIT) {
 		throw new RangeError('Web VCR wheel delta exceeds the bound.');
@@ -186,7 +186,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

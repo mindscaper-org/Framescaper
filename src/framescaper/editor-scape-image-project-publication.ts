@@ -37,7 +37,7 @@ export class FramescaperScapeImageProjectPublication {
 	readonly #created = new WeakMap<object, Readonly<{ project: ProjectDocument; fence: string }>>();
 
 	constructor(dependencies: FramescaperScapeImagePublicationDependencies) { this.#dependencies = dependencies; }
-	owns(value: object): boolean { return this.#created.has(value); }
+	owns(value: object) { return this.#created.has(value); }
 
 	async prepareSave(project: FramescaperProject): Promise<void> {
 		if (!project.sources.some(source => source.kind === 'image' && (source.schemaVersion === 3 || source.schemaVersion === 4 || source.schemaVersion === 5))) return;
@@ -103,11 +103,11 @@ export class FramescaperScapeImageProjectPublication {
 			}
 			applyMemoryMutations(mutations); created = true;
 		} else created = await transact(database, ['projects', 'revisions', 'sources', 'mediaAssets'], 'readwrite', async stores => {
-			const [current, count] = await Promise.all([request(stores.projects!.get(snapshot.id)), request(stores.revisions!.index('projectId').count(snapshot.id))]);
+			const [current, count] = await Promise.all([request(stores.projects.get(snapshot.id)), request(stores.revisions.index('projectId').count(snapshot.id))]);
 			if (current !== undefined || count !== 0) return false;
-			for (const pin of pins.values()) assertPin(await request(stores.mediaAssets!.get(pin.key)), pin);
-			await Promise.all([request(stores.projects!.put(snapshot)), request(stores.revisions!.put(revision))]);
-			for (const root of roots) for (const rows of [stores.sources!, stores.mediaAssets!]) {
+			for (const pin of pins.values()) assertPin(await request(stores.mediaAssets.get(pin.key)), pin);
+			await Promise.all([request(stores.projects.put(snapshot)), request(stores.revisions.put(revision))]);
+			for (const root of roots) for (const rows of [stores.sources, stores.mediaAssets]) {
 				const row = asRecord(await request(rows.get(root)));
 				if (row?.pendingProjectUntil) await request(rows.put(publishSource(row)));
 			}
@@ -131,9 +131,9 @@ export class FramescaperScapeImageProjectPublication {
 				applyMemoryMutations(mutations); return true;
 			}
 			return transact(database, ['projects', 'revisions'], 'readwrite', async ({ projects, revisions }) => {
-				const [current, row] = await Promise.all([request(projects!.get(owned.project.id)), request(revisions!.get(key))]);
+				const [current, row] = await Promise.all([request(projects.get(owned.project.id)), request(revisions.get(key))]);
 				if (!sameProjectSnapshot(current, owned.project) || storedCreationFence(row) !== owned.fence) return false;
-				await Promise.all([request(projects!.delete(owned.project.id)), deleteByIndex(revisions!.index('projectId'), owned.project.id)]); return true;
+				await Promise.all([request(projects.delete(owned.project.id)), deleteByIndex(revisions.index('projectId'), owned.project.id)]); return true;
 			});
 		});
 		if (!result.admitted) throw new Error('Another editor session still owns local project history.');
@@ -142,7 +142,7 @@ export class FramescaperScapeImageProjectPublication {
 
 	async #pin(key: string, size: number, digest: string): Promise<BodyPin> {
 		const { port } = this.#dependencies, database = await port.database();
-		const row = asRecord(database ? await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets!.get(key))) : port.memory.mediaAssets.get(key));
+		const row = asRecord(database ? await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets.get(key))) : port.memory.mediaAssets.get(key));
 		if (!row) throw new Error('The Scape image body is missing before atomic publication.');
 		if (row.sourceId !== key || row.size !== size || trustedMediaContentSha256(row as StorageRecord) !== digest) throw new Error('The Scape image body conflicts with immutable size or digest authority.');
 		return { key, identity: rowIdentity(row) };
@@ -153,7 +153,7 @@ function rowIdentity(value: Record<string, unknown>): Readonly<Record<string, un
 	const { blob, ...identity } = value;
 	return { ...identity, ...(blob === undefined ? {} : { blob: { size: canonicalMediaContentBlob(blob).size, type: canonicalMediaContentBlob(blob).type } }) };
 }
-function assertPin(value: unknown, pin: BodyPin): void {
+function assertPin(value: unknown, pin: BodyPin) {
 	const row = asRecord(value);
 	if (!row || !sameProjectSnapshot(rowIdentity(row), pin.identity)) throw new Error('The staged image body changed before atomic publication.');
 }

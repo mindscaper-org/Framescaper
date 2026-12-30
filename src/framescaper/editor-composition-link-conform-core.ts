@@ -106,8 +106,8 @@ export function applyFramescaperCompositionConform(project: FramescaperSuccessor
 	const timestamp = now === undefined ? new Date() : new Date(now); if (!Number.isFinite(timestamp.getTime())) throw new TypeError('Composition Conform timestamp is invalid.');
 	return normalizeFramescaperSuccessorProject({ ...result.project, revision, updatedAt: timestamp.toISOString() });
 }
-function integer(value: Clip, key: string, min = 0): number { return motionInteger(value[key], `Conform clip ${key}`, min); }
-function round(value: Rational): number { return roundRational(value.num, value.den, 'point'); }
-function hasReverse(value: unknown): boolean {
+function integer(value: Clip, key: string, min = 0) { return motionInteger(value[key], `Conform clip ${key}`, min); }
+function round(value: Rational) { return roundRational(value.num, value.den, 'point'); }
+function hasReverse(value: unknown) {
 	return Boolean(value && typeof value === 'object' && Array.isArray(Reflect.get(value, 'segments')) && (Reflect.get(value, 'segments') as readonly { mode: string }[]).some(segment => segment.mode.endsWith('-reverse')));
 }

@@ -52,7 +52,7 @@ export class FramescaperLegacyVideoImport {
 		await active.completion.catch(() => undefined);
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		this.#closed = true;
 		await this.cancel();
 	}
@@ -60,7 +60,7 @@ export class FramescaperLegacyVideoImport {
 	async #convert<Result>(
 		selected: string, descriptor: FramescaperMediaHostDescriptor, signal: AbortSignal,
 		register: (media: ImportedVideo) => Promise<Result>,
-	): Promise<Result> {
+	) {
 		const path = await realpath(selected);
 		const source = await acquireNativeMediaFileLease({ path, maximumBytes: MAXIMUM_BYTES, signal });
 		let directory: string | null = null;

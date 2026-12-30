@@ -80,7 +80,7 @@ export function applyFramescaperProjectCommandTimelineImage(
 	return finalize(profile, prior, draft, options);
 }
 
-export function needsTimelineImagePreparation(command: FramescaperProjectCommandTimelineImage): boolean {
+export function needsTimelineImagePreparation(command: FramescaperProjectCommandTimelineImage) {
 	if (isBatch(command)) return command.commands.some(needsTimelineImagePreparation);
 	switch (command.type) {
 		case 'edit/insert':
@@ -131,7 +131,7 @@ function applyBody(
 	project: FramescaperProjectTimelineImage,
 	command: FramescaperProjectCommandTimelineImage,
 	options: FramescaperProjectCommandOptionsTimelineImage,
-): Record<string, unknown> {
+) {
 	if (isBatch(command)) {
 		return applyBatch(profile, project, command, options);
 	}
@@ -148,13 +148,13 @@ function applyBatch(
 	project: FramescaperProjectTimelineImage,
 	command: FramescaperProjectCommandBatchTimelineImage,
 	options: FramescaperProjectCommandOptionsTimelineImage,
-): Record<string, unknown> {
+) {
 	if (!containsImageCommand(command)) {
 		return applyInherited(project, command as unknown as FramescaperProjectCommandNativeMedia, options);
 	}
 	let current = structuredClone(project) as unknown as Record<string, unknown>;
 	let inherited: FramescaperProjectCommandNativeMedia[] = [];
-	const flushInherited = (): void => {
+	const flushInherited = () => {
 		if (inherited.length === 0) return;
 		current = applyInherited(current as unknown as FramescaperProjectTimelineImage, {
 			type: 'batch', commands: inherited,
@@ -264,7 +264,7 @@ function restoreImages(
 	project: Record<string, unknown>,
 	images: ImageState,
 	selectedClipIds: ReadonlySet<string>,
-): Record<string, unknown> {
+) {
 	project.schemaVersion =  1;
 	// A timeline image belongs to exactly one video track. When the inherited
 	// command removed that track the image goes with it: restoring it would
@@ -304,7 +304,7 @@ function finalize(
 	prior: FramescaperProjectTimelineImage,
 	draft: Record<string, unknown>,
 	options: FramescaperProjectCommandOptionsTimelineImage,
-): FramescaperProjectTimelineImage {
+) {
 	const revision = Number(prior.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper timelineImage revision overflowed.');
 	draft.revision = revision;
@@ -324,19 +324,19 @@ function isImageCommand(command: FramescaperProjectCommandTimelineImage): comman
 	return command.type === 'image-source/set' || command.type === 'image-clip/set';
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const command = record(value, 'Framescaper timelineImage command');
 	const type = readClosedDomainField(command, 'type', 'Framescaper timelineImage command');
 	if (typeof type !== 'string') throw new TypeError('Framescaper timelineImage command.type must be a string.');
 	return type;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

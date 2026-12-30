@@ -83,7 +83,7 @@ export function normalizeFramescaperSessionClipboardV12(value: unknown): Framesc
 	});
 	return deepFreeze({
 		...foundation,
-		schemaVersion: 12 as const,
+		schemaVersion: 12,
 		sources,
 		ofxEffects,
 	});
@@ -105,14 +105,14 @@ function effectBelongsToSelection(
 	effect: OfxEffectStateV26,
 	sourceIds: ReadonlySet<string>,
 	clipIds: ReadonlySet<string>,
-): boolean {
+) {
 	const selected = (id: string) => sourceIds.has(id) || clipIds.has(id);
 	if (!selected(effect.attachment.targetId)) return false;
 	if (effect.inputs.some(({ sourceRef }) => !selected(sourceRef))) return false;
 	return effect.frozenFallback === null || selected(effect.frozenFallback.externalMediaSourceId);
 }
 
-function closedRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
@@ -121,7 +121,7 @@ function closedRecord(value: unknown, fields: readonly string[], name: string): 
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => {
 		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name}[${String(index)}] must be an object.`);
@@ -129,7 +129,7 @@ function records(value: unknown, name: string): Record<string, unknown>[] {
 	});
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

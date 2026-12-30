@@ -58,7 +58,7 @@ interface BrushStore extends FramescaperStoredImageAssetStoreTimelineImage {
 	getMediaAssetMetadata(key: string): Promise<unknown>;
 	beginMediaAssetWrite(key: string, metadata: Readonly<Record<string, unknown>>, options: MediaAssetWriteOptions): Promise<OwnedMediaAssetWriter>;
 }
-export function framescaperImageDevelopAuthoringForCurrentV1(owner: object): Readonly<FramescaperImageDevelopAuthoringPortCurrentV1> | null {
+export function framescaperImageDevelopAuthoringForCurrentV1(owner: object) {
 	return PORTS.get(owner) ?? null;
 }
 /** The real product composition lends its selected store and existing edit
@@ -150,7 +150,7 @@ export function bindFramescaperImageDevelopAuthoringCurrentV1(options: Readonly<
 		};
 		const brushOwner = writable ? createFramescaperImageBrushMaskPortCurrentV1({ project, store: writable,
 			assertCurrent: current, operation, authenticate: authenticateRetained }) : undefined;
-		const inputFrame = async <Result>(selectedDevelop: unknown, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, admitted: AbortSignal): Promise<Result> => {
+		const inputFrame = async <Result>(selectedDevelop: unknown, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, admitted: AbortSignal) => {
 			const borrowerCurrent = () => { Reflect.apply(CHECK, admitted, []); current(); };
 			borrowerCurrent(); if (typeof consume !== 'function') throw new TypeError('Frame Original borrowing requires a consumer.');
 			await authenticate(); borrowerCurrent();
@@ -198,7 +198,7 @@ export function bindFramescaperImageDevelopAuthoringCurrentV1(options: Readonly<
 			finally { await retireFramescaperNativeImageCurrentV1(outcome, [() => captured.retire()]); }
 		}, callerOptions);
 		return Object.freeze<FramescaperImageDevelopAuthoringSessionCurrentV1>({ sourceName: source.name, develop, withOriginalFrame, withDraftFrame, withBrushDraftFrame,
-			...(source.schemaVersion === 4 || source.schemaVersion === 5 ? { nativeCurrent: true as const } : {}),
+			...(source.schemaVersion === 4 || source.schemaVersion === 5 ? { nativeCurrent: true } : {}),
 			...(brushOwner ? { brushMasks: brushOwner.port } : {}), isCurrent,
 			apply(next) {
 				current(); if (pending.size) throw new Error('Frame image work must join before Apply.');
@@ -222,7 +222,7 @@ export function bindFramescaperImageDevelopAuthoringCurrentV1(options: Readonly<
 		});
 	} }));
 }
-function captureStoreMethod<Method extends (...args: never[]) => unknown>(store: object, key: string): Method | undefined {
+function captureStoreMethod<Method extends (...args: never[]) => unknown>(store: object, key: string) {
 	let owner: object | null = store;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

@@ -89,7 +89,7 @@ export async function exportFramescaperSuccessorPortableArchive(value: unknown, 
 					body = blob;
 				}
 				signal?.throwIfAborted(); if (body.size !== asset.size) throw new RangeError('Successor body size changed after admission.');
-				stream = body.stream().pipeThrough(new TransformStream<Uint8Array, Uint8Array>({ transform(chunk, controller) {
+				stream = body.stream().pipeThrough(new TransformStream({ transform(chunk, controller) {
 					signal?.throwIfAborted(); if (!(chunk instanceof Uint8Array) || !chunk.length || chunk.length > 4 * 1024 * 1024 || chunk.length > asset.size - size) throw new RangeError('Successor body exceeds its chunk/length contract.');
 					const retained = chunk.slice(); size += retained.length; digest.update(retained); controller.enqueue(retained);
 				} }), { signal });

@@ -51,18 +51,18 @@ function prepareBatch(
 	project: FramescaperProjectFinishing,
 	command: FramescaperProjectCommandBatchFinishing,
 	createId: CreateId,
-): FramescaperProjectCommandFinishing {
+) {
 	let current = project;
 	const commands: FramescaperProjectCommandFinishing[] = [];
 	let inherited: FramescaperProjectCommandFinishing[] = [];
-	const apply = (prepared: FramescaperProjectCommandFinishing): void => {
+	const apply = (prepared: FramescaperProjectCommandFinishing) => {
 		current = applyFramescaperProjectCommandFinishing(profile, current, prepared, {
 			now: String(current.updatedAt),
 		});
 	};
-	const flushInherited = (): void => {
+	const flushInherited = () => {
 		if (inherited.length === 0) return;
-		const carrier = inherited.length === 1 ? inherited[0]! : {
+		const carrier = inherited.length === 1 ? inherited[0] : {
 			type: 'batch' as const, commands: inherited,
 		};
 		const prepared = prepareRetimeCommandTree(profile, current, carrier, createId);
@@ -116,7 +116,7 @@ function prepareRetimeCommandTree(
 			outgoingClipId: String(overlap.outgoing.id),
 			incomingClipId: String(overlap.incoming.id),
 			transitionId: createId('transition'),
-		}])[0]!;
+		}])[0];
 		additions.push(allocation);
 		suppliedPairs.add(key);
 	}
@@ -124,7 +124,7 @@ function prepareRetimeCommandTree(
 	return snapshotFramescaperProjectCommandFinishing(appendAllocations(command, additions));
 }
 
-function isRetimeCommandTree(command: FramescaperProjectCommandFinishing): boolean {
+function isRetimeCommandTree(command: FramescaperProjectCommandFinishing) {
 	if (isBatch(command)) return command.commands.every(isRetimeCommandTree);
 	return command.type !== 'video-transition/set'
 		&& !isMixerSurfaceCommandV21(command)
@@ -214,10 +214,10 @@ function isBatch(
 	return command.type === 'batch' && Array.isArray(command.commands);
 }
 
-function allocationKey(allocation: VideoTransitionAllocationV1): string {
+function allocationKey(allocation: VideoTransitionAllocationV1) {
 	return pairKey(allocation.trackId, allocation.outgoingClipId, allocation.incomingClipId);
 }
 
-function pairKey(trackId: string, outgoingClipId: string, incomingClipId: string): string {
+function pairKey(trackId: string, outgoingClipId: string, incomingClipId: string) {
 	return JSON.stringify([trackId, outgoingClipId, incomingClipId]);
 }

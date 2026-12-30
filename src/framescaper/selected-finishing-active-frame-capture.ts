@@ -23,7 +23,7 @@ export async function withFramescaperActiveFrameCapturesV1<Entry, Result>(entrie
 	const frames: Frame[] = [], pending: Promise<void>[] = [], failures: unknown[] = [];
 	let totalBytes = 0;
 	const fail = (error: unknown) => { if (!failures.some(value => Object.is(value, error))) failures.push(error); };
-	function accept(value: unknown, index: number): void {
+	function accept(value: unknown, index: number) {
 		const raw = record(value, 'Active Frame capture', ['width', 'height', 'pixels']);
 		const plan = admitPixelFrameV1({ schemaVersion: 1, width: field(raw, 'width', 'Active Frame capture'),
 			height: field(raw, 'height', 'Active Frame capture'), sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, { limits: LIMITS });

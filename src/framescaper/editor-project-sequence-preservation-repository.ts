@@ -68,7 +68,7 @@ interface NormalizedPublication {
 export function framescaperProjectFingerprintSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	project: unknown,
-): string {
+) {
 	assertFramescaperProjectSequenceProfile(profile);
 	const snapshot = cloneFramescaperProjectSequence(profile, project);
 	return fingerprint(snapshot);
@@ -215,7 +215,7 @@ function assertExactAttachmentTransition(
 	if (plans.length !== 1 || collectAttachedSources(expected).length !== 0) {
 		throw new Error('sequence pointer publication requires one attachment from an exact all-null base.');
 	}
-	const sourceId = plans[0]!.sourceId;
+	const sourceId = plans[0].sourceId;
 	const attachment = collectAttachedSources(project).find((source) => source.sourceId === sourceId)?.attachment;
 	if (!attachment) throw new Error('The sequence pointer publication target attachment is missing.');
 	const timestamp = new Date(String(project.updatedAt));
@@ -231,11 +231,11 @@ function assertExactAttachmentTransition(
 	candidate.updatedAt = project.updatedAt;
 	const sources = candidate.sources as Record<string, unknown>[];
 	const matching = sources.filter((source) => source.id === sourceId);
-	if (matching.length !== 1 || matching[0]!.kind !== 'video'
-		|| matching[0]!.proxyAttachment !== null) {
+	if (matching.length !== 1 || matching[0].kind !== 'video'
+		|| matching[0].proxyAttachment !== null) {
 		throw new Error('The sequence pointer publication source is not the exact all-null video target.');
 	}
-	matching[0]!.proxyAttachment = attachment;
+	matching[0].proxyAttachment = attachment;
 	candidate.featureRequirements = reconcileFramescaperProjectFeatureRequirementsSequence(profile, candidate);
 	const normalized = cloneFramescaperProjectSequence(profile, candidate);
 	if (!sameProject(normalized, project)) {
@@ -286,7 +286,7 @@ function assertClaimsMatchPublication(
 	publication: NormalizedPublication,
 	sourceId: string,
 	attachment: Readonly<VideoProxyAttachmentV18>,
-): void {
+) {
 	for (const claim of [claims.proxy, claims.timing]) {
 		if (claim.projectId !== publication.projectId
 			|| claim.sourceId !== sourceId
@@ -334,11 +334,11 @@ async function assertAndPublishBody(
 	mediaAssets.put(publishSource(row as StorageRecord));
 }
 
-function fingerprint(project: FramescaperProjectSequence): string {
+function fingerprint(project: FramescaperProjectSequence) {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(serializeScapeProjectDocument(project))));
 }
 
-function sameProject(value: unknown, expected: FramescaperProjectSequence): boolean {
+function sameProject(value: unknown, expected: FramescaperProjectSequence) {
 	try {
 		return serializeScapeProjectDocument(value) === serializeScapeProjectDocument(expected);
 	} catch {
@@ -346,23 +346,23 @@ function sameProject(value: unknown, expected: FramescaperProjectSequence): bool
 	}
 }
 
-function revisionKey(projectId: string, value: number): string {
+function revisionKey(projectId: string, value: number) {
 	return `${projectId}:${String(value).padStart(12, '0')}`;
 }
 
-function revision(value: unknown, label: string): number {
+function revision(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The sequence ${label} revision must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function safeNextRevision(value: number): number {
+function safeNextRevision(value: number) {
 	if (value === Number.MAX_SAFE_INTEGER) throw new RangeError('The sequence revision cannot be incremented safely.');
 	return value + 1;
 }
 
-function requiredIdentifier(value: unknown, name: string): string {
+function requiredIdentifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256
 		|| !/^[\x21-\x7e]+$/u.test(value)) {
 		throw new TypeError(`A bounded printable ${name} is required.`);
@@ -370,7 +370,7 @@ function requiredIdentifier(value: unknown, name: string): string {
 	return value;
 }
 
-function denseArray(value: unknown, name: string): unknown[] {
+function denseArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a dense ordinary array.`);
 	}
@@ -394,7 +394,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	value: unknown,
 	fields: Fields,
 	name: string,
-): Record<Fields[number], unknown> {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
@@ -418,7 +418,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	return result;
 }
 
-function record(value: unknown): Record<string, unknown> | null {
+function record(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? value as Record<string, unknown>
 		: null;

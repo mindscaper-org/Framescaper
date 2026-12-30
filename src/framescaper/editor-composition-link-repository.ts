@@ -41,7 +41,7 @@ export async function openFramescaperCompositionLinkRepository(options: Readonly
 	const assertClosure = (stores: Stores, offer: MotionCompositionOffer) => assertFramescaperLinkClosure(stores, assets, offer);
 	const loadState = (stores: Stores, ownerProjectId: string, sourceId: string) => loadFramescaperLinkState(stores, assets, ownerProjectId, sourceId);
 	const loadRevision = (stores: Stores, projectId: string, digest: string) => loadFramescaperLinkRevision(stores, assets, projectId, digest);
-	async function transition(ownerProjectId: string, sourceId: string, apply: (state: MotionCompositionLinkState, stores: Stores) => MotionCompositionLinkState | Promise<MotionCompositionLinkState>): Promise<MotionCompositionLinkState> {
+	async function transition(ownerProjectId: string, sourceId: string, apply: (state: MotionCompositionLinkState, stores: Stores) => MotionCompositionLinkState | Promise<MotionCompositionLinkState>) {
 		stateKey(ownerProjectId, sourceId);
 		return transact(getDatabase(), CUSTODY_STORES, 'readwrite', async (stores) => {
 			await assertStandaloneOwner(stores, ownerProjectId);
@@ -98,6 +98,6 @@ export async function openFramescaperCompositionLinkRepository(options: Readonly
 		async close() { if (!closed) { closed = true; database.close(); } },
 	} satisfies FramescaperCompositionLinkRepository);
 }
-async function assertStandaloneOwner(stores: Stores, id: string): Promise<void> {
+async function assertStandaloneOwner(stores: Stores, id: string) {
 	if (await request(stores.owners.get(id)) !== undefined || await request(stores.projects.get(id)) !== undefined) throw new Error('An active composition link owner requires atomic owner/history publication.');
 }

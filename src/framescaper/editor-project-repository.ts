@@ -87,7 +87,7 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		return this.#optionalExact(await this.#delegate.saveIfCurrent!(expected, this.#publication(project), postCommit));
 	}
 
-	claimWriteFence(projectId: string): Promise<string> {
+	claimWriteFence(projectId: string) {
 		return this.#delegate.claimWriteFence!(projectId);
 	}
 
@@ -110,7 +110,7 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 	async maintainCurrentProject(
 		projectId: string,
 		maintenance: ProjectPostCommitMaintenance,
-	): Promise<void> {
+	) {
 		if (typeof this.#delegate.maintainCurrentProject === 'function') {
 			await this.#delegate.maintainCurrentProject(projectId, maintenance);
 		} else await maintenance();
@@ -121,7 +121,7 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		return value === null ? null : this.#custody(value);
 	}
 
-	async list(): Promise<ProjectDocument[]> {
+	async list() {
 		return (await this.#delegate.list()).map((project) => this.#custody(project));
 	}
 
@@ -138,7 +138,7 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 			readonly revision: number;
 			readonly project: ProjectDocument;
 		}>[];
-	}>): Promise<void> {
+	}>) {
 		if (typeof projectId !== 'string' || !projectId || !snapshot || typeof snapshot !== 'object'
 			|| !Array.isArray(snapshot.revisions)) {
 			throw new TypeError('An exact Framescaper project snapshot is required.');
@@ -158,10 +158,10 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 			if (project.id !== projectId || project.revision !== entry.revision) {
 				throw new Error('The Framescaper restore revision changed its document identity.');
 			}
-			return Object.freeze({ revision: entry.revision, project: project as ProjectDocument });
+			return Object.freeze({ revision: entry.revision, project: project });
 		});
 		await this.#delegate.restore!(projectId, Object.freeze({
-			current: current as ProjectDocument | null,
+			current: current,
 			revisions: Object.freeze(revisions),
 		}));
 	}
@@ -193,11 +193,11 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		return this.#delegate.deleteExact(this.#exact(projectValue));
 	}
 
-	deleteSnapshot(project: ProjectDocument): Promise<boolean> {
+	deleteSnapshot(project: ProjectDocument) {
 		return this.#delegate.deleteSnapshot?.(this.#exact(project)) ?? Promise.resolve(false);
 	}
 
-	async delete(projectId: string): Promise<void> { await this.#delegate.delete(projectId); }
+	async delete(projectId: string) { await this.#delegate.delete(projectId); }
 
 	async #prepareSave(project: FramescaperProject): Promise<void> {
 		if (!project.sources.some(source => source.kind === 'image' && (source.schemaVersion === 3 || source.schemaVersion === 4 || source.schemaVersion === 5))) return;
@@ -205,11 +205,11 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		await this.#scapeImages.prepareSave(project);
 	}
 
-	#exact(value: unknown): FramescaperProject & ProjectDocument {
+	#exact(value: unknown) {
 		return cloneFramescaperProject(this.#profile, value) as FramescaperProject & ProjectDocument;
 	}
 
-	#publication(project: FramescaperProject): FramescaperProject & ProjectDocument {
+	#publication(project: FramescaperProject) {
 		return compactFramescaperProjectSourceMetadata(this.#profile, project) as FramescaperProject & ProjectDocument;
 	}
 
@@ -233,14 +233,14 @@ function assertDelegate(value: unknown): asserts value is ProjectRepositoryPort 
 	}
 }
 
-function assertNoBodyAttachments(project: FramescaperProject, operation: string): void {
+function assertNoBodyAttachments(project: FramescaperProject, operation: string) {
 	assertNoProxyAttachments(project, operation);
 	if (imageAuthority(project).size !== 0) {
 		throw new Error(`A timeline-image Framescaper ${operation} requires atomic timeline-image publication.`);
 	}
 }
 
-function assertNoProxyAttachments(project: FramescaperProject, operation: string): void {
+function assertNoProxyAttachments(project: FramescaperProject, operation: string) {
 	if (proxyAuthority(project).size !== 0) {
 		throw new Error(`A proxy-attached Framescaper ${operation} requires atomic preservation publication.`);
 	}

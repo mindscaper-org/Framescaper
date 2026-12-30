@@ -45,7 +45,7 @@ export function snapshotFramescaperVideoProxyDetachCommandRetime(
 export function detachFramescaperVideoProxyDraftRetime(
 	draft: Record<string, unknown>,
 	command: Readonly<FramescaperVideoProxyDetachCommandRetime>,
-): void {
+) {
 	if (!Array.isArray(draft.sources)) {
 		throw new TypeError('Framescaper retime project.sources must be an array.');
 	}
@@ -62,7 +62,7 @@ export function detachFramescaperVideoProxyDraftRetime(
 	source.proxyAttachment = null;
 }
 
-function closedRecord(value: unknown): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {

@@ -208,7 +208,7 @@ function snapshotWire(value: unknown, nullable: boolean): VideoRetimeCurveV16 | 
 	return deepFreeze(snapshot);
 }
 
-function assertExactJson(value: unknown, name: string): void {
+function assertExactJson(value: unknown, name: string) {
 	const pending = [value];
 	while (pending.length > 0) {
 		const candidate = pending.pop()!;
@@ -235,8 +235,8 @@ function assertExactJson(value: unknown, name: string): void {
 	}
 }
 
-function deepFreeze<T>(value: T): T {
-	const pending: object[] = [value as object];
+function deepFreeze<T>(value: T) {
+	const pending = [value as object];
 	while (pending.length > 0) {
 		const candidate = pending.pop()!;
 		if (Object.isFrozen(candidate)) continue;
@@ -331,7 +331,7 @@ function canonicalRational(numeratorValue: bigint, denominatorValue: bigint, nam
 	return Object.freeze({ num, den });
 }
 
-function gcd(leftValue: bigint, rightValue: bigint): bigint {
+function gcd(leftValue: bigint, rightValue: bigint) {
 	let left = leftValue;
 	let right = rightValue;
 	while (right !== 0n) [left, right] = [right, left % right];
@@ -352,14 +352,14 @@ function scopeValue(value: unknown): FramescaperVideoRetimeScopeRetime {
 	return value;
 }
 
-function identifier(value: unknown): string {
+function identifier(value: unknown) {
 	if (typeof value !== 'string' || value.length === 0 || value !== value.trim()) {
 		throw new TypeError('Framescaper retime video-retime command.clipId must be a canonical non-empty string.');
 	}
 	return value;
 }
 
-function assertFields(record: Record<string, unknown>, fields: readonly string[], name: string): void {
+function assertFields(record: Record<string, unknown>, fields: readonly string[], name: string) {
 	const allowed = new Set(fields);
 	const keys = Reflect.ownKeys(record);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !allowed.has(key))) {
@@ -368,7 +368,7 @@ function assertFields(record: Record<string, unknown>, fields: readonly string[]
 	for (const field of fields) dataField(record, field, name);
 }
 
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
@@ -383,26 +383,26 @@ function dataField(record: Record<string, unknown>, key: string, name: string): 
 	return descriptor.value;
 }
 
-function safeInteger(value: unknown, name: string): number {
+function safeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a canonical safe integer.`);
 	}
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe-integer range.`);
 	return result;

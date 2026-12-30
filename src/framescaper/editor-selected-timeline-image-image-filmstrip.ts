@@ -131,7 +131,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 		}
 		for (let index = 0; index < inherited.length; index += 1) {
 			const frame = inherited[index];
-			const request = inheritedRequests[index]!;
+			const request = inheritedRequests[index];
 			if (!frame || frame.key !== request.key || frame.timelineSample !== request.timelineSample) {
 				throw new Error('The inherited timelineImage filmstrip changed a requested cell.');
 			}
@@ -146,7 +146,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 		]);
 	}, abandon);
 
-	async function materializeImages(): Promise<void> {
+	async function materializeImages() {
 		for (const context of images) {
 			throwIfFramescaperImagePreviewAbortedTimelineImage(options.signal);
 			const { source, width, height, sourceTicksAtSample } = context.plan;
@@ -186,7 +186,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 function disposeUnpublishedOutputs(
 	output: readonly (ProductVideoTimelineFilmstripFrame | undefined)[],
 	inherited: readonly ProductVideoTimelineFilmstripFrame[] | null,
-): void {
+) {
 	for (const frame of [...output, ...(inherited ?? [])]) {
 		try { frame?.pixels.fill(0); } catch { /* Continue releasing sibling output frames. */ }
 	}
@@ -227,31 +227,31 @@ function frameRequests(value: unknown): ProductVideoTimelineFilmstripRequest['fr
 	});
 }
 
-function evenDimension(value: unknown, name: string): number {
+function evenDimension(value: unknown, name: string) {
 	const dimension = positiveInteger(value, name);
 	return Math.max(2, dimension - dimension % 2);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`timelineImage ${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function text(value: unknown, name: string): string {
+function text(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
 		throw new TypeError(`timelineImage ${name} must be bounded text.`);
 	}

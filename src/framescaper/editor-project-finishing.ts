@@ -71,7 +71,7 @@ function upgradeFoundation(
 	profile: unknown,
 	foundation: FramescaperProjectVisual,
 	finishing: FramescaperFinishingInputFinishing,
-): FramescaperProjectFinishing {
+) {
 	const project = structuredClone(foundation) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_FINISHING_SCHEMA_VERSION;
 	stripLegacyEnvelopeAuthority(project);
@@ -93,7 +93,7 @@ function upgradeFoundation(
 	return project as unknown as FramescaperProjectFinishing;
 }
 
-function stripLegacyEnvelopeAuthority(project: Record<string, unknown>): void {
+function stripLegacyEnvelopeAuthority(project: Record<string, unknown>) {
 	for (const track of records(project.tracks, 'tracks')) {
 		if (track.type === 'audio') delete track.envelope;
 	}
@@ -120,17 +120,17 @@ function defaultSourceInterpretations(
 	});
 }
 
-function id(value: Record<string, unknown>, name: string): string {
+function id(value: Record<string, unknown>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

@@ -162,7 +162,7 @@ export function applyFramescaperProjectCommandComposition(
 	return draft as FramescaperProjectComposition;
 }
 
-function assertClipTrackUnlocked(project: FramescaperProjectComposition, clipId: string): void {
+function assertClipTrackUnlocked(project: FramescaperProjectComposition, clipId: string) {
 	for (const trackValue of project.tracks) {
 		const track = dataRecord(trackValue, 'Framescaper composition track');
 		const clipIds = dataProperty(track, 'clipIds', 'Framescaper composition track');
@@ -215,7 +215,7 @@ function assertCurrentVideoClipboardComposition(command: FramescaperProjectComma
 	}
 }
 
-function findClip(project: FramescaperProjectComposition | Record<string, unknown>, clipId: string): Record<string, unknown> {
+function findClip(project: FramescaperProjectComposition | Record<string, unknown>, clipId: string) {
 	const candidate = project as Record<string, unknown>;
 	const timeline = dataArray(dataProperty(candidate, 'clips', 'Framescaper composition project'), 'project.clips');
 	const projectBin = dataRecord(
@@ -233,12 +233,12 @@ function findClip(project: FramescaperProjectComposition | Record<string, unknow
 	return found;
 }
 
-function dataArray(value: unknown, name: string): Record<string, unknown>[] {
+function dataArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -253,7 +253,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function timestamp(value: Date | string | undefined, owner: string): string {
+function timestamp(value: Date | string | undefined, owner: string) {
 	const date = value instanceof Date ? value : new Date(value ?? Date.now());
 	if (Number.isNaN(date.getTime())) throw new TypeError(`A valid ${owner} timestamp is required.`);
 	return date.toISOString();

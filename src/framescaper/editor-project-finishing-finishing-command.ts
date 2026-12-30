@@ -143,12 +143,12 @@ const COLLECTION_SPECS = Object.freeze({
 
 type CollectionCommandType = keyof typeof COLLECTION_SPECS;
 const DIALOGUE_CHAIN_ADD = 'framescaper/audio-dialogue-chain-add';
-const TYPES = new Set<string>([
+const TYPES = new Set([
 	...Object.keys(COLLECTION_SPECS), 'mixer-graph/set', DIALOGUE_CHAIN_ADD,
 ]);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u;
 
-export function isFramescaperOwnedFinishingCommandTypeFinishing(type: string): boolean {
+export function isFramescaperOwnedFinishingCommandTypeFinishing(type: string) {
 	return TYPES.has(type);
 }
 
@@ -156,7 +156,7 @@ export function equalFramescaperOwnedFinishingCollectionValues(
 	type: string,
 	left: unknown,
 	right: unknown,
-): boolean {
+) {
 	const commandSpec = COLLECTION_SPECS[type as CollectionCommandType];
 	if (!commandSpec) throw new RangeError('A Framescaper finishing collection command type is required.');
 	return same(optionalNormalized(left, commandSpec), optionalNormalized(right, commandSpec));
@@ -199,7 +199,7 @@ export function snapshotFramescaperOwnedFinishingCommandFinishing(
 export function applyFramescaperOwnedFinishingCommandFinishing(
 	project: Record<string, unknown>,
 	commandValue: FramescaperOwnedFinishingCommandFinishing,
-): void {
+) {
 	const command = snapshotFramescaperOwnedFinishingCommandFinishing(commandValue);
 	if (command.type === DIALOGUE_CHAIN_ADD) {
 		applyDialogueChain(project, command);
@@ -217,7 +217,7 @@ export function applyFramescaperOwnedFinishingCommandFinishing(
 	const item = command as unknown as Readonly<Record<string, unknown>>;
 	const identity = String(item[commandSpec.idField]);
 	const index = values.findIndex((value) => value[commandSpec.identityField] === identity);
-	const current = index < 0 ? null : values[index]!;
+	const current = index < 0 ? null : values[index];
 	const expected = item[commandSpec.expectedField] ?? null;
 	const replacement = item[commandSpec.valueField] ?? null;
 	const matches = command.type === 'video-caption-track/set' && 'expectedCaptionTrackSha256' in command
@@ -254,7 +254,7 @@ function snapshotCaptionTrackWithDigest(value: unknown): FramescaperVideoCaption
 function applyDialogueChain(
 	project: Record<string, unknown>,
 	command: FramescaperDialogueChainAddCommandFinishing,
-): void {
+) {
 	if (command.chain.sampleRate !== project.sampleRate) {
 		throw new RangeError('The dialogue-chain sample rate must match the finishing project.');
 	}
@@ -306,7 +306,7 @@ function spec<T>(
 function optionalNormalized(
 	value: unknown,
 	commandSpec: CollectionCommandSpec,
-): Readonly<Record<string, unknown>> | null {
+) {
 	if (value === null) {
 		if (!commandSpec.nullable) throw new RangeError(`A finishing ${commandSpec.label} cannot be removed.`);
 		return null;
@@ -319,7 +319,7 @@ function assertIdentity(
 	expected: Readonly<Record<string, unknown>> | null,
 	replacement: Readonly<Record<string, unknown>> | null,
 	commandSpec: CollectionCommandSpec,
-): void {
+) {
 	for (const value of [expected, replacement]) {
 		if (value !== null && value[commandSpec.identityField] !== identity) {
 			throw new RangeError(`A finishing ${commandSpec.label} command cannot change identity.`);
@@ -327,11 +327,11 @@ function assertIdentity(
 	}
 }
 
-function assertMutation(expected: unknown, replacement: unknown, label: string): void {
+function assertMutation(expected: unknown, replacement: unknown, label: string) {
 	if (same(expected, replacement)) throw new RangeError(`A finishing ${label} command must mutate state; no-op commands are unsupported.`);
 }
 
-function commandType(value: unknown): string {
+function commandType(value: unknown) {
 	const command = record(value, 'Framescaper finishing finishing command');
 	const type = field(command, 'type');
 	if (typeof type !== 'string' || !TYPES.has(type)) {
@@ -344,25 +344,25 @@ function field(value: Readonly<Record<string, unknown>>, name: string): unknown 
 	return readClosedDomainField(value, name, 'Framescaper finishing finishing command');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError(`Framescaper finishing ${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function same(left: unknown, right: unknown): boolean {
+function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

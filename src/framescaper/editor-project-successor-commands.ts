@@ -28,7 +28,7 @@ export function snapshotFramescaperSuccessorCommand(value: unknown): Framescaper
 	const record = motionRecord(value, ['type', 'sourceId', 'expectedDigest', 'link', 'commands'], 'Framescaper successor link command');
 	const sourceId = motionId(record.sourceId); const link = record.link === null ? null : normalizeFramescaperCompositionLink(record.link);
 	if (link && link.sourceId !== sourceId) throw new RangeError('Composition link source identity differs from its command.');
-	return freezeMotionValue({ type: 'composition-link/replace' as const, sourceId,
+	return freezeMotionValue({ type: 'composition-link/replace', sourceId,
 		expectedDigest: record.expectedDigest === null ? null : motionDigest(record.expectedDigest), link,
 		commands: motionArray(record.commands, 1024, 'link placement commands').map(snapshotFramescaperProjectCommand) });
 }
