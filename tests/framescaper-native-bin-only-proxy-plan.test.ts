@@ -61,6 +61,6 @@ test('a bin-only proxy retains its whole verified VFR source clock', context => 
 	context.after(() => { unregisterVideoTimingIndex(source); });
 	const plan = createFramescaperNativeProxySourcePlan(value, String(source.id));
 	assert.equal(plan.timebase.sampleDuration, value.sampleRate);
-	assert.deepEqual(plan.sources[0]!.timing, { kind: 'vfr', reference: publication.reference });
+	assert.deepEqual(plan.sources[0].timing, { kind: 'vfr', reference: publication.reference });
 	assert.equal(plan.nodes.some(node => node.kind === 'clip'), false);
 });

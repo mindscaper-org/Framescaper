@@ -31,7 +31,7 @@ for (const fps of [50, 60, 120]) {
 			assert.equal(saved.length, 0); assert.equal(state.deliveryReport, undefined);
 		} else {
 			const result = await run; assert.ok(result); assert.equal(saved.length, 1);
-			assert.equal(await saved[0]!.text(), result.text);
+			assert.equal(await saved[0].text(), result.text);
 			const clip = referenceItems(readWithReference(result.text, 'cmx_3600', { rate: fps }, '.edl'))[0];
 			assert.ok(clip); assert.equal(clip.durationValue, fps); assert.equal(clip.startRate, fps);
 		}

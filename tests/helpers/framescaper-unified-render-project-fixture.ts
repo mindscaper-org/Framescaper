@@ -32,13 +32,13 @@ export function transitionProject(): FramescaperProjectTransitions {
 export function transitionProjectOptions(): Record<string, unknown> {
 	const options = framescaperV20Options();
 	const clips = options.clips as Record<string, unknown>[];
-	clips[0]!.id = 'outgoing-clip';
+	clips[0].id = 'outgoing-clip';
 	clips.push({
 		kind: 'video', id: 'incoming-clip', sourceId: 'video-source', title: 'Incoming',
 		sequenceId: 'main-sequence', sequenceStartFrame: 6, sequenceFrameCount: 10,
 		sourceInFrame: 0, sourceFrameCount: 10, retimeMap: null,
 	});
-	const track = (options.tracks as Record<string, unknown>[])[0]!;
+	const track = (options.tracks as Record<string, unknown>[])[0];
 	track.clipIds = ['outgoing-clip', 'incoming-clip'];
 	return {
 		...options,
@@ -97,17 +97,17 @@ export function visualProjectOptions(
 		sourceInFrame: 0, sourceFrameCount: 10,
 	};
 	(options.clips as Record<string, unknown>[]).push(stillClip, generatorClip);
-	((options.tracks as Record<string, unknown>[])[0]!.clipIds as string[]).push('still-clip', 'generator-clip');
+	((options.tracks as Record<string, unknown>[])[0].clipIds as string[]).push('still-clip', 'generator-clip');
 	if (repeatStill) {
 		(options.clips as Record<string, unknown>[]).push(
 			visualClip('still', 'still-clip-upper', 'still-source', 10),
 		);
 		const tracks = options.tracks as Record<string, unknown>[];
 		tracks.splice(1, 0, {
-			...structuredClone(tracks[0]!), id: 'upper-track', name: 'Upper',
+			...structuredClone(tracks[0]), id: 'upper-track', name: 'Upper',
 			clipIds: ['still-clip-upper'], mute: false, solo: false, hidden: false,
 		});
-		(options.sequences as Record<string, unknown>[])[0]!.trackIds = [
+		(options.sequences as Record<string, unknown>[])[0].trackIds = [
 			'video-track', 'upper-track', 'audio-track',
 		];
 	}
@@ -124,7 +124,7 @@ export function visualProjectOptions(
 
 export function professionalProject(): FramescaperProjectProfessionalMedia {
 	const options = framescaperV20Options();
-	const source = (options.sources as Record<string, unknown>[])[0]!;
+	const source = (options.sources as Record<string, unknown>[])[0];
 	const characteristics = createUnreportedVideoSourceCharacteristicsV25();
 	source.storageKey = `image-sequence-pack-sha256:${UNIFIED_RENDER_SHA_A}`;
 	source.contentSha256 = UNIFIED_RENDER_SHA_A;
@@ -226,7 +226,7 @@ export function freshness(state: unknown) {
 }
 
 export function videoFreezeState(renderedSourceId: string) {
-	return Object.freeze({ schemaVersion: 1 as const, kind: 'video-freeze' as const, renderedSourceId });
+	return Object.freeze({ schemaVersion: 1, kind: 'video-freeze', renderedSourceId });
 }
 
 function stillSource() {

@@ -45,5 +45,5 @@ test('cold cancellation precedes callback admission and byte shadows cannot repl
 	assert.equal(failed.failed, true); if (failed.failed) assert.equal(failed.error, reason); assert.equal(calls, 0);
 	const input = frame(64); Object.defineProperty(input.pixels, 'slice', { get() { assert.fail('borrowed slice'); } });
 	await withFramescaperActiveFrameCapturesV1([{}], () => input, new AbortController().signal,
-		captures => assert.deepEqual(Array.from(captures[0]!.pixels), [64, 91, 32, 127]));
+		captures => assert.deepEqual(Array.from(captures[0].pixels), [64, 91, 32, 127]));
 });

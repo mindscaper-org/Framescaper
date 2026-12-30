@@ -16,11 +16,11 @@ test('normal exact composition reads stored backdrop components only once and ke
 	}
 	const expected = output.slice();
 	for (let offset = 0; offset < expected.length; offset += 4) {
-		const targetAlpha = expected[offset + 3]!, sourceAlpha = foreground[offset + 3]!;
+		const targetAlpha = expected[offset + 3], sourceAlpha = foreground[offset + 3];
 		for (let channel = 0; channel < 3; channel++) {
 			const index = offset + channel;
-			const source = sourceAlpha > 1e-12 ? foreground[index]! / sourceAlpha : 0;
-			expected[index] = clamp((1 - sourceAlpha) * expected[index]!
+			const source = sourceAlpha > 1e-12 ? foreground[index] / sourceAlpha : 0;
+			expected[index] = clamp((1 - sourceAlpha) * expected[index]
 				+ sourceAlpha * ((1 - targetAlpha) * source + targetAlpha * source));
 		}
 		expected[offset + 3] = sourceAlpha + targetAlpha * (1 - sourceAlpha);

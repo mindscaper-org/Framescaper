@@ -62,7 +62,7 @@ function originOptions(): Data {
 			sourceInFrame: 0, sourceFrameCount: 10,
 		},
 	);
-	((options.tracks as Data[])[0]!.clipIds as string[]).push('still-clip', 'generator-clip');
+	((options.tracks as Data[])[0].clipIds as string[]).push('still-clip', 'generator-clip');
 	return {
 		...options,
 		visualModel: {
@@ -125,11 +125,11 @@ function originOptions(): Data {
 	};
 }
 
-function project(options: Data): Data {
+function project(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
-function destination(): Data {
+function destination() {
 	return project(framescaperV20Options());
 }
 
@@ -159,7 +159,7 @@ function fullDescriptor(origin: Data, stillExtra: Data = {}): Data {
 	])]);
 }
 
-function board(origin: Data, wire: Data): Data {
+function board(origin: Data, wire: Data) {
 	return createFramescaperSessionClipboardV11(PROFILE, origin, wire as never) as unknown as Data;
 }
 
@@ -180,17 +180,17 @@ function pasteCommand(carrier: Data, overrides: Data = {}, trackMap: Data = { 'v
 	return { ...base, ...overrides };
 }
 
-function prepare(destinationProject: Data, carrier: Data, command: Data, createId = counter()): Data {
+function prepare(destinationProject: Data, carrier: Data, command: Data, createId = counter()) {
 	return prepareFramescaperSessionClipboardPasteCommandV11(
 		PROFILE, destinationProject, carrier, command as never, createId,
 	) as unknown as Data;
 }
 
-function commandsOf(value: Data): Data[] {
+function commandsOf(value: Data) {
 	return value.type === 'batch' ? value.commands as Data[] : [value];
 }
 
-function types(value: Data): string[] {
+function types(value: Data) {
 	return commandsOf(value).map(({ type }) => String(type));
 }
 
@@ -200,7 +200,7 @@ function withFinishing(carrier: Data, patch: Data): Data {
 	return { ...wire, finishing: { ...wire.finishing as Data, ...patch } };
 }
 
-function finishingOf(carrier: Data): Data {
+function finishingOf(carrier: Data) {
 	return JSON.parse(JSON.stringify(carrier.finishing)) as Data;
 }
 
@@ -217,7 +217,7 @@ test('a paste appends every carried visual and finishing model to the foundation
 		'video-processor-stack/set', 'video-motion-analysis/set', 'video-visual-presentation/set',
 	]);
 	const commands = commandsOf(prepared);
-	const only = (type: string): Data | undefined => commands.find((command) => command.type === type);
+	const only = (type: string) => commands.find((command) => command.type === type);
 	assert.deepEqual(
 		commands.filter(({ type }) => type === 'video-visual-source/set').map(({ sourceId }) => sourceId),
 		['visual-source-1', 'visual-source-2'],
@@ -333,12 +333,12 @@ test('a paste strips carried visual source admissions and clip keys from the fou
 		type: 'batch', commands: [...visualAdmissions, AUDIO_ADMISSION, pasteCommand(carrier)],
 	});
 
-	const foundation = commandsOf(commandsOf(prepared)[0]!);
+	const foundation = commandsOf(commandsOf(prepared)[0]);
 	const paste = foundation.at(-1)!;
 	assert.deepEqual(foundation.filter(({ type }) => type === 'source/add')
 		.map((command) => (command.source as Data).id), ['pasted-audio-source']);
 	assert.deepEqual(
-		(((paste.clipboard as Data).tracks as Data[])[0]!.clips as Data[]).map(({ key }) => key),
+		(((paste.clipboard as Data).tracks as Data[])[0].clips as Data[]).map(({ key }) => key),
 		[VIDEO_KEY],
 	);
 	assert.deepEqual(Object.keys(paste.clipIds as Data), [VIDEO_KEY]);
@@ -386,7 +386,7 @@ function audioTrack(id: string, name: string): Data {
 test('one carried source sequence cannot land in two destination sequences', () => {
 	const options = framescaperV20Options();
 	(options.tracks as Data[]).push(audioTrack('second-audio', 'Second'));
-	(options.sequences as Data[])[0]!.trackIds = ['video-track', 'audio-track', 'second-audio'];
+	(options.sequences as Data[])[0].trackIds = ['video-track', 'audio-track', 'second-audio'];
 	const origin = project(options);
 	// A V2 carrier keeps its per-track sequence context without the foundation's own sequence-map guard.
 	const carrier = board(origin, {

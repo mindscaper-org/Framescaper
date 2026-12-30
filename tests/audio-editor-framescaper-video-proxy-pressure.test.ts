@@ -21,7 +21,7 @@ function pressureProbe() {
 	const videos = new Map([['clip', video]]);
 	const entries = [{ clipId: 'clip', sourceId: 'source' }];
 	const counters: FramescaperVideoProxyPressureCounters = new Map();
-	return async (totalVideoFrames: number, droppedVideoFrames: number): Promise<number> => {
+	return async (totalVideoFrames: number, droppedVideoFrames: number) => {
 		quality = { totalVideoFrames, droppedVideoFrames };
 		let ratio = -1;
 		await reportFramescaperVideoProxyPreviewPressure((_sourceId, pressure) => { ratio = pressure.droppedFrameRatio; },

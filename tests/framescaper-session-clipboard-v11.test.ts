@@ -22,7 +22,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProjectFinishing(
 		PROFILE,
 		framescaperV20Options() as never,
@@ -30,7 +30,7 @@ function project(): Data {
 }
 
 function descriptor(source: Data): Data {
-	const clip = (source.clips as Data[])[0]!;
+	const clip = (source.clips as Data[])[0];
 	return {
 		schemaVersion: 2,
 		sampleRate: source.sampleRate,
@@ -52,7 +52,7 @@ function descriptor(source: Data): Data {
 	};
 }
 
-function clipboard(source: Data = project()): Data {
+function clipboard(source: Data = project()) {
 	return createFramescaperSessionClipboardV11(
 		PROFILE,
 		source,
@@ -60,7 +60,7 @@ function clipboard(source: Data = project()): Data {
 	) as unknown as Data;
 }
 
-function wire(value: Data): Data {
+function wire(value: Data) {
 	return JSON.parse(JSON.stringify(value)) as Data;
 }
 
@@ -75,7 +75,7 @@ function pasteCommand(board: Data): Data {
 	};
 }
 
-function createId(prefix = 'id'): string {
+function createId(prefix = 'id') {
 	return `${prefix}-1`;
 }
 

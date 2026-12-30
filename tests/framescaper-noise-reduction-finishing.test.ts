@@ -39,7 +39,7 @@ test('actual Frame and both named Photo profiles evaluate the same original RGB-
 test('Frame noise cancellation joins post-consumer refusal and wipes every undelivered clone without reading the opaque reason',async()=>{
 	const pixels=source(),stop=new AbortController(),nativeSlice=Uint8Array.prototype.slice,copies:Uint8Array[]=[]; let reads=0;
 	const reason=new Proxy({}, {get(){reads++;throw Error();},getOwnPropertyDescriptor(){reads++;throw Error();},getPrototypeOf(){reads++;throw Error();}});
-	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args)as Uint8Array<ArrayBuffer>;copies.push(copy);return copy;};
+	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args);copies.push(copy);return copy;};
 	let outcome:Readonly<{rejected:boolean;reason:unknown}>;
 	try{queueMicrotask(()=>stop.abort(reason));outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[noise()],stop.signal)
 		.then(()=>({rejected:false,reason:undefined}),error=>({rejected:true,reason:error as unknown}));}
@@ -60,7 +60,7 @@ test('Frame noise refuses cancellation between the kernel check and final outer 
 	const pixels=source(),effect=noise(),stop=new AbortController(),nativeSlice=Uint8Array.prototype.slice,copies:Uint8Array[]=[];let reads=0;
 	const reason=new Proxy({}, {get(){reads++;throw Error();},getOwnPropertyDescriptor(){reads++;throw Error();},getPrototypeOf(){reads++;throw Error();}});
 	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){
-		const copy=Reflect.apply(nativeSlice,this,args)as Uint8Array<ArrayBuffer>;copies.push(copy);
+		const copy=Reflect.apply(nativeSlice,this,args);copies.push(copy);
 		if(copies.length===2)queueMicrotask(()=>queueMicrotask(()=>stop.abort(reason)));
 		return copy;
 	};

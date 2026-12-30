@@ -12,7 +12,7 @@ import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/edito
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const LIVE = new AbortController().signal;
-function view(project: unknown): VideoEffectProject { return project as VideoEffectProject; }
+function view(project: unknown) { return project as VideoEffectProject; }
 function pixels(values: number[]) { return new Uint8Array(values.flatMap(value => value === 0 ? [0, 0, 0, 0] : [value, value + 10, value + 20, 255])); }
 function author() {
 	let project = createFramescaperProjectFinishing(PROFILE, framescaperV20Options());

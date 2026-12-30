@@ -75,24 +75,24 @@ function fake(options: Readonly<{
 }
 
 function prediction(role: Role, feeds: Tensors): Tensors {
-	const dims = feeds.rgb!.dims;
+	const dims = feeds.rgb.dims;
 	const h = dims.at(-2)!;
 	const w = dims.at(-1)!;
 	if (role === 'cradio') return { features: float([1, 1152, h / 16, w / 16], 1) };
 	if (role === 'moge') return { features: float([1, 768, h / 14, w / 14], 2) };
 	if (role === 'rvm') {
-		const prior = feeds.state!.data as Float32Array;
+		const prior = feeds.state.data as Float32Array;
 		return { features: float([1, 1, 384, h / 16, w / 16], 3),
 			state_out: new Tensor('float32', Float32Array.from(prior, value => value + 1), feeds.state!.dims) };
 	}
 	if (role === 'stage1') return { baton: float([1, 1, 512, h / 16, w / 16], 4),
 		aux: float([1, 1, 4, h / 2, w / 2], 5) };
 	const logits = new Float32Array(h * w * 4).fill(0.25);
-	logits.set(feeds.rgb!.data as Float32Array, h * w);
+	logits.set(feeds.rgb.data as Float32Array, h * w);
 	return { logits: new Tensor('float32', logits, [1, 1, 4, h, w]) };
 }
 
-function approximately(actual: number, expected: number): void {
+function approximately(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} differs from ${expected}`);
 }
 
@@ -104,31 +104,31 @@ test('five graphs receive exact frame layouts, native resampling, normalized fea
 	assert.deepEqual(held.created, ['cradio', 'moge', 'rvm', 'stage1', 'stage2']);
 	assert.deepEqual(held.runs.map(({ role }) => role), held.created);
 	const [cradio, moge, rvm, stage1, stage2] = held.runs.map(({ feeds }) => feeds);
-	assert.deepEqual(cradio!.rgb!.dims, [1, 3, 64, 64]);
-	assert.deepEqual(moge!.rgb!.dims, [1, 3, 56, 56]);
-	assert.deepEqual(rvm!.rgb!.dims, [1, 1, 3, 64, 64]);
+	assert.deepEqual(cradio.rgb.dims, [1, 3, 64, 64]);
+	assert.deepEqual(moge.rgb.dims, [1, 3, 56, 56]);
+	assert.deepEqual(rvm.rgb.dims, [1, 1, 3, 64, 64]);
 	// Area uses 4x4 blocks for C-RADIO and adaptive overlapping 5x5 bins for MoGe.
-	approximately(Number(cradio!.rgb!.data[0]), 1 / 16);
-	approximately(Number(moge!.rgb!.data[0]), 2 / 25);
+	approximately(Number(cradio.rgb.data[0]), 1 / 16);
+	approximately(Number(moge.rgb.data[0]), 2 / 25);
 	// RVM samples at source coordinate 1.5, excluding the impulse at (0, 0).
-	assert.equal(rvm!.rgb!.data[0], 0);
-	approximately(Number(cradio!.rgb!.data[64 * 64]), 3 / 255);
-	approximately(Number(moge!.rgb!.data[56 * 56]), 4 / 255);
-	assert.deepEqual(rvm!.state!.dims, [1, 17, 384]);
-	assert.ok((rvm!.state!.data as Float32Array).every(value => value === 0));
-	assert.deepEqual(stage1!.rgb!.dims, [1, 1, 3, 256, 256]);
-	assert.deepEqual(stage1!.hint!.dims, [1, 1, 1, 256, 256]);
-	assert.ok((stage1!.hint!.data as Float32Array).every(value => value === 0));
-	assert.deepEqual(stage1!.quality!.dims, [1, 1]);
-	assert.deepEqual([...stage1!.quality!.data], [-1]);
-	assert.deepEqual(stage1!.moge!.dims, [1, 1, 768, 4, 4]);
-	assert.equal(stage1!.moge!.data[0], 2);
-	assert.deepEqual(stage1!.cradio!.dims, [1, 1, 1152, 4, 4]);
-	assert.equal(stage1!.cradio!.data[0], 1);
-	assert.deepEqual(stage1!.rvm!.dims, [1, 1, 384, 4, 4]);
-	assert.equal(stage1!.rvm!.data[0], 3);
-	assert.deepEqual(stage2!.baton!.dims, [1, 1, 512, 16, 16]);
-	assert.equal(stage2!.baton!.data[0], 4);
+	assert.equal(rvm.rgb.data[0], 0);
+	approximately(Number(cradio.rgb.data[64 * 64]), 3 / 255);
+	approximately(Number(moge.rgb.data[56 * 56]), 4 / 255);
+	assert.deepEqual(rvm.state.dims, [1, 17, 384]);
+	assert.ok((rvm.state.data as Float32Array).every(value => value === 0));
+	assert.deepEqual(stage1.rgb.dims, [1, 1, 3, 256, 256]);
+	assert.deepEqual(stage1.hint.dims, [1, 1, 1, 256, 256]);
+	assert.ok((stage1.hint.data as Float32Array).every(value => value === 0));
+	assert.deepEqual(stage1.quality.dims, [1, 1]);
+	assert.deepEqual([...stage1.quality.data], [-1]);
+	assert.deepEqual(stage1.moge.dims, [1, 1, 768, 4, 4]);
+	assert.equal(stage1.moge.data[0], 2);
+	assert.deepEqual(stage1.cradio.dims, [1, 1, 1152, 4, 4]);
+	assert.equal(stage1.cradio.data[0], 1);
+	assert.deepEqual(stage1.rvm.dims, [1, 1, 384, 4, 4]);
+	assert.equal(stage1.rvm.data[0], 3);
+	assert.deepEqual(stage2.baton.dims, [1, 1, 512, 16, 16]);
+	assert.equal(stage2.baton.data[0], 4);
 	assert.deepEqual([result.width, result.height], [256, 256]);
 	assert.deepEqual([...result.rgba.slice(0, 4)], [255, 0, 64, 64]);
 	assert.equal(held.released.length, 0);
@@ -146,12 +146,12 @@ test('Chroma Key hint runs first on original RGB and reflects its matte into the
 	const expected = createChromaKeyMatte(frame, CORRIDORKEY_CHROMA_HINT_DEFAULTS);
 	await processor.process(frame);
 	const feeds = held.runs.find(({ role }) => role === 'stage1')!.feeds;
-	assert.deepEqual([...feeds.quality!.data], [0.75]);
+	assert.deepEqual([...feeds.quality.data], [0.75]);
 	for (let y = 0; y < 9; y += 1) for (let x = 0; x < 9; x += 1) {
-		assert.equal(feeds.hint!.data[(y + 123) * 256 + x + 123], expected[y * 9 + x]);
+		assert.equal(feeds.hint.data[(y + 123) * 256 + x + 123], expected[y * 9 + x]);
 	}
-	assert.equal(feeds.hint!.data[123 * 256 + 122], expected[1], 'hint reflection excludes the edge pixel');
-	assert.equal(feeds.rgb!.data[127 * 256 + 127], Math.fround(Math.asinh(1 / 0.008) / Math.asinh(16 / 0.008)), 'the original red subject remains the model input');
+	assert.equal(feeds.hint.data[123 * 256 + 122], expected[1], 'hint reflection excludes the edge pixel');
+	assert.equal(feeds.rgb.data[127 * 256 + 127], Math.fround(Math.asinh(1 / 0.008) / Math.asinh(16 / 0.008)), 'the original red subject remains the model input');
 	await processor.release();
 });
 
@@ -165,7 +165,7 @@ test('concurrent process calls serialize the recurrent stream and retain state w
 	const held = fake({ beforeRun: async role => {
 		if (role === 'cradio' && count++ === 0) { entered(); await gate; }
 	}, result: (role, tensors) => {
-		if (role === 'rvm') modelStates.push(tensors.state_out!.data as Float32Array);
+		if (role === 'rvm') modelStates.push(tensors.state_out.data as Float32Array);
 		return tensors;
 	} });
 	const processor = await createCorridorKeyOnnxFrameProcessorV1({ runtime: held.runtime, modelPaths: PATHS });
@@ -178,14 +178,14 @@ test('concurrent process calls serialize the recurrent stream and retain state w
 	assert.deepEqual(held.runs.map(({ role }) => role), ['cradio']);
 	unblock();
 	const results = await Promise.all([first, second]);
-	assert.notEqual(results[0]!.rgba, results[1]!.rgba);
-	assert.equal(results[1]!.rgba[0], 255, 'queued input owns its original pixels');
-	const states = held.runs.filter(({ role }) => role === 'rvm').map(({ feeds }) => feeds.state!.data);
-	assert.equal(states[0]![0], 0);
-	assert.equal(states[1]![0], 1);
-	modelStates[1]!.fill(77);
+	assert.notEqual(results[0].rgba, results[1].rgba);
+	assert.equal(results[1].rgba[0], 255, 'queued input owns its original pixels');
+	const states = held.runs.filter(({ role }) => role === 'rvm').map(({ feeds }) => feeds.state.data);
+	assert.equal(states[0][0], 0);
+	assert.equal(states[1][0], 1);
+	modelStates[1].fill(77);
 	await processor.process(raster());
-	assert.equal(held.runs.filter(({ role }) => role === 'rvm')[2]!.feeds.state!.data[0], 2);
+	assert.equal(held.runs.filter(({ role }) => role === 'rvm')[2].feeds.state.data[0], 2);
 	await processor.release();
 	await processor.release();
 	assert.equal(held.released.length, 5);
@@ -233,7 +233,7 @@ test('all graph outputs reject foreign inventories, wrong dimensions, element ty
 				if (candidate !== role) return tensors;
 				if (failure === 'inventory') return { ...tensors, foreign: float([1]) };
 				const name = NAMES[role][1].at(-1)!; // Includes unused stage-one aux and recurrent state_out.
-				const tensor = tensors[name]!;
+				const tensor = tensors[name];
 				if (failure === 'dimensions') return { ...tensors, [name]: { ...tensor, dims: [tensor.data.length] } };
 				if (failure === 'type') return { ...tensors, [name]: { ...tensor, type: 'int64' } };
 				(tensor.data as Float32Array)[tensor.data.length - 1] = NaN;

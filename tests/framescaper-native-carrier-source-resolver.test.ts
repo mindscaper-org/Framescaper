@@ -82,7 +82,7 @@ function dependencies(overrides: Data = {}, disposed: string[] = []): never {
 	} as unknown as never;
 }
 
-function resolver(assets: readonly Data[], overrides: Data = {}, disposed: string[] = []): Data {
+function resolver(assets: readonly Data[], overrides: Data = {}, disposed: string[] = []) {
 	return createFramescaperNativeCarrierSourceResolverNativeMedia(
 		assets as never,
 		PROJECT as never,

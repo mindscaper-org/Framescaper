@@ -162,12 +162,12 @@ function acknowledgeRaw(
 	});
 }
 
-async function collect<Value>(values: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(values: AsyncIterable<Value>) {
 	const collected: Value[] = [];
 	for await (const value of values) collected.push(value);
 	return collected;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-tail-cleanup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

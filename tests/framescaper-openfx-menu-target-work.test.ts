@@ -51,9 +51,9 @@ test('OpenFX Add indexes target identities and paint owners while preserving aut
 
 test('the OpenFX menu still rejects duplicate typed targets and ambiguous clip paint owners', () => {
 	const duplicateTarget = project(2);
-	duplicateTarget.clips[1]!.id = duplicateTarget.clips[0]!.id;
+	duplicateTarget.clips[1].id = duplicateTarget.clips[0].id;
 	assert.throws(() => targets(duplicateTarget), /targets are ambiguous/u);
 	const duplicateOwner = project(2);
-	duplicateOwner.videoVisualPresentations[1] = { ...duplicateOwner.videoVisualPresentations[1]!, owner: { kind: 'clip', id: 'clip-0' } };
+	duplicateOwner.videoVisualPresentations[1] = { ...duplicateOwner.videoVisualPresentations[1], owner: { kind: 'clip', id: 'clip-0' } };
 	assert.throws(() => targets(duplicateOwner), /ambiguous OpenFX mask presentations/u);
 });

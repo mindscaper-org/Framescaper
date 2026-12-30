@@ -130,6 +130,6 @@ function payloadOrdinal(path: string): number {
 			: path.includes('broker') ? 5 : 6;
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }

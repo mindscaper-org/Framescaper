@@ -442,7 +442,7 @@ test('the command timestamp accepts a Date, an ISO string or the wall clock but 
 		/valid retime video-retime command timestamp is required/u);
 });
 
-function apply(target: unknown, command: unknown, now?: string | Date): Data {
+function apply(target: unknown, command: unknown, now?: string | Date) {
 	return applyFramescaperProjectCommandRetime(
 		PROFILE, target, command as never, now === undefined ? {} : { now },
 	) as unknown as Data;
@@ -491,7 +491,7 @@ function addVideoClip(id: string, sequenceStartFrame: number): Data {
 	};
 }
 
-function project(mutate?: (options: Data) => void): Data {
+function project(mutate?: (options: Data) => void) {
 	const options = framescaperV20Options();
 	mutate?.(options);
 	return createFramescaperProjectRetime(PROFILE, options as never) as unknown as Data;
@@ -505,14 +505,14 @@ function clipOf(value: unknown, id: string, scope: 'timeline' | 'project-bin' = 
 	return clip;
 }
 
-function videoSource(value: unknown): Data {
+function videoSource(value: unknown) {
 	const source = ((value as Data).sources as readonly Data[]).find(({ id }) => id === 'video-source');
 	if (!source) throw new Error('The retime branch fixture requires its video source.');
 	return source;
 }
 
 function projectWithProxy(): Data {
-	const owner = structuredClone(project()) as Data;
+	const owner = structuredClone(project());
 	videoSource(owner).proxyAttachment = attachment();
 	owner.featureRequirements = reconcileFramescaperProjectFeatureRequirementsRetime(PROFILE, owner);
 	return owner;

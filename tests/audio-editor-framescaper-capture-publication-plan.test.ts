@@ -10,7 +10,7 @@ import { videoFrameRangeToSampleRange } from '../src/common/editor/timeline-time
 
 const EXACT_RANGE = '0:1000000' as const;
 const METRICS = Object.freeze({
-	confidence: 'exact' as const,
+	confidence: 'exact',
 	droppedUnits: 0,
 	maximumAbsoluteDriftMicroseconds: 0,
 	finalDriftMicroseconds: 0,

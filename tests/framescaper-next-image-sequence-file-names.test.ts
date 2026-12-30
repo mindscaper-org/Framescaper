@@ -29,7 +29,7 @@ for (const separator of ['\n', '\u2028']) test(`native image-sequence chooser re
 	assert.ok(selected);
 	assert.deepEqual(selected.files.map(({ name }) => name), names);
 	assert.deepEqual([...await broker.read(owner, { selectionId: selected.selectionId,
-		fileId: selected.files[0]!.fileId, offset: 0, length: bytes.byteLength })], [...bytes]);
+		fileId: selected.files[0].fileId, offset: 0, length: bytes.byteLength })], [...bytes]);
 	const resolved = resolveNativeMediaImageSequence({ fileNames: names, frameRate: { num: 24, den: 1 } });
 	const inventory = createNativeMediaImageSequenceInventoryV25(resolved, names.map((fileName, index) => ({
 		fileName, frameNumber: index + 1, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),

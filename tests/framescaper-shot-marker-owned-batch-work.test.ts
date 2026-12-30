@@ -21,9 +21,9 @@ function fixture(count: number) {
 	options.clips = (options.clips as Record<string, unknown>[]).filter((clip) => clip.kind === 'video').map((clip) => ({ ...clip,
 		sequenceFrameCount: sourceFrames, sourceFrameCount: sourceFrames, avLinkId: null }));
 	options.tracks = (options.tracks as Record<string, unknown>[]).filter((track) => track.type === 'video');
-	(options.sequences as Record<string, unknown>[])[0]!.trackIds = (options.tracks as Record<string, unknown>[]).map((track) => track.id);
-	const clipId = String((options.clips as Record<string, unknown>[])[0]!.id);
-	options.selection = { startFrame: 0, endFrame: 0, trackIds: [(options.tracks as Record<string, unknown>[])[0]!.id], clipIds: [clipId] };
+	(options.sequences as Record<string, unknown>[])[0].trackIds = (options.tracks as Record<string, unknown>[]).map((track) => track.id);
+	const clipId = String((options.clips as Record<string, unknown>[])[0].id);
+	options.selection = { startFrame: 0, endFrame: 0, trackIds: [(options.tracks as Record<string, unknown>[])[0].id], clipIds: [clipId] };
 	const project = createFramescaperProjectNativeMedia(profile, options);
 	const authority = resolveLocalAssistanceSelectedVideoAuthority({ getProject: () => project, getSelectedClipId: () => clipId });
 	return { project, authority, sourceFrames, source };
@@ -64,7 +64,7 @@ test('actual500-cut acceptance retains every command and marker while canonicali
 	assert.ok(rows <= count * 8, `${String(rows)} normalized marker rows`);
 	context.diagnostic(`${String(rows)} normalized marker rows for ${String(count)} accepted cuts.`);
 	const malformed = structuredClone(command) as unknown as { type: 'batch'; commands: { annotation: { id: string } }[] };
-	malformed.commands.at(-1)!.annotation.id = malformed.commands[0]!.annotation.id;
+	malformed.commands.at(-1)!.annotation.id = malformed.commands[0].annotation.id;
 	assert.throws(() => applyFramescaperProjectCommandNativeMedia(profile, project, malformed as never), /duplicate|unique|repeat/i);
 	assert.deepEqual(project.timelineAnnotations, []);
 });
@@ -87,8 +87,8 @@ test('current Frame append runs preserve interleaved and nested edits and refuse
 	assert.deepEqual((applied.timelineAnnotations as readonly { id: string; name: string }[]).map(row => [row.id, row.name]),
 		[['first', 'Interleaved'], ['second', ''], ['third', ''], ['fourth', '']]);
 	assert.deepEqual(project, original);
-	const trackId = String((project.tracks as readonly { id: string }[])[0]!.id);
-	const clipId = String((project.clips as readonly { id: string }[])[0]!.id);
+	const trackId = String((project.tracks as readonly { id: string }[])[0].id);
+	const clipId = String((project.clips as readonly { id: string }[])[0].id);
 	assert.throws(() => applyFramescaperProjectCommandNativeMedia(profile, project, { type: 'batch', commands: [
 		marker('first', 1), marker('second', 2),
 		{ type: 'track/update', trackId, changes: { locked: true } },

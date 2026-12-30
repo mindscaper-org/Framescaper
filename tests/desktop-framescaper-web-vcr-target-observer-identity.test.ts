@@ -80,6 +80,6 @@ function emit(
 	listeners: ReadonlySet<(event: unknown, method: string, parameters: unknown) => void>,
 	method: string,
 	parameters: unknown,
-): void {
+) {
 	for (const listener of listeners) listener({}, method, parameters);
 }

@@ -73,7 +73,7 @@ test('held chroma consumer cancellation joins then wipes and preserves opaque na
 test('real Frame admits and renders65 chroma effects through its existing100000-node owner limit',async()=>{
 	const options=framescaperV20Options(), effects=Array.from({length:65},(_,n)=>createVideoEffect('chroma-v1',
 		{id:`chroma-${String(n)}`,params:{saturation:n===64?100:0}}));
-	(options.clips as Record<string,unknown>[])[0]!.videoEffects=effects;
+	(options.clips as Record<string,unknown>[])[0].videoEffects=effects;
 	const project=createFramescaperProjectFinishing(PROFILE,options) as unknown as VideoEffectProject;
 	const clip=project.clips.find(row=>row.id==='video-clip');assert.equal(clip?.videoEffects?.length,65);
 	const output=await applyVideoExactBrowserEffectsFinishing({width:1,height:1,pixels:new Uint8Array([64,128,192,127])},clip?.videoEffects ?? [],new AbortController().signal);

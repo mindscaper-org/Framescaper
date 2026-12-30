@@ -71,14 +71,14 @@ function reorderedTrackSettings(bytes: Buffer, kind = 1): Buffer {
 
 function element(bytes: Buffer, start: number): { start: number; body: number; end: number; id: number } {
 	assert.ok(start >= 0 && start < bytes.length);
-	const width = (offset: number): number => {
-		let length = 1; while (length <= 8 && (bytes[offset]! & (0x80 >> (length - 1))) === 0) length++;
+	const width = (offset: number) => {
+		let length = 1; while (length <= 8 && (bytes[offset] & (0x80 >> (length - 1))) === 0) length++;
 		assert.ok(length <= 8); return length;
 	};
 	const idLength = width(start), sizeLength = width(start + idLength);
 	const id = bytes.readUIntBE(start, idLength);
-	let size = bytes[start + idLength]! & ((1 << (8 - sizeLength)) - 1);
-	for (let i = 1; i < sizeLength; i++) size = size * 256 + bytes[start + idLength + i]!;
+	let size = bytes[start + idLength] & ((1 << (8 - sizeLength)) - 1);
+	for (let i = 1; i < sizeLength; i++) size = size * 256 + bytes[start + idLength + i];
 	const body = start + idLength + sizeLength;
 	assert.ok(body + size <= bytes.length);
 	return { start, body, end: body + size, id };

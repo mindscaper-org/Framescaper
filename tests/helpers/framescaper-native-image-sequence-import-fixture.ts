@@ -50,7 +50,7 @@ function capabilities(): unknown {
 	});
 }
 
-export function project(id = 'framescaper-v20'): Data {
+export function project(id = 'framescaper-v20') {
 	return createFramescaperProjectNativeMedia(
 		PROFILE, { ...framescaperV20Options(), id } as never,
 	) as unknown as Data;
@@ -74,7 +74,7 @@ export function harness() {
 				byteLength: frame.bytes.byteLength,
 			})),
 		} as unknown,
-		mintId: (): string => `minted-${String(++minted)}`,
+		mintId: () => `minted-${String(++minted)}`,
 		metadataFor: (_storageKey: string): unknown => null,
 		onCapabilities: async (): Promise<void> => undefined,
 		onSelect: async (): Promise<void> => undefined,
@@ -103,7 +103,7 @@ export function harness() {
 		selectImageSequence: async () => { state.selections += 1; await state.onSelect(); return state.selection; },
 		readImageSequenceFile: async (request: Data) => {
 			state.frameReads += 1;
-			const frame = FRAMES[Number(String(request.fileId))]!;
+			const frame = FRAMES[Number(String(request.fileId))];
 			const offset = Number(request.offset);
 			return frame.bytes.slice(offset, offset + Number(request.length));
 		},
@@ -137,7 +137,7 @@ export function harness() {
 			bodies.set(asset, target);
 			const bytes = request.bytes as Uint8Array;
 			const offset = Number(request.offset);
-			for (let index = 0; index < bytes.byteLength; index += 1) target[offset + index] = bytes[index]!;
+			for (let index = 0; index < bytes.byteLength; index += 1) target[offset + index] = bytes[index];
 			return { operation: 'written' };
 		},
 		readImageSequenceImportBody: async (request: Data) => {
@@ -194,11 +194,11 @@ export function harness() {
 	const options = {
 		profile: PROFILE, owner, store, bridge, mintId: () => state.mintId(),
 	};
-	const runtime = (): ActionRuntime => createRuntime(options as never) as unknown as ActionRuntime;
-	const run = (target: ActionRuntime): Promise<void> => target.run(
+	const runtime = () => createRuntime(options as never) as unknown as ActionRuntime;
+	const run = (target: ActionRuntime) => target.run(
 		'image-sequence-import', { frameRate: RATE },
 	);
-	const operations = (): string[] => control.map((request) => String(request.operation));
+	const operations = () => control.map((request) => String(request.operation));
 
 	return {
 		state, control, commands, writes, discards, bodies, owner, options,

@@ -48,18 +48,18 @@ for (const amplitudes of [[.5, -.5], [.5, -.5, .5, -.5], [.5, 0, 0, 0, 0, 0],
 	Array.from({ length: 32 }, (_, channel) => channel % 2 ? -.5 : .5)]) {
 	test(`visualizer spectrum retains channel power for a ${String(amplitudes.length)}-channel recording`, async context => {
 		const f = fixture(amplitudes);
-		const stored = f.channels[0]!.slice(0, 128);
+		const stored = f.channels[0].slice(0, 128);
 		context.after(() => f.reader.dispose());
 		const window = await f.reader.window(entry('spectrum'), 19_200, 12, new AbortController().signal);
 		assert.ok(window.channels);
-		const actual = calculateAudioSpectrum(window.channels, RATE, { size: 1_024 }).bins[10]!.amplitude;
+		const actual = calculateAudioSpectrum(window.channels, RATE, { size: 1_024 }).bins[10].amplitude;
 		const expected = calculateAudioSpectrum(f.channels.map(channel => channel.subarray(13_200, 14_224)),
-			RATE, { size: 1_024 }).bins[10]!.amplitude;
+			RATE, { size: 1_024 }).bins[10].amplitude;
 		assert.ok(expected > .08, 'the independent per-channel reference contains an audible tone');
 		assert.ok(Math.abs(actual - expected) < .000_001, `${String(actual)} differs from channel power ${String(expected)}`);
 		assert.equal(f.reads(), 1);
 		assert.ok(window.channels.reduce((bytes, channel) => bytes + channel.byteLength, 0) <= 8 * 1_024 * 1_024);
-		assert.deepEqual(f.channels[0]!.subarray(0, 128), stored, 'window preparation does not mutate stored recording samples');
+		assert.deepEqual(f.channels[0].subarray(0, 128), stored, 'window preparation does not mutate stored recording samples');
 	});
 }
 
@@ -68,5 +68,5 @@ test('the existing surround waveform mean remains the authored waveform projecti
 	context.after(() => f.reader.dispose());
 	const window = await f.reader.window(entry('waveform'), 19_200, 12, new AbortController().signal);
 	assert.equal(window.channels?.length, 1);
-	assert.ok(window.channels![0]!.every(sample => sample === 0));
+	assert.ok(window.channels[0].every(sample => sample === 0));
 });

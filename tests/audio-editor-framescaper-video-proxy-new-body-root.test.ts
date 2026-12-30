@@ -7,9 +7,6 @@ import test, { type TestContext } from 'node:test';
 
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { MEDIA_ASSET_CHUNK_STORE_NAME } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
-import type {
-	VideoProxyClaimedMediaAssetWriter,
-} from '../src/common/editor/storage/media-asset-write-contract.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import {
 	VideoProxyClaimStagingRepository,
@@ -141,7 +138,7 @@ async function newBodyWriter(
 	environment: Readonly<FramescaperEditorProjectEnvironment>,
 	bodyKey: string,
 	bytes: Uint8Array,
-): Promise<VideoProxyClaimedMediaAssetWriter> {
+) {
 	const writer = await environment.store.beginMediaAssetWrite(bodyKey, {
 		name: bodyKey,
 		kind: 'video-proxy',
@@ -152,7 +149,7 @@ async function newBodyWriter(
 		expectedSha256: digest(bytes),
 	});
 	await writer.write(bytes);
-	return writer as VideoProxyClaimedMediaAssetWriter;
+	return writer;
 }
 
 function claimInput(bodyKey: string, byteLength: number, operationId = OPERATION_ID) {
@@ -178,15 +175,15 @@ function mediaRow(database: IDBDatabase, bodyKey: string): Promise<unknown> {
 	return transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets.get(bodyKey)));
 }
 
-function recordCount(database: IDBDatabase, storeName: string): Promise<number> {
+function recordCount(database: IDBDatabase, storeName: string) {
 	return transact(database, storeName, 'readonly', (stores) => request(stores[storeName].count()));
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return bytesToHex(sha256(bytes));
 }
 
-function persistentStorage(): StorageManager {
+function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true,

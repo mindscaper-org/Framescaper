@@ -24,12 +24,12 @@ function options(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-function resolver(mode: string, overrides: Data = {}): (request: unknown) => Promise<unknown> {
+function resolver(mode: string, overrides: Data = {}) {
 	return createResolver(options({ getMode: () => mode, ...overrides })) as unknown as
 		(request: unknown) => Promise<unknown>;
 }
 
-function request(source: Data, project: Data = PROJECT): Data {
+function request(source: Data, project = PROJECT): Data {
 	return { source, project, assertCurrent() {}, hasOriginal: async () => false };
 }
 

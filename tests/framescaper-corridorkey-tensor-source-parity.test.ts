@@ -60,7 +60,7 @@ test('current direct tensor writes are bit-identical to the authenticated measur
 });
 
 test('current and measured tensor preparation retain the same geometry and crop refusals', async () => {
-	const measured = await measuredResize(), normalization = NORMALIZATIONS[0]!;
+	const measured = await measuredResize(), normalization = NORMALIZATIONS[0];
 	const valid = [new Uint8Array(16), 2, 2, 3, 3, normalization] as const;
 	const invalid: readonly Parameters<Resize>[] = [
 		[new Uint8Array(15), 2, 2, 3, 3, normalization],

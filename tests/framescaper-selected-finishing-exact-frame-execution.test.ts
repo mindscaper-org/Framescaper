@@ -48,7 +48,7 @@ function withGenerator(overrides: Data = {}): Data {
 		sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10,
 		sourceInFrame: 0, sourceFrameCount: 10,
 	});
-	((options.tracks as Data[])[0]!.clipIds as string[]).push('generator-clip');
+	((options.tracks as Data[])[0].clipIds as string[]).push('generator-clip');
 	options.visualModel = {
 		stillSources: [], adjustmentLayers: [], presets: [], maskMattes: [], freezeFallbacks: [],
 		generatorSources: [{
@@ -69,7 +69,7 @@ function adjustmentLayer(effectIds: readonly string[] = []): Data {
 	};
 }
 
-function projectOf(options: Data): Data {
+function projectOf(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
@@ -164,7 +164,7 @@ test('a still visual whose bodies have no asset store refuses the execution befo
 		schemaVersion: 1, kind: 'still', id: 'still-clip', sourceId: 'still-source',
 		sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10,
 	});
-	((options.tracks as Data[])[0]!.clipIds as string[]).push('still-clip');
+	((options.tracks as Data[])[0].clipIds as string[]).push('still-clip');
 	options.visualModel = {
 		stillSources: [{
 			schemaVersion: 1, kind: 'still', id: 'still-source', name: 'Plate',
@@ -245,7 +245,7 @@ test('one media layer composites its captured pixels and reports the finishing n
 	assert.deepEqual(result.openFxDispositions, []);
 	assert.equal(result.reportsOpenFxDegradation, false);
 	assert.equal(captured.length, 1, 'each admitted entry is captured exactly once');
-	assert.equal(captured[0]!.clipId, 'video-clip');
+	assert.equal(captured[0].clipId, 'video-clip');
 	assert.equal(new Set(target).size, 2, 'an opaque grey plate encodes to one colour plus full alpha');
 	assert.equal(target[3], 255);
 	assert.ok(Number(target[0]) > 0 && Number(target[0]) < 255);
@@ -471,21 +471,21 @@ test('a clip effect is applied to the captured plate before the finishing consum
 	await render(execution, { layers: [mediaLayer([mediaEntry({ effects: [effect] })])] });
 
 	assert.equal(effected.length, 1, 'the clip runs its own effect stack exactly once');
-	assert.deepEqual(effected[0]!.effects, [effect]);
+	assert.deepEqual(effected[0].effects, [effect]);
 	await execution.dispose();
 });
 
 test('an effect owned by an active adjustment layer is applied by the adjustment, not by its clip', async () => {
 	const effect = { id: 'effect-1', type: 'pixelate', enabled: true, params: { blockSize: 2 } };
 	const options = withGenerator({ visualModel: { adjustmentLayers: [adjustmentLayer(['effect-1'])] } });
-	(options.clips as Data[])[0]!.videoEffects = [effect];
+	(options.clips as Data[])[0].videoEffects = [effect];
 	const { execution, effected } = await harness({ options });
 
 	// The caller offers a bare reference; only the plan carries the authored parameters.
 	await render(execution, { layers: [mediaLayer([mediaEntry({ effects: [{ id: 'effect-1' }] })])] });
 
 	assert.equal(effected.length, 1, 'the adjustment owns the effect, so the clip must not run it twice');
-	assert.deepEqual(effected[0]!.effects, [effect], 'the adjustment resolves the plan-owned effect');
+	assert.deepEqual(effected[0].effects, [effect], 'the adjustment resolves the plan-owned effect');
 	await execution.dispose();
 });
 

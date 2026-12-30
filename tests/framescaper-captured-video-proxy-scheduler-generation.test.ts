@@ -54,7 +54,7 @@ interface InstrumentedIndexedDB extends IDBFactory {
 	failNextPutForStore(storeName: string, error?: Error): void;
 }
 
-function persistentStorage(): StorageManager {
+function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true,
@@ -75,7 +75,7 @@ function session() {
 async function environment(
 	indexedDB: InstrumentedIndexedDB,
 	context: TestContext,
-): Promise<Readonly<FramescaperEditorProjectEnvironment>> {
+) {
 	const value = await createFramescaperEditorProjectEnvironment({
 		storeOptions: { indexedDB, preferOpfs: false, storageManager: persistentStorage() },
 	});
@@ -83,7 +83,7 @@ async function environment(
 	return value;
 }
 
-async function seedCapturedOriginal(value: Readonly<FramescaperEditorProjectEnvironment>): Promise<Data> {
+async function seedCapturedOriginal(value: Readonly<FramescaperEditorProjectEnvironment>) {
 	const digest = bytesToHex(sha256(ORIGINAL));
 	const writer = await value.store.beginMediaAssetWrite(SOURCE_ID, { mimeType: 'video/mp4' }, {
 		expectedBytes: ORIGINAL.byteLength, expectedSha256: digest,
@@ -101,13 +101,13 @@ async function seedCapturedOriginal(value: Readonly<FramescaperEditorProjectEnvi
 	return loaded;
 }
 
-async function mediaRow(database: IDBDatabase, key: string): Promise<Data | undefined> {
+async function mediaRow(database: IDBDatabase, key: string) {
 	return transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => (
 		request(mediaAssets.get(key)) as Promise<Data | undefined>
 	));
 }
 
-async function claims(database: IDBDatabase): Promise<unknown[]> {
+async function claims(database: IDBDatabase) {
 	return transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', ({ mediaAssetStaging }) => (
 		request(mediaAssetStaging.index('kind').getAll('video-proxy-claim')) as Promise<unknown[]>
 	));

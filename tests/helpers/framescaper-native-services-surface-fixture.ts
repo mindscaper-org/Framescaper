@@ -45,7 +45,7 @@ export function framescaperNativeServiceSnapshot(
 	state: FramescaperNativeQueueProjection['state'] = 'queued',
 ): FramescaperNativeServicesProjection {
 	return {
-		snapshotVersion: 1 as const,
+		snapshotVersion: 1,
 		runtimeAvailable: true,
 		nativeMediaEnabled: true,
 		queue: [framescaperNativeQueueRow(state)],

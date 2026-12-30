@@ -80,7 +80,7 @@ test('exact finishing authenticates a large encoded still in bounded reads befor
 	assert.ok(png.length > MEDIA_CONTENT_DIGEST_CHUNK_BYTES);
 	const options = visualProjectOptions();
 	const model = options.visualModel as { stillSources: Record<string, unknown>[] };
-	Object.assign(model.stillSources[0]!, { width, height, contentSha256: createHash('sha256').update(png).digest('hex') });
+	Object.assign(model.stillSources[0], { width, height, contentSha256: createHash('sha256').update(png).digest('hex') });
 	const project = createFramescaperProjectFinishing(PROFILE, options);
 	const base = renderAuthority(project, 30);
 	const freshness = createFramescaperVideoExportVisualFreshnessFinishing(project, { startFrame: base.sampleStart, durationFrames: base.sampleDuration });

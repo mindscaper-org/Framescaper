@@ -40,7 +40,7 @@ test('shallow-frozen input and mutations of the caller-owned link are revalidate
 	const input = Object.freeze({ ...programme, compositionLinks: links });
 	const canonical = normalizeFramescaperSuccessorProject(input);
 	assert.notEqual(canonical, input);
-	links[0]!.acceptedRevision += 1;
+	links[0].acceptedRevision += 1;
 	assert.throws(() => normalizeFramescaperSuccessorProject(input), /revision identity/u);
 	assert.equal(canonical.compositionLinks[0]?.acceptedRevision, programme.compositionLinks[0]?.acceptedRevision);
 });
@@ -51,7 +51,7 @@ test('a fresh programme resolves linked audio companions without searching its e
 	const clone = globalThis.structuredClone;
 	const some = Array.prototype.some;
 	let searches = 0;
-	globalThis.structuredClone = function <Value>(value: Value, options?: StructuredSerializeOptions): Value {
+	globalThis.structuredClone = function <Value>(value: Value, options?: StructuredSerializeOptions) {
 		const snapshot = clone(value, options);
 		if (snapshot && typeof snapshot === 'object' && 'id' in snapshot && snapshot.id === candidate.id
 			&& 'schemaVersion' in snapshot && snapshot.schemaVersion === 1 && 'sources' in snapshot && Array.isArray(snapshot.sources)) {

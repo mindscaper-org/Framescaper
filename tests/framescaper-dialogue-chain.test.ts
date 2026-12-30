@@ -16,11 +16,11 @@ import {
 
 type Data = Record<string, unknown>;
 
-function chain(overrides: Data = {}): Data {
+function chain(overrides: Data = {}) {
 	return createChain({ id: 'chain-1', sampleRate: 48_000, ...overrides }) as unknown as Data;
 }
 
-function wire(value: Data): Data {
+function wire(value: Data) {
 	return JSON.parse(JSON.stringify(value)) as Data;
 }
 

@@ -21,7 +21,7 @@ type Data = Record<string, unknown>;
 const RENAME = Object.freeze({ type: 'project/rename', title: 'Renamed' });
 const OPTIONS = Object.freeze({ now: new Date('2026-01-01T00:00:00.000Z') });
 
-function history(): Data {
+function history() {
 	return createHistory(
 		PROFILE,
 		createFramescaperProjectRetime(PROFILE, {} as never) as never,
@@ -90,7 +90,7 @@ test('history navigation advances the revision rather than rewinding it', () => 
 	const undone = undo(PROFILE, executed as never) as unknown as Data;
 	const redone = redo(PROFILE, undone as never) as unknown as Data;
 
-	const revision = (value: Data): number => Number((value.present as Data).revision);
+	const revision = (value: Data) => Number((value.present as Data).revision);
 
 	assert.equal(revision(executed), revision(initial) + 1);
 	assert.equal(revision(undone), revision(executed) + 1);

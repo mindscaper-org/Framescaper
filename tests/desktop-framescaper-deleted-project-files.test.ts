@@ -203,13 +203,13 @@ function readManagedFiles(paths: ReturnType<typeof createFramescaperDesktopProje
 	} finally { database.close(); }
 }
 
-function projectExists(path: string, projectId: string): boolean {
+function projectExists(path: string, projectId: string) {
 	const database = new DatabaseSync(path, { readOnly: true });
 	try { return database.prepare('SELECT 1 FROM projects WHERE project_id = ?').get(projectId) !== undefined; }
 	finally { database.close(); }
 }
 
-function pendingFiles(path: string): number {
+function pendingFiles(path: string) {
 	const database = new DatabaseSync(path, { readOnly: true });
 	try { return Number(database.prepare('SELECT count(*) AS count FROM deleted_project_files').get()?.count); }
 	finally { database.close(); }

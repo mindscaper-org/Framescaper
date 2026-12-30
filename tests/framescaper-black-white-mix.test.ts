@@ -71,7 +71,7 @@ test('held monochrome consumer cancellation joins/wipes and returns exact opaque
 
 test('real Frame65-effect admission retains its100000-node ceiling and renders the final monochrome operation',async()=>{
 	const options=framescaperV20Options(),effects=Array.from({length:65},(_,n)=>createVideoEffect('black-white-mix-v1',{id:`mono-${String(n)}`,enabled:n===64}));
-	(options.clips as Record<string,unknown>[])[0]!.videoEffects=effects;
+	(options.clips as Record<string,unknown>[])[0].videoEffects=effects;
 	const project=createFramescaperProjectFinishing(PROFILE,options) as unknown as VideoEffectProject;
 	const clip=project.clips.find(row=>row.id==='video-clip');assert.equal(clip?.videoEffects?.length,65);
 	const output=await applyVideoExactBrowserEffectsFinishing({width:1,height:1,pixels:new Uint8Array([254,127,0,127])},clip?.videoEffects??[],new AbortController().signal);

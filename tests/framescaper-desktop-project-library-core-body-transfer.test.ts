@@ -43,7 +43,7 @@ const PROXY_TIMING = createVideoTimingAssetPublication(PROXY_SHA256, timingInput
 const SOURCE_TIMING_KEY = SOURCE_TIMING.reference.storageKey;
 const PROXY_TIMING_KEY = PROXY_TIMING.reference.storageKey;
 
-function digestOf(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digestOf(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 
 function timingInput(frames: number) {
 	return {
@@ -75,13 +75,13 @@ function videoSource(overrides: Data = {}): Data {
 	};
 }
 
-function projectOf(...sources: Data[]): FramescaperProject { return { sources } as unknown as FramescaperProject; }
+function projectOf(...sources: Data[]) { return { sources } as unknown as FramescaperProject; }
 
 function assetOf(sourceId: string, mimeType: string, bytes: Uint8Array): [string, StoredAsset] {
 	return [sourceId, { bytes, metadata: { sourceId, mimeType, size: bytes.byteLength, sha256: digestOf(bytes) } }];
 }
 
-function identityOf(sourceId: string, mimeType: string, size: number, sha256: string): string {
+function identityOf(sourceId: string, mimeType: string, size: number, sha256: string) {
 	return JSON.stringify({ sourceId, mimeType, size, sha256 });
 }
 
@@ -349,14 +349,14 @@ test('an inventory whose order differs from the project order is refused', async
 test('a descriptor that drifts from its project binding is refused', async () => {
 	const descriptors = (await preparedFixture()).map((body) => body.descriptor);
 	const drifted = [...descriptors];
-	drifted[2] = { ...descriptors[2] as Descriptor, byteLength: PROXY_BYTES.byteLength + 1 };
+	drifted[2] = { ...descriptors[2], byteLength: PROXY_BYTES.byteLength + 1 };
 	assert.throws(() => validateBodies(projectOf(videoSource()), PROJECT_SHA256, drifted),
 		/video-proxy descriptor changed its project binding/u);
 });
 
 test('a descriptor field served by an accessor is refused', async () => {
 	const descriptors = (await preparedFixture()).map((body) => body.descriptor);
-	const accessor = { ...descriptors[0] as Descriptor } as Data;
+	const accessor = { ...descriptors[0] } as Data;
 	let reads = 0;
 	Object.defineProperty(accessor, 'sha256',
 		{ enumerable: true, get() { reads += 1; return ORIGINAL_SHA256; } });

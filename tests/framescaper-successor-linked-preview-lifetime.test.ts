@@ -101,7 +101,7 @@ test('unrelated media adds no whole-catalog lookups to linked programme preview'
 	const base = await onePicture(0);
 	const baseScans = scans;
 	scans = 0;
-	assert.ok(base[0]! > 100, 'the linked composition publishes its authored red pixels');
+	assert.ok(base[0] > 100, 'the linked composition publishes its authored red pixels');
 	assert.deepEqual(await onePicture(16), base);
 	assert.equal(scans, 0);
 	assert.equal(baseScans, 0);

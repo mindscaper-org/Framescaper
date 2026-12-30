@@ -72,11 +72,11 @@ test('each resolve binds one absolute builder request and activation dispatches 
 			steps.push(step);
 			const request = step.mode === 'slip'
 				? Object.freeze({
-					mode: 'slip' as const, activeClipId: step.activeClipId,
+					mode: 'slip', activeClipId: step.activeClipId,
 					requestedSourceInFrame: step.direction === 'earlier' ? 19 : 21,
 				})
 				: Object.freeze({
-					mode: 'slide' as const, activeClipId: step.activeClipId,
+					mode: 'slide', activeClipId: step.activeClipId,
 					requestedStartSample: step.direction === 'earlier' ? 1_600 : 4_805,
 				});
 			built.push(request);
@@ -202,7 +202,7 @@ test('a later failed resolution clears an item previous stored request', () => {
 	let commits = 0;
 	const model = createFramescaperSlipSlideMenuModel(input(), {
 		buildStepRequest: () => slipRequest(),
-		planSlipSlide: () => Object.freeze({ kind: transform ? 'transform' as const : 'noop' as const }),
+		planSlipSlide: () => Object.freeze({ kind: transform ? 'transform' : 'noop' }),
 	});
 	const items = createFramescaperSlipSlideMenuItems(model, {
 		commitSlipSlide: () => { commits += 1; },
@@ -225,14 +225,14 @@ test('closed-menu shortcut and search activation build fresh absolute requests',
 		buildStepRequest: () => {
 			builds += 1;
 			return Object.freeze({
-				mode: 'slip' as const,
+				mode: 'slip',
 				activeClipId: 'video-clip',
 				requestedSourceInFrame: 10 + builds,
 			});
 		},
 		planSlipSlide: () => {
 			plans += 1;
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 	});
 	const items = createFramescaperSlipSlideMenuItems(model, {
@@ -241,7 +241,7 @@ test('closed-menu shortcut and search activation build fresh absolute requests',
 	const direct = items[0];
 	assert.ok(direct);
 	direct.onClick();
-	findShortcutMenuHandler(items, IDS[0]!).handler?.();
+	findShortcutMenuHandler(items, IDS[0]).handler?.();
 	const searchEntry = flattenAudioEditorSearchMenus([{
 		id: 'edit', label: 'Edit', items,
 	}]).find(({ commandId }) => commandId === IDS[0]);

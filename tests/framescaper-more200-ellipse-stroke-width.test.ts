@@ -8,7 +8,7 @@ for (const [width, height] of [[320, 180], [180, 320], [320, 320]] as const) {
 	test(`an ellipse retains its positive outline width on both axes at ${width}x${height}`, async () => {
 		const frame = await render(width, height, 120);
 		const expected = Math.round(120 * width / 1920);
-		const white = (x: number, y: number): boolean => frame.pixels[(y * width + x) * 4] === 255;
+		const white = (x: number, y: number) => frame.pixels[(y * width + x) * 4] === 255;
 		const horizontal = Array.from({ length: width / 2 }, (_, x) => x).filter(x => white(x, height / 2)).length;
 		const vertical = Array.from({ length: height / 2 }, (_, y) => y).filter(y => white(width / 2, y)).length;
 		assert.equal(horizontal, expected, 'left outline width is measured in pixels, not normalized ellipse radius');

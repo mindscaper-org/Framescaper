@@ -7,7 +7,6 @@ import { createVideoFreezeFallbackV1 } from '../src/common/editor/video-freeze-v
 import {
 	FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE as PROFILE,
 } from '../src/framescaper/editor-domain-runtime-profile.ts';
-import type { FramescaperProjectVisual } from '../src/framescaper/editor-project-visual.ts';
 import {
 	createFramescaperVisualClipboardV8,
 	normalizeFramescaperVisualClipboardV8,
@@ -32,27 +31,27 @@ const EXTERNAL_GENERATOR = Object.freeze({
 	inputs: [{ name: 'plate', sourceRef: 'video-source' }],
 });
 
-function project(): FramescaperProjectVisual {
+function project() {
 	return visualProject(FALLBACK);
 }
 
-function board(): Data {
+function board() {
 	return createFramescaperVisualClipboardV8(PROFILE, project()) as unknown as Data;
 }
 
-function wire(value: Data): Data {
+function wire(value: Data) {
 	return JSON.parse(JSON.stringify(value)) as Data;
 }
 
 /** The same fragment with its generator swapped for one that references a foreign source. */
-function externalBoard(): Data {
+function externalBoard() {
 	const detached = wire(board());
 	const sources = detached.sources as Data[];
-	sources[1] = { ...sources[1]!, generator: { ...EXTERNAL_GENERATOR } };
+	sources[1] = { ...sources[1], generator: { ...EXTERNAL_GENERATOR } };
 	return detached;
 }
 
-function maps(overrides: Partial<Record<keyof PasteOptions, unknown>> = {}): PasteOptions {
+function maps(overrides: Partial<Record<keyof PasteOptions, unknown>> = {}) {
 	return {
 		sourceIdMap: new Map([
 			['still-source', 'fresh-still-source'],
@@ -73,14 +72,14 @@ function maps(overrides: Partial<Record<keyof PasteOptions, unknown>> = {}): Pas
 	} as unknown as PasteOptions;
 }
 
-function emptyMaps(): PasteOptions {
+function emptyMaps() {
 	return {
 		sourceIdMap: new Map(), clipIdMap: new Map(), adjustmentLayerIdMap: new Map(),
 		presetIdMap: new Map(), maskMatteIdMap: new Map(), projectReferenceIdMap: new Map(),
 	} as unknown as PasteOptions;
 }
 
-function ids(values: readonly unknown[]): unknown[] {
+function ids(values: readonly unknown[]) {
 	return values.map((value) => (value as Data).id);
 }
 
@@ -121,7 +120,7 @@ test('a v8 clipboard leaves the ordinary audio and video state of the project be
 
 test('creating a v8 clipboard demands the authenticated profile and a valid visual project', () => {
 	const misdirected = structuredClone(project()) as unknown as Data;
-	(misdirected.videoAdjustmentLayers as Data[])[0]!.targetTrackIds = ['audio-track'];
+	(misdirected.videoAdjustmentLayers as Data[])[0].targetTrackIds = ['audio-track'];
 
 	assert.throws(
 		() => createFramescaperVisualClipboardV8({ id: 'framescaper' }, project()),
@@ -177,7 +176,7 @@ test('a v8 clipboard refuses values that are not exact plain records of its sche
 
 test('a v8 clipboard refuses an origin identity or revision outside its stated domain', () => {
 	const fragment = wire(board());
-	const refuse = (overrides: Data, message: RegExp): void => {
+	const refuse = (overrides: Data, message: RegExp) => {
 		assert.throws(() => normalizeFramescaperVisualClipboardV8({ ...fragment, ...overrides }), message);
 	};
 
@@ -204,7 +203,7 @@ test('a v8 clipboard refuses collections that are not bounded arrays', () => {
 
 test('a v8 clipboard refuses source and clip entries outside the still and generator kinds', () => {
 	const fragment = wire(board());
-	const still = (fragment.sources as Data[])[0]!;
+	const still = (fragment.sources as Data[])[0];
 	const accessorKind = { ...still };
 	Object.defineProperty(accessorKind, 'kind', { get: () => 'still', enumerable: true });
 
@@ -215,7 +214,7 @@ test('a v8 clipboard refuses source and clip entries outside the still and gener
 	assert.throws(
 		() => normalizeFramescaperVisualClipboardV8({
 			...fragment,
-			clips: [{ ...(fragment.clips as Data[])[0]!, kind: 'audio' }],
+			clips: [{ ...(fragment.clips as Data[])[0], kind: 'audio' }],
 		}),
 		/V8 visual clipboard clip kind is unsupported/u,
 	);
@@ -231,12 +230,12 @@ test('a v8 clipboard refuses source and clip entries outside the still and gener
 
 test('a v8 clipboard revalidates every model it carries rather than trusting the wire', () => {
 	const fragment = wire(board());
-	const mask = (fragment.maskMattes as Data[])[0]!;
+	const mask = (fragment.maskMattes as Data[])[0];
 
 	assert.throws(
 		() => normalizeFramescaperVisualClipboardV8({
 			...fragment,
-			presets: [{ ...(fragment.presets as Data[])[0]!, modelKind: 'transition' }],
+			presets: [{ ...(fragment.presets as Data[])[0], modelKind: 'transition' }],
 		}),
 		/preset modelKind is unsupported/u,
 	);
@@ -250,7 +249,7 @@ test('a v8 clipboard revalidates every model it carries rather than trusting the
 	assert.throws(
 		() => normalizeFramescaperVisualClipboardV8({
 			...fragment,
-			freezeFallbacks: [{ ...(fragment.freezeFallbacks as Data[])[0]!, freshnessSha256: '11'.repeat(32) }],
+			freezeFallbacks: [{ ...(fragment.freezeFallbacks as Data[])[0], freshnessSha256: '11'.repeat(32) }],
 		}),
 		/freshness digest does not match its bound components/u,
 	);
@@ -281,7 +280,7 @@ test('a v8 paste rewrites every owned identity and repoints every reference it c
 	assert.equal(pasted.freezeFallbacks[0]?.renderedSourceId, 'fresh-still-source');
 	assert.equal(
 		pasted.freezeFallbacks[0]?.freshnessSha256,
-		(fragment.freezeFallbacks as Data[])[0]!.freshnessSha256,
+		(fragment.freezeFallbacks as Data[])[0].freshnessSha256,
 	);
 	assert.ok(Object.isFrozen(pasted) && Object.isFrozen(pasted.sources) && Object.isFrozen(pasted.clips));
 });
@@ -355,7 +354,7 @@ test('a v8 paste refuses two owned models allocated to the same fresh identity',
 });
 
 test('a v8 paste names the role of the mapping it could not resolve', () => {
-	const missing = (overrides: Partial<Record<keyof PasteOptions, unknown>>, message: RegExp): void => {
+	const missing = (overrides: Partial<Record<keyof PasteOptions, unknown>>, message: RegExp) => {
 		assert.throws(
 			() => prepareFramescaperVisualClipboardPasteV8(board(), maps(overrides)),
 			(error: unknown) => {
@@ -412,7 +411,7 @@ test('a v8 paste refuses a destination reference that collides with a fresh iden
 });
 
 test('a v8 paste refuses allocations the fragment never consumes', () => {
-	const refuse = (overrides: Partial<Record<keyof PasteOptions, unknown>>, message: RegExp): void => {
+	const refuse = (overrides: Partial<Record<keyof PasteOptions, unknown>>, message: RegExp) => {
 		assert.throws(() => prepareFramescaperVisualClipboardPasteV8(board(), maps(overrides)), message);
 	};
 

@@ -37,7 +37,7 @@ function project() {
 	(options.clips as Record<string, unknown>[]).push({ schemaVersion: 1, kind: 'generator', id: 'generator-clip',
 		sourceId: 'generator-source', sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10,
 		sourceInFrame: 0, sourceFrameCount: 10 });
-	((options.tracks as Record<string, unknown>[])[0]!.clipIds as string[]).push('generator-clip');
+	((options.tracks as Record<string, unknown>[])[0].clipIds as string[]).push('generator-clip');
 	return createFramescaperProjectFinishing(PROFILE, { ...options,
 		videoTransitionsByTrackId: { 'video-track': [] },
 		visualModel: { stillSources: [], adjustmentLayers: [], presets: [], maskMattes: [], freezeFallbacks: [],

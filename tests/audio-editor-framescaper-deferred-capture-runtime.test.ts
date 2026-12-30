@@ -31,7 +31,7 @@ interface Harness {
 	release(): void;
 }
 
-function fakeBinding(calls: string[], onInitialize?: () => void, disposeFailure?: Error): FramescaperCaptureBinding {
+function fakeBinding(calls: string[], onInitialize?: () => void, disposeFailure?: Error) {
 	const actions = Object.fromEntries([
 		'openSetup', 'selectDisplaySource', 'configure', 'setSetupDefaults', 'arm', 'resetFailure',
 		'requestPreview', 'listDisplaySources', 'selectDevice', 'configureSource', 'release', 'start',

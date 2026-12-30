@@ -55,7 +55,7 @@ test('selected Frame Scape creation refuses missing or tampered staged packs and
 	const f = editableImageFixture({ cube: false }), project = f.project(), indexedDB = createInstrumentedIndexedDB();
 	const store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false }); t.after(async () => { await store.close(); });
 	await assert.rejects(store.createScapeProjectIfAbsent(project), /Scape image body.*missing/iu);
-	const bytes = f.pack.bytes.slice(); bytes[bytes.length - 1]! ^= 1;
+	const bytes = f.pack.bytes.slice(); bytes[bytes.length - 1] ^= 1;
 	await writePack(store, f, bytes);
 	await assert.rejects(store.createScapeProjectIfAbsent(project), /SHA-256|digest|immutable/iu);
 	await store.deleteMediaAsset(f.source.storageKey); await writePack(store, f, f.pack.bytes);
@@ -136,7 +136,7 @@ async function corruptBody(archive: Blob, entryName: string) {
 	let found = false;
 	try { for (const entry of await reader.getEntries()) {
 		assert.equal(entry.directory, false); let body = await entry.getData(new BlobWriter());
-		if (entry.filename === entryName) { const bytes = new Uint8Array(await body.arrayBuffer()); assert.ok(bytes.byteLength); bytes[bytes.byteLength - 1]! ^= 0xff; body = new Blob([bytes.buffer]); found = true; }
+		if (entry.filename === entryName) { const bytes = new Uint8Array(await body.arrayBuffer()); assert.ok(bytes.byteLength); bytes[bytes.byteLength - 1] ^= 0xff; body = new Blob([bytes.buffer]); found = true; }
 		entries.push({ filename: entry.filename, body });
 	} } finally { await reader.close(); }
 	assert.equal(found, true);

@@ -31,7 +31,7 @@ async function render(shape: 'rectangle' | 'ellipse' | 'line', strokeColor: stri
 	}, { targetWidth: 320, targetHeight: 180 });
 }
 
-function pixelsOf(frame: Awaited<ReturnType<typeof render>>, color: readonly number[]): number {
+function pixelsOf(frame: Awaited<ReturnType<typeof render>>, color: readonly number[]) {
 	let count = 0;
 	for (let offset = 0; offset < frame.pixels.length; offset += 4) {
 		if (color.every((value, channel) => frame.pixels[offset + channel] === value)) count++;

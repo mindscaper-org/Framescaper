@@ -26,7 +26,7 @@ interface History {
 }
 
 const COMMAND = Object.freeze({
-	type: 'batch' as const,
+	type: 'batch',
 	commands: Object.freeze([]),
 }) satisfies AudioEditorCommand;
 

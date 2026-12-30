@@ -34,7 +34,7 @@ for (const token of ['.%', '5.%', '1e1%', '++5%', 'NaN%', 'Infinity%']) test(`TT
 		trackId: 'captions', sequenceId: project.primarySequenceId, trackName: 'Captions', language: 'en' }), /must be a percentage/u);
 });
 
-function sidecar(field: 'region' | 'style'): string {
+function sidecar(field: 'region' | 'style') {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:id="captions" xml:space="preserve" '
 		+ 'ttp:timeBase="media" ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000">'

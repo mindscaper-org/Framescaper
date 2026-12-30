@@ -28,7 +28,7 @@ export async function createPinnedExportEncoderV1() {
 		async createInputStream(path: string, capacityBytes = 4096) {
 			const bytes = new Uint8Array(1024); let offset = 0, closed = false;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			gate = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); void gate.catch(() => undefined);
+			gate = new Promise((yes, no) => { resolve = yes; reject = no; }); void gate.catch(() => undefined);
 			return Object.freeze({ path, capacityBytes,
 				async write(input: Uint8Array) { assert.equal(closed, false); assert.ok(offset + input.length <= 1024); bytes.set(input, offset); offset += input.length; },
 				async close() { closed = true; inputCopies.push(Array.from(bytes.subarray(0, offset))); core.FS.writeFile(path, bytes.subarray(0, offset)); created.add(path); resolve(); },

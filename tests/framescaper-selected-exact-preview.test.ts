@@ -21,14 +21,14 @@ import { bindCfrTiming } from './helpers/video-retime-export-fixtures.ts';
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(),
 		videoTransitionsByTrackId: { 'video-track': [] },
 	} as never) as unknown as Data;
 }
 
-function plan(source: Data): Data {
+function plan(source: Data) {
 	return createPlan(PROFILE, source, {
 		...renderAuthority(source as never, 10),
 		visualFreshnessByModelId: new Map(),

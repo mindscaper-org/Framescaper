@@ -22,7 +22,7 @@ test('production selected finishing and actual pinned picture encoder consume ch
 				assert.deepEqual(output.pixels,preEncode); assert.ok(output.consumedNodeIds.length>0); target.set(output.pixels);
 			},dispose(){disposed++;}}});
 		assert.equal(produced,1); assert.equal(disposed,1); assert.equal(encoder.streamsDisposed(),1); assert.equal(result.videoEncoder,'ffmpeg');
-		assert.deepEqual(encoder.inputCopies,[preEncode]); assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.deepEqual(encoder.inputCopies,[preEncode]); assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// The existing selected linear UNORM8 roundtrip leaves these four gray goldens unchanged.
 		// Decoded output equality is against identical declared lossy codec parameters, not straight RGBA.
 		assert.deepEqual(encoder.decode(result.bytes),encoder.decode(encoder.referenceEncode(new Uint8Array(preEncode))));

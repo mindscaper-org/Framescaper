@@ -37,7 +37,7 @@ test('the maintained nativeMedia selected export pairs current16 cube rendering 
 				.find(value => value.id === 'video-clip'); assert.ok(clip); assert.deepEqual(clip.videoEffects, []);
 			assert.equal(request.startFrame, 0); assert.equal(request.endFrame, 48_000);
 			const frameSource = createVideoExactPictureExportFrameSource({ sampleRate: Number(project.sampleRate),
-				startFrame: request.startFrame!, endFrame: request.endFrame!, canvas: request.canvas });
+				startFrame: request.startFrame, endFrame: request.endFrame, canvas: request.canvas });
 			assert.equal(frameSource.frameCount, 1);
 			return encodeVideoKeyframeVideo(encoder.editor, { frameSource, format: request.format, quality: request.quality,
 				signal: request.signal, assertCurrent: request.assertCurrent, producer: { width: 2, height: 2, byteLength: 16,
@@ -59,8 +59,8 @@ test('the maintained nativeMedia selected export pairs current16 cube rendering 
 	}, async request => {
 		pluginCalls++; assert.equal(request.plan.version, 14); assert.equal(request.instanceId, 'ofx-instance');
 		assert.deepEqual(Array.from(request.inputs[0]!.rgba.pixels), cube);
-		const rgba = request.inputs[0]!.rgba, pixels = new Uint8Array(rgba.pixels.length);
-		for (let index = 0; index < pixels.length; index += 4) pixels.set([rgba.pixels[index+1]!, rgba.pixels[index+2]!, rgba.pixels[index]!, rgba.pixels[index+3]!], index);
+		const rgba = request.inputs[0].rgba, pixels = new Uint8Array(rgba.pixels.length);
+		for (let index = 0; index < pixels.length; index += 4) pixels.set([rgba.pixels[index+1], rgba.pixels[index+2], rgba.pixels[index], rgba.pixels[index+3]], index);
 		return { mode: 'render', rgba: { width: 2, height: 2, pixels }, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
 	});
 	try {
@@ -74,7 +74,7 @@ test('the maintained nativeMedia selected export pairs current16 cube rendering 
 			editorFfmpeg: {}, webCodecs: null, signal: new AbortController().signal, maximumOutputBytes: 1024 * 1024, assertCurrent() {} });
 		assert.equal(pluginCalls, 1); assert.equal(offlineCalls, 1); assert.deepEqual(loads, [ref.storageKey]);
 		assert.deepEqual(Array.from(input), source); assert.deepEqual(encoder.inputCopies, [filtered]);
-		assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// The selected compositor is exact straight RGBA. Declared H264/YUV420
 		// delivery is lossy and removes alpha; compare identical codec parameters.
 		assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(filtered))));

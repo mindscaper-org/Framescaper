@@ -10,7 +10,7 @@ import { openFramescaperSuccessorDatabase } from '../src/framescaper/editor-proj
 import { openFramescaperSuccessorRepository } from '../src/framescaper/editor-project-successor-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
-async function archive(id: string, title = 'Migration'): Promise<Blob> {
+async function archive(id: string, title = 'Migration') {
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, { id, title });
 	const document = JSON.stringify(project);
 	const bytes = new TextEncoder().encode(document);

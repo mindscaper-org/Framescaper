@@ -56,23 +56,23 @@ test('the proxy manager resolves unambiguous Project Bin clips in one pass for a
 		kind: 'video', id: `camera-${index}`, name: `Camera ${index + 1}`, proxyAttachment: null,
 	}));
 	let reads = 0;
-	const binClips = [sources[0]!, ...sources.slice(0, -1)].map((source, index) => ({
+	const binClips = [sources[0], ...sources.slice(0, -1)].map((source, index) => ({
 		kind: 'video', id: `bin-video-${index}`,
 		get sourceId() { reads += 1; return source.id; },
 	}));
 	const value = {
 		...project(), sources, projectBin: { clips: binClips },
-		clips: [{ kind: 'video', id: 'selected-clip', sourceId: sources[1]!.id }],
+		clips: [{ kind: 'video', id: 'selected-clip', sourceId: sources[1].id }],
 	};
 	const model = createFramescaperVideoProxyDialogModel({
-		project: value, selectedClipId: 'selected-clip', missingSourceIds: [sources[1]!.id], editingBlocked: false, readOnly: false,
+		project: value, selectedClipId: 'selected-clip', missingSourceIds: [sources[1].id], editingBlocked: false, readOnly: false,
 	});
 	assert.equal(model.sources.length, 160);
 	assert.equal(model.sources[0]?.projectBinClipId, null);
 	assert.equal(model.sources[1]?.projectBinClipId, 'bin-video-2');
 	assert.equal(model.sources[1]?.originalAvailable, false);
 	assert.equal(model.sources.at(-1)?.projectBinClipId, null);
-	assert.equal(model.selectedSourceId, sources[1]!.id);
+	assert.equal(model.selectedSourceId, sources[1].id);
 	assert.equal(reads, binClips.length);
 });
 

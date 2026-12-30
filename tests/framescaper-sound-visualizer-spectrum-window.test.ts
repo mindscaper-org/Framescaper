@@ -92,7 +92,7 @@ test('spectrum reads bounded FFT spans and matches the full-window temporal aver
 		new AbortController().signal);
 	assert.equal(chosen.windowStartFrame, 1_048);
 	assert.equal(chosen.sampleRate, sampleRate);
-	assert.equal(chosen.channels![0]!.length, 2_048);
+	assert.equal(chosen.channels![0].length, 2_048);
 	assert.equal(reads.length, 32);
 	const reference = Float32Array.from({ length: 2_000 },
 		(_, index) => Math.sin((1_048 + index) * 0.037));
@@ -130,8 +130,8 @@ test('a tone near the long-window edge contributes to spectrum only when in view
 	const signal = new AbortController().signal;
 	const long = await reader.window(entry([], 10, 'spectrum'), 5_000, 5, signal);
 	const short = await reader.window(entry([], 1, 'spectrum'), 5_000, 5, signal);
-	assert.equal(long.channels![0]!.length, 9 * 1_024);
-	assert.equal(short.channels![0]!.length, 1_000);
+	assert.equal(long.channels![0].length, 9 * 1_024);
+	assert.equal(short.channels![0].length, 1_000);
 	const picture = (window: typeof long) => renderSoundVisualizerRgba({
 		mode: 'spectrum', ...window, width: 160, height: 90,
 		foregroundColor: '#ffffffff', backgroundColor: '#00000000',
@@ -173,9 +173,9 @@ test('a long spectrum window includes a brief tone at the playhead center', asyn
 	});
 	const chosen = await reader.window(entry([], 10, 'spectrum'), 5_000, 5,
 		new AbortController().signal);
-	assert.equal(chosen.channels![0]!.length, 9 * 1_024);
-	assert.equal(chosen.channels![0]![4 * 1_024 + 512], 1);
-	assert.ok(chosen.channels![0]!.subarray(4 * 1_024, 5 * 1_024)
+	assert.equal(chosen.channels![0].length, 9 * 1_024);
+	assert.equal(chosen.channels![0][4 * 1_024 + 512], 1);
+	assert.ok(chosen.channels![0].subarray(4 * 1_024, 5 * 1_024)
 		.some((value) => value !== 0));
 	reader.dispose();
 });
@@ -202,9 +202,9 @@ test('long spectrum windows accept four-frame source chunks', async () => {
 	});
 	const chosen = await reader.window(entry([], 10, 'spectrum'), 5_000, 5,
 		new AbortController().signal);
-	assert.equal(chosen.channels![0]!.length, 9 * 1_024);
-	assert.equal(chosen.channels![0]![0], 0);
-	assert.ok(Math.abs(chosen.channels![0]![9 * 1_024 - 1]! - 0.9999) < 0.000_001);
+	assert.equal(chosen.channels![0].length, 9 * 1_024);
+	assert.equal(chosen.channels![0][0], 0);
+	assert.ok(Math.abs(chosen.channels![0][9 * 1_024 - 1] - 0.9999) < 0.000_001);
 	assert.ok(reads.length > 1_024 && reads.length <= 9_216);
 	reader.dispose();
 });
@@ -234,11 +234,11 @@ test('spectrum keeps evenly spaced source positions at a high-rate sampling stri
 		new AbortController().signal);
 	assert.equal(chosen.sampleRate, 96_000);
 	assert.equal(chosen.windowStartFrame, -1_340_000);
-	assert.equal(chosen.channels![0]!.length, 9 * 1_024);
-	assert.equal(chosen.channels![0]![0], 0);
-	assert.ok(Math.abs(chosen.channels![0]![3 * 1_024]! - 0.928) < 0.000_001);
-	assert.ok(Math.abs(chosen.channels![0]![3 * 1_024 + 1]! - 0.936) < 0.000_001);
-	assert.ok(Math.abs(chosen.channels![0]![4 * 1_024 + 511]! - 0.992) < 0.000_001);
-	assert.equal(chosen.channels![0]![4 * 1_024 + 512], 0);
+	assert.equal(chosen.channels![0].length, 9 * 1_024);
+	assert.equal(chosen.channels![0][0], 0);
+	assert.ok(Math.abs(chosen.channels![0][3 * 1_024] - 0.928) < 0.000_001);
+	assert.ok(Math.abs(chosen.channels![0][3 * 1_024 + 1] - 0.936) < 0.000_001);
+	assert.ok(Math.abs(chosen.channels![0][4 * 1_024 + 511] - 0.992) < 0.000_001);
+	assert.equal(chosen.channels![0][4 * 1_024 + 512], 0);
 	reader.dispose();
 });

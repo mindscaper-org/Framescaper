@@ -12,14 +12,14 @@ export { profile };
 
 export function generatorCatalog(count: number) {
 	const options = visualProjectOptions();
-	const source = ((options.visualModel as Data).generatorSources as Data[])[0]!;
+	const source = ((options.visualModel as Data).generatorSources as Data[])[0];
 	options.visualModel = { generatorSources: [source] };
 	options.clips = Array.from({ length: count }, (_, index) => ({ schemaVersion: 1, kind: 'generator', id: `visual-${index}`,
 		sourceId: source.id, sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 }));
-	const template = (options.tracks as Data[])[0]!;
+	const template = (options.tracks as Data[])[0];
 	const tracks = Array.from({ length: count }, (_, index) => ({ ...template, id: `track-${index}`, name: `Track ${index}`, clipIds: [`visual-${index}`] }));
 	options.tracks = tracks;
-	(options.sequences as Data[])[0]!.trackIds = tracks.map(track => track.id);
+	(options.sequences as Data[])[0].trackIds = tracks.map(track => track.id);
 	options.sources = []; options.projectBin = { clips: [] }; options.videoTransitionsByTrackId = {};
 	options.selection = { startFrame: 0, endFrame: 0, trackIds: [], clipIds: [] };
 	return createFramescaperProject(profile, options);
@@ -27,12 +27,12 @@ export function generatorCatalog(count: number) {
 
 export function proxyCatalog(count: number) {
 	const options = framescaperV20Options();
-	const source = (options.sources as Data[])[0]!, clip = (options.clips as Data[])[0]!;
+	const source = (options.sources as Data[])[0], clip = (options.clips as Data[])[0];
 	options.sources = Array.from({ length: count }, (_, index) => ({ ...source, id: `source-${index}`, storageKey: `source-${index}`, contentSha256: (index + 1).toString(16).padStart(64, '0') }));
 	const clips = Array.from({ length: count }, (_, index) => ({ ...clip, id: `video-${index}`, sourceId: `source-${index}`, sequenceStartFrame: index * 10 }));
 	options.clips = clips; options.projectBin = { clips: [] };
 	options.tracks = [{ ...(options.tracks as Data[])[0], clipIds: clips.map(clip => clip.id) }];
-	(options.sequences as Data[])[0]!.trackIds = [(options.tracks as Data[])[0]!.id];
+	(options.sequences as Data[])[0].trackIds = [(options.tracks as Data[])[0].id];
 	options.selection = { trackIds: [], clipIds: [], startFrame: 0, endFrame: 0 };
 	const project = structuredClone(createFramescaperProject(profile, options)) as unknown as Data;
 	project.sources = (project.sources as Data[]).map((source, index) => {

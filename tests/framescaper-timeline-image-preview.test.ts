@@ -17,14 +17,14 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
 
-function project(options: Data = {}): Data {
+function project(options: Data = {}) {
 	return createFramescaperProjectTimelineImage(
 		PROFILE,
 		options as never,
 	) as unknown as Data;
 }
 
-function mediaProject(): Data {
+function mediaProject() {
 	return project(framescaperV20Options() as unknown as Data);
 }
 

@@ -17,7 +17,7 @@ test('an ended event fenced before CDP acknowledgement rejects preparation witho
 	let acknowledge!: () => void;
 	const calls: Array<string | null> = [];
 	const target = Object.freeze({
-		targetId: 'a'.repeat(32), generation: 1, mediaState: 'playing' as const,
+		targetId: 'a'.repeat(32), generation: 1, mediaState: 'playing',
 		aperture: { x: 0, y: 0, width: 1, height: 1 },
 		intrinsicSize: { width: 1920, height: 1080 },
 	});

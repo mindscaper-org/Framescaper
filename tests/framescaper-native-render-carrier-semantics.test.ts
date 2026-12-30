@@ -60,14 +60,14 @@ function fixture() {
 }
 
 /** A detached, mutable copy of an authored plan, ready to be driven off its foundation. */
-function mutablePlan(plan: UnifiedExactRenderPlanV14): Data {
+function mutablePlan(plan: UnifiedExactRenderPlanV14) {
 	return structuredClone(plan) as unknown as Data;
 }
 
 const asPlan = (value: Data) => value as unknown as UnifiedExactRenderPlanV14;
 
 /** A V14 delivery tuple whose every parity-relevant field is stated outright. */
-function v14(overrides: Data = {}): UnifiedExactRenderPlanV14 {
+function v14(overrides: Data = {}) {
 	return asPlan({
 		version: 14, deliveryProfile: 'encode-mov-prores-422-hq',
 		timebase: { sampleRate: 48_000, sampleStart: 0, sampleDuration: 48_000 },
@@ -89,7 +89,7 @@ function v14(overrides: Data = {}): UnifiedExactRenderPlanV14 {
 }
 
 /** The inherited Web picture plan the V14 tuple above is required to agree with. */
-function inherited(overrides: Data = {}): ProductVideoExportPlan {
+function inherited(overrides: Data = {}) {
 	return {
 		version: 3, format: 'mp4', extension: 'mp4', mimeType: 'video/mp4',
 		range: { startFrame: 0, endFrame: 48_000, durationFrames: 48_000 },
@@ -117,7 +117,7 @@ function withCodecs(overrides: Data): ProductVideoExportPlan {
 	return inherited({ codecs: { ...base, ...overrides } });
 }
 
-function disposition(overrides: Data = {}): FramescaperVideoExportPictureDispositionFinishing {
+function disposition(overrides: Data = {}) {
 	return {
 		exactPlanVersion: 13, nodeDispositions: [], captionDisposition: 'sidecar-only',
 		captionTrackIds: [], audioDisposition: 'shared-v21-delivery', originalSourceIds: [],
@@ -277,7 +277,7 @@ test('the OpenFX degradation summary must agree with the rows it summarizes', ()
 
 test('a professional-media node without its plan source or without original authority is refused', () => {
 	const { project, plan } = fixture();
-	const sourceNodeId = plan.sources[0]!.nodeId;
+	const sourceNodeId = plan.sources[0].nodeId;
 	for (const node of [
 		{ kind: 'professional-media', nodeId: 'pm-node', sourceNodeId: 'no-such-source', exportAuthority: 'original' },
 		{ kind: 'professional-media', nodeId: 'pm-node', sourceNodeId, exportAuthority: 'proxy' },
@@ -307,7 +307,7 @@ test('a silent picture carrier ignores empty sequence audio tracks in its V13 pa
 	assert.ok(audioTrack, 'the maintained project fixture supplies one valid audio track');
 	const emptyAudioTrack: Data = { ...audioTrack, clipIds: [] };
 	options.tracks = [...options.tracks as Data[], emptyAudioTrack];
-	const sequence = (options.sequences as Data[])[0]!;
+	const sequence = (options.sequences as Data[])[0];
 	sequence.trackIds = [...sequence.trackIds as string[], String(emptyAudioTrack.id)];
 	const project = createFramescaperProjectNativeMedia(PROFILE, options);
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
@@ -323,7 +323,7 @@ test('a silent picture carrier ignores empty sequence audio tracks in its V13 pa
 test('a native image-sequence pack MIME projects onto its inherited visual source MIME', () => {
 	const { project, plan } = fixture();
 	const sequence = mutablePlan(plan);
-	const source = (sequence.sources as Data[])[0]!;
+	const source = (sequence.sources as Data[])[0];
 	const professional = (sequence.nodes as Data[])
 		.find(({ kind }) => kind === 'professional-media');
 	assert.ok(professional, 'the native plan contains its professional source node');

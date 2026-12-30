@@ -276,7 +276,7 @@ class BoundedFakeSpool implements FramescaperNativeOpfsByteSpool {
 	}
 }
 
-function expectedStereoSamples(): number[] {
+function expectedStereoSamples() {
 	const result: number[] = [];
 	for (const chunk of SOURCE_CHUNKS) {
 		const [left, right, center] = chunk;
@@ -290,7 +290,7 @@ function expectedStereoSamples(): number[] {
 	return result;
 }
 
-function decodeFloat32Samples(bytes: Uint8Array, offset: number): number[] {
+function decodeFloat32Samples(bytes: Uint8Array, offset: number) {
 	const view = viewOf(bytes);
 	const samples: number[] = [];
 	for (let cursor = offset; cursor < bytes.byteLength; cursor += Float32Array.BYTES_PER_ELEMENT) {
@@ -299,7 +299,7 @@ function decodeFloat32Samples(bytes: Uint8Array, offset: number): number[] {
 	return samples;
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 
@@ -307,7 +307,7 @@ function viewOf(bytes: Uint8Array): DataView {
 	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
 
-function joinBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+function joinBytes(chunks: readonly Uint8Array[]) {
 	const output = new Uint8Array(chunks.reduce((total, chunk) => total + chunk.byteLength, 0));
 	let offset = 0;
 	for (const chunk of chunks) {

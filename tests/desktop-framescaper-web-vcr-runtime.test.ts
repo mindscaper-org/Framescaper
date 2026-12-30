@@ -301,7 +301,7 @@ test('top-level loading clears the old target and cannot arm capture or survive 
 
 	const rejected = runtime();
 	const rejectedOpen = await rejected.value.open(OWNER, { resolution: '1080p' });
-	rejected.windows[0]!.failNextLoad = true;
+	rejected.windows[0].failNextLoad = true;
 	await assert.rejects(() => rejected.value.dispatch(OWNER, {
 		...referenceFor(rejectedOpen), kind: 'navigate', url: 'https://example.com/rejected',
 	}), /guest load failed/iu);
@@ -319,7 +319,7 @@ test('an aborted main-frame navigation leaves the Web VCR session usable', async
 	assert.equal(harness.snapshots.at(-1)?.phase, 'ready');
 	assert.equal(harness.windows[0]?.destroyed, false);
 
-	harness.windows[0]!.abortNextLoad = true;
+	harness.windows[0].abortNextLoad = true;
 	const result = await harness.value.dispatch(OWNER, {
 		...reference, kind: 'navigate', url: 'https://example.com/first',
 	});
@@ -333,7 +333,7 @@ test('an aborted main-frame navigation leaves the Web VCR session usable', async
 test('the committed final HTTPS redirect remains authoritative after loadURL resolves', async () => {
 	const harness = runtime();
 	const opened = await harness.value.open(OWNER, { resolution: '1080p' });
-	harness.windows[0]!.redirectNextTo = 'https://example.com/session/authenticated';
+	harness.windows[0].redirectNextTo = 'https://example.com/session/authenticated';
 	const result = await harness.value.dispatch(OWNER, {
 		...referenceFor(opened), kind: 'navigate', url: 'https://example.com/session/check',
 	});
@@ -379,7 +379,7 @@ test('runtime bounds popups and destroys all contents before confirmed browser d
 	const harness = runtime();
 	const opened = await harness.value.open(OWNER, { resolution: '1080p' });
 	const reference = referenceFor(opened);
-	const primary = harness.windows[0]!;
+	const primary = harness.windows[0];
 	for (let index = 0; index < 4; index += 1) {
 		const decision = primary.openWindow(`https://login${String(index)}.example.com/`);
 		assert.equal(decision.action, 'allow');

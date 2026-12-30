@@ -27,12 +27,12 @@ test('native File Import accepts the normal printf %02d decade overflow without 
 	const selected = await broker.select(owner); assert.ok(selected);
 	assert.deepEqual(selected.files.map(({ name }) => name), [...names].reverse());
 	assert.deepEqual(await broker.read(owner, { selectionId: selected.selectionId,
-		fileId: selected.files[0]!.fileId, offset: 0, length: bytes.byteLength }), Uint8Array.from(bytes));
+		fileId: selected.files[0].fileId, offset: 0, length: bytes.byteLength }), Uint8Array.from(bytes));
 	const sequence = resolveNativeMediaImageSequence({ fileNames: selected.files.map(({ name }) => name), frameRate: { num: 24, den: 1 } });
 	assert.equal(nativeMediaImageSequencePattern(sequence), 'shot.%02d.png');
 	assert.deepEqual(sequence.frames.map(({ fileName }) => fileName), names);
 	const inventory = createNativeMediaImageSequenceInventoryV25(sequence, names.map((fileName, index) => ({
-		fileName, frameNumber: numbers[index]!, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),
+		fileName, frameNumber: numbers[index], byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),
 	})));
 	assert.equal(inventory.reference.frameCount, numbers.length);
 	assert.equal(await broker.release(owner, { selectionId: selected.selectionId }), true);

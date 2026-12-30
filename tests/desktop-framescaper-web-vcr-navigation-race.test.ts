@@ -16,7 +16,7 @@ test('completion of a superseded load leaves the current navigation loading, eve
 	};
 	const firstLoad = deferred<void>();
 	const secondLoad = deferred<void>();
-	const window = harness.windows[0]!;
+	const window = harness.windows[0];
 	window.loadURL = () => firstLoad.promise;
 	const first = harness.value.dispatch(OWNER, navigation);
 	window.loadURL = () => secondLoad.promise;
@@ -39,7 +39,7 @@ test('a late navigation rejection leaves the replacement page usable', async () 
 	const opened = await harness.value.open(OWNER, { resolution: '1080p' });
 	const reference = referenceFor(opened);
 	const firstLoad = deferred<void>();
-	const window = harness.windows[0]!;
+	const window = harness.windows[0];
 	const loadURL = window.loadURL;
 	window.loadURL = () => firstLoad.promise;
 	const first = harness.value.dispatch(OWNER, {
@@ -64,7 +64,7 @@ test('a same-URL abort event cannot settle a replacement command, but still sett
 	const navigation = { ...referenceFor(opened), kind: 'navigate', url };
 	const firstLoad = deferred<void>();
 	const secondLoad = deferred<void>();
-	const window = harness.windows[0]!;
+	const window = harness.windows[0];
 	window.loadURL = () => firstLoad.promise;
 	const first = harness.value.dispatch(OWNER, navigation);
 	window.loadURL = () => secondLoad.promise;

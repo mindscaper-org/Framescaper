@@ -37,7 +37,7 @@ async function afterCaptionProjectReplacement(draft: 'sidecar' | 'document',
 		const authored = authoredDocument();
 		const sidecar = dom.container.querySelectorAll('textarea').find(node => node !== authored);
 		assert.ok(sidecar);
-		return { format: reactProps(dom.container.querySelectorAll('select')[0]!).value,
+		return { format: reactProps(dom.container.querySelectorAll('select')[0]).value,
 			text: reactProps(sidecar).value, document: reactProps(authored).value };
 	};
 	try {

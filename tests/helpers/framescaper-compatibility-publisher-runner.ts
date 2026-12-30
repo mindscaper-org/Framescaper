@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFramescaperCompatibilityArchive, type CompatibilityPcmInput } from './framescaper-compatibility-publisher.ts';
 
-async function main(): Promise<void> {
+async function main() {
 	const path = process.argv[2]; assert.ok(path);
 	const inputs: unknown = JSON.parse(await readFile(path, 'utf8')); assert.ok(Array.isArray(inputs));
 	const files: CompatibilityPcmInput[] = [];

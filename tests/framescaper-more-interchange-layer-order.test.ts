@@ -40,7 +40,7 @@ for (const [format, exporting, adapter] of [
 				assert.ok(request.blob instanceof Blob); saved.push(request.blob);
 			} } });
 		assert.ok(result); assert.equal(saved.length, 1);
-		const delivered = readWithReference(await saved[0]!.text(), adapter);
+		const delivered = readWithReference(await saved[0].text(), adapter);
 		const videoTracks = delivered[0]?.tracks.filter(track => track.kind === 'Video');
 		assert.deepEqual(videoTracks?.flatMap(track => track.items.filter(item => item.schema === 'Clip').map(item => item.name)),
 			['background', 'middle', 'foreground'], 'reference reader sees the same bottom-to-top painter order');

@@ -126,7 +126,7 @@ test('the drawable is presented once per distinct frame index rather than once p
 test('preview authenticates the pack and decodes a distant picture only when it is demanded', async () => {
 	const original = imageFixture('image-source', 2, 1, 8);
 	const bytes = original.bytes.slice();
-	bytes[bytes.length - 1]! ^= 0xff;
+	bytes[bytes.length - 1] ^= 0xff;
 	const fixture = { bytes, source: { ...original.source, contentSha256: bytesToHex(sha256(bytes)) } };
 	const drawables: RecordedDrawableTimelineImage[] = [];
 	const session = await openSession({ ...scene({ fixtures: [fixture] }), createImageDrawable: drawableFactory(drawables) });

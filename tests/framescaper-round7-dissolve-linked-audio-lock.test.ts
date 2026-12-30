@@ -45,7 +45,7 @@ test('locking only the incoming camera audio refuses its move and removes the do
 	await assert.rejects(prepareFramescaperSelectedVisualAuthoringFinishing({
 		surface: 'video-transition-dissolve', project, store: {} as never,
 		request: { fence: model.fence, clipId: 'video-clip', operation: 'apply',
-			pairId: unlocked.transitionPairs[0]!.id, durationFrames: 3 },
+			pairId: unlocked.transitionPairs[0].id, durationFrames: 3 },
 	}), /selected dissolve pair is stale/u);
 	assert.deepEqual(model.transitionPairs, [], 'the audio partner is independently locked through its track menu');
 	assert.equal(model.selectedPairId, null);

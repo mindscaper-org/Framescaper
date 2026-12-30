@@ -232,7 +232,7 @@ test('device inventory is permission-aware and never invents labels', async () =
 
 test('video MIME selection is capability based and preserves the recorder default', () => {
 	assert.equal(selectFramescaperVideoMimeType({
-		isTypeSupported: (mimeType: string) => mimeType === 'video/webm;codecs=vp8',
+		isTypeSupported: (mimeType) => mimeType === 'video/webm;codecs=vp8',
 	}), 'video/webm;codecs=vp8');
 	assert.equal(selectFramescaperVideoMimeType({ isTypeSupported: () => false }), '');
 	assert.equal(selectFramescaperVideoMimeType(null), null);

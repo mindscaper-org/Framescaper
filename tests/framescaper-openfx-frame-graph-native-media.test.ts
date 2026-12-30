@@ -32,7 +32,7 @@ function rgba(fill = 0, width = 4, height = 2): Rgba {
 	return { width, height, pixels: new Uint8Array(width * height * 4).fill(fill) };
 }
 
-function filled(byte: number): number[] {
+function filled(byte: number) {
 	return Array.from({ length: 32 }, () => byte);
 }
 
@@ -82,7 +82,7 @@ function options(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-function graph(overrides: Data = {}): Graph {
+function graph(overrides: Data = {}) {
 	return createGraph(options(overrides));
 }
 

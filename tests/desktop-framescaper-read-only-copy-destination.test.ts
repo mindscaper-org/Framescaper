@@ -98,7 +98,7 @@ async function writeFutureArchives(original: string, replacement: string) {
 	} finally { await authored.close(); }
 }
 
-async function createHardLink(path: string, alias: string): Promise<boolean> {
+async function createHardLink(path: string, alias: string) {
 	try { await link(path, alias); return true; }
 	catch (error) {
 		if (!['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM'].includes(String((error as NodeJS.ErrnoException).code))) throw error;

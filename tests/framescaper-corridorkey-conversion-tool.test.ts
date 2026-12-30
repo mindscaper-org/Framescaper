@@ -89,7 +89,7 @@ for name, minimum in minimums.items():
 test('retained real-weight CPU parity binds all five embedded graphs to the measured recipe and source pins', async () => {
 	const report = JSON.parse(await readFile(new URL(
 		'../evidence/framescaper-corridorkey-conversion-candidate.json', import.meta.url), 'utf8')) as ConversionEvidence;
-	const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+	const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 	assert.equal(report.publicationReady, false, 'CPU parity does not establish GPU support or publication.');
 	assert.equal(report.allFiveGraphsValidated, true);
 	assert.deepEqual(report.graphs.map(({ role }) => role), ['cradio', 'moge', 'rvm', 'stage1', 'stage2']);
@@ -113,8 +113,8 @@ test('retained real-weight CPU parity binds all five embedded graphs to the meas
 		assert.equal(graph.storage, 'embedded-single-blob');
 		assert.equal(graph.artifacts.length, 1, 'Content-addressed installation cannot resolve ONNX sidecars.');
 		assert.equal(graph.artifacts[0]?.fileName, `${graph.role}.onnx`);
-		assert.ok(graph.artifacts[0]!.byteLength > 0 && graph.artifacts[0]!.byteLength < 2 ** 31);
-		assert.match(graph.artifacts[0]!.sha256, /^[a-f\d]{64}$/u);
+		assert.ok(graph.artifacts[0].byteLength > 0 && graph.artifacts[0].byteLength < 2 ** 31);
+		assert.match(graph.artifacts[0].sha256, /^[a-f\d]{64}$/u);
 		assert.deepEqual(graph.cpuParity.map(({ height, width }) => [height, width]),
 			[[256, 256], [256, 512], [512, 256]]);
 	}

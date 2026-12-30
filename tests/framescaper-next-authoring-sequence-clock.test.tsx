@@ -44,7 +44,7 @@ for (const entry of ['seconds', 'samples'] as const) test(`dissolve ${entry} ent
 	try {
 		await act(async () => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-transition-dissolve"
 			controller={controller} project={project} selectedClipId="first" playheadSample={0}
-			editingBlocked={false} readOnly={false} run={(operation: () => unknown) => operation()} onClose={() => undefined} />));
+			editingBlocked={false} readOnly={false} run={(operation) => operation()} onClose={() => undefined} />));
 		if (entry === 'samples') {
 			await act(async () => { reactProps(dom.one('.timecode__format-button')).onClick?.(); });
 			const samples = dom.container.querySelectorAll('[role="menuitem"]').find(item => item.textContent === 'samples'); assert.ok(samples);

@@ -104,7 +104,7 @@ function request(current: Bundle, candidate: unknown, expectedDocument: unknown,
 	};
 }
 
-async function publish(session: Session, candidate: unknown, publicationId: string): Promise<void> {
+async function publish(session: Session, candidate: unknown, publicationId: string) {
 	const admission = await session.beginPublication({
 		publicationId, expectedMetadataRevision: 0, expectedProject: null,
 		project: candidate, bodies: [],

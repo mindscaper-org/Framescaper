@@ -18,7 +18,7 @@ test('native Source Monitor clock survives document updates within its project a
 	let render = (): void => undefined;
 	const project = { id: 'project', sources: [{ id: 'source', kind: 'video', name: 'Camera', sourceFrameCount: 180,
 		frameRate: { num: 30, den: 1 } }] };
-	let projection = project, generation = 1, visualSource = project.sources[0]!;
+	let projection = project, generation = 1, visualSource = project.sources[0];
 	const sourceMonitor = createSourceMonitorService({ getProject: () => project,
 		lifetime: { assertActive: () => undefined }, publishProjectState: () => { render(); } });
 	sourceMonitor.openSource('source', { positionFrame: 7 });
@@ -30,7 +30,7 @@ test('native Source Monitor clock survives document updates within its project a
 		await act(async () => { render(); });
 		const video = dom.one('video');
 		Reflect.set(video, 'play', () => Promise.resolve()); Reflect.set(video, 'pause', () => undefined);
-		const update = (): void => { const handler = reactProps(video).onTimeUpdate; if (typeof handler === 'function') handler(); };
+		const update = () => { const handler = reactProps(video).onTimeUpdate; if (typeof handler === 'function') handler(); };
 		Reflect.set(video, 'currentTime', .3);
 		await act(async () => { update(); });
 		assert.equal(sourceMonitor.view().positionFrame, 7, 'a stopped exact frame remains authoritative');

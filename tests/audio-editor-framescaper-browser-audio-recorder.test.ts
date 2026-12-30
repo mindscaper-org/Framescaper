@@ -39,10 +39,10 @@ class FakeAudioData {
 			frameCount,
 			format: options.format ?? '',
 		}));
-		target.set(this.channels[options.planeIndex]!.subarray(frameOffset, frameOffset + frameCount));
+		target.set(this.channels[options.planeIndex].subarray(frameOffset, frameOffset + frameCount));
 	}
 
-	close(): void { this.closeCalls += 1; }
+	close() { this.closeCalls += 1; }
 }
 
 class FakeReader {
@@ -60,19 +60,19 @@ class FakeReader {
 		return new Promise((resolve) => { this.waiting.push(resolve); });
 	}
 
-	push(value: FakeAudioData): void {
+	push(value: FakeAudioData) {
 		this.totalFrames += 1;
 		value.timestamp = Math.round(this.nextTimestamp);
 		this.nextTimestamp += value.numberOfFrames * 1_000_000 / value.sampleRate;
 		this.deliver({ done: false, value });
 	}
-	finish(): void { this.deliver({ done: true }); }
+	finish() { this.deliver({ done: true }); }
 	cancel(): Promise<void> {
 		this.cancelCalls += 1;
 		this.finish();
 		return this.cancelError ? Promise.reject(this.cancelError) : Promise.resolve();
 	}
-	releaseLock(): void { this.releaseCalls += 1; }
+	releaseLock() { this.releaseCalls += 1; }
 
 	private deliver(result: ReadResult): void {
 		const waiting = this.waiting.shift();
@@ -103,7 +103,7 @@ function audioTrack(sampleRate = 48_000, channelCount = 2) {
 	};
 }
 
-function audioData(frames: number, channelCount = 2, sampleRate = 48_000): FakeAudioData {
+function audioData(frames: number, channelCount = 2, sampleRate = 48_000) {
 	return new FakeAudioData(Array.from({ length: channelCount }, (_, channel) =>
 		Float32Array.from({ length: frames }, (_value, frame) => channel * 1_000 + frame)), sampleRate);
 }
@@ -136,7 +136,7 @@ test('track processor is preferred and emits bounded planar chunks in the actual
 		{ frameStart: 0, frames: 128 },
 		{ frameStart: 128, frames: 2 },
 	]);
-	assert.deepEqual([...chunks[0]!.channels[1]!.subarray(0, 3)], [1_000, 1_001, 1_002]);
+	assert.deepEqual([...chunks[0].channels[1].subarray(0, 3)], [1_000, 1_001, 1_002]);
 	assert.deepEqual(data.copyCalls, [
 		{ planeIndex: 0, frameOffset: 0, frameCount: 128, format: 'f32-planar' },
 		{ planeIndex: 1, frameOffset: 0, frameCount: 128, format: 'f32-planar' },
@@ -288,10 +288,10 @@ test('unsupported processor construction falls back to the AudioWorklet controll
 	assert.equal(factoryCalls.length, 0);
 	await recorder.start(4_800);
 	assert.equal(recorder.backend, 'audio-worklet');
-	assert.equal(factoryCalls[0]!.monitor, false);
-	assert.equal(factoryCalls[0]!.inputGain, 1);
-	assert.equal(factoryCalls[0]!.channelCount, 2);
-	assert.equal(factoryCalls[0]!.chunkFrames, 4_096);
+	assert.equal(factoryCalls[0].monitor, false);
+	assert.equal(factoryCalls[0].inputGain, 1);
+	assert.equal(factoryCalls[0].channelCount, 2);
+	assert.equal(factoryCalls[0].chunkFrames, 4_096);
 	await delegateChunk?.({
 		frameStart: 9_600_000,
 		frames: 2,

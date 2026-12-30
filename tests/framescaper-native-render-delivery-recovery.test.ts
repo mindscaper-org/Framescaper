@@ -59,13 +59,13 @@ test('regeneration restores the durable VP9 quality and authorized destination o
 		enqueue: async (request: Data) => { admissions.push(request); return {}; },
 		carrierRecoveryDelivery: async ({ jobId }: Data) => {
 			assert.equal(jobId, JOB);
-			return { quality: 'high', sampleDuration: 48_000, planFingerprint: admissions[0]!.planFingerprint,
+			return { quality: 'high', sampleDuration: 48_000, planFingerprint: admissions[0].planFingerprint,
 				projectRevision: project.revision, rootGrantId: GRANT };
 		},
 	}));
 	const runtime = createRuntime(PROFILE, owner(project, producer()) as never);
 	await enqueue(runtime, WEBM);
-	const row = pausedRow(project, { relativeDestination: admissions[0]!.relativeDestination });
+	const row = pausedRow(project, { relativeDestination: admissions[0].relativeDestination });
 	queue.push(row, { ...row, jobId: STAGE });
 	await runFramescaperNativeCarrierRegeneration(runtime, JOB);
 	assert.equal(admissions[1]?.planFingerprint, admissions[0]?.planFingerprint);

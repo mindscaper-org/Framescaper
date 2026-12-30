@@ -129,7 +129,7 @@ function finishingPreset(template: Data): Data {
 	return { schemaVersion: 1, kind: 'video-finishing-preset', id: 'finish-1', name: 'Warm', template };
 }
 
-function fence(source: Data, selectedClipId: string | null = 'clip-1', playheadSample = 0): Data {
+function fence(source: Data, selectedClipId: string | null = 'clip-1', playheadSample = 0) {
 	return createFence({ project: source, selectedClipId, playheadSample }) as unknown as Data;
 }
 
@@ -165,11 +165,11 @@ function freezeRequest(source: Data, overrides: Data = {}): Data {
 	};
 }
 
-function inertStore(): AudioEditorProjectStore {
+function inertStore() {
 	return { loadSource: async () => null } as unknown as AudioEditorProjectStore;
 }
 
-function recordingStore(log: StoreLog): AudioEditorProjectStore {
+function recordingStore(log: StoreLog) {
 	return {
 		writeMediaAsset: async (sourceId: string, blob: Blob, metadata: Data) => {
 			log.writes.push({ sourceId, byteLength: blob.size, type: blob.type, metadata });
@@ -186,16 +186,16 @@ Promise<Readonly<FramescaperSelectedPreparedVisualAuthoringFinishing>> {
 	} as never);
 }
 
-async function command(surface: string, request: Data, source: Data): Promise<Data> {
+async function command(surface: string, request: Data, source: Data) {
 	return (await author(surface, request, source)).command as Data;
 }
 
-function steps(value: Data): Data[] {
+function steps(value: Data) {
 	assert.equal(value.type, 'batch', 'the authored command must be a history batch');
 	return value.commands as Data[];
 }
 
-async function refuseEach(surface: string, cases: readonly Refusal[]): Promise<void> {
+async function refuseEach(surface: string, cases: readonly Refusal[]) {
 	for (const [request, source, pattern] of cases) {
 		await assert.rejects(() => author(surface, request, source), pattern, String(pattern));
 	}
@@ -263,7 +263,7 @@ test('applying a new mask creates its graph and the default presentation that ca
 	assert.equal(authored[0]?.type, 'video-mask-matte/set');
 	assert.equal(authored[0]?.expectedMaskMatte, null);
 	const graph = authored[0]?.maskMatte as Data;
-	const node = (graph.nodes as Data[])[0]!;
+	const node = (graph.nodes as Data[])[0];
 	assert.deepEqual(
 		{ shape: node.shape, x: node.x, y: node.y, width: node.width, height: node.height },
 		{ shape: 'ellipse', x: 0.25, y: 0.375, width: 0.5, height: 0.25 },

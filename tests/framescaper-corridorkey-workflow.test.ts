@@ -26,7 +26,7 @@ function pack(first: number, tick = first) {
 		frames: [{ sourceFrame: first, presentationTick: String(tick), rgba: new Uint8Array(16).fill(128) }],
 	}).map((chunk) => Uint8Array.from(chunk)), { type: TYPE });
 }
-function harness(capturedRun: LocalAssistanceVideoKeyingRun = run) {
+function harness(capturedRun = run) {
 	const events: string[] = [];
 	const requests: LocalAssistanceRunRequest[] = [];
 	let stale = false;
@@ -37,7 +37,7 @@ function harness(capturedRun: LocalAssistanceVideoKeyingRun = run) {
 	const inputs: Blob[] = [];
 	const claims: LocalAssistanceOutputClaim[] = [];
 	const bridge = {
-		models: async () => [MODEL], createJob: async () => ({ contractVersion: 1 as const, jobId: JOB }),
+		models: async () => [MODEL], createJob: async () => ({ contractVersion: 1, jobId: JOB }),
 		async stageInput(value) { events.push('stage'); inputs.push(value.bytes); return { claimVersion: 1,
 			claimId: String(inputs.length).padStart(40, '0'), jobId: JOB, role: 'frame-pack', mediaType: TYPE,
 			byteLength: value.bytes.size, sha256: await digestMediaContent(value.bytes) }; },
@@ -46,12 +46,12 @@ function harness(capturedRun: LocalAssistanceVideoKeyingRun = run) {
 		async run(request) { requests.push(request); events.push('run'); abortedRun?.();
 			if (declined) return { contractVersion: 1, jobId: JOB, operation: 'video-keying', outcome: 'consent-declined' };
 			for (let index = 0; index < request.outputs.length; index += 1) {
-				const output = request.outputs[index]!; const body = wrongOutput && index === 1 ? pack(1, 2) : inputs[index]!;
+				const output = request.outputs[index]; const body = wrongOutput && index === 1 ? pack(1, 2) : inputs[index];
 				claims.push({ ...output, byteLength: body.size, sha256: await digestMediaContent(body) });
 			}
 			return { contractVersion: 1, jobId: JOB, operation: 'video-keying', outcome: 'completed',
 				result: { contractVersion: 1, jobId: JOB, operation: 'video-keying', outputs: claims } }; },
-		async readOutput({ claim }) { events.push('read'); return wrongOutput && claims.indexOf(claim) === 1 ? pack(1, 2) : inputs[claims.indexOf(claim)]!; },
+		async readOutput({ claim }) { events.push('read'); return wrongOutput && claims.indexOf(claim) === 1 ? pack(1, 2) : inputs[claims.indexOf(claim)]; },
 		cancel: async () => { events.push('cancel'); return { contractVersion: 1, jobId: JOB, outcome: 'cancelled' }; },
 		release: async () => { events.push('release'); return true; }, onProgress: () => () => { events.push('unsubscribe'); },
 	} satisfies LocalAssistanceBridge;
@@ -115,9 +115,9 @@ test('keying snapshots hint controls before preparing frames and preserves defau
 	const fixture = harness(); const hint = { ...CORRIDORKEY_CHROMA_HINT_DEFAULTS };
 	const pending = fixture.workflow.run({ hint }); hint.keyColor = 0x0000ff;
 	await pending;
-	assert.deepEqual(fixture.requests[0]!.settings, CORRIDORKEY_CHROMA_HINT_DEFAULTS);
+	assert.deepEqual(fixture.requests[0].settings, CORRIDORKEY_CHROMA_HINT_DEFAULTS);
 	const normal = harness(); await normal.workflow.run();
-	assert.equal(Object.hasOwn(normal.requests[0]!, 'settings'), false);
+	assert.equal(Object.hasOwn(normal.requests[0], 'settings'), false);
 	const invalid = harness();
 	await assert.rejects(invalid.workflow.run({ hint: { ...hint, softness: -1 } }), /hint|softness/iu);
 	assert.deepEqual(invalid.events, []);

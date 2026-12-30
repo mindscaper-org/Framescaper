@@ -27,7 +27,7 @@ for (const firstName of ['Café', 'Cafe\u0301']) test(`preset ${JSON.stringify(f
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		engineFactory: () => { throw new Error('Preset metadata custody must not synthesize video or audio.'); } });
 	let unsubscribe = () => {};
-	let cleanupView: () => Promise<void> = async () => {};
+	let cleanupView = async () => {};
 	context.after(async () => { await cleanupView(); await controller.dispose(); });
 	await controller.ready;
 	const generated = await prepareFramescaperSelectedAuthoringFinishing('video-solid', controller.project);
@@ -47,7 +47,7 @@ for (const firstName of ['Café', 'Cafe\u0301']) test(`preset ${JSON.stringify(f
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
 	};
 	const pending: Promise<unknown>[] = [];
-	const render = (): void => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
+	const render = () => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
 		controller={controller} project={controller.project} selectedClipId={clip.id} playheadSample={0}
 		editingBlocked={false} readOnly={false} run={operation => { const work = Promise.resolve(operation()); pending.push(work); return work; }}
 		onClose={() => {}} />);

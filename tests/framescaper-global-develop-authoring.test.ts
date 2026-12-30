@@ -15,7 +15,7 @@ const SOURCE = [64, 128, 192, 127, 255, 224, 16, 255];
 function frame() { return { width: 2, height: 1, pixels: new Uint8Array(SOURCE) }; }
 const LIVE = new AbortController().signal;
 // The owning Frame validator authenticates these fields; its extensible type exposes them as unknown.
-function authoringView(project: unknown): VideoEffectProject { return project as VideoEffectProject; }
+function authoringView(project: unknown) { return project as VideoEffectProject; }
 
 test('the real Frame video-effect authoring service and command model feed the shared exact pixel renderer', async () => {
 	let project = createFramescaperProjectFinishing(PROFILE, framescaperV20Options());
@@ -81,7 +81,7 @@ test('a real Frame project with65 admitted global effects renders the complete a
 	const effects = Array.from({ length: 65 }, (_, index) => createVideoEffect('white-balance-v1', {
 		id: `white-${String(index)}`, params: { tint: index === 64 ? 100 : 0 },
 	}));
-	const clips = options.clips as Record<string, unknown>[]; clips[0]!.videoEffects = effects;
+	const clips = options.clips as Record<string, unknown>[]; clips[0].videoEffects = effects;
 	const project = createFramescaperProjectFinishing(PROFILE, options);
 	const clip = authoringView(project).clips.find(clip => clip.id === 'video-clip'); assert.equal(clip?.videoEffects?.length, 65);
 	const output = await applyVideoExactBrowserEffectsFinishing(frame(), clip?.videoEffects ?? [], LIVE);
@@ -120,7 +120,7 @@ test('mixed old/new Frame stacks execute every authored GPU pass through the mai
 	const canvas = () => ({ width: 2, height: 1, remove() {}, addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => ({ width: 2, height: 1 }),
 		getContext: (kind: string) => kind === '2d' ? { putImageData() {} } : gl });
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement() {
-		creates++; Object.assign(input, { width: 1 }); input.pixels.fill(0); Object.assign(effects[2]!.params, { exposure: 5 }); return canvas();
+		creates++; Object.assign(input, { width: 1 }); input.pixels.fill(0); Object.assign(effects[2].params, { exposure: 5 }); return canvas();
 	} } });
 	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: class { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} } });
 	try {

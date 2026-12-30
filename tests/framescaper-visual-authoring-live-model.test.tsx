@@ -29,7 +29,7 @@ function timeline(count: number): Project {
 	return createFramescaperProject(PROFILE, {
 		...options, clips: [...pictures, ...(options.clips as Data[]).filter(clip => clip.kind !== 'video')],
 		videoTransitionsByTrackId: { 'video-track': pictures.slice(1).map((clip, index) => createDefaultDissolveVideoTransitionV1({
-			id: `dissolve-${index}`, outgoingClipId: pictures[index]!.id,
+			id: `dissolve-${index}`, outgoingClipId: pictures[index].id,
 			incomingClipId: clip.id, durationFrames: 4,
 		})) },
 	});

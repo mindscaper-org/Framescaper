@@ -237,14 +237,14 @@ function deferred<Value>(): Readonly<{
 	return Object.freeze({ promise, resolve });
 }
 
-async function change(node: TestElement, value: string): Promise<void> {
+async function change(node: TestElement, value: string) {
 	await act(async () => {
 		node.value = value;
 		props(node).onChange({ currentTarget: node, target: node });
 	});
 }
 
-async function submit(node: TestElement): Promise<void> {
+async function submit(node: TestElement) {
 	await act(async () => {
 		props(node).onSubmit({ preventDefault() {} });
 		await Promise.resolve();
@@ -310,7 +310,7 @@ class TestNode {
 	constructor(readonly nodeType: number, readonly nodeName: string) {}
 	get firstChild(): TestNode | null { return this.childNodes[0] ?? null; }
 	get lastChild(): TestNode | null { return this.childNodes.at(-1) ?? null; }
-	appendChild<Value extends TestNode>(child: Value): Value { return this.insertBefore(child, null); }
+	appendChild<Value extends TestNode>(child: Value) { return this.insertBefore(child, null); }
 	insertBefore<Value extends TestNode>(child: Value, before: TestNode | null): Value {
 		child.parentNode?.removeChild(child);
 		const index = before === null ? this.childNodes.length : this.childNodes.indexOf(before);
@@ -322,8 +322,8 @@ class TestNode {
 		if (index < 0) throw new Error('Mounted DOM child is absent.');
 		this.childNodes.splice(index, 1); child.parentNode = null; return child;
 	}
-	addEventListener(): void {}
-	removeEventListener(): void {}
+	addEventListener() {}
+	removeEventListener() {}
 	get textContent(): string { return this.childNodes.map((child) => child.textContent).join(''); }
 	set textContent(value: string) {
 		for (const child of this.childNodes) child.parentNode = null;
@@ -356,17 +356,17 @@ class TestElement extends TestNode {
 		super(1, tagName.toUpperCase()); this.ownerDocument = owner; this.tagName = this.nodeName;
 	}
 	get options(): TestElement[] { return descendants(this).filter((node) => node.tagName === 'OPTION'); }
-	setAttribute(name: string, value: string): void {
+	setAttribute(name: string, value: string) {
 		this.attributes.set(name, String(value));
 		if (name === 'value') this.value = String(value);
 		if (name === 'type') this.type = String(value);
 		if (name === 'name') this.name = String(value);
 	}
-	removeAttribute(name: string): void { this.attributes.delete(name); }
-	getAttribute(name: string): string | null { return this.attributes.get(name) ?? null; }
-	hasAttribute(name: string): boolean { return this.attributes.has(name); }
-	querySelector(selector: string): TestElement | null { return descendants(this).find((node) => matches(node, selector)) ?? null; }
-	focus(): void { this.ownerDocument.activeElement = this; }
+	removeAttribute(name: string) { this.attributes.delete(name); }
+	getAttribute(name: string) { return this.attributes.get(name) ?? null; }
+	hasAttribute(name: string) { return this.attributes.has(name); }
+	querySelector(selector: string) { return descendants(this).find((node) => matches(node, selector)) ?? null; }
+	focus() { this.ownerDocument.activeElement = this; }
 }
 
 class TestDocument extends TestNode {
@@ -379,9 +379,9 @@ class TestDocument extends TestNode {
 		this.documentElement = this.createElement('html'); this.body = this.createElement('body');
 		this.documentElement.appendChild(this.body); this.appendChild(this.documentElement);
 	}
-	createElement(tagName: string): TestElement { return new TestElement(this, tagName); }
-	createElementNS(_namespace: string, tagName: string): TestElement { return this.createElement(tagName); }
-	createTextNode(value: string): TestText { return new TestText(this, value); }
+	createElement(tagName: string) { return new TestElement(this, tagName); }
+	createElementNS(_namespace: string, tagName: string) { return this.createElement(tagName); }
+	createTextNode(value: string) { return new TestText(this, value); }
 	createComment(value: string): TestText { const node = new TestText(this, value); return node; }
 }
 
@@ -391,8 +391,8 @@ function descendants(root: TestNode): TestElement[] {
 	]);
 }
 
-function matches(node: TestElement, selector: string): boolean {
+function matches(node: TestElement, selector: string) {
 	const attribute = /^\[([^=]+)="([^"]*)"\]$/u.exec(selector);
-	return attribute ? node.getAttribute(attribute[1]!) === attribute[2]!
+	return attribute ? node.getAttribute(attribute[1]) === attribute[2]
 		: node.tagName.toLowerCase() === selector.toLowerCase();
 }

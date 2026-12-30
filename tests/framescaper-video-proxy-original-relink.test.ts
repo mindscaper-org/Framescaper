@@ -104,7 +104,7 @@ test('a clip reassigned while journaling cannot relink another source or detach 
 	await assert.rejects(build(owner, { cleanup }).relinkOriginal('video-source', relinkCandidate(), CHANGED), { name: 'AbortError' });
 	assert.deepEqual(calls, ['cancel']);
 	assert.deepEqual(owner.source().proxyAttachment, attachment());
-	assert.deepEqual((owner.project.sources as { proxyAttachment: unknown }[])[1]!.proxyAttachment, null);
+	assert.deepEqual((owner.project.sources as { proxyAttachment: unknown }[])[1].proxyAttachment, null);
 });
 
 for (const activation of ['during journaling', 'after publication'] as const) {

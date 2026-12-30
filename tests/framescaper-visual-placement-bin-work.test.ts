@@ -40,7 +40,7 @@ test('one clicked selected visual clip moves every selected participant with exa
 		getTelemetrySnapshot: () => ({ positionFrame: 0 }), selectClips() {}, actions: { projectBin: {}, edit: { commit(value) { command = value; } } } });
 	const map = Array.prototype.map, find = Array.prototype.find;
 	let visits = 0;
-	Array.prototype.map = function<T, R>(this: T[], callback: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], callback: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		if (this !== project.tracks || !new Error().stack?.includes('editor-project-bin-visual-actions')) return map.call(this, callback, receiver) as R[];
 		return map.call(this, (value: T, index: number, array: T[]) => { visits++; return callback.call(receiver, value, index, array); }) as R[];
 	};
@@ -68,7 +68,7 @@ test('removing a visual source from its bin menu shares owner admission for all 
 		actions: { projectBin: {}, edit: { commit(value) { command = value; } } } });
 	const map = Array.prototype.map;
 	let visits = 0;
-	Array.prototype.map = function<T, R>(this: T[], callback: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], callback: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		if (this !== project.tracks || !new Error().stack?.includes('editor-project-bin-visual-actions')) return map.call(this, callback, receiver) as R[];
 		return map.call(this, (value: T, index: number, array: T[]) => { visits++; return callback.call(receiver, value, index, array); }) as R[];
 	};

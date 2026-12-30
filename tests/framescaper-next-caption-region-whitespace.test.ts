@@ -33,7 +33,7 @@ for (const separator of ['', '\u00a0', ' and ']) test(`caption region still refu
 		trackId: 'captions', sequenceId: project.primarySequenceId, trackName: 'Captions', language: 'en' }), /two percentages/u);
 });
 
-function sidecar(separator: string): string {
+function sidecar(separator: string) {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:id="captions" xml:space="preserve" '
 		+ 'ttp:timeBase="media" ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000">'

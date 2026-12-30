@@ -54,8 +54,8 @@ test('encoded capture append acknowledges a bounded durable prefix and adopts wi
 	assert.equal(spool.byteLength, bytes.byteLength);
 	const chunks = await collect(fixture.spools.read(spool));
 	assert.deepEqual(chunks.map(({ payload }) => payload.size), [ENCODED_CAPTURE_MAXIMUM_CHUNK_BYTES, 3]);
-	assert.equal(new Uint8Array(await chunks[0]!.payload.arrayBuffer())[0], 7);
-	assert.equal(new Uint8Array(await chunks[1]!.payload.arrayBuffer())[2], 9);
+	assert.equal(new Uint8Array(await chunks[0].payload.arrayBuffer())[0], 7);
+	assert.equal(new Uint8Array(await chunks[1].payload.arrayBuffer())[2], 9);
 
 	spool = await fixture.spools.seal(spool);
 	const adoption = await fixture.spools.adopt(spool, 'camera-source');
@@ -134,7 +134,7 @@ test('encoded prefixes and session manifests reload from existing IndexedDB stor
 	assert.equal(persistedChunk.captureSpoolId, 'display-spool');
 	const session = manifest({
 		sessionId: 'session-reload',
-		projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-reload', baseRevision: 1, baseSha256: 'cd'.repeat(32) },
+		projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-reload', baseRevision: 1, baseSha256: 'cd'.repeat(32) },
 		streams: [{
 			streamId: 'display-stream', role: 'display', required: true, playability: 'unknown',
 			timing: { firstPresentationMicroseconds: 0, lastPresentationEndMicroseconds: 1_000 },
@@ -240,7 +240,7 @@ test('encoded capture prefers durable OPFS chunks and reopens their exact owners
 	const loaded = await reopened.load('project-opfs', 'camera-spool');
 	assert.ok(loaded);
 	const [chunk] = await collect(reopened.read(loaded));
-	assert.deepEqual(new Uint8Array(await chunk!.payload.arrayBuffer()), Uint8Array.of(3, 4, 5));
+	assert.deepEqual(new Uint8Array(await chunk.payload.arrayBuffer()), Uint8Array.of(3, 4, 5));
 	await reopened.delete(loaded);
 	assert.equal(files.size, 0);
 	assert.equal(await reopenedChunks.backend(spool.spoolToken), null);
@@ -427,7 +427,7 @@ function manifest(
 		state: 'capturing',
 		recoveryDecision: null,
 		projectFence: {
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: 'project-session', baseRevision: 3, baseSha256: 'ab'.repeat(32),
 		},
 		origin: {
@@ -495,17 +495,17 @@ function acknowledgeEncoded(
 	});
 }
 
-async function collect<Value>(values: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(values: AsyncIterable<Value>) {
 	const collected: Value[] = [];
 	for await (const value of values) collected.push(value);
 	return collected;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-storage-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function createOpfsDirectory(files: Map<string, Blob>) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {

@@ -10,7 +10,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 
 function fixture(fileService?: FramescaperSelectedImageFileServiceTimelineImage) {
 	const initial = createFramescaperProject(PROFILE, { id: 'outgoing' }); let project = initial, selected = 0, generation = 0;
-	let finish = (): void => {}, reject = (_reason: Error): void => {}, entered = (): void => {};
+	let finish = () => {}, reject = (_reason: Error) => {}, entered = () => {};
 	const held = new Promise<void>((resolve, fail) => { finish = resolve; reject = fail; });
 	const reading = new Promise<void>(resolve => { entered = resolve; });
 	const signals: (AbortSignal | undefined)[] = [], imported: string[] = [], listeners = new Set<() => void>();
@@ -23,7 +23,7 @@ function fixture(fileService?: FramescaperSelectedImageFileServiceTimelineImage)
 		executeCommand: history => history, publishIfCurrent: async () => null,
 		importImages: async request => {
 			signals.push(request.signal);
-			if (request.files[0]!.name === 'image-1.png') { entered(); await held; }
+			if (request.files[0].name === 'image-1.png') { entered(); await held; }
 			request.signal?.throwIfAborted(); request.assertCurrent?.(); imported.push(request.project.id);
 			return { project: request.project, files: [] };
 		},
@@ -88,13 +88,13 @@ test('ordinary document edits do not reset the same activation FIFO', async () =
 });
 
 test('project departure detaches an open browser picker before any late selection event', async (context) => {
-	let opened = (): void => {};
+	let opened = () => {};
 	const choosing = new Promise<void>(resolve => { opened = resolve; });
 	let attached = false;
 	class BrowserInput extends EventTarget {
 		readonly files = [new File([Uint8Array.of(9)], 'retired.png', { type: 'image/png' })];
-		click(): void { opened(); }
-		remove(): void { attached = false; }
+		click() { opened(); }
+		remove() { attached = false; }
 	}
 	const input = new BrowserInput();
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -127,7 +127,7 @@ const desktopDescriptor = { id: 'image-read', readProfile: 'materialized-v1', ur
 	name: 'image.png', mimeType: 'image/png', size: 1, originalFile: { id: 'a'.repeat(48), name: 'image.png' } };
 
 test('a retired desktop image chooser releases late read and original grants without fetching', async () => {
-	let grant = (_value: typeof desktopDescriptor[]): void => {}, chosen = (): void => {}, fetches = 0;
+	let grant = (_value: typeof desktopDescriptor[]) => {}, chosen = () => {}, fetches = 0;
 	const choices = new Promise<typeof desktopDescriptor[]>(resolve => { grant = resolve; });
 	const opened = new Promise<void>(resolve => { chosen = resolve; });
 	const released: string[] = [], originals: string[] = [];
@@ -143,12 +143,12 @@ test('a retired desktop image chooser releases late read and original grants wit
 });
 
 test('project departure cancels a materialized desktop image body and releases its grants', async () => {
-	let entered = (): void => {}, close = (): void => {};
+	let entered = () => {}, close = () => {};
 	const reading = new Promise<void>(resolve => { entered = resolve; });
 	const cancelled: unknown[] = [], released: string[] = [], originals: string[] = [];
 	const nativeSignals: AbortSignal[] = [];
 	const body = new ReadableStream<Uint8Array>({ start(controller) { close = () => { try { controller.close(); } catch { /* Already canceled. */ } }; },
-		pull() { entered(); return new Promise<void>(() => undefined); }, cancel(reason: unknown) { cancelled.push(reason); } }, { highWaterMark: 0 });
+		pull() { entered(); return new Promise(() => undefined); }, cancel(reason: unknown) { cancelled.push(reason); } }, { highWaterMark: 0 });
 	const service = createAudioEditorFileService({ bridge: { chooseFiles: async () => [desktopDescriptor],
 		releaseRead: async (id: string) => { released.push(id); }, releaseOriginalFile: async (id: string) => { originals.push(id); } },
 		fetch: async (_url: unknown, init: RequestInit) => { nativeSignals.push(init.signal as AbortSignal); return new Response(body, { headers: { 'Content-Length': '1' } }); } });
@@ -171,7 +171,7 @@ test('an active desktop image owner materializes and imports its original bytes 
 		fetch: async () => new Response(Uint8Array.of(29), { headers: { 'Content-Length': '1' } }) });
 	const files = service.withReadDescriptors;
 	const current = fixture({ ...service, withReadDescriptors: async (descriptors, request, consume) => files(descriptors, request, async (selected: readonly File[]) => {
-		importedBytes = [...new Uint8Array(await selected[0]!.arrayBuffer())]; return consume(selected);
+		importedBytes = [...new Uint8Array(await selected[0].arrayBuffer())]; return consume(selected);
 	}) });
 	await current.runtime.run('video-still');
 	assert.deepEqual(importedBytes, [29]); assert.deepEqual(current.imported, ['outgoing']);

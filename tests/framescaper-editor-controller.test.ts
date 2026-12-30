@@ -54,7 +54,7 @@ after(async () => {
 	if (opened) await (await opened).close();
 });
 
-async function controllerWith(presentation?: unknown): Promise<Data> {
+async function controllerWith(presentation?: unknown) {
 	const value = await environment();
 	const controller = (presentation === undefined
 		? createFramescaperAudioEditorController(value)

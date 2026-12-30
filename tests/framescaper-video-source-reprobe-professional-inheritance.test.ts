@@ -117,7 +117,7 @@ test('transition preflight overlays an allocation without replacing V25 re-probe
 
 test('transition preflight segments an owned finishing command from inherited overlap edits', () => {
 	const { plan, project, runtime } = professionalReprobeFixture();
-	const context = records(project, 'videoColorContexts')[0]!;
+	const context = records(project, 'videoColorContexts')[0];
 	const command = {
 		type: 'batch',
 		commands: [
@@ -212,7 +212,7 @@ function professionalReprobeFixture() {
 	};
 }
 
-function firstSource(project: unknown): Readonly<Record<string, unknown>> {
+function firstSource(project: unknown) {
 	assert.ok(project && typeof project === 'object' && !Array.isArray(project));
 	const sources = (project as Readonly<Record<string, unknown>>).sources;
 	assert.ok(Array.isArray(sources) && sources.length > 0);
@@ -227,14 +227,14 @@ function commandLeaves(command: unknown): Readonly<Record<string, unknown>>[] {
 	return records(candidate, 'commands').flatMap(commandLeaves);
 }
 
-function records(value: unknown, field: string): Readonly<Record<string, unknown>>[] {
+function records(value: unknown, field: string) {
 	const candidate = record(value, 'record');
 	const values = candidate[field];
 	assert.ok(Array.isArray(values));
 	return values.map((item) => record(item, field));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value), name);
 	return value as Readonly<Record<string, unknown>>;
 }

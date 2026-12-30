@@ -11,7 +11,7 @@ export async function composeFramescaperExactExportTestFrame(
 	frameValue: unknown,
 	target: Uint8Array<ArrayBuffer>,
 	sourceRgba: readonly [number, number, number, number],
-): Promise<void> {
+) {
 	if (!request.rgbaCompositor) throw new Error('The exact export compositor is unavailable.');
 	const frame = record(frameValue, 'test export frame');
 	await request.rgbaCompositor({
@@ -33,7 +33,7 @@ export function captureFramescaperExactExportTestFrame(
 	}
 	return Object.freeze({
 		width: 1, height: 1,
-		pixels: Uint8Array.from(rgba as number[]) as Uint8Array<ArrayBuffer>,
+		pixels: Uint8Array.from(rgba as number[]),
 	});
 }
 
@@ -66,7 +66,7 @@ function exactLayers(frame: Data, rgba: readonly number[]) {
 	}));
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

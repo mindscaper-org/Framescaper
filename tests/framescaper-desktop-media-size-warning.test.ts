@@ -89,7 +89,7 @@ test('an automatic media publication rechecks its owner after native admission a
 	assert.equal(fixture.aborted, 1, 'native admission is released before rejecting');
 });
 
-function project(id: string, revision: number): FramescaperProject {
+function project(id: string, revision: number) {
 	return {
 		...createFramescaperProject(PROFILE, { id, title: id, now: '2026-10-02T11:00:00.000Z',
 			visualModel: { stillSources: [{ schemaVersion: 1, kind: 'still', id: 'still-source', name: 'Plate',

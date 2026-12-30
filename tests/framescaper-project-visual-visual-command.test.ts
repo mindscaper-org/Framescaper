@@ -79,7 +79,7 @@ function mask(overrides: Data = {}): Data {
 	};
 }
 
-function freezeFallback(overrides: Data = {}): Data {
+function freezeFallback(overrides: Data = {}) {
 	return createVideoFreezeFallbackV1({
 		renderedSourceId: 'rendered-source', renderedAssetSha256: SHA_A,
 		authoredStateSha256: SHA_A, inputIdentitiesSha256: SHA_B,
@@ -207,7 +207,7 @@ test('a mask/matte command normalizes the graph and a preset command keeps its d
 });
 
 test('a freeze-fallback command binds identity to the rendered source rather than an id field', () => {
-	const command = snapshot(REMOVALS[5]!.command) as FramescaperVideoFreezeFallbackSetCommandVisual;
+	const command = snapshot(REMOVALS[5].command) as FramescaperVideoFreezeFallbackSetCommandVisual;
 
 	assert.equal(command.renderedSourceId, 'rendered-source');
 	assert.equal(command.expectedFreezeFallback?.renderedSourceId, 'rendered-source');
@@ -328,7 +328,7 @@ test('applying a source command replaces the stored source in place', () => {
 test('applying a source removal deletes only the named visual source', () => {
 	const project: Data = { sources: [generatorSource(), stillSource()] };
 
-	apply(project, snapshot(REMOVALS[0]!.command));
+	apply(project, snapshot(REMOVALS[0].command));
 
 	assert.deepEqual(project.sources, [generatorSource()]);
 });
@@ -337,7 +337,7 @@ test('a stale expected source aborts the command before the project is touched',
 	const project: Data = { sources: [stillSource({ name: 'Plate B' })] };
 	const before = structuredClone(project);
 
-	assert.throws(() => apply(project, snapshot(REMOVALS[0]!.command)), /expected visual visual source is stale/u);
+	assert.throws(() => apply(project, snapshot(REMOVALS[0].command)), /expected visual visual source is stale/u);
 	assert.deepEqual(project, before);
 });
 
@@ -378,7 +378,7 @@ test('removing a project-bin clip drops it from the bin without touching the tim
 		tracks: [{ id: 'video-track', type: 'video', clipIds: ['generator-clip'] }],
 	});
 
-	apply(project, snapshot(REMOVALS[1]!.command));
+	apply(project, snapshot(REMOVALS[1].command));
 
 	assert.deepEqual((project.projectBin as Data).clips, []);
 	assert.deepEqual(project.clips, [generatorClip()]);

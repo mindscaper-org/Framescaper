@@ -210,7 +210,7 @@ function input(overrides: Readonly<Record<string, unknown>> = {}) {
 
 function changedPlan(edge: 'left' | 'right') {
 	return Object.freeze({
-		kind: 'transform' as const,
+		kind: 'transform',
 		edge,
 		transforms: Object.freeze([Object.freeze({ clipId: 'video-clip' })]),
 	});
@@ -218,7 +218,7 @@ function changedPlan(edge: 'left' | 'right') {
 
 function noopPlan(edge: 'left' | 'right') {
 	return Object.freeze({
-		kind: 'noop' as const,
+		kind: 'noop',
 		edge,
 		transforms: Object.freeze([]),
 	});

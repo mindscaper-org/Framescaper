@@ -44,7 +44,7 @@ for (const camera of [
 	assert.equal(offline.project.sources[0]?.sampleFrameCount, camera.offlineSamples);
 	assert.deepEqual(document.tracks[0]?.clips[0]?.sourceStart, camera.offset);
 	const plan = buildTimelineInterchangeProject(document, {
-		createStableId, media: new Map([[document.media[0]!.id, source]]),
+		createStableId, media: new Map([[document.media[0].id, source]]),
 	});
 	assert.ok(Array.isArray(plan.project.clips));
 	assert.equal(plan.project.clips.length, 1);

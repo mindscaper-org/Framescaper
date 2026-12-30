@@ -17,7 +17,7 @@ for (const format of ['png', 'jpeg', 'gif', 'webp', 'bmp'] as const) test(`Add I
 	const originalDecoder = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
 	let allocations = 0, selected = 0, reads = 0;
 	class AllocationSentinel {
-		static async isTypeSupported(): Promise<boolean> { return true; }
+		static async isTypeSupported() { return true; }
 		constructor() { allocations++; throw new Error('No oversized raster may reach an allocating decoder.'); }
 	}
 	Object.defineProperty(globalThis, 'ImageDecoder', { configurable: true, value: AllocationSentinel });

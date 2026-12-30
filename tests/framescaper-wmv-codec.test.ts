@@ -67,7 +67,7 @@ test('WMV refuses unsupported audio, picture geometry and changed payload bytes'
 	await assert.rejects(openBundledVideoEncodeSession({ ...request, channelCount: 6, sampleRate: 48000, audioFrames: 1 }, payload), /mono or stereo/);
 	await assert.rejects(openBundledVideoEncodeSession(request, async () => {
 		const bytes = await payload();
-		bytes[32] = bytes[32]! ^ 1;
+		bytes[32] = bytes[32] ^ 1;
 		return bytes;
 	}), /authentication/);
 });

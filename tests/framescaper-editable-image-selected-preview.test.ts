@@ -16,8 +16,8 @@ for (const cube of [undefined, false, true]) test(`real selected bin and filmstr
 	assert.deepEqual([...thumbnail.pixels], cube ? [137,0,0,255,137,0,0,255] : [0,255,0,255,255,255,255,255]);
 	const frames = await createFramescaperSelectedTimelineFilmstripTimelineImage({ profile: PROFILE, project: f.imageProject(), store: f.store as never,
 		width: 2, height: 2, signal, frames: [{ key: 'cell', clipId: f.clip.id, sourceId: f.source.id, timelineSample: 0, sourceUrl: 'owned-source' }] });
-	assert.ok(frames); assert.deepEqual([frames[0]!.width, frames[0]!.height], [1, 2]);
-	assert.deepEqual([...frames[0]!.pixels], cube ? [137,0,0,255,137,0,0,255] : [0,255,0,255,255,255,255,255]);
+	assert.ok(frames); assert.deepEqual([frames[0].width, frames[0].height], [1, 2]);
+	assert.deepEqual([...frames[0].pixels], cube ? [137,0,0,255,137,0,0,255] : [0,255,0,255,255,255,255,255]);
 	assert.deepEqual([...f.original], [...new TextEncoder().encode('exact orientation-canonical immutable photo original')]);
 });
 

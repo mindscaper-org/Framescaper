@@ -25,7 +25,7 @@ test('the normal Chroma Key prepass produces a soft matte without changing sourc
 	const original = rgba.slice();
 	const alpha = createChromaKeyMatte({ width, height, rgba }, { ...CORRIDORKEY_CHROMA_HINT_DEFAULTS, softness: 0.5 });
 	assert.equal(alpha.length, width * height); assert.equal(alpha[0], 0);
-	assert.ok(alpha[4 * width + 4]! > 0.8);
+	assert.ok(alpha[4 * width + 4] > 0.8);
 	assert.ok(alpha.some((value) => value > 0 && value < 1));
 	assert.deepEqual(rgba, original);
 });

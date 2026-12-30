@@ -49,7 +49,7 @@ test('an image clip with two timeline track owners is still refused', () => {
 	const [first, second] = project.tracks;
 	assert.ok(first && second);
 	const candidate = {
-		...project, tracks: [first, { ...second, clipIds: [...second.clipIds, first.clipIds[0]!] }],
+		...project, tracks: [first, { ...second, clipIds: [...second.clipIds, first.clipIds[0]] }],
 	};
 	assert.throws(() => validateFramescaperProjectTimelineImage(TIMELINE_PROFILE, candidate), /exactly one video track owner/u);
 });

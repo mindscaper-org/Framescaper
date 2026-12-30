@@ -26,16 +26,16 @@ const SHA_D = 'dd'.repeat(32);
 const ORIGIN_ID = 'origin-project';
 const ORIGIN_REVISION = 4;
 
-function project(input: Data): Data {
+function project(input: Data) {
 	return createFramescaperProjectFinishing(PROFILE, input as never) as unknown as Data;
 }
 
-function plainProject(): Data {
+function plainProject() {
 	return project(framescaperV20Options());
 }
 
 function descriptor(source: Data): Data {
-	const clip = (source.clips as Data[])[0]!;
+	const clip = (source.clips as Data[])[0];
 	return {
 		schemaVersion: 2, sampleRate: source.sampleRate, durationFrames: 10,
 		tracks: [{
@@ -50,8 +50,8 @@ function descriptor(source: Data): Data {
 }
 
 /** An origin whose primary grid aliases a second, nested sequence. */
-function nestedSequenceProject(): Data {
-	const main = structuredClone((project({}).sequences as Data[])[0]!);
+function nestedSequenceProject() {
+	const main = structuredClone((project({}).sequences as Data[])[0]);
 	return project({
 		sequences: [main, { ...structuredClone(main), id: 'nested-sequence', name: 'Nested' }],
 		subsequences: [{
@@ -162,11 +162,11 @@ function finishing(overrides: Data = {}): Data {
 	};
 }
 
-function map(...pairs: readonly (readonly [string, string])[]): Map<string, string> {
+function map(...pairs: readonly (readonly [string, string])[]) {
 	return new Map(pairs);
 }
 
-function referenceMap(...extra: readonly (readonly [string, string])[]): Map<string, string> {
+function referenceMap(...extra: readonly (readonly [string, string])[]) {
 	return map(
 		['main-sequence', 'destination-sequence'], ['video-source', 'video-source'],
 		['clip-owner', 'destination-clip'], ['layer-owner', 'destination-layer'],
@@ -198,15 +198,15 @@ function options(overrides: Data = {}): Data {
 	};
 }
 
-function paste(board: Data = finishing(), opts: Data = options()): Data {
+function paste(board: Data = finishing(), opts: Data = options()) {
 	return prepareFramescaperFinishingClipboardPasteV11(board, opts as never) as unknown as Data;
 }
 
-function rows(value: Data, key: string): Data[] {
+function rows(value: Data, key: string) {
 	return value[key] as Data[];
 }
 
-function ids(value: Data, key: string): unknown[] {
+function ids(value: Data, key: string) {
 	return rows(value, key).map((row) => row.id);
 }
 
@@ -320,7 +320,7 @@ test('a pasted presentation owner is resolved through the map that owns its kind
 		['fresh-presentation-4', { kind: 'mask-matte', id: 'destination-mask' }],
 		['fresh-presentation-5', { kind: 'generator', id: 'fresh-source' }],
 	]);
-	const first = rows(pasted, 'visualPresentations')[0]!;
+	const first = rows(pasted, 'visualPresentations')[0];
 	assert.equal(first.processorStackId, 'fresh-stack');
 	assert.deepEqual(first.maskMatteIds, ['destination-mask-matte']);
 	assert.equal(rows(pasted, 'visualPresentations')[1]?.processorStackId, null);
@@ -345,7 +345,7 @@ test('a prepared paste is frozen through every collection it returns', () => {
 	assert.equal(Object.isFrozen(pasted), true);
 	assert.equal(Object.isFrozen(pasted.processorStacks), true);
 	assert.equal(Object.isFrozen(rows(pasted, 'processorStacks')[0]), true);
-	assert.equal(Object.isFrozen(rows(pasted, 'captionTracks')[0]!.cues), true);
+	assert.equal(Object.isFrozen(rows(pasted, 'captionTracks')[0].cues), true);
 });
 
 test('a finishing paste refuses an allocation argument that is not a bounded map', () => {
@@ -523,8 +523,8 @@ test('a finishing fragment refuses a collection that is not a bounded array', ()
 
 test('a finishing fragment refuses two rows that claim the same owner or identity', () => {
 	const board = finishing();
-	const context = rows(board, 'colorContexts')[0]!;
-	const interpretation = rows(board, 'sourceColorInterpretations')[0]!;
+	const context = rows(board, 'colorContexts')[0];
+	const interpretation = rows(board, 'sourceColorInterpretations')[0];
 
 	assert.throws(
 		() => normalizeFramescaperFinishingClipboardV11(finishing({ colorContexts: [context, context] })),

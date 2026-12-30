@@ -388,7 +388,7 @@ test('a refused commit discards the freshly written body and rethrows the commit
 });
 
 test('a project edited while the body is staged refuses publication instead of overwriting it', async () => {
-	const decoded: Harness = harness({ frameProvider: (request) => {
+	const decoded = harness({ frameProvider: (request) => {
 		decoded.owner.project = projectValue({ sources: [videoSource({ contentSha256: OTHER_DIGEST })] });
 		return decodeFrames(request);
 	} });

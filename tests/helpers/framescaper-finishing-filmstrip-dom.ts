@@ -31,13 +31,13 @@ interface ImageStub {
  * composite the exact render produced. An unwritten canvas answers with `fill`,
  * which is how a test paints the plate its stub decode hands to the compositor.
  */
-function canvasStub(fill: number): CanvasStub {
+function canvasStub(fill: number) {
 	const canvas: CanvasStub = { width: 0, height: 0, clears: 0, written: null, readbacks: [] };
 	canvas.getContext = () => ({
-		putImageData: (image: { data: Uint8ClampedArray }) => { canvas.written = image.data; },
+		putImageData: (image) => { canvas.written = image.data; },
 		clearRect: () => { canvas.clears += 1; },
 		drawImage: () => undefined,
-		getImageData: (_x: number, _y: number, width: number, height: number) => {
+		getImageData: (_x, _y, width, height) => {
 			const data = canvas.written?.slice() ?? new Uint8ClampedArray(width * height * 4).fill(fill);
 			canvas.readbacks.push(data);
 			return { data };

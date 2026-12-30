@@ -25,7 +25,7 @@ for (const { looping, offset } of [{ looping: true, offset: 0 }, { looping: true
 		visualModel: { generatorSources: [visualSource] }, tracks: [{ id: 'sound-track', type: 'audio', clipIds: ['sound'] },
 			{ id: 'visual-track', type: 'video', clipIds: ['visual'] }],
 		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['sound-track', 'visual-track'] }], primarySequenceId: 'main' });
-	assert.equal(readClipLoop(project.clips[0]!)?.periodFrames ?? null, looping ? 48_000 : null);
+	assert.equal(readClipLoop(project.clips[0])?.periodFrames ?? null, looping ? 48_000 : null);
 	const entry: UnifiedExactRenderVisualFrameEntryV13 = { nodeId: 'visual-node', modelId: 'visual', modelKind: 'sound-visualizer',
 		trackId: 'visual-track', authoredState: { source: visualSource, clip: visualClip }, opacity: 1, blendMode: 'normal', masks: [] };
 	const pcm = Float32Array.from({ length: 48_000 }, (_, frame) => frame < 24_000 ? 0.25 : 0.75);

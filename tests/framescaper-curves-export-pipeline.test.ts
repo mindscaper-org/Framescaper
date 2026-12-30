@@ -28,7 +28,7 @@ for (const reverse of [false, true]) test(`actual selected finishing→compositi
 			}, dispose() { disposed++; } } });
 		assert.equal(produced, 1); assert.equal(disposed, 1); assert.equal(encoder.streamsDisposed(), 1);
 		assert.equal(result.videoEncoder, 'ffmpeg'); assert.deepEqual(encoder.inputCopies, [expected]);
-		assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// Same actual production arguments qualify lossy YUV/alpha removal; decoded video is not called RGBA-equal.
 		assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expected))));
 		assert.deepEqual([...source], [0,32,64,255,64,128,192,255,128,128,128,255,255,224,16,255]);

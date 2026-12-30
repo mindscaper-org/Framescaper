@@ -45,7 +45,7 @@ test('a single authored handle uses the missing handle endpoint, without droppin
 });
 
 test('a closing cubic segment retains the same coverage when the contour origin rotates', () => {
-	const rotated = { ...outline, points: [...outline.points.slice(1), outline.points[0]!] };
+	const rotated = { ...outline, points: [...outline.points.slice(1), outline.points[0]] };
 	assert.deepEqual(render([rotated]), render([outline]));
 });
 
@@ -69,7 +69,7 @@ test('absent handles keep straight polygon coverage pixel-exact', () => {
 		const px = (x + 0.5) / 320, py = (y + 0.5) / 180;
 		let winding = 0;
 		for (let index = 0; index < polygon.points.length; index++) {
-			const a = polygon.points[index]!.position, b = polygon.points[(index + 1) % polygon.points.length]!.position;
+			const a = polygon.points[index].position, b = polygon.points[(index + 1) % polygon.points.length].position;
 			const cross = (b.x - a.x) * (py - a.y) - (px - a.x) * (b.y - a.y);
 			if (a.y <= py && b.y > py && cross > 0) winding++;
 			else if (a.y > py && b.y <= py && cross < 0) winding--;

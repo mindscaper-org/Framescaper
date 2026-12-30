@@ -46,7 +46,7 @@ const TARGET = applyCommand(PROFILE, EXPECTED, {
 const TRANSITION: Data = { expected: EXPECTED, project: TARGET };
 const NEXT_KEY = revisionKey(EXPECTED.id, Number(TARGET.revision));
 
-function revisionKey(projectId: unknown, revision: number): string {
+function revisionKey(projectId: unknown, revision: number) {
 	return `${String(projectId)}:${String(revision).padStart(12, '0')}`;
 }
 
@@ -71,7 +71,7 @@ function seededPort(overrides: Readonly<{
 	const memory = emptyMemory();
 	const projectId = String(EXPECTED.id);
 	const baseKey = revisionKey(projectId, Number(EXPECTED.revision));
-	const seed = (map: Map<string, unknown>, key: string, field: string, fallback: unknown): void => {
+	const seed = (map: Map<string, unknown>, key: string, field: string, fallback: unknown) => {
 		const value = Object.hasOwn(overrides, field) ? (overrides as Data)[field] : fallback;
 		if (value !== undefined) map.set(key, value);
 	};
@@ -398,7 +398,7 @@ function createStore(options: StoreOptions = {}): StoreHarness {
 	return { store, log, chunks, begun };
 }
 
-function publisherFor(harness: StoreHarness, port: unknown): Publisher {
+function publisherFor(harness: StoreHarness, port: unknown) {
 	return new Publisher(PROFILE, { port, store: harness.store });
 }
 
@@ -526,5 +526,5 @@ async function indexedPort(): Promise<Readonly<{ database: IDBDatabase; port: un
 }
 
 function read(database: IDBDatabase, storeName: string, key: string): Promise<unknown> {
-	return transact(database, storeName, 'readonly', (stores) => request(stores[storeName]!.get(key)));
+	return transact(database, storeName, 'readonly', (stores) => request(stores[storeName].get(key)));
 }

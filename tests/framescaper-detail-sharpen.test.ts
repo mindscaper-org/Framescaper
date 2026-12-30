@@ -27,7 +27,7 @@ test('actual Frame effect author service persists a renderable detail-sharpen re
 	const clip = view(cloneFramescaperProjectFinishing(PROFILE, project)).clips.find(value => value.id === 'video-clip')!;
 	assert.deepEqual(clip.videoEffects?.[0], { id: 'sharp', type: 'detail-sharpen-v1', enabled: true, params: { amount: 100, threshold: 0 } });
 	const frame = { width: 3, height: 1, pixels: new Uint8Array(source) };
-	assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(frame, clip.videoEffects!, new AbortController().signal)).pixels], expected);
+	assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(frame, clip.videoEffects, new AbortController().signal)).pixels], expected);
 	assert.deepEqual([...frame.pixels], source); assert.throws(() => createVideoEffect('detail-sharpen-v1', { id: 'x'.repeat(129) }));
 });
 
@@ -79,10 +79,10 @@ test('actual Frame retains its65-stage admission and wipes undelivered detail cl
 	assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels:new Uint8Array(source)},effects,new AbortController().signal)).pixels],expected);
 	const pixels=new Uint8Array(source),stop=new AbortController(),intrinsic=Uint8Array.prototype.slice,copies:Uint8Array[]=[],borrowed:Uint8Array[]=[];let reads=0;
 	const reason=new Proxy({}, {get(){reads++;throw Error();},getOwnPropertyDescriptor(){reads++;throw Error();},getPrototypeOf(){reads++;throw Error();}});
-	Uint8Array.prototype.slice=function(...args:Parameters<typeof intrinsic>){const copy=Reflect.apply(intrinsic,this,args)as ReturnType<typeof intrinsic>;copies.push(copy);borrowed.push(this);return copy;};
+	Uint8Array.prototype.slice=function(...args:Parameters<typeof intrinsic>){const copy=Reflect.apply(intrinsic,this,args);copies.push(copy);borrowed.push(this);return copy;};
 	try{
 		queueMicrotask(()=>{stop.abort(reason);});
-		const result=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[effects[64]!],stop.signal)
+		const result=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[effects[64]],stop.signal)
 			.then(()=>({failed:false,reason:undefined as unknown}),error=>({failed:true,reason:error as unknown}));
 		assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(reads,0);assert.equal(copies.length,2);
 		assert.ok(copies.every(copy=>copy.every(byte=>byte===0)));assert.ok(borrowed.filter(copy=>copy.buffer!==pixels.buffer).every(copy=>copy.every(byte=>byte===0)));

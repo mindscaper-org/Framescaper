@@ -78,7 +78,7 @@ export async function framescaperInterchangeCustody(context: TestContext, option
 					} } };
 				const delivery = format === 'edl' ? await exportProjectEdl(input) : await exportProjectOtio(input);
 				assert.ok(delivery); assert.equal(files.length, 1);
-				assert.equal(await files[0]!.text(), delivery.text);
+				assert.equal(await files[0].text(), delivery.text);
 				return { project: reopened, text: delivery.text };
 			} finally { await recipient.close(); }
 		},

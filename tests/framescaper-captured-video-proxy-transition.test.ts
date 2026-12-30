@@ -27,18 +27,18 @@ const dependencies = {
 	),
 } as never;
 
-function baseProject(): Data {
+function baseProject() {
 	return createFramescaperProject(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		framescaperV20Options() as never,
 	) as unknown as Data;
 }
 
-function originalDigest(project: Data): string {
+function originalDigest(project: Data) {
 	return String(videoSource(project).contentSha256);
 }
 
-function videoSource(project: Data): Data {
+function videoSource(project: Data) {
 	return (project.sources as Data[]).find(({ id }) => id === SOURCE_ID)!;
 }
 
@@ -77,7 +77,7 @@ function attachment(project: Data, proxyByte: string, timingByte: string): Data 
 	};
 }
 
-function advance(base: Data, next: Data, expected?: Data): Data {
+function advance(base: Data, next: Data, expected?: Data) {
 	return nextCapturedVideoProxyAttachmentProject(
 		dependencies,
 		base as never,

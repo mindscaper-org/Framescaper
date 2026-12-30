@@ -31,11 +31,11 @@ function project(overrides: Data = {}): Data {
 	};
 }
 
-function fence(source: Data = project()): Data {
+function fence(source: Data = project()) {
 	return createFramescaperFence(source);
 }
 
-function createFramescaperFence(source: Data): Data {
+function createFramescaperFence(source: Data) {
 	return createFence({
 		project: source, selectedClipId: 'clip-1', playheadSample: 0,
 	}) as unknown as Data;

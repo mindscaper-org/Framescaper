@@ -428,13 +428,13 @@ test('wrapper joined retirement preserves opaque inherited failure and still rel
 		assert.equal(typeof wrapper.close, 'function');
 		const closing = observe(wrapper.close!());
 		assert.equal(closing.settled, false);
-		assert.equal(drawables[0]!.disposals, 0, 'image cleanup must await the inherited owner');
+		assert.equal(drawables[0].disposals, 0, 'image cleanup must await the inherited owner');
 		fixture.cleanupGate.release();
 		const result = await closing.joined;
 		assert.equal(result.ok, false);
 		if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(traps, 0);
-		assert.equal(drawables[0]!.disposals, 1, 'a failed inherited close must still release image resources');
+		assert.equal(drawables[0].disposals, 1, 'a failed inherited close must still release image resources');
 		assert.throws(() => wrapper!.resolve(0), /disposed/u);
 	} finally { wrapper?.dispose(); await fixture.cleanup(); }
 });

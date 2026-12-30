@@ -52,7 +52,7 @@ test('durable VFR custody rebinds verified bodies before the native executor and
 	const metadata = nativeRenderInputExactEnvelope(planPayload, planFingerprint);
 	assert.equal(metadata.planVersion, 14);
 	if (metadata.planVersion !== 14) return;
-	assert.equal(metadata.plan.sources[0]!.timing.kind, 'vfr');
+	assert.equal(metadata.plan.sources[0].timing.kind, 'vfr');
 	const root = { grantId: 'ab'.repeat(16), rootPath: '/exports', volumeIdentity: 'volume', directoryIdentity: 'directory', authorizedAtMs: 1, revokedAtMs: null };
 	const bodies = [{ kind: 'video-original', encoding: 'blob-v1', sourceId: String(source.id), storageKey: String(source.id),
 		mimeType: 'video/mp4', byteLength: 4, sha256: String(source.contentSha256) },
@@ -68,7 +68,7 @@ test('durable VFR custody rebinds verified bodies before the native executor and
 		watch: { projectState: () => ({ ...family, open: true, writable: true, binId: 'project-bin' }) },
 		runtime: { available: () => true, executeProxyV14: async () => { throw new Error('proxy must not run'); },
 			executeV14: async request => { executions += 1; assertNativeMediaPlanEnvelopeV2(request.attempt.envelope);
-				assert.deepEqual(request.timingBodies[0]!.bytes, publication.bytes);
+				assert.deepEqual(request.timingBodies[0].bytes, publication.bytes);
 				return { planFingerprint, byteLength: 128, sha256: '12'.repeat(32), publication: 'verified-temporary' }; } },
 		renderInputs: { revalidate: async () => true, inspect: async () => ({ byteLength: 16, materialize: async () => [] }), settle: async () => undefined },
 		platform: 'linux', probeRoot: async () => ({ exists: true, directory: true, symbolicLink: false, canonicalPath: root.rootPath,

@@ -80,7 +80,7 @@ test('CorridorKey execution pins exactly five measured standalone graph artifact
 		...artifacts, { fileName: 'stage1.onnx.data', byteLength: 1, sha256: 'a'.repeat(64) },
 	]), /exact|inventory/iu);
 	assert.throws(() => assertCorridorKeyModelArtifactsV1([
-		{ ...artifacts[0]!, byteLength: 1 }, ...artifacts.slice(1),
+		{ ...artifacts[0], byteLength: 1 }, ...artifacts.slice(1),
 	]), /exact|pinned/iu);
 });
 

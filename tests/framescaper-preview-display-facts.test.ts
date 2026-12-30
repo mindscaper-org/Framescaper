@@ -36,7 +36,7 @@ test('parked and playing preview reuse immutable probe facts across original and
 	for (let frame = 0; frame < 360; frame++) {
 		const media = [coded, proxy, displayed][frame % 3];
 		for (const [index, source] of sources.entries()) {
-			applyVideoPreviewDisplaySize(cache, source, targets[index]!, media, media === proxy);
+			applyVideoPreviewDisplaySize(cache, source, targets[index], media, media === proxy);
 		}
 		assert.ok(targets.every(target => target.displayWidth === 1_024 && target.displayHeight === 576));
 	}

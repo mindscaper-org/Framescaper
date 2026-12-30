@@ -32,7 +32,7 @@ const ORIGINAL_SHA256 = 'a1'.repeat(32);
 const OTHER_SHA256 = 'b2'.repeat(32);
 const TIMING_INPUT = Object.freeze({
 	timescale: 24_000,
-	presentationTicks: Object.freeze([0n, 1001n, 2002n]) as readonly bigint[],
+	presentationTicks: Object.freeze([0n, 1001n, 2002n]),
 	finalFrameDurationTicks: 1001n,
 });
 const CONTEXT: CapturedVideoProxyClaimContext = Object.freeze({
@@ -52,7 +52,7 @@ interface WriteAttempt {
 }
 
 /** The module never inspects a claim beyond its body identity, so a shaped stand-in suffices. */
-function claimRecord(input: VideoProxyClaimStagingInput, status: 'unverified' | 'verified'): Claim {
+function claimRecord(input: VideoProxyClaimStagingInput, status: 'unverified' | 'verified') {
 	return Object.freeze({
 		key: `video-proxy-claim:${input.bodyKey}`, kind: 'video-proxy-claim', schemaVersion: 1,
 		status, generation: 'video-proxy-generation-fixture', ...input,
@@ -99,12 +99,12 @@ class FakeStore implements CapturedVideoProxyBodyStore {
 	/** Only the four members assertWriter demands are modelled; the owned commits never run. */
 	#writer(attempt: WriteAttempt): VideoProxyClaimedMediaAssetWriter {
 		const parts: Uint8Array[] = [];
-		const written = (): number => parts.reduce((total, part) => total + part.byteLength, 0);
+		const written = () => parts.reduce((total, part) => total + part.byteLength, 0);
 		// Arrow members so the fake writer reads the store it belongs to without
 		// aliasing `this` into a local the lint rule forbids.
 		return {
 			maximumChunkBytes: CHUNK_BYTES,
-			write: async (bytes: Uint8Array): Promise<void> => {
+			write: async (bytes: Uint8Array) => {
 				const index = attempt.chunks.length;
 				attempt.chunks.push(bytes.byteLength);
 				this.onWrite?.(attempt, index);
@@ -120,7 +120,7 @@ class FakeStore implements CapturedVideoProxyBodyStore {
 				this.bodies.set(attempt.key, joined);
 				return Object.freeze({ metadata: {}, claim: claimRecord(input, 'unverified') });
 			},
-			abort: async (): Promise<void> => {
+			abort: async () => {
 				attempt.aborts += 1;
 				if (this.abortFailure) throw this.abortFailure;
 			},
@@ -155,7 +155,7 @@ class FakeStaging {
 		return true;
 	}
 
-	repository(): VideoProxyClaimStagingRepository {
+	repository() {
 		return this as unknown as VideoProxyClaimStagingRepository;
 	}
 }
@@ -200,7 +200,7 @@ async function scene() {
 	return {
 		material, attachment, store, staging,
 		proxyKey: attachment.storageKey, timingKey: attachment.timingAsset.storageKey,
-		stage: (signal?: AbortSignal): Promise<readonly StagedCapturedVideoProxyBody[]> =>
+		stage: (signal?: AbortSignal) =>
 			stageCapturedVideoProxyBodies(store, staging.repository(), material, attachment, CONTEXT, signal),
 	};
 }
@@ -220,11 +220,11 @@ function timingRow(attachment: Attachment): Record<string, unknown> {
 	};
 }
 
-function attachmentRefusal(material: Material, source: Data, refusal: RegExp): Promise<void> {
+function attachmentRefusal(material: Material, source: Data, refusal: RegExp) {
 	return assert.rejects(() => createCapturedVideoProxyAttachment(material, source), refusal);
 }
 
-async function stagingFailure(run: () => Promise<unknown>): Promise<CapturedVideoProxyBodyStagingError> {
+async function stagingFailure(run: () => Promise<unknown>) {
 	try {
 		await run();
 	} catch (error) {
@@ -468,7 +468,7 @@ test('timing bytes that do not load back exactly fail staging after their claim 
 	corrupt.store.loadOverride = (key) => {
 		const bytes = corrupt.store.bodies.get(key)!.slice();
 		bytes[40] = (bytes[40] ?? 0) ^ 0xff;
-		return new Blob([bytes as Uint8Array<ArrayBuffer>]);
+		return new Blob([bytes]);
 	};
 	assert.match((await stagingFailure(() => corrupt.stage())).message, /timing asset bytes failed their immutable digest/u);
 });

@@ -14,7 +14,7 @@ import {
 
 const candidateUrl = new URL('../config/framescaper-corridorkey-model-source-candidate.json', import.meta.url);
 
-async function candidate(): Promise<unknown> {
+async function candidate() {
 	return JSON.parse(await readFile(candidateUrl, 'utf8')) as unknown;
 }
 
@@ -48,7 +48,7 @@ test('offline source verification reads every pinned byte and rejects corruption
 		await writeFile(path, body);
 	}
 	await verifyCorridorKeySourceFiles(draft, root);
-	const first = rows[0]!;
+	const first = rows[0];
 	const path = join(root, String(first.localPath));
 	await writeFile(path, Buffer.alloc(Number(first.byteLength)));
 	await assert.rejects(verifyCorridorKeySourceFiles(draft, root), /SHA-256 changed/u);

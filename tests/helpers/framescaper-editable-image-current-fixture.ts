@@ -42,7 +42,7 @@ export function editableImageFixture(options: Readonly<{ cube?: boolean; crop?: 
 		original: { fileName: 'é.png', mimeType: 'image/png', recognizedFormat: 'png', byteLength: original.byteLength, sha256: pack.originalSha256 },
 		canonical: { width: 2, height: 2, hasAlpha: false, frameCount: 1, durationTicks: pack.durationTicks, timingMode: 'fallback' },
 		develop, developed: { width: crop ? 1 : 2, height: 2 }, provenance });
-	const clip = Object.freeze({ schemaVersion: 1 as const, kind: 'image' as const, id: 'image-clip', sourceId: source.id,
+	const clip = Object.freeze({ schemaVersion: 1, kind: 'image', id: 'image-clip', sourceId: source.id,
 		sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 1, sourceStartTicks: '0' });
 	function baseProject() {
 		const raw = framescaperV20Options();

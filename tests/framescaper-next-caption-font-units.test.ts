@@ -43,7 +43,7 @@ test('menu-imported SRT emphasis exports the native font size in IMSC parent-fon
 	assert.deepEqual(reopened.result.track.styles, imported.result.track.styles);
 });
 
-function sidecar(font: string | null): string {
+function sidecar(font: string | null) {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:space="preserve" ttp:timeBase="media" '
 		+ 'ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000">'

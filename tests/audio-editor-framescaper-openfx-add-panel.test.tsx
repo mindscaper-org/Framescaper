@@ -72,7 +72,7 @@ test('OpenFX form request parsing refuses malformed vectors and stale targets', 
 test('OpenFX form excludes plug-ins without a compatible project target', () => {
 	const compatible = model();
 	const incompatible = Object.freeze({
-		...compatible.plugins[0]!,
+		...compatible.plugins[0],
 		pluginHandle: '34'.repeat(20),
 		pluginId: 'net.example.Incompatible',
 		supportedContexts: Object.freeze(['filter'] as const),

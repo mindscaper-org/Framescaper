@@ -63,7 +63,7 @@ test('Framescaper rate-stretch leaves defer live playhead reads and planning unt
 		planRateStretch: (request) => {
 			planned.push(request);
 			if (request.edge === 'left') throw new RangeError('left edge refused');
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 	});
 	const committed: FrameCanonicalRateStretchRequest[] = [];
@@ -109,7 +109,7 @@ test('closed-menu direct, shortcut, and Search activation build fresh absolute r
 	}), {
 		planRateStretch: () => {
 			plans += 1;
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 	}), {
 		commitRateStretch: (request) => committed.push(request),
@@ -117,7 +117,7 @@ test('closed-menu direct, shortcut, and Search activation build fresh absolute r
 	const left = items[0];
 	assert.ok(left);
 	left.onClick();
-	findShortcutMenuHandler(items, IDS[0]!).handler?.();
+	findShortcutMenuHandler(items, IDS[0]).handler?.();
 	const searchEntry = flattenAudioEditorSearchMenus([{
 		id: 'edit', label: 'Edit', items,
 	}]).find(({ commandId }) => commandId === IDS[0]);
@@ -134,7 +134,7 @@ test('invalid authority is inert and Soundscaper omits both rate-stretch leaves'
 	const dependencies = {
 		planRateStretch: () => {
 			calls += 1;
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 	};
 	const inert = createFramescaperRateStretchMenuItems(createFramescaperRateStretchMenuModel(input({

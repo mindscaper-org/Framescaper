@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand as apply } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { framescaperProjectForRuntimeConsumers, framescaperProjectForCommandConsumers } from '../src/framescaper/editor-project-runtime.ts';
@@ -19,7 +19,7 @@ function edit(scope: Scope, envelope = CURVE) {
 	return scope === 'master' ? { type: 'master/update', changes: { envelope } }
 		: { type: 'track/update', trackId: 'dialogue', changes: { envelope } };
 }
-function strip(project: Readonly<Record<string, unknown>>, scope: Scope): Record<string, unknown> {
+function strip(project: Readonly<Record<string, unknown>>, scope: Scope) {
 	const tracks = project.tracks;
 	assert.ok(Array.isArray(tracks));
 	const owner: unknown = scope === 'master' ? project.master : tracks.find((item: unknown) => (
@@ -28,7 +28,7 @@ function strip(project: Readonly<Record<string, unknown>>, scope: Scope): Record
 	assert.ok(owner && typeof owner === 'object' && !Array.isArray(owner));
 	return owner as Record<string, unknown>;
 }
-function authored(scope: Scope): FramescaperProject { return apply(PROFILE, fixture(), edit(scope)); }
+function authored(scope: Scope) { return apply(PROFILE, fixture(), edit(scope)); }
 
 for (const scope of ['master', 'track'] as const) {
 	for (const [view, projectForConsumers] of [['runtime', framescaperProjectForRuntimeConsumers],

@@ -26,7 +26,7 @@ const MAXIMUM_CHUNK_BYTES = 4 * 1024 * 1024;
 const FIRST_BYTES = UTF8.encode('framescaper first managed original body');
 const SECOND_BYTES = UTF8.encode('framescaper second managed original body');
 
-function digestOf(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digestOf(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 
 /** The one descriptor shape both acquisition entry points admit for a plain managed original. */
 function descriptorOf(bytes: Uint8Array): Data {
@@ -48,7 +48,7 @@ function sourceOf(bytes: Uint8Array, index: number): Data {
 	};
 }
 
-function projectOf(...bodies: readonly Uint8Array[]): FramescaperProject {
+function projectOf(...bodies: readonly Uint8Array[]) {
 	return {
 		sources: bodies.map(sourceOf), videoFreezeFallbacks: [], videoFinishingPresets: [],
 		videoProcessorStacks: [], videoMotionAnalyses: [], videoVisualPresentations: [],

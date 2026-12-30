@@ -89,7 +89,7 @@ function timingProbe(): VideoTimingProbePort {
 }
 
 /** A bin clip keeps the source reachable, so durable retention cannot compact it away. */
-function videoProject(id: string): Data {
+function videoProject(id: string) {
 	return createFramescaperProject(PROFILE, {
 		id, title: id, now: '2026-09-05T09:00:00.000Z',
 		sources: [createVideoSource({

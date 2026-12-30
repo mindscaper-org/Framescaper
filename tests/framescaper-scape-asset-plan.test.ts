@@ -17,7 +17,7 @@ import {
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProject(PROFILE, {} as never) as unknown as Data;
 }
 

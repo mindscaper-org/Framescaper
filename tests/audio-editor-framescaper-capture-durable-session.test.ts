@@ -93,8 +93,8 @@ test('durable capture serializes mixed appends and deinterleaves acknowledged PC
 	await Promise.all([session.append(video), session.append(audio)]);
 
 	const manifest = session.manifest;
-	const encoded = manifest.streams[0]!.storage;
-	const pcm = manifest.streams[1]!.storage;
+	const encoded = manifest.streams[0].storage;
+	const pcm = manifest.streams[1].storage;
 	assert.equal(encoded.kind, 'encoded-media');
 	assert.deepEqual(
 		[encoded.packetCount, encoded.chunkCount, encoded.byteLength],
@@ -105,8 +105,8 @@ test('durable capture serializes mixed appends and deinterleaves acknowledged PC
 	const pcmSpool = await fixture.rawPcmSpools.load('project-capture', 'microphone-spool');
 	assert.ok(pcmSpool);
 	const stored = await fixture.rawPcmSpools.chunk(pcmSpool, 0);
-	assert.deepEqual([...stored.channels[0]!], [1, 2]);
-	assert.deepEqual([...stored.channels[1]!], [10, 20]);
+	assert.deepEqual([...stored.channels[0]], [1, 2]);
+	assert.deepEqual([...stored.channels[1]], [10, 20]);
 	assert.deepEqual(await fixture.manifests.load('project-capture', 'session-capture'), manifest);
 
 	await assert.rejects(session.append({
@@ -176,7 +176,7 @@ test('failed spool acknowledgement leaves its physical tail outside manifest tru
 		now: () => 100,
 	});
 	const session = await coordinator.create(sessionRequest({
-		streams: [sessionRequest().streams[0]!],
+		streams: [sessionRequest().streams[0]],
 	}));
 	const before = session.manifest;
 	rejectEncodedAcknowledgement = true;
@@ -219,7 +219,7 @@ test('failed PCM acknowledgement leaves its deinterleaved tail outside manifest 
 		now: () => 100,
 	});
 	const session = await coordinator.create(sessionRequest({
-		streams: [sessionRequest().streams[1]!],
+		streams: [sessionRequest().streams[1]],
 	}));
 	const before = session.manifest;
 	rejectRawPcmAcknowledgement = true;
@@ -258,9 +258,9 @@ test('pause, seal, playability, and recovery inventory move only forward', async
 
 	const inventory = await fixture.coordinator.recoveryInventory('project-capture');
 	assert.equal(inventory.length, 1);
-	assert.equal(inventory[0]!.storageStatus, 'exact');
-	assert.deepEqual(inventory[0]!.affectedStreamIds, []);
-	assert.deepEqual(inventory[0]!.manifest, session.manifest);
+	assert.equal(inventory[0].storageStatus, 'exact');
+	assert.deepEqual(inventory[0].affectedStreamIds, []);
+	assert.deepEqual(inventory[0].manifest, session.manifest);
 	assert.deepEqual(session.manifest.clock.pauseSpans, [{
 		startMicroseconds: 4_000,
 		endMicroseconds: 9_000,
@@ -286,7 +286,7 @@ test('deletion refuses changed ownership and never reclaims another session', as
 	await assert.rejects(first.delete(), /ownership changed/u);
 	assert.ok(await fixture.manifests.load('project-capture', 'session-capture'));
 	assert.ok(await fixture.encodedSpools.load('project-capture', 'camera-spool'));
-	assert.equal((await fixture.coordinator.recoveryInventory('project-capture'))[0]!.storageStatus, 'changed');
+	assert.equal((await fixture.coordinator.recoveryInventory('project-capture'))[0].storageStatus, 'changed');
 
 	await second.delete();
 	assert.equal(await fixture.manifests.load('project-capture', 'session-other'), null);
@@ -405,7 +405,7 @@ test('a failed manifest CAS restores the encoded spool to its acknowledged prefi
 		},
 		now: () => 100,
 	});
-	const session = await coordinator.create(sessionRequest({ streams: [sessionRequest().streams[0]!] }));
+	const session = await coordinator.create(sessionRequest({ streams: [sessionRequest().streams[0]] }));
 	await session.append(videoPacket());
 	rejectManifestAppend = true;
 
@@ -435,7 +435,7 @@ test('a failed manifest CAS restores the raw PCM spool to its acknowledged prefi
 		},
 		now: () => 100,
 	});
-	const session = await coordinator.create(sessionRequest({ streams: [sessionRequest().streams[1]!] }));
+	const session = await coordinator.create(sessionRequest({ streams: [sessionRequest().streams[1]] }));
 	await session.append(pcmPacket());
 	rejectManifestAppend = true;
 
@@ -457,7 +457,7 @@ function sessionRequest(
 		sessionId: 'session-capture',
 		generation: 1,
 		projectFence: {
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: 'project-capture', baseRevision: 3, baseSha256: 'ab'.repeat(32),
 		},
 		origin: {
@@ -569,7 +569,7 @@ function manifestPort(repository: FramescaperCaptureSessionManifestRepository) {
 async function commitManifest(
 	repository: FramescaperCaptureSessionManifestRepository,
 	sealed: FramescaperCaptureSessionManifestV1,
-): Promise<void> {
+) {
 	let current = sealed;
 	current = await repository.replace(current, { ...current, state: 'finalizing' });
 	current = await repository.replace(current, {
@@ -580,6 +580,6 @@ async function commitManifest(
 	await repository.replace(current, { ...current, state: 'committed' });
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-durable-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

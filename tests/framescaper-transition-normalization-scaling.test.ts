@@ -13,7 +13,7 @@ test('normalizing consecutive overlaps reads each transition a bounded number of
 	let outgoingReads = 0;
 	let outgoingDescriptors = 0;
 	const transitions = clips.slice(1).map((clip, index) => new Proxy(createDefaultDissolveVideoTransitionV1({
-		id: `transition-${String(index)}`, outgoingClipId: clips[index]!.id, incomingClipId: clip.id, durationFrames: 1,
+		id: `transition-${String(index)}`, outgoingClipId: clips[index].id, incomingClipId: clip.id, durationFrames: 1,
 	}), {
 		get(target, key, receiver) {
 			if (key === 'outgoingClipId') outgoingReads += 1;

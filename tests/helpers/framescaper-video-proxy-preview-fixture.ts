@@ -80,8 +80,8 @@ export function videoSource(overrides: Data = {}): Data {
 	};
 }
 
-export function bodies(overrides: Readonly<Record<string, Blob>> = {}): Map<string, Blob> {
-	return new Map<string, Blob>([
+export function bodies(overrides: Readonly<Record<string, Blob>> = {}) {
+	return new Map([
 		[PROXY_KEY, new Blob([PROXY_BYTES], { type: 'video/mp4' })],
 		[TIMING_KEY, new Blob([PROXY_TIMING.bytes as Uint8Array<ArrayBuffer>], { type: VIDEO_TIMING_ASSET_MIME_TYPE })],
 		...Object.entries(overrides),

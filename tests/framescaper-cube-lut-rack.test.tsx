@@ -57,7 +57,7 @@ for (const locale of ['en', 'de'] as const) test(`${locale}: the existing opted-
 		const restored = view(cloneFramescaperProjectFinishing(PROFILE, project)).clips.find(row => row.id === 'video-clip')!;
 		assert.equal(error, ''); assert.equal(restored.videoEffects?.[0]?.type, 'cube-lut-profile-v1'); assert.equal(bodies.size, 1);
 		const source = createFramescaperCubeLutSourceFinishing(store), original = new Uint8Array([64, 91, 32, 127]);
-		const rendered = await applyVideoExactBrowserEffectsFinishingV2({ width: 1, height: 1, pixels: original }, restored.videoEffects!, new AbortController().signal, { source });
+		const rendered = await applyVideoExactBrowserEffectsFinishingV2({ width: 1, height: 1, pixels: original }, restored.videoEffects, new AbortController().signal, { source });
 		assert.deepEqual([...rendered.pixels], [32, 91, 64, 127]); assert.deepEqual([...original], [64, 91, 32, 127]); await source.close();
 		const clear = mounted.dom.container.querySelectorAll('button').find(row => row.textContent === copy.videoEffectCubeLutClear); assert.ok(clear);
 		await act(async () => { reactProps(clear).onClick?.({}); await settle(); }); await mounted.render();

@@ -66,7 +66,7 @@ function bridge(): Data {
 		.map((method) => [method, () => Promise.resolve(null)]));
 }
 
-function scope(services: Data = bridge()): Data {
+function scope(services = bridge()): Data {
 	return { framescaperDesktop: { v1: { nativeServices: services } } };
 }
 
@@ -74,7 +74,7 @@ function project(): Data {
 	return { schemaFamily: 'framescaper', schemaVersion: 1, id: 'project-1', revision: 1 };
 }
 
-function candidateBlob(): Blob {
+function candidateBlob() {
 	return new Blob([new Uint8Array([9, 8, 7])], { type: 'video/quicktime' });
 }
 
@@ -141,13 +141,13 @@ async function observe(
 	return consumeVideoProxyCandidateObservation(observation);
 }
 
-function firstCall(calls: readonly GenerateCall[]): GenerateCall {
+function firstCall(calls: readonly GenerateCall[]) {
 	const [first] = calls;
 	if (!first) throw new Error('the deferred generator was never invoked');
 	return first;
 }
 
-function firstOptions(options: readonly Data[]): Data {
+function firstOptions(options: readonly Data[]) {
 	const [first] = options;
 	if (!first) throw new Error('the deferred module was never loaded');
 	return first;
@@ -301,7 +301,7 @@ test('the deferred generator only ever sees the project through the native-media
 test('candidates raised while the deferred load is still in flight share that single load', async () => {
 	const deferred = harness();
 	let release = () => undefined as void;
-	deferred.gate = new Promise<void>((resolve) => { release = () => { resolve(); }; });
+	deferred.gate = new Promise((resolve) => { release = () => { resolve(); }; });
 	const composed = observer({}, deferred.loader);
 
 	const both = Promise.all([observe(composed), observe(composed)]);

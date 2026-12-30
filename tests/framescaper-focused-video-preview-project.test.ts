@@ -19,7 +19,7 @@ function fixture(primaryPicture = false) {
 	const clips = options.clips as Data[], tracks = options.tracks as Data[], sequences = options.sequences as Data[];
 	for (const clip of clips) if (clip.kind === 'video') clip.sequenceId = 'cut';
 	for (const clip of (options.projectBin as Data).clips as Data[]) clip.sequenceId = 'cut';
-	sequences[0]!.id = 'cut';
+	sequences[0].id = 'cut';
 	sequences.push({ id: 'main', rate: { num: 30, den: 1 }, trackIds: primaryPicture ? ['primary-track'] : [] });
 	if (primaryPicture) {
 		clips.push({ ...clips[0], id: 'primary-camera', sequenceId: 'main', sequenceFrameCount: 30 });

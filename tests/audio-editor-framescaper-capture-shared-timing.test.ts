@@ -22,14 +22,14 @@ test('manifest timing requires one retained shared-origin range for every acknow
 	assert.throws(() => normalizeFramescaperCaptureSessionManifest({
 		...empty,
 		streams: [{
-			...empty.streams[0]!,
-			storage: { ...empty.streams[0]!.storage, packetCount: 1, chunkCount: 1, byteLength: 1 },
+			...empty.streams[0],
+			storage: { ...empty.streams[0].storage, packetCount: 1, chunkCount: 1, byteLength: 1 },
 		}],
 	}), /presentation timing/iu);
 	assert.throws(() => normalizeFramescaperCaptureSessionManifest({
 		...empty,
 		streams: [{
-			...empty.streams[0]!,
+			...empty.streams[0],
 			timing: { firstPresentationMicroseconds: 2_000, lastPresentationEndMicroseconds: 2_000 },
 		}],
 	}), /presentation timing/iu);
@@ -56,9 +56,9 @@ test('manifest CAS advances acknowledged timing with storage and freezes it afte
 	const advanced = normalizeFramescaperCaptureSessionManifest({
 		...initial,
 		streams: [{
-			...initial.streams[0]!,
+			...initial.streams[0],
 			timing: { firstPresentationMicroseconds: 250_000, lastPresentationEndMicroseconds: 1_250_000 },
-			storage: { ...initial.streams[0]!.storage, packetCount: 1, chunkCount: 1, byteLength: 1 },
+			storage: { ...initial.streams[0].storage, packetCount: 1, chunkCount: 1, byteLength: 1 },
 		}],
 		updatedAt: 2,
 	});
@@ -66,8 +66,8 @@ test('manifest CAS advances acknowledged timing with storage and freezes it afte
 	const timingOnly = normalizeFramescaperCaptureSessionManifest({
 		...advanced,
 		streams: [{
-			...advanced.streams[0]!,
-			timing: { ...advanced.streams[0]!.timing, lastPresentationEndMicroseconds: 1_500_000 },
+			...advanced.streams[0],
+			timing: { ...advanced.streams[0].timing, lastPresentationEndMicroseconds: 1_500_000 },
 		}],
 		updatedAt: 3,
 	});
@@ -77,8 +77,8 @@ test('manifest CAS advances acknowledged timing with storage and freezes it afte
 	const changedAfterSeal = normalizeFramescaperCaptureSessionManifest({
 		...sealed,
 		streams: [{
-			...sealed.streams[0]!,
-			timing: { ...sealed.streams[0]!.timing, lastPresentationEndMicroseconds: 1_500_000 },
+			...sealed.streams[0],
+			timing: { ...sealed.streams[0].timing, lastPresentationEndMicroseconds: 1_500_000 },
 		}],
 		updatedAt: 4,
 	});
@@ -134,7 +134,7 @@ function manifest(): FramescaperCaptureSessionManifestV1 {
 		generation: 1,
 		state: 'capturing',
 		recoveryDecision: null,
-		projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 1, baseSha256: 'a'.repeat(64) },
+		projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-a', baseRevision: 1, baseSha256: 'a'.repeat(64) },
 		origin: { sequenceId: 'sequence-a', playheadMicroseconds: 0, destination: 'both' },
 		clock: { monotonicOriginMicroseconds: 10_000, pauseSpans: [] },
 		streams: [{

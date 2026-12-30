@@ -9,7 +9,7 @@ import { reviewCorridorKeyAssetPublication, assertCorridorKeyAssetFile, retryCor
 import { CORRIDORKEY_GRAPH_ARTIFACTS_V1 } from '../desktop/assistance-corridorkey-model.ts';
 
 async function fixtures() {
-	const read = async (path: string): Promise<Record<string, unknown>> => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
+	const read = async (path: string) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
 	return { register: await read('config/framescaper-corridorkey-asset-publication.json'),
 		conversion: await read('evidence/framescaper-corridorkey-conversion-candidate.json') };
 }
@@ -36,7 +36,7 @@ test('asset file authentication rejects changed bytes before publication', async
 
 
 test('asset transfers retry network resets and keep integrity failures and cancellation final', async () => {
-	const reset = (): TypeError => new TypeError('terminated', { cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) });
+	const reset = () => new TypeError('terminated', { cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) });
 	let attempts = 0;
 	const delays: number[] = [];
 	assert.equal(await retryCorridorKeyAssetOperation(async () => {

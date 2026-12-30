@@ -298,7 +298,7 @@ test('a completed carrier whose identity changed fails and reports an uncancella
 });
 
 test('a live bridge that loses its write port before production refuses to stream', async (context) => {
-	const bridge: Data = liveServices({});
+	const bridge = liveServices({});
 	bridge.enqueue = async () => { delete bridge.writeLiveRenderInput; return {}; };
 	install(context, bridge);
 	const runtime = createRuntime(PROFILE, owner(silentCarrierProject(), producer()) as never);

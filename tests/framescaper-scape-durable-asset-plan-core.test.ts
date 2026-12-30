@@ -68,11 +68,11 @@ test('a project collects one durable reference per still, proxy, timing, cube LU
 		null, PROXY_BYTES.byteLength, TIMING.bytes.byteLength, LUT.byteLength, MOTION_BYTES.byteLength,
 	]);
 	assert.deepEqual(references.map(({ sourceId }) => sourceId), ['still-1', null, null, null, 'video-1']);
-	assert.equal(references[0]!.archiveId, 'framescaper:still:still-1');
-	assert.deepEqual(references[2]!.timingReference, TIMING.reference);
-	assert.deepEqual(references[3]!.lutReference, lutReference());
-	assert.deepEqual(references[4]!.motionReference, MOTION);
-	assert.deepEqual(references[4]!.processorStack, MOTION_STACK);
+	assert.equal(references[0].archiveId, 'framescaper:still:still-1');
+	assert.deepEqual(references[2].timingReference, TIMING.reference);
+	assert.deepEqual(references[3].lutReference, lutReference());
+	assert.deepEqual(references[4].motionReference, MOTION);
+	assert.deepEqual(references[4].processorStack, MOTION_STACK);
 	assert.ok(Object.isFrozen(references) && Object.isFrozen(references[0]));
 });
 
@@ -82,18 +82,18 @@ test('a still whose render backs a freeze fallback is collected under the freeze
 	}));
 
 	assert.equal(references.length, 1);
-	assert.equal(references[0]!.role, 'freeze-render');
-	assert.equal(references[0]!.kind, 'framescaper-freeze-render');
-	assert.equal(references[0]!.encoding, 'freeze-render-v1');
-	assert.equal(references[0]!.archiveId, 'framescaper:freeze-render:still-1');
-	assert.equal(references[0]!.entry, 'framescaper/finishing/freeze/still-1/body');
+	assert.equal(references[0].role, 'freeze-render');
+	assert.equal(references[0].kind, 'framescaper-freeze-render');
+	assert.equal(references[0].encoding, 'freeze-render-v1');
+	assert.equal(references[0].archiveId, 'framescaper:freeze-render:still-1');
+	assert.equal(references[0].entry, 'framescaper/finishing/freeze/still-1/body');
 });
 
 test('a still whose ID needs escaping keeps the raw ID in its archive identity but not in its entry', () => {
 	const references = collect(project({ sources: [stillSource({ id: 'still.a:b' })] }));
 
-	assert.equal(references[0]!.archiveId, 'framescaper:still:still.a:b');
-	assert.equal(references[0]!.entry, 'framescaper/finishing/still/still.a_3Ab/body');
+	assert.equal(references[0].archiveId, 'framescaper:still:still.a:b');
+	assert.equal(references[0].entry, 'framescaper/finishing/still/still.a_3Ab/body');
 });
 
 test('a video with no proxy attachment and a source of another kind contribute no references', () => {
@@ -128,8 +128,8 @@ test('repeated cube LUT references collect one shared reference', () => {
 	}));
 
 	assert.equal(references.length, 1);
-	assert.equal(references[0]!.role, 'lut');
-	assert.equal(references[0]!.storageKey, 'cube-lut-body');
+	assert.equal(references[0].role, 'lut');
+	assert.equal(references[0].storageKey, 'cube-lut-body');
 });
 
 test('two cube LUTs that collide on digest or storage key without agreeing are refused as conflicts', () => {
@@ -147,7 +147,7 @@ test('two cube LUTs that collide on digest or storage key without agreeing are r
 });
 
 test('a cube LUT reference outside its digest or size bound is refused before it can be planned', () => {
-	const refuse = (overrides: Partial<VideoCubeLutReferenceV1>): void => assert.throws(
+	const refuse = (overrides: Partial<VideoCubeLutReferenceV1>) => assert.throws(
 		() => collect(project({ luts: [lutReference(overrides)] })),
 		{ name: 'RangeError', message: 'finishing lut archive reference exceeds its digest or size bound.' },
 	);
@@ -184,11 +184,11 @@ test('planning admits every collected reference and carries timing authority onl
 		`proxy:framescaper:proxy:${digest(PROXY_BYTES)}`,
 		`proxy-timing:framescaper:proxy-timing:${TIMING.reference.sha256}`,
 	]);
-	assert.equal(assets[0]!.expectedSha256, digest(STILL_BYTES));
-	assert.equal(assets[0]!.kind, 'framescaper-still');
-	assert.equal(assets[0]!.encoding, 'still-image-v1');
-	assert.equal(Object.hasOwn(assets[0]!, 'timingReference'), false);
-	assert.deepEqual(assets[2]!.timingReference, TIMING.reference);
+	assert.equal(assets[0].expectedSha256, digest(STILL_BYTES));
+	assert.equal(assets[0].kind, 'framescaper-still');
+	assert.equal(assets[0].encoding, 'still-image-v1');
+	assert.equal(Object.hasOwn(assets[0], 'timingReference'), false);
+	assert.deepEqual(assets[2].timingReference, TIMING.reference);
 	assert.ok(Object.isFrozen(assets) && Object.isFrozen(assets[0]));
 });
 
@@ -229,7 +229,7 @@ test('planning refuses a stored media type that contradicts the reference but ac
 		message: 'finishing still body still-body has a conflicting media type.',
 	});
 	const assets = await plan(still, store({ 'still-body': stored('still-body', { mimeType: undefined }) }));
-	assert.equal(assets[0]!.mimeType, 'image/png');
+	assert.equal(assets[0].mimeType, 'image/png');
 });
 
 test('planning stops at the caller signal before the store is read and again after each read', async () => {
@@ -252,25 +252,25 @@ test('import validation admits descriptors that match project authority and igno
 	const projectValue = project({ sources: [stillSource(), proxiedVideoSource()] });
 	const references = collect(projectValue);
 	const descriptors = references.map((reference) => descriptorFor(reference));
-	const foreign = { ...descriptors[0]!, kind: 'soundscaper-audio-source', sourceId: 'audio-1' };
+	const foreign = { ...descriptors[0], kind: 'soundscaper-audio-source', sourceId: 'audio-1' };
 
 	const validated = validateImport(projectValue, manifest([...descriptors, foreign]));
 
 	assert.deepEqual(validated.references, references);
 	assert.deepEqual([...validated.descriptorByArchiveId.keys()], references.map(({ archiveId }) => archiveId));
-	assert.equal(validated.descriptorByArchiveId.get('framescaper:still:still-1')?.entry, references[0]!.entry);
+	assert.equal(validated.descriptorByArchiveId.get('framescaper:still:still-1')?.entry, references[0].entry);
 	assert.ok(Object.isFrozen(validated));
 });
 
 test('import validation refuses an inventory that drops or adds a durable finishing descriptor', () => {
 	const projectValue = project({ sources: [stillSource()] });
 	const [reference] = collect(projectValue);
-	const extra = { ...descriptorFor(reference!), sourceId: 'framescaper:still:still-2' };
+	const extra = { ...descriptorFor(reference), sourceId: 'framescaper:still:still-2' };
 
 	assert.throws(() => validateImport(projectValue, manifest([])), {
 		message: 'The finishing Scape archive has an incomplete durable finishing asset inventory.',
 	});
-	assert.throws(() => validateImport(projectValue, manifest([descriptorFor(reference!), extra])), {
+	assert.throws(() => validateImport(projectValue, manifest([descriptorFor(reference), extra])), {
 		message: 'The finishing Scape archive has an incomplete durable finishing asset inventory.',
 	});
 });
@@ -278,7 +278,7 @@ test('import validation refuses an inventory that drops or adds a durable finish
 test('import validation refuses two descriptors that claim the same archive identity', () => {
 	const projectValue = project({ sources: [stillSource(), proxiedVideoSource()] });
 	const references = collect(projectValue);
-	const duplicated = [descriptorFor(references[0]!), descriptorFor(references[0]!), descriptorFor(references[1]!)];
+	const duplicated = [descriptorFor(references[0]), descriptorFor(references[0]), descriptorFor(references[1])];
 
 	assert.throws(() => validateImport(projectValue, manifest(duplicated)), {
 		message: 'The finishing Scape asset framescaper:still:still-1 is duplicated.',
@@ -288,8 +288,8 @@ test('import validation refuses two descriptors that claim the same archive iden
 test('import validation refuses a descriptor whose kind, entry, digest or size conflicts with the project', () => {
 	const projectValue = project({ sources: [stillSource()] });
 	const [reference] = collect(projectValue);
-	const refuse = (overrides: Partial<ScapeAssetDescriptor>): void => assert.throws(
-		() => validateImport(projectValue, manifest([{ ...descriptorFor(reference!), ...overrides }])),
+	const refuse = (overrides: Partial<ScapeAssetDescriptor>) => assert.throws(
+		() => validateImport(projectValue, manifest([{ ...descriptorFor(reference), ...overrides }])),
 		{ message: 'The finishing Scape still descriptor is missing or conflicts with project authority.' },
 	);
 
@@ -312,7 +312,7 @@ test('import validation holds a descriptor to the exact byte length a fixed-size
 	assert.doesNotThrow(() => validateImport(projectValue, manifest(descriptors)));
 	assert.throws(
 		() => validateImport(projectValue, manifest([
-			{ ...descriptors[0]!, size: PROXY_BYTES.byteLength - 1 }, descriptors[1]!,
+			{ ...descriptors[0], size: PROXY_BYTES.byteLength - 1 }, descriptors[1],
 		])),
 		{ message: 'The finishing Scape proxy descriptor is missing or conflicts with project authority.' },
 	);
@@ -320,7 +320,7 @@ test('import validation holds a descriptor to the exact byte length a fixed-size
 
 test('export body validation refuses a body whose length or bytes changed after admission', async () => {
 	const assets = await plan(project({ sources: [stillSource()] }), store());
-	const asset = assets[0]!;
+	const asset = assets[0];
 
 	await validateBody(asset, blob(STILL_BYTES));
 	await assert.rejects(validateBody(asset, blob(UTF8.encode('finishing still bodx'))), {
@@ -336,13 +336,13 @@ test('export body validation abandons its digest when the caller signal is alrea
 	const controller = new AbortController();
 	controller.abort();
 
-	await assert.rejects(validateBody(assets[0]!, blob(STILL_BYTES), controller.signal), { name: 'AbortError' });
+	await assert.rejects(validateBody(assets[0], blob(STILL_BYTES), controller.signal), { name: 'AbortError' });
 });
 
 test('export body validation requires the planned asset to still carry the reference it was planned from', async () => {
 	const assets = await plan(project({ sources: [stillSource()] }), store());
-	const asset = assets[0]!;
-	const rewritten = (overrides: Json): PlannedScapeExportAsset =>
+	const asset = assets[0];
+	const rewritten = (overrides: Json) =>
 		({ ...asset, ...overrides } as unknown as PlannedScapeExportAsset);
 
 	await assert.rejects(validateBody(rewritten({ source: 'still-1' }), blob(STILL_BYTES)), {
@@ -368,8 +368,8 @@ test('export body validation re-parses a cube LUT body and refuses geometry the 
 		project({ luts: [lutReference({ size: 3 })] }), store(),
 	);
 
-	await validateBody(admitted[0]!, blob(UTF8.encode(LUT_TEXT)));
-	await assert.rejects(validateBody(drifted[0]!, blob(UTF8.encode(LUT_TEXT))), {
+	await validateBody(admitted[0], blob(UTF8.encode(LUT_TEXT)));
+	await assert.rejects(validateBody(drifted[0], blob(UTF8.encode(LUT_TEXT))), {
 		message: 'The finishing cube LUT archive body conflicts with its project reference.',
 	});
 });
@@ -383,8 +383,8 @@ test('export body validation re-checks a motion body against the processor stack
 	const admitted = await plan(owned, store());
 	const stale = await plan(rebound, store());
 
-	await validateBody(admitted[0]!, blob(MOTION_BYTES));
-	await assert.rejects(validateBody(stale[0]!, blob(MOTION_BYTES)), {
+	await validateBody(admitted[0], blob(MOTION_BYTES));
+	await assert.rejects(validateBody(stale[0], blob(MOTION_BYTES)), {
 		name: 'RangeError', message: 'The motion analysis is stale because its settings digest changed.',
 	});
 });
@@ -392,12 +392,12 @@ test('export body validation re-checks a motion body against the processor stack
 test('reference byte validation refuses cube LUT text that is not decodable or does not parse', () => {
 	const [reference] = collect(project({ luts: [lutReference()] }));
 
-	assert.doesNotThrow(() => validateBytes(reference!, UTF8.encode(LUT_TEXT)));
-	assert.throws(() => validateBytes(reference!, Uint8Array.of(0xff, 0xfe)), { name: 'TypeError' });
-	assert.throws(() => validateBytes(reference!, UTF8.encode(LUT_TEXT.replace('LUT_3D_SIZE 2', 'LUT_3D_SIZE 3'))), {
+	assert.doesNotThrow(() => validateBytes(reference, UTF8.encode(LUT_TEXT)));
+	assert.throws(() => validateBytes(reference, Uint8Array.of(0xff, 0xfe)), { name: 'TypeError' });
+	assert.throws(() => validateBytes(reference, UTF8.encode(LUT_TEXT.replace('LUT_3D_SIZE 2', 'LUT_3D_SIZE 3'))), {
 		name: 'RangeError',
 	});
-	assert.throws(() => validateBytes(reference!, UTF8.encode(LUT_TEXT.replace('Fixture', 'Fixturx'))), {
+	assert.throws(() => validateBytes(reference, UTF8.encode(LUT_TEXT.replace('Fixture', 'Fixturx'))), {
 		message: 'The finishing cube LUT archive body conflicts with its project reference.',
 	});
 });
@@ -407,8 +407,8 @@ test('reference byte validation refuses motion bytes whose digest or body identi
 		processorStacks: [MOTION_STACK], motionAnalyses: [MOTION],
 	}));
 
-	assert.doesNotThrow(() => validateBytes(reference!, MOTION_BYTES));
-	assert.throws(() => validateBytes(reference!, UTF8.encode(`${new TextDecoder().decode(MOTION_BYTES)} `)), {
+	assert.doesNotThrow(() => validateBytes(reference, MOTION_BYTES));
+	assert.throws(() => validateBytes(reference, UTF8.encode(`${new TextDecoder().decode(MOTION_BYTES)} `)), {
 		name: 'RangeError', message: 'The motion analysis body digest or byte length changed.',
 	});
 });

@@ -65,7 +65,7 @@ export const BODY_LENGTHS = [ORIGINAL_BYTES.byteLength, SOURCE_TIMING.bytes.byte
 	PROXY_BYTES.byteLength, PROXY_TIMING.bytes.byteLength, STILL_BYTES.byteLength,
 	LUT_BYTES.byteLength, TRANSCRIPT_BYTES.byteLength];
 
-export function digestOf(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function digestOf(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 
 export function timingInput(frames: number) {
 	return { timescale: 1_000, finalFrameDurationTicks: 40n,
@@ -124,7 +124,7 @@ export function assetOf(sourceId: string, mimeType: string, bytes: Uint8Array, k
 }
 
 export function retainedAssets(): Map<string, StoredAsset> {
-	return new Map<string, StoredAsset>([
+	return new Map([
 		assetOf(ORIGINAL_KEY, 'video/mp4', ORIGINAL_BYTES), assetOf(PROXY_KEY, 'video/mp4', PROXY_BYTES),
 		assetOf(SOURCE_TIMING_KEY, VIDEO_TIMING_ASSET_MIME_TYPE, SOURCE_TIMING.bytes),
 		assetOf(PROXY_TIMING_KEY, VIDEO_TIMING_ASSET_MIME_TYPE, PROXY_TIMING.bytes),
@@ -134,7 +134,7 @@ export function retainedAssets(): Map<string, StoredAsset> {
 }
 
 /** The exact identity string the transfer derives from one trusted metadata record. */
-export function identityOf(metadata: Data): string {
+export function identityOf(metadata: Data) {
 	return JSON.stringify({ sourceId: metadata.sourceId, mimeType: metadata.mimeType,
 		size: metadata.size, sha256: metadata.sha256, kind: metadata.kind ?? null,
 		encoding: metadata.encoding ?? null });

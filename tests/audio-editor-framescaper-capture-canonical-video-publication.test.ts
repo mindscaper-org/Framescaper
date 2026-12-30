@@ -227,8 +227,8 @@ async function captureFixture(context: TestContext) {
 	}
 	await session.seal();
 	const manifest = session.manifest;
-	const streamManifest = manifest.streams[0]!;
-	const stream = createFramescaperCaptureAssetStreams(manifest, [], 48_000)[0]!;
+	const streamManifest = manifest.streams[0];
+	const stream = createFramescaperCaptureAssetStreams(manifest, [], 48_000)[0];
 	const options = { store: captureStore(store), encodedSpools, rawPcmSpools, probeVideo: () => VIDEO_PROBE };
 	return {
 		store, options, manifests, manifest, streamManifest, stream, coordinator,

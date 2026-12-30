@@ -8,7 +8,7 @@ import {
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-video-recorder.ts';
 
 class FakeMediaRecorder {
-	static isTypeSupported(): boolean { return true; }
+	static isTypeSupported() { return true; }
 	readonly stream: unknown;
 	readonly mimeType: string;
 	state = 'inactive';
@@ -24,9 +24,9 @@ class FakeMediaRecorder {
 	}
 
 	start(timeslice: number): void { this.startTimeslice = timeslice; this.state = 'recording'; }
-	pause(): void { this.state = 'paused'; }
-	resume(): void { this.state = 'recording'; }
-	requestData(): void { this.requestDataCalls += 1; }
+	pause() { this.state = 'paused'; }
+	resume() { this.state = 'recording'; }
+	requestData() { this.requestDataCalls += 1; }
 	stop(): void { this.state = 'inactive'; queueMicrotask(() => this.onstop?.()); }
 	emit(data: Blob, timecode: number): void { this.ondataavailable?.({ data, timecode }); }
 }

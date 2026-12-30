@@ -68,7 +68,7 @@ async function fixture() {
 	const links = framescaperSuccessorControllerContext(controller).links;
 	const project = createMotionscaperProject({ id: 'source', title: 'Saved source', compositionId: 'main', width: 64, height: 64, durationFrames: 30 });
 	const offer = (revision: number, duration: number) => createMotionCompositionOffer('main', createMotionscaperRevision({ ...project, revision, compositions: project.compositions.map(composition => ({ ...composition, durationFrames: duration })) }));
-	const first = await links.receive(offer(0, 30), { readAsset: async () => null }); const sourceId = first.project.compositionLinks[0]!.sourceId;
+	const first = await links.receive(offer(0, 30), { readAsset: async () => null }); const sourceId = first.project.compositionLinks[0].sourceId;
 	return { factory, environment, controller, links, sourceId, offer, first, async close() { await controller.dispose(); await environment.close(); } };
 }
 test('a conform review held in owner storage retires when the editor opens another project', async () => {

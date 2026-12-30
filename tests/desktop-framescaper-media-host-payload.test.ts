@@ -208,7 +208,7 @@ function descriptor(path: string, bytes: Buffer) {
 	return { path, byteLength: bytes.byteLength, sha256: digest(bytes) };
 }
 
-function digest(bytes: Buffer): string {
+function digest(bytes: Buffer) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 

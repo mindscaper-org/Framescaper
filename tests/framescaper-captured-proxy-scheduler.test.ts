@@ -48,7 +48,7 @@ function dependencies(): never {
 	} as unknown as never;
 }
 
-function scheduler(): Data {
+function scheduler() {
 	return createScheduler(dependencies()) as unknown as Data;
 }
 

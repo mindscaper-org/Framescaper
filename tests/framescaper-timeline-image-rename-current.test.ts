@@ -45,7 +45,7 @@ function projectFor(source: Readonly<FramescaperImageSourceCurrentV1>) {
 
 for (const version of [1, 2, 3, 4, 5] as const) test(`Current Source${version} rename preserves complete authority and unrelated commands`, async () => {
 	const source = version === 1 ? createFramescaperBaselineImageFixture({ imageOnly: true }).source
-		: version === 5 ? (await hdrFrameFixtureCurrentV1()).source : editableSources()[version - 2]!;
+		: version === 5 ? (await hdrFrameFixtureCurrentV1()).source : editableSources()[version - 2];
 	assert.equal(source.schemaVersion, version);
 	const project = projectFor(source), before = structuredClone(project);
 	const command = { type: 'selection/set' as const, startFrame: 0, endFrame: 0, clipIds: ['image-clip'], trackIds: ['video-track'] };
@@ -65,7 +65,7 @@ for (const version of [1, 2, 3, 4, 5] as const) test(`Current Source${version} r
 });
 
 test('nested sequential Current renames retain exact expected-source CAS without projecting recipe or resources', () => {
-	const source = editableSources()[1]!, project = projectFor(source), before = structuredClone(project);
+	const source = editableSources()[1], project = projectFor(source), before = structuredClone(project);
 	const first = { ...source, name: 'First title' }, second = { ...source, name: 'Second title' };
 	const prepared = prepareTimelineImageRenameCommand(framescaperProjectTimelineImageFoundationShapeAssistance(project), { type: 'batch', commands: [
 		{ type: 'clip/update', clipId: 'image-clip', changes: { title: first.name } },
@@ -80,7 +80,7 @@ test('nested sequential Current renames retain exact expected-source CAS without
 });
 
 test('Current rename keeps unknown-version and closed-own metadata refusal without invoking source accessors', () => {
-	const source = editableSources()[1]!, project = projectFor(source), before = structuredClone(project);
+	const source = editableSources()[1], project = projectFor(source), before = structuredClone(project);
 	const foundation = framescaperProjectTimelineImageFoundationShapeAssistance(project);
 	const rename = { type: 'clip/update' as const, clipId: 'image-clip', changes: { title: 'Refused' } };
 	let reads = 0;

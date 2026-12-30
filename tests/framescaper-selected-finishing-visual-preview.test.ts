@@ -53,7 +53,7 @@ function store(asset: Blob | null = null): never {
 	return { loadMediaAsset: async () => asset, loadSource: async () => null } as unknown as never;
 }
 
-function canvasStub(): Data {
+function canvasStub() {
 	const canvas: Data = { width: 0, height: 0 };
 	canvas.getContext = () => ({
 		putImageData: (image: Readonly<{ data: Uint8ClampedArray }>) => { canvas.pixels = image.data; },
@@ -67,7 +67,7 @@ function canvasStub(): Data {
 }
 
 /** Give the module the browser image surfaces its drawables and still decode demand. */
-function installPreviewDom(bitmap?: Readonly<{ width: number; height: number }>): () => void {
+function installPreviewDom(bitmap?: Readonly<{ width: number; height: number }>) {
 	const root = globalThis as unknown as Data;
 	const previous = {
 		document: root.document, ImageData: root.ImageData, createImageBitmap: root.createImageBitmap,
@@ -87,7 +87,7 @@ function installPreviewDom(bitmap?: Readonly<{ width: number; height: number }>)
 	};
 }
 
-function useDom(t: TestContext, bitmap?: Readonly<{ width: number; height: number }>): void {
+function useDom(t: TestContext, bitmap?: Readonly<{ width: number; height: number }>) {
 	t.after(installPreviewDom(bitmap));
 }
 
@@ -134,7 +134,7 @@ function adjustmentLayer(effectIds: readonly string[] = []): Data {
 function generatorOptions(): Data {
 	const options = { ...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] } } as Data;
 	(options.clips as Data[]).push(generatorClip());
-	((options.tracks as Data[])[0]!.clipIds as string[]).push('generator-clip');
+	((options.tracks as Data[])[0].clipIds as string[]).push('generator-clip');
 	options.visualModel = visualModel({ generatorSources: [generatorSource()] });
 	return options;
 }
@@ -150,7 +150,7 @@ function externalGeneratorOptions(): Data {
 	return options;
 }
 
-function projectOf(options: Data): Data {
+function projectOf(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
@@ -186,9 +186,9 @@ test('a placed generator is published as a compositor layer with its materialize
 	const frame = preview.resolve(0);
 
 	assert.equal(frame.layers.length, 1);
-	assert.equal(frame.layers[0]!.trackId, 'video-track');
-	assert.equal(frame.layers[0]!.blendMode, 'normal');
-	const entry = frame.layers[0]!.entries[0]!;
+	assert.equal(frame.layers[0].trackId, 'video-track');
+	assert.equal(frame.layers[0].blendMode, 'normal');
+	const entry = frame.layers[0].entries[0];
 	assert.deepEqual(
 		{
 			kind: entry.kind, clipId: entry.clipId, sourceId: entry.sourceId,
@@ -210,7 +210,7 @@ test('an odd preview canvas is rounded down to the even dimensions the codec adm
 	useDom(t);
 	const preview = await openSession(t, { width: 321, height: 181 });
 
-	const entry = preview.resolve(0).layers[0]!.entries[0]!;
+	const entry = preview.resolve(0).layers[0].entries[0];
 
 	assert.deepEqual(
 		[entry.displayWidth, entry.displayHeight],
@@ -283,7 +283,7 @@ test('a dissolve reports complementary outgoing and incoming weights across its 
 test('a hidden track withholds its visual from the published frame', async (t) => {
 	useDom(t);
 	const options = generatorOptions();
-	(options.tracks as Data[])[0]!.hidden = true;
+	(options.tracks as Data[])[0].hidden = true;
 	const preview = await openSession(t, { project: projectOf(options) });
 
 	assert.deepEqual(preview.resolve(0).layers, []);
@@ -296,7 +296,7 @@ test('a soloed track withholds every visual that is not soloed with it', async (
 		id: 'solo-track', name: 'Solo', type: 'video', clipIds: [], height: 96,
 		collapsed: false, mute: false, solo: true, hidden: false,
 	});
-	(options.sequences as Data[])[0]!.trackIds = ['video-track', 'solo-track', 'audio-track'];
+	(options.sequences as Data[])[0].trackIds = ['video-track', 'solo-track', 'audio-track'];
 	const preview = await openSession(t, { project: projectOf(options) });
 
 	assert.deepEqual(
@@ -312,7 +312,7 @@ test('an active adjustment layer publishes the plan-owned effects it names', asy
 	options.visualModel = visualModel({
 		generatorSources: [generatorSource()], adjustmentLayers: [adjustmentLayer(['effect-1'])],
 	});
-	(options.clips as Data[])[0]!.videoEffects = [
+	(options.clips as Data[])[0].videoEffects = [
 		{ id: 'effect-1', type: 'pixelate', enabled: true, params: { blockSize: 2 } },
 	];
 	const preview = await openSession(t, { project: projectOf(options) });
@@ -322,9 +322,9 @@ test('an active adjustment layer publishes the plan-owned effects it names', asy
 	assert.deepEqual(rest, []);
 	assert.deepEqual(
 		{
-			targetTrackIds: adjustment!.targetTrackIds, opacity: adjustment!.opacity,
-			blendMode: adjustment!.blendMode, maskIds: adjustment!.maskIds,
-			effectIds: adjustment!.effects.map((effect) => (effect as Data).id),
+			targetTrackIds: adjustment.targetTrackIds, opacity: adjustment.opacity,
+			blendMode: adjustment.blendMode, maskIds: adjustment.maskIds,
+			effectIds: adjustment.effects.map((effect) => (effect as Data).id),
 		},
 		{
 			targetTrackIds: ['video-track'], opacity: 1, blendMode: 'normal',
@@ -340,7 +340,7 @@ test('renderExact composes the exact output layer over the published preview fra
 	const result = await preview.renderExact({ timelineSample: 0, mediaLayers: [] });
 
 	assert.equal(result.layers.length, 1);
-	assert.equal(result.layers[0]!.trackId, 'framescaper-exact-output');
+	assert.equal(result.layers[0].trackId, 'framescaper-exact-output');
 	assert.deepEqual(result.renderedEffectIds, []);
 });
 
@@ -359,7 +359,7 @@ test('a picture range that misses the primary sequence composes no preview plan'
 test('a video source with no registered or persisted timing index refuses the preview', async (t) => {
 	useDom(t);
 	const options = generatorOptions();
-	const source = (options.sources as Data[])[0]!;
+	const source = (options.sources as Data[])[0];
 	source.timingDecision = { mode: 'exact', rate: { num: 10, den: 1 } };
 	source.timingAsset = {
 		encoding: 'soundscaper-video-timing-v1',
@@ -388,7 +388,7 @@ test('an OpenFX host admits the external generator at full canvas size with a bl
 	const host = nativeOpenFxVisualPreviewFixture(externalGeneratorOptions());
 	const preview = await openSession(t, { project: host.project, createOpenFxExecution: host.createOpenFxExecution });
 
-	const entry = preview.resolve(0).layers[0]!.entries[0]!;
+	const entry = preview.resolve(0).layers[0].entries[0];
 
 	assert.deepEqual(
 		{ kind: entry.kind, width: entry.displayWidth, height: entry.displayHeight },

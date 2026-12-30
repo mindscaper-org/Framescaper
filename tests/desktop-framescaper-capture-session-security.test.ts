@@ -45,19 +45,19 @@ test('media permission checks observe and the matching request consumes authorit
 	harness.permissionRequest(
 		harness.webContents,
 		'media',
-		(value: boolean) => results.push(value),
+		(value) => results.push(value),
 		details,
 	);
 	harness.permissionRequest(
 		harness.webContents,
 		'media',
-		(value: boolean) => results.push(value),
+		(value) => results.push(value),
 		details,
 	);
 	harness.permissionRequest(
 		harness.webContents,
 		'camera',
-		(value: boolean) => results.push(value),
+		(value) => results.push(value),
 		{ requestingUrl: `${ORIGIN}/`, mediaTypes: ['video'] },
 	);
 	assert.deepEqual(results, [true, false, false]);
@@ -72,7 +72,7 @@ test('a direct media permission request consumes its exact role without a prior 
 	harness.permissionRequest(
 		harness.webContents,
 		'media',
-		(value: boolean) => results.push(value),
+		(value) => results.push(value),
 		{ requestingUrl: `${ORIGIN}/`, mediaTypes: ['video'] },
 	);
 	assert.deepEqual(results, [true]);
@@ -340,13 +340,13 @@ test('macOS system picker mode is configured explicitly and fallback delivery st
 	harness.permissionRequest(
 		harness.webContents,
 		'display-capture',
-		(value: boolean) => permissions.push(value),
+		(value) => permissions.push(value),
 		{ requestingUrl: `${ORIGIN}/` },
 	);
 	harness.permissionRequest(
 		harness.webContents,
 		'display-capture',
-		(value: boolean) => permissions.push(value),
+		(value) => permissions.push(value),
 		{ requestingUrl: `${ORIGIN}/` },
 	);
 	assert.deepEqual(permissions, [true, false]);
@@ -435,7 +435,7 @@ function sessionHarness(options: {
 					consumeDisplayGrant: () => {
 						harness.consumeCalls += 1;
 						return harness.consumeCalls === 1 && options.selectionMode !== 'system-picker'
-							? { video: { id: 'screen:1:0', name: 'Screen 1' }, audio: 'loopback' as const }
+							? { video: { id: 'screen:1:0', name: 'Screen 1' }, audio: 'loopback' }
 							: null;
 					},
 					dispose: () => { harness.captureDisposeCalls += 1; },
@@ -447,7 +447,7 @@ function sessionHarness(options: {
 							harness.webVcrConsumeCalls += 1;
 							harness.webVcrPending = false;
 							const frame = options.guestFrame ?? {};
-							return { video: frame, audio: frame, enableLocalEcho: false as const };
+							return { video: frame, audio: frame, enableLocalEcho: false };
 						},
 						dispose: () => { harness.webVcrDisposeCalls += 1; },
 					},

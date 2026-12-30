@@ -31,7 +31,7 @@ function fixture(reverse: boolean) {
 				{ outerFrame: frameCount, sourceFrame: { num: 0, den: 1 } }],
 			segments: [{ mode: 'constant-reverse' }],
 		} : null });
-	(options.sequences as Data[])[0]!.rate = NTSC;
+	(options.sequences as Data[])[0].rate = NTSC;
 	const project = createFramescaperProjectFinishing(PROFILE, options as never);
 	const runtimeProject = framescaperProjectForRuntimeConsumersFinishing(PROFILE, project);
 	const timingBySourceId = new Map([['video-source', bindCfrTiming('video-source', frameCount, NTSC)]]);

@@ -193,8 +193,8 @@ for (const legacyGrade of [false, true]) test(`the actual current session opts $
 			store: { async loadMediaAsset() { return new Blob([body]); } } as never });
 		assert.ok(session); assert.equal(shouldRenderExactProductVideoPreview(session, 'playing'), true);
 		const frame = request(new AbortController().signal);
-		if (legacyGrade) frame.mediaLayers[0]!.entries[0]!.effects = [];
-		Object.assign(frame.mediaLayers[0]!.entries[0]!, { video: { drawable: {}, videoWidth: 2, videoHeight: 2, readyState: 4 } });
+		if (legacyGrade) frame.mediaLayers[0].entries[0].effects = [];
+		Object.assign(frame.mediaLayers[0].entries[0], { video: { drawable: {}, videoWidth: 2, videoHeight: 2, readyState: 4 } });
 		await session.renderExact!(frame); assert.deepEqual(written.at(-1), expected); await session.close!();
 	} finally {
 		if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor); else Reflect.deleteProperty(globalThis, 'document');
@@ -226,15 +226,15 @@ test('actual current playing Session composes the CPU cube resource with its nam
 			return createFramescaperOpenFxExecutionForResourceFoundationV16({ profile: NATIVE, project: native,
 				foundationPlan, timingViews, async execute(plugin) {
 					pluginCalls++; assert.equal(plugin.plan.version, 14); assert.deepEqual(Array.from(plugin.inputs[0]!.rgba.pixels), expected);
-					const input = plugin.inputs[0]!.rgba.pixels, pixels = new Uint8Array(input.length);
-					for (let index = 0; index < pixels.length; index += 4) pixels.set([input[index+1]!, input[index+2]!, input[index]!, input[index+3]!], index);
+					const input = plugin.inputs[0].rgba.pixels, pixels = new Uint8Array(input.length);
+					for (let index = 0; index < pixels.length; index += 4) pixels.set([input[index+1], input[index+2], input[index], input[index+3]], index);
 					return { mode: 'render', rgba: { width: 2, height: 2, pixels }, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
 				} });
 		} });
 	assert.ok(session); assert.equal(shouldRenderExactProductVideoPreview(session, 'playing'), true);
 	try {
-		const frame = request(new AbortController().signal), entry = frame.mediaLayers[0]!.entries[0]!;
-		frame.mediaLayers[0]!.trackId = 'video-track'; entry.clipId = 'video-clip'; entry.sourceId = 'video-source';
+		const frame = request(new AbortController().signal), entry = frame.mediaLayers[0].entries[0];
+		frame.mediaLayers[0].trackId = 'video-track'; entry.clipId = 'video-clip'; entry.sourceId = 'video-source';
 		Object.assign(entry, { video: { drawable: {}, videoWidth: 2, videoHeight: 2, readyState: 4 } });
 		await session.renderExact!(frame);
 		assert.equal(pluginCalls, 1); assert.deepEqual(written, [[0,255,0,255,255,0,0,255,0,0,255,255,255,255,255,255]]);

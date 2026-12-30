@@ -480,7 +480,7 @@ function monitorAudioContext() {
 	};
 }
 
-function installPreviewAudioContext(): () => void {
+function installPreviewAudioContext() {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
 	class PreviewAudioContext {
 		readonly state = 'running';

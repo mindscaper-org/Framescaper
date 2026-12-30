@@ -44,7 +44,7 @@ test('a label track does not block a timeline video-keyframes command', () => {
 function projectWithLabelTrack() {
 	const options = framescaperV20Options();
 	const tracks = options.tracks as Data[];
-	const sequence = (options.sequences as Data[])[0]!;
+	const sequence = (options.sequences as Data[])[0];
 	options.tracks = [
 		...tracks,
 		createLabelTrack({ id: 'label-track', name: 'Captions' }),
@@ -56,7 +56,7 @@ function projectWithLabelTrack() {
 	return createFramescaperProjectRetime(PROFILE, options as never);
 }
 
-function videoClip(project: Readonly<{ readonly clips: readonly Readonly<Data>[] }>): Readonly<Data> {
+function videoClip(project: Readonly<{ readonly clips: readonly Readonly<Data>[] }>) {
 	const clip = project.clips.find(({ id }) => id === 'video-clip');
 	if (!clip) throw new Error('The label-track retime fixture requires its video clip.');
 	return clip;

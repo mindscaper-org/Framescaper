@@ -57,7 +57,7 @@ async function fixture(t: TestContext, cut: 'metadata' | 'payload', failure?: Re
 	}, store: { readSourceChunk: source.chunk.bind(source) } });
 	const started = deferred(), release = deferred();
 	let held = false, expired = false;
-	async function hold<Value>(value: Value): Promise<Value> {
+	async function hold<Value>(value: Value) {
 		if (held) return value;
 		held = true; started.resolve(); await release.promise;
 		if (failure) throw failure.value;
@@ -88,7 +88,7 @@ for (const cut of ['metadata', 'payload'] as const) test(`superseded real visual
 		if (!result.passed) throw result.error;
 		assert.equal(joined, true); assert.equal(failures.length, 0);
 		await coordinator.run({ render: stop => f.reader.window(visual, 24, 1, stop), isCurrent: () => true,
-			publish: frame => { assert.ok(frame.channels); assert.deepEqual([...frame.channels[0]!], Array.from({ length: 10 }, (_, i) => (19 + i) / 64)); published.push(frame.timelineFrame); },
+			publish: frame => { assert.ok(frame.channels); assert.deepEqual([...frame.channels[0]], Array.from({ length: 10 }, (_, i) => (19 + i) / 64)); published.push(frame.timelineFrame); },
 			onError: error => { failures.push(error); } });
 		assert.deepEqual(published, [1]); assert.deepEqual(failures, []); f.assertHeld();
 	} finally { f.release.resolve(); await Promise.allSettled([running, observed, coordinator.retire()]); }

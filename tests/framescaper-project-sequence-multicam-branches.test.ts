@@ -29,7 +29,7 @@ const PROJECT_ID = 'framescaper-v20';
 function fixtureOptions(): Data {
 	const options = framescaperV20Options();
 	const sources = options.sources as Data[];
-	const video = sources[0]!;
+	const video = sources[0];
 	options.sources = [...sources, {
 		...video, id: 'video-source-b', name: 'Video B',
 		storageKey: 'video-source-b', contentSha256: '34'.repeat(32),
@@ -52,13 +52,13 @@ function fixtureOptions(): Data {
 const PROJECT = createFramescaperProjectSequence(PROFILE, fixtureOptions() as never) as unknown as Data;
 const REVISION = PROJECT.revision as number;
 
-function withProject(mutate: (project: Data) => void): Data {
+function withProject(mutate: (project: Data) => void) {
 	const copy = structuredClone(PROJECT);
 	mutate(copy);
 	return copy;
 }
 
-function clipOf(project: Data, id: string): Data {
+function clipOf(project: Data, id: string) {
 	return (project.clips as Data[]).find((clip) => clip.id === id)!;
 }
 
@@ -103,7 +103,7 @@ function request(patch: Data = {}): Data {
 	};
 }
 
-function refuses(groups: unknown, message: RegExp, project: unknown = PROJECT): void {
+function refuses(groups: unknown, message: RegExp, project: unknown = PROJECT) {
 	assert.throws(() => validate(PROFILE, project, groups), message);
 }
 
@@ -217,13 +217,13 @@ test('an output clip must be un-retimed, one-to-one and inside the group sequenc
 
 test('an output clip requires exactly one video track owner held by exactly one sequence', () => {
 	refuses([groupA()], /requires exactly one video track owner/u,
-		withProject((project) => { (project.tracks as Data[])[0]!.clipIds = ['video-clip-b']; }));
+		withProject((project) => { (project.tracks as Data[])[0].clipIds = ['video-clip-b']; }));
 	refuses([groupA()], /requires exactly one video track owner/u, withProject((project) => {
 		const tracks = project.tracks as Data[];
 		tracks.push({ ...tracks[0], id: 'video-track-b', clipIds: ['video-clip'] });
 	}));
 	refuses([groupA()], /has invalid sequence ownership/u,
-		withProject((project) => { (project.sequences as Data[])[0]!.trackIds = ['audio-track']; }));
+		withProject((project) => { (project.sequences as Data[])[0].trackIds = ['audio-track']; }));
 	refuses([groupA()], /requires exact sequence ownership/u, withProject((project) => {
 		const sequences = project.sequences as Data[];
 		sequences.push({ ...sequences[0], id: 'shadow-sequence' });
@@ -271,7 +271,7 @@ test('a group whose frame range leaves the safe-integer sample space is refused 
 
 test('a sequence rate that cannot express a sample denominator is refused', () => {
 	refuses([groupA()], /exact multicamera sample denominator cannot be zero/u,
-		withProject((project) => { (project.sequences as Data[])[0]!.rate = { num: 0, den: 1 }; }));
+		withProject((project) => { (project.sequences as Data[])[0].rate = { num: 0, den: 1 }; }));
 });
 
 test('a member offset that is not an exact canonical-source boundary is refused', () => {
@@ -500,7 +500,7 @@ test('validating multicamera groups enumerates video and sequence ownership once
 			id: `track-${index}`, type: 'video',
 			get clipIds() { trackMemberships++; return [`clip-${index}`]; },
 		}));
-		const initialSequence = (project.sequences as Data[])[0]!;
+		const initialSequence = (project.sequences as Data[])[0];
 		project.sequences = Array.from({ length: count }, (_, index) => ({
 			...initialSequence, id: `cut-${index}`,
 			get trackIds() { sequenceMemberships++; return [`track-${index}`]; },

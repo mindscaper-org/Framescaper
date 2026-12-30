@@ -46,9 +46,9 @@ test('the Motion Tracking menu can analyze a short window after the first4096sou
 		await act(async () => { root.render(<FramescaperFinishingDialog surface="motion-tracking" project={project}
 			controller={controller} editingBlocked={false} readOnly={false} fileService={{}} run={operation => operation()} onClose={() => undefined} />); });
 		const fields = () => dom.container.querySelectorAll('[data-timecode-direct-entry]');
-		await act(async () => { reactProps(fields()[1]!).onChange({ currentTarget: { valueAsNumber: 6_002 } }); });
-		assert.equal(Number(reactProps(fields()[1]!).value), 6_002, 'the run length ceiling must not truncate source positions');
-		await act(async () => { reactProps(fields()[0]!).onChange({ currentTarget: { valueAsNumber: 6_000 } }); });
+		await act(async () => { reactProps(fields()[1]).onChange({ currentTarget: { valueAsNumber: 6_002 } }); });
+		assert.equal(Number(reactProps(fields()[1]).value), 6_002, 'the run length ceiling must not truncate source positions');
+		await act(async () => { reactProps(fields()[0]).onChange({ currentTarget: { valueAsNumber: 6_000 } }); });
 		await act(async () => { reactProps(dom.one('[data-framescaper-motion-analyze]')).onClick({}); await new Promise<void>(resolve => setImmediate(resolve)); });
 		assert.deepEqual(decoded, [[6_000, 6_002]], 'the bounded late window reaches the production action frame provider');
 	} finally {

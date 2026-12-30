@@ -30,16 +30,16 @@ test('an admitted image sequence commits its source and bin clip and settles the
 	assert.equal(fixture.commands.length, 1);
 	const batch = fixture.commands[0] as Readonly<{ type: string; commands: readonly Data[] }>;
 	assert.equal(batch.type, 'batch');
-	const [source, binClip] = batch.commands as readonly Data[];
-	assert.equal(source!.type, 'video-source/professional-add');
-	const admitted = source!.source as Data;
+	const [source, binClip] = batch.commands;
+	assert.equal(source.type, 'video-source/professional-add');
+	const admitted = source.source as Data;
 	assert.equal(admitted.id, 'minted-1');
 	assert.equal(admitted.name, 'Été A-roll');
-	assert.equal((binClip!.clip as Data).title, 'Été A-roll');
+	assert.equal((binClip.clip as Data).title, 'Été A-roll');
 	assert.equal((admitted.imageSequence as Data).frameCount, FRAMES.length);
-	assert.equal(binClip!.type, 'project-bin/add');
+	assert.equal(binClip.type, 'project-bin/add');
 	assert.deepEqual(
-		{ id: (binClip!.clip as Data).id, sourceId: (binClip!.clip as Data).sourceId },
+		{ id: (binClip.clip as Data).id, sourceId: (binClip.clip as Data).sourceId },
 		{ id: 'minted-2', sourceId: 'minted-1' },
 	);
 	assert.equal(fixture.state.saves, 1);
@@ -55,18 +55,18 @@ test('each mirrored body is written under its digest-bound key with its immutabl
 
 	assert.equal(fixture.writes.length, 2, 'the inventory is mirrored before the source pack');
 	const [inventory, pack] = fixture.writes as readonly WriteRecord[];
-	assert.equal(inventory!.storageKey.startsWith(INVENTORY_PREFIX), true);
-	assert.equal(pack!.storageKey.startsWith(PACK_PREFIX), true);
-	assert.deepEqual(inventory!.metadata, {
-		name: inventory!.storageKey, kind: 'image-sequence-inventory',
+	assert.equal(inventory.storageKey.startsWith(INVENTORY_PREFIX), true);
+	assert.equal(pack.storageKey.startsWith(PACK_PREFIX), true);
+	assert.deepEqual(inventory.metadata, {
+		name: inventory.storageKey, kind: 'image-sequence-inventory',
 		encoding: 'framescaper-image-sequence-inventory-v1', mimeType: 'application/json',
 	});
-	assert.deepEqual(pack!.metadata, {
-		name: pack!.storageKey, kind: 'image-sequence-source-pack',
+	assert.deepEqual(pack.metadata, {
+		name: pack.storageKey, kind: 'image-sequence-source-pack',
 		encoding: 'framescaper-image-sequence-source-pack-v1',
 		mimeType: 'application/vnd.soundscaper.image-sequence-pack',
 	});
-	for (const [asset, record] of [['inventory', inventory!], ['pack', pack!]] as const) {
+	for (const [asset, record] of [['inventory', inventory], ['pack', pack]] as const) {
 		assert.equal(record.options.expectedSha256, record.storageKey.split(':')[1]);
 		assert.deepEqual(record.bytes, fixture.bodies.get(asset), `the mirrored ${asset} is byte-exact`);
 		assert.equal(record.options.expectedBytes, record.bytes.length);
@@ -123,7 +123,7 @@ test('a short read from the committed transaction body aborts the mirror', async
 
 	await assert.rejects(() => fixture.run(fixture.runtime()), /inexact range/u);
 	assert.equal(fixture.writes.length, 1);
-	assert.equal(fixture.writes[0]!.aborted, true);
+	assert.equal(fixture.writes[0].aborted, true);
 	assert.deepEqual(fixture.commands, []);
 });
 
@@ -168,8 +168,8 @@ test('a project swapped before the pack publication acknowledges discards both p
 	assert.equal(fixture.state.saves, 0);
 	assert.equal(fixture.state.undos, 0);
 	assert.equal(fixture.discards.length, 2);
-	assert.equal(fixture.discards[0]!.startsWith(PACK_PREFIX), true, 'publications unwind in reverse');
-	assert.equal(fixture.discards[1]!.startsWith(INVENTORY_PREFIX), true);
+	assert.equal(fixture.discards[0].startsWith(PACK_PREFIX), true, 'publications unwind in reverse');
+	assert.equal(fixture.discards[1].startsWith(INVENTORY_PREFIX), true);
 });
 
 test('a refused edit commit discards the mirrored bodies and never undoes an uncommitted edit', async () => {
@@ -221,7 +221,7 @@ test('switching project during a held pack read retires mirroring before any fur
 	assert.equal(fixture.writes[1]?.bytes.length, 0);
 	assert.equal(fixture.writes[1]?.aborted, true);
 	assert.equal(fixture.discards.length, 1);
-	assert.equal(fixture.discards[0]!.startsWith(INVENTORY_PREFIX), true);
+	assert.equal(fixture.discards[0].startsWith(INVENTORY_PREFIX), true);
 	assert.equal(fixture.operations().at(-1), 'discard');
 	assert.equal(fixture.commands.length, 0);
 });

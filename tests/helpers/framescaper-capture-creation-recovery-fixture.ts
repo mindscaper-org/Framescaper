@@ -40,12 +40,12 @@ export function sessionRequest(): CreateFramescaperCaptureDurableSessionRequest 
 
 export function rawOnlySessionRequest(): CreateFramescaperCaptureDurableSessionRequest {
 	const request = sessionRequest();
-	return { ...request, streams: [request.streams[1]!] };
+	return { ...request, streams: [request.streams[1]] };
 }
 
 export function encodedOnlySessionRequest(): CreateFramescaperCaptureDurableSessionRequest {
 	const request = sessionRequest();
-	return { ...request, streams: [request.streams[0]!] };
+	return { ...request, streams: [request.streams[0]] };
 }
 
 export function rawOwner() {
@@ -113,11 +113,11 @@ export function capacityCreation(projectId: string, sessionId: string, index: nu
 	}, 100, () => `capacity-token-${String(index)}`);
 }
 
-export function creationJournalKey(projectId: string, sessionId: string): string {
+export function creationJournalKey(projectId: string, sessionId: string) {
 	return `framescaper-capture-session-creation-v1:${encodeURIComponent(projectId)}:${encodeURIComponent(sessionId)}`;
 }
 
-export function globalRawReservationCount(value: unknown): number {
+export function globalRawReservationCount(value: unknown) {
 	if (value === undefined || value === null) return 0;
 	if (!value || typeof value !== 'object' || !Array.isArray((value as { entries?: unknown }).entries)) {
 		throw new TypeError('Expected a raw PCM global reservation inventory.');
@@ -222,7 +222,7 @@ export function manifestPort(repository: FramescaperCaptureSessionManifestReposi
 export async function commitManifest(
 	repository: FramescaperCaptureSessionManifestRepository,
 	sealed: FramescaperCaptureSessionManifestV1,
-): Promise<void> {
+) {
 	let current = sealed;
 	current = await repository.replace(current, { ...current, state: 'finalizing' });
 	current = await repository.replace(current, {
@@ -237,6 +237,6 @@ export function sequentialId(prefix: string): () => string {
 	return () => `${prefix}-${String(next += 1)}`;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-creation-recovery-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

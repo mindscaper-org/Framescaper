@@ -23,7 +23,7 @@ test('durable port maps recorder formats and keeps coordinator ownership private
 	});
 	const session = await binding.port.prepare({
 		sessionId: 'session-a', generation: 2,
-		projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
+		projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
 		origin: { sequenceId: 'sequence-a', playheadMicroseconds: 100, destination: 'both' },
 		destination: 'both',
 		sources: [

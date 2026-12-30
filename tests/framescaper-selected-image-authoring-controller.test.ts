@@ -53,7 +53,7 @@ const importResult = (files: readonly Data[]): Data => ({ project: PROJECT, file
 const RESULT = importResult([fileOutcome('shot.png', 'imported')]);
 
 function controllerStub(positionFrame: unknown = 0, calls: string[] = []): Data {
-	const openById = async (_id: string, options: Data = {}): Promise<void> => {
+	const openById = async (_id: string, options: Data = {}) => {
 		calls.push(options.adoptSessionRevision === true ? 'openById:adopt' : 'openById');
 		controller.project = PUBLISHED;
 	};
@@ -92,14 +92,14 @@ function harness(overrides: Data = {}): Bound {
 	return { controller: options.controller as Data, options, imports, calls, commands };
 }
 
-function still(controller: Data): Promise<void> {
+function still(controller: Data) {
 	const runtime = runtimeFor(controller);
 	assert.ok(runtime, 'binding must leave a candidate authoring runtime on the controller');
 	return runtime.run('video-still');
 }
 
 /** Drain enough microtask turns for a queued gesture to reach its file picker. */
-async function settle(): Promise<void> {
+async function settle() {
 	for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
 }
 
@@ -157,7 +157,7 @@ test('the video-still gesture imports the selection at the enclosing playhead fr
 	await still(controller);
 
 	assert.equal(imports.length, 1);
-	const call = imports[0]!;
+	const call = imports[0];
 	assert.equal(call.project, PROJECT);
 	assert.deepEqual(call.files.map(({ name }) => name), ['a.png', 'b.png']);
 	assert.equal(call.sequenceStartFrame, 30, 'one second of samples is frame 30 at 30/1');
@@ -222,9 +222,9 @@ test('the import mints identities with the injected factory, or a stable default
 	await still(defaulted.controller);
 
 	assert.equal(injected.imports[0]?.createId('image-clip'), 'image-clip-fixed');
-	const minted = defaulted.imports[0]!.createId('image-source');
+	const minted = defaulted.imports[0].createId('image-source');
 	assert.match(minted, /^image-source-[A-Za-z0-9][A-Za-z0-9._:-]*$/u);
-	assert.notEqual(minted, defaulted.imports[0]!.createId('image-source'), 'each mint is distinct');
+	assert.notEqual(minted, defaulted.imports[0].createId('image-source'), 'each mint is distinct');
 });
 
 test('a partially failed import records the result and reports a counted summary', async () => {
@@ -317,7 +317,7 @@ test('an image import without a destination sequence fails before placing media'
 
 test('a second gesture waits for the one already in flight before it picks files', async () => {
 	const order: string[] = [];
-	let release = (): void => {};
+	let release = () => {};
 	const gate = new Promise<void>((resolve) => { release = () => { resolve(); }; });
 	let selections = 0;
 	const { controller, imports } = harness({
@@ -500,7 +500,7 @@ function picker(events: readonly string[], files: readonly Data[]): Readonly<{
 	};
 }
 
-async function withDocument(document: Data, body: () => Promise<void>): Promise<void> {
+async function withDocument(document: Data, body: () => Promise<void>) {
 	const had = Object.hasOwn(globalThis, 'document');
 	const previous = Reflect.get(globalThis, 'document');
 	Reflect.set(globalThis, 'document', document);

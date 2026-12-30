@@ -60,7 +60,7 @@ test('nested playback reconciles requirements after dropping an unreachable effe
 function nestedProject(includeUnreachableEffect = false) {
 	const options = framescaperV20Options();
 	const tracks = options.tracks as Data[];
-	const main = (options.sequences as Data[])[0]!;
+	const main = (options.sequences as Data[])[0];
 	options.clips = (options.clips as Data[]).map((clip) => (
 		clip.kind === 'video' ? { ...clip, sequenceId: 'nested-sequence' } : clip
 	));

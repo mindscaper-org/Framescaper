@@ -114,8 +114,8 @@ function imageProject(
 	const options = framescaperV20Options();
 	const foreign = tracks.filter(({ foreignSequence }) => foreignSequence === true);
 	const home = tracks.filter(({ foreignSequence }) => foreignSequence !== true);
-	const videoTrack = (track: TrackSpec): Data => createVideoTrack({
-		id: track.id, name: `Video ${track.id}`, clipIds: track.id === tracks[0]!.id ? ['video-clip'] : [],
+	const videoTrack = (track: TrackSpec) => createVideoTrack({
+		id: track.id, name: `Video ${track.id}`, clipIds: track.id === tracks[0].id ? ['video-clip'] : [],
 		hidden: track.hidden === true, solo: track.solo === true,
 	}) as Data;
 	// project.tracks must list every track in the preorder its sequences derive.
@@ -168,7 +168,7 @@ function blobLike(bytes: Uint8Array): BlobLike {
 	return {
 		size: bytes.byteLength,
 		slice: () => blobLike(bytes),
-		arrayBuffer: () => Promise.resolve(bytes.slice().buffer as ArrayBuffer),
+		arrayBuffer: () => Promise.resolve(bytes.slice().buffer),
 	};
 }
 
@@ -189,20 +189,20 @@ function assetStore(packs: readonly PackedImage[], withheld: ReadonlySet<string>
 	};
 }
 
-function createOptions(overrides: Data): Parameters<typeof createExecution>[0] {
+function createOptions(overrides: Data) {
 	return {
 		profile: PROFILE, signal: new AbortController().signal, assertCurrent: () => undefined,
 		...overrides,
 	} as unknown as Parameters<typeof createExecution>[0];
 }
 
-async function execution(overrides: Data): Promise<Execution> {
+async function execution(overrides: Data) {
 	const created = await createExecution(createOptions(overrides));
 	assert.ok(created !== null, 'the fixture must compose a supplemental picture execution');
 	return created as unknown as Execution;
 }
 
-function request(overrides: Data = {}): Parameters<Execution['resolve']>[0] {
+function request(overrides: Data = {}) {
 	return {
 		sequencePosition: { num: 0, den: 1 }, width: CANVAS.width, height: CANVAS.height,
 		signal: new AbortController().signal, ...overrides,
@@ -243,7 +243,7 @@ test('a visible image clip resolves into one straight-linear supplemental pictur
 	const pictures = await subject.resolve(request());
 
 	assert.equal(pictures.length, 1);
-	const picture = pictures[0]!;
+	const picture = pictures[0];
 	assert.deepEqual(
 		[picture.trackId, picture.clipId, picture.sourceId, picture.displayWidth, picture.displayHeight, picture.opacity],
 		['video-track', 'image-clip-1', 'image-source-1', 2, 1, 1],
@@ -263,7 +263,7 @@ test('a fractional sequence position floors onto the next frame of the packed ti
 	// 105/10 floors to sequence frame 10, which is one second in at 10 fps.
 	const pictures = await subject.resolve(request({ sequencePosition: { num: 105, den: 10 } }));
 
-	assert.deepEqual([...pictures[0]!.frame.pixels], [...Float32Array.from(GREEN_FRAME, value => value / 255)]);
+	assert.deepEqual([...pictures[0].frame.pixels], [...Float32Array.from(GREEN_FRAME, value => value / 255)]);
 	subject.dispose();
 });
 
@@ -293,7 +293,7 @@ test('supplemental pictures are ordered by track index, then start frame, then c
 
 	assert.deepEqual(pictures.map(({ clipId }) => clipId), clipIds);
 	assert.deepEqual(store.keys, ['image-source-1'], 'one shared source opens exactly one frame-pack reader');
-	assert.equal(pictures[0]!.frame, pictures[3]!.frame, 'one decoded frame serves every clip addressing it');
+	assert.equal(pictures[0].frame, pictures[3].frame, 'one decoded frame serves every clip addressing it');
 	subject.dispose();
 });
 
@@ -466,12 +466,12 @@ test('a decoded frame is retained across repeated requests and released when the
 
 	const first = await subject.resolve(request());
 	const repeated = await subject.resolve(request({ sequencePosition: { num: 5, den: 1 } }));
-	assert.equal(repeated[0]!.frame, first[0]!.frame, 'the same source frame is served from the cache');
+	assert.equal(repeated[0].frame, first[0].frame, 'the same source frame is served from the cache');
 
 	const moved = await subject.resolve(request({ sequencePosition: { num: 10, den: 1 } }));
 
-	assert.notEqual(moved[0]!.frame, first[0]!.frame);
-	assert.deepEqual([...first[0]!.frame.pixels], RELEASED_FRAME, 'the evicted frame is zeroed');
+	assert.notEqual(moved[0].frame, first[0].frame);
+	assert.deepEqual([...first[0].frame.pixels], RELEASED_FRAME, 'the evicted frame is zeroed');
 	subject.dispose();
 });
 
@@ -482,7 +482,7 @@ test('disposal zeroes every retained frame and refuses further resolution', asyn
 	subject.dispose();
 	subject.dispose();
 
-	assert.deepEqual([...pictures[0]!.frame.pixels], RELEASED_FRAME);
+	assert.deepEqual([...pictures[0].frame.pixels], RELEASED_FRAME);
 	await assert.rejects(() => subject.resolve(request()), /export execution is disposed/u);
 });
 
@@ -521,7 +521,7 @@ test('a cancelled frame request surfaces the caller reason and drops the decoded
 		},
 	);
 
-	assert.deepEqual([...pictures[0]!.frame.pixels], RELEASED_FRAME);
+	assert.deepEqual([...pictures[0].frame.pixels], RELEASED_FRAME);
 	subject.dispose();
 });
 

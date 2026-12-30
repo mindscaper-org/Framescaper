@@ -53,7 +53,7 @@ const PROFILE: FramescaperM5bObservedRuntimeProfile = Object.freeze({
 });
 
 const REQUEST = Object.freeze({
-	profileId: 'persistent-services' as const,
+	profileId: 'persistent-services',
 	workloadId: 'm5b-persistent-services-recovery',
 	fixtureId: 'm5b-persistent-services-fault-v1',
 	timeoutMs: 1_000,
@@ -71,7 +71,7 @@ test('M5B diagnostic runner emits only exact raw profile observations', async ()
 	});
 	assert.deepEqual(Object.keys(result), ['observedRuntimeProfile', 'observations']);
 	assert.deepEqual(Object.keys(result.observations), PERSISTENT_METRICS);
-	assert.deepEqual(result.observations[PERSISTENT_METRICS[3]!], [3]);
+	assert.deepEqual(result.observations[PERSISTENT_METRICS[3]], [3]);
 	assert.equal(Object.hasOwn(result, 'metrics'), false);
 	assert.equal(Object.hasOwn(result, 'sampleCounts'), false);
 	assert.equal(Object.isFrozen(result.observedRuntimeProfile), true);
@@ -79,7 +79,7 @@ test('M5B diagnostic runner emits only exact raw profile observations', async ()
 
 test('M5B OpenFX diagnostics report unsupported target counts directly', async () => {
 	const request = Object.freeze({
-		profileId: 'openfx' as const,
+		profileId: 'openfx',
 		workloadId: 'm5b-openfx-isolation-and-packaging',
 		fixtureId: 'm5b-openfx-conformance-and-hostile-v1',
 		timeoutMs: 1_000,

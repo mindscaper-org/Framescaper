@@ -138,7 +138,7 @@ test('real Frame File-export dialog offers text controls only for the opted-in v
 		await mounted.chooseFormat(ENGLISH_COPY.videoExportMp4);
 		assert.equal(reactProps(mounted.dom.one('[data-image-export-text-enabled]')).checked, false);
 		await mounted.startExport();
-		assert.equal(Object.hasOwn(mounted.requests[0]!, 'textWatermark'), false);
+		assert.equal(Object.hasOwn(mounted.requests[0], 'textWatermark'), false);
 	} finally { await mounted.unmount(); }
 });
 

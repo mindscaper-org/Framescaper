@@ -121,8 +121,8 @@ test('materialization drops persisted proxy attachments and every transient sele
 	const selection = playback.selection as Data;
 	const view = playback.view as Data;
 
-	assert.equal(Object.hasOwn(project.sources[0]!, 'proxyAttachment'), true);
-	assert.equal(Object.hasOwn(playback.sources[0]!, 'proxyAttachment'), false);
+	assert.equal(Object.hasOwn(project.sources[0], 'proxyAttachment'), true);
+	assert.equal(Object.hasOwn(playback.sources[0], 'proxyAttachment'), false);
 	assert.deepEqual(selection.trackIds, []);
 	assert.deepEqual(selection.clipIds, []);
 	assert.equal(selection.endFrame, 4_800);
@@ -168,8 +168,8 @@ test('sibling clips on one authored track share a single transient track', () =>
 	} }));
 
 	assert.equal(playback.tracks.length, 2);
-	assert.equal((playback.tracks[0]!.clipIds as readonly string[]).length, 2);
-	assert.deepEqual(playback.tracks[0]!.clipIds, ids(playback.clips.filter((clip) => clip.kind === 'video')));
+	assert.equal((playback.tracks[0].clipIds as readonly string[]).length, 2);
+	assert.deepEqual(playback.tracks[0].clipIds, ids(playback.clips.filter((clip) => clip.kind === 'video')));
 });
 
 test('one nested track identity is hashed once for all clips in that placement', (t) => {
@@ -191,7 +191,7 @@ test('one nested track identity is hashed once for all clips in that placement',
 		return encode.call(this, input);
 	};
 	const playback = materialize(project);
-	assert.equal((playback.tracks[0]!.clipIds as readonly string[]).length, 2);
+	assert.equal((playback.tracks[0].clipIds as readonly string[]).length, 2);
 	assert.equal(encodes, 1);
 });
 
@@ -243,7 +243,7 @@ test('mixer routes follow the audio tracks that survive materialization', () => 
 
 	assert.equal(playback.tracks.length, 3);
 	assert.deepEqual(Object.keys(routes), [routedTrackId]);
-	assert.deepEqual(routes[routedTrackId!], { groupId: 'group-a', sends: { 'send-a': 0.5 } });
+	assert.deepEqual(routes[routedTrackId], { groupId: 'group-a', sends: { 'send-a': 0.5 } });
 	assert.equal((mixer.groups as readonly Data[])[0]?.id, 'group-a');
 	assert.equal(Object.isFrozen(mixer), true);
 });
@@ -463,7 +463,7 @@ test('materialization rejects a foreign runtime profile and a non-project value'
 	);
 });
 
-function materialize(project: unknown): FramescaperNestedPlaybackFoundationV17 {
+function materialize(project: unknown) {
 	return materializeFramescaperNestedPlaybackFoundationSequence(PROFILE, project);
 }
 
@@ -475,7 +475,7 @@ function audio(playback: FramescaperNestedPlaybackFoundationV17): Record17 {
 	return playback.clips.find((clip) => clip.kind === 'audio')!;
 }
 
-function ids(values: readonly Record17[]): string[] {
+function ids(values: readonly Record17[]) {
 	return values.map((value) => String(value.id));
 }
 
@@ -483,7 +483,7 @@ function pick(value: Record17, keys: readonly string[]): Data {
 	return Object.fromEntries(keys.map((key) => [key, value[key]]));
 }
 
-function requirementIds(playback: FramescaperNestedPlaybackFoundationV17): string[] {
+function requirementIds(playback: FramescaperNestedPlaybackFoundationV17) {
 	const manifest = playback.featureRequirements as {
 		readonly requirements: readonly Readonly<{ readonly id: string }>[];
 	};

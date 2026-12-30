@@ -50,7 +50,7 @@ test('production picture encoder consumes selected finishing pixels and decodes 
 		assert.equal(result.frameCount, 1); assert.equal(result.rgbaChunkCount, 1); assert.ok(result.byteLength > 16);
 		assert.equal(produced, 1); assert.equal(disposed, 1); assert.equal(encoder.streamsDisposed(), 1);
 		assert.deepEqual(encoder.inputCopies, [preEncode]);
-		assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// H264/YUV420 is intentionally lossy and alpha-free. Compare actual decoded
 		// production output to an independent literal pre-encode frame through the
 		// exact same observed encoder parameters, rather than treating it as RGBA.
@@ -61,7 +61,7 @@ test('production picture encoder consumes selected finishing pixels and decodes 
 	} finally { encoder.close(); }
 });
 
-function linearRoundtrip(byte: number): number {
+function linearRoundtrip(byte: number) {
 	const v = byte / 255, linear = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 	const working = Math.fround(linear);
 	return Math.round((working <= 0.0031308 ? working * 12.92 : 1.055 * working ** (1 / 2.4) - 0.055) * 255);

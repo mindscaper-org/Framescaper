@@ -204,7 +204,7 @@ function startHarness(options: Readonly<{
 		embedded: false,
 		sourcePort: {
 			async probe() {
-				return { status: 'available' as const, sourceRoles: ['camera', 'microphone'] as const };
+				return { status: 'available', sourceRoles: ['camera', 'microphone'] as const };
 			},
 			async enumerate() { return { devices: [] }; },
 			async openPreview(request) {
@@ -220,7 +220,7 @@ function startHarness(options: Readonly<{
 		originGuard: createFramescaperCaptureOriginGuard(),
 		durable,
 		captureOrigin: () => ({
-			projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
+			projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-a', baseRevision: 4, baseSha256: SHA },
 			origin: { sequenceId: 'sequence-a', playheadMicroseconds: 2_000_000, destination: 'both' },
 		}),
 		async createRecorder(request: FramescaperCaptureRecorderRequest): Promise<FramescaperCaptureRecorder> {

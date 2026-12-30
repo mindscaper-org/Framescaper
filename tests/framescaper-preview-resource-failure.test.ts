@@ -13,7 +13,7 @@ test('a failed programme compositor startup releases the complete partial WebGL 
 	const gl = fixture.gl as unknown as Record<string, (...args: unknown[]) => object>;
 	const active = new Set<object>();
 	for (const kind of ['Shader', 'Program', 'Buffer']) {
-		const create = gl[`create${kind}`]!;
+		const create = gl[`create${kind}`];
 		gl[`create${kind}`] = (...args) => {
 			const resource = create(...args);
 			active.add(resource);

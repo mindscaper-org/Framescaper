@@ -47,7 +47,7 @@ for (const transfer of ['srgb', 'linear'] as const) test(`luminance mask preserv
 	const expected = Uint8Array.from({ length: width * height }, (_value, index) => {
 		const offset = index * 4;
 		if (pixels[offset + 3] === 0) return 0;
-		const luminance = decode(pixels[offset]!) * 0.2126 + decode(pixels[offset + 1]!) * 0.7152 + decode(pixels[offset + 2]!) * 0.0722;
+		const luminance = decode(pixels[offset]) * 0.2126 + decode(pixels[offset + 1]) * 0.7152 + decode(pixels[offset + 2]) * 0.0722;
 		const distance = Math.max(node.lower - luminance, 0, luminance - node.upper);
 		return Math.round(255 * Math.max(0, 1 - distance / node.falloff));
 	});

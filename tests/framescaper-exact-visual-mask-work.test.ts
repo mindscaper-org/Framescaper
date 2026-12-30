@@ -30,7 +30,7 @@ function programme() {
 	}));
 	const project = createFramescaperProjectFinishing(PROFILE, {
 		id: 'programme', primarySequenceId: 'main-sequence', clips,
-		tracks: trackIds.map((id, index) => ({ id, name: id, type: 'video', clipIds: [clips[index]!.id] })),
+		tracks: trackIds.map((id, index) => ({ id, name: id, type: 'video', clipIds: [clips[index].id] })),
 		sequences: [{ id: 'main-sequence', rate: RATE, trackIds }],
 		visualModel: { maskMattes: masks, generatorSources: [{ schemaVersion: 1, kind: 'generator', id: 'solid', name: 'Solid',
 			width: 8, height: 4, frameRate: RATE, frameCount: FRAME_COUNT, generator: { kind: 'solid', color: '#808080ff' } }] },
@@ -107,7 +107,7 @@ test('a mutable presentation remains live even when its visual nodes are frozen'
 	const finishing = plan.nodes.find(node => node.kind === 'finishing');
 	assert.ok(finishing);
 	const visualPresentations = [...finishing.visualPresentations];
-	const original = visualPresentations[0]!;
+	const original = visualPresentations[0];
 	const consumer = createExactVisualConsumerCore(Object.freeze({
 		...plan, nodes: Object.freeze(plan.nodes.map(node => node === finishing
 			? Object.freeze({ ...finishing, visualPresentations }) : node)),

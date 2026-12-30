@@ -47,7 +47,7 @@ for (const sourceStartTicks of ['0', '1000000']) test(`public range Copy/Paste r
 	assert.ok(after);
 	const copies = after.clips.filter(clip => clip.kind === 'image' && clip.id !== fixture.clip.id);
 	assert.equal(copies.length, 1, JSON.stringify(controller.getSnapshot().status));
-	const copy = copies[0]!;
+	const copy = copies[0];
 	assert.deepEqual(copy, { ...authoredClip, id: copy.id, sequenceStartFrame: 150 });
 	assert.deepEqual(after.clips.find(clip => clip.id === fixture.clip.id), authoredClip);
 	assert.deepEqual(after.sources, before.sources);

@@ -5,7 +5,6 @@ import test from 'node:test';
 
 import {
 	createUnifiedExactLinearPremultipliedFrameV13,
-	type UnifiedExactLinearPremultipliedFrameV13,
 } from '../src/common/editor/unified-exact-linear-rgba-v13.ts';
 import type { OfxContext } from '../src/common/editor/native-ofx-descriptor.ts';
 import type { UnifiedExactRenderPlanV13 } from '../src/common/editor/unified-exact-render-plan.ts';
@@ -23,7 +22,7 @@ type ApplyResult = Awaited<ReturnType<FramescaperSelectedOpenFxExactPlanesNative
 
 const SIGNAL = new AbortController().signal;
 
-function linear(red: number, green = 0, blue = 0): UnifiedExactLinearPremultipliedFrameV13 {
+function linear(red: number, green = 0, blue = 0) {
 	return createUnifiedExactLinearPremultipliedFrameV13(2, 1, [red, green, blue, 1]);
 }
 
@@ -51,7 +50,7 @@ function disposition(
 	});
 }
 
-function plan(nodes: readonly unknown[] = []): UnifiedExactRenderPlanV13 {
+function plan(nodes: readonly unknown[] = []) {
 	return { version: 13, nodes } as unknown as UnifiedExactRenderPlanV13;
 }
 
@@ -116,8 +115,8 @@ test('clip effects receive the current source plus exact registered and initial 
 	assert.equal(call?.outputOrdinal, 3);
 	assert.equal(call?.primary?.identity, 'source-a');
 	assert.deepEqual(call?.named.map(({ identity }) => identity), ['clip-b', 'plate']);
-	assert.deepEqual([...call!.named[0]!.frame.pixels.slice(0, 4)], [64, 0, 0, 255]);
-	assert.deepEqual([...call!.named[1]!.frame.pixels.slice(0, 4)], [0, 0, 255, 255]);
+	assert.deepEqual([...call.named[0].frame.pixels.slice(0, 4)], [64, 0, 0, 255]);
+	assert.deepEqual([...call.named[1].frame.pixels.slice(0, 4)], [0, 0, 255, 255]);
 	assert.deepEqual(exact.disposition(), {
 		effects: [effectDisposition],
 		reportsDegradation: true,
@@ -253,5 +252,5 @@ test('an unavailable named plane is synthesized from its exact mask graph', asyn
 
 	assert.equal(calls.length, 1);
 	assert.deepEqual(calls[0]?.named.map(({ identity }) => identity), ['half-mask']);
-	assert.deepEqual([...calls[0]!.named[0]!.frame.pixels], [255, 255, 255, 255, 0, 0, 0, 0]);
+	assert.deepEqual([...calls[0].named[0].frame.pixels], [255, 255, 255, 255, 0, 0, 0, 0]);
 });

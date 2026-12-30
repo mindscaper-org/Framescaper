@@ -23,7 +23,7 @@ function bridge(): Data {
 	);
 }
 
-function scope(services: Data = bridge()): Data {
+function scope(services = bridge()): Data {
 	return { framescaperDesktop: { v1: { nativeServices: services } } };
 }
 

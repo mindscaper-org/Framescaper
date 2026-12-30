@@ -37,10 +37,10 @@ test('the candidate picker turns opaque desktop ranges into fresh pathless strea
 		maximumChunkBytes: 2,
 	});
 	assert.ok(selected);
-	assert.deepEqual(Object.keys(selected.files[0]!).sort(), ['byteLength', 'chunks', 'name']);
+	assert.deepEqual(Object.keys(selected.files[0]).sort(), ['byteLength', 'chunks', 'name']);
 	for (let pass = 0; pass < 2; pass += 1) {
 		const chunks: number[] = [];
-		for await (const chunk of selected.files[0]!.chunks()) chunks.push(...chunk);
+		for await (const chunk of selected.files[0].chunks()) chunks.push(...chunk);
 		assert.deepEqual(chunks, [...body]);
 	}
 	assert.equal(releases, 1);

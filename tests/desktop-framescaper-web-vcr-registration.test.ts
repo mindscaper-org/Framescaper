@@ -47,7 +47,7 @@ test('enabled production Web VCR lazily installs generic guest security without 
 	assert.deepEqual(harness.partitionRequests, ['persist:framescaper-web-vcr-v1']);
 	assert.equal(harness.security.permissionCheck?.({}, 'camera', '', {}), false);
 	let requested: boolean | null = null;
-	harness.security.permissionRequest?.({}, 'media', (allowed: boolean) => { requested = allowed; }, {});
+	harness.security.permissionRequest?.({}, 'media', (allowed) => { requested = allowed; }, {});
 	assert.equal(requested, false);
 	assert.equal(harness.security.devicePermission?.({ deviceType: 'usb' }), false);
 	assert.equal(harness.security.certificate, null, 'production HTTPS keeps Chromium certificate trust');
@@ -83,17 +83,17 @@ test('optional smoke trust lazily installs its exact certificate trust beside ge
 	assert.equal(harness.windows.length, 1);
 	assert.equal(harness.security.permissionCheck?.({}, 'camera', '', {}), false);
 	let requested: boolean | null = null;
-	harness.security.permissionRequest?.({}, 'media', (allowed: boolean) => { requested = allowed; }, {});
+	harness.security.permissionRequest?.({}, 'media', (allowed) => { requested = allowed; }, {});
 	assert.equal(requested, false);
 	assert.equal(harness.security.devicePermission?.({ deviceType: 'usb' }), false);
 	let verifyResult: number | null = null;
 	harness.security.certificate?.({
 		hostname: '127.0.0.1', certificate: { data: CERTIFICATE_DATA, fingerprint: 'not-authoritative' },
-	}, (result: number) => { verifyResult = result; });
+	}, (result) => { verifyResult = result; });
 	assert.equal(verifyResult, 0);
 	harness.security.certificate?.({
 		hostname: '127.0.0.1', certificate: { data: 'not a certificate' },
-	}, (result: number) => { verifyResult = result; });
+	}, (result) => { verifyResult = result; });
 	assert.equal(verifyResult, -3);
 
 	const grant = invoke(harness, FRAMESCAPER_WEB_VCR_CHANNELS.prepareCapture, {
@@ -255,12 +255,12 @@ function fakeGuestSession() {
 		devicePermission: null,
 		certificate: null,
 		download: null,
-		setPermissionCheckHandler: (handler: typeof value.permissionCheck) => { value.permissionCheck = handler; },
-		setPermissionRequestHandler: (handler: typeof value.permissionRequest) => { value.permissionRequest = handler; },
-		setDevicePermissionHandler: (handler: typeof value.devicePermission) => { value.devicePermission = handler; },
-		setCertificateVerifyProc: (handler: typeof value.certificate) => { value.certificate = handler; },
-		on: (_name: 'will-download', handler: typeof value.download) => { value.download = handler; },
-		removeListener: (_name: 'will-download', handler: typeof value.download) => {
+		setPermissionCheckHandler: (handler) => { value.permissionCheck = handler; },
+		setPermissionRequestHandler: (handler) => { value.permissionRequest = handler; },
+		setDevicePermissionHandler: (handler) => { value.devicePermission = handler; },
+		setCertificateVerifyProc: (handler) => { value.certificate = handler; },
+		on: (_name, handler: typeof value.download) => { value.download = handler; },
+		removeListener: (_name, handler: typeof value.download) => {
 			if (value.download === handler) value.download = null;
 		},
 		clearCache: async () => undefined,

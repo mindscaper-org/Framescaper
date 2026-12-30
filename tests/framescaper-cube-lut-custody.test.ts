@@ -39,7 +39,7 @@ test('disabled timeline and bin cube references are permanent roots and Scape bo
 	for (const value of [project(), inBin()]) {
 		assert.deepEqual([...collectFramescaperProjectAssetStorageKeys(value)], [REF.storageKey]);
 		const references = collect(value);
-		assert.equal(references.length, 1); const reference = references[0]!;
+		assert.equal(references.length, 1); const reference = references[0];
 		assert.equal(reference.kind, 'framescaper-cube-lut');
 		assert.deepEqual(reference.lutReference, REF);
 		assert.doesNotThrow(() => verify(reference, BYTES));
@@ -49,7 +49,7 @@ test('disabled timeline and bin cube references are permanent roots and Scape bo
 		const planned = await plan(value, { getMediaAssetMetadata: async key => {
 			assert.equal(key, REF.storageKey); return { size: BYTES.byteLength, sha256: REF.sha256, mimeType: 'text/plain' };
 		} });
-		assert.equal(planned.length, 1); assert.equal(planned[0]!.storageKey, REF.storageKey);
+		assert.equal(planned.length, 1); assert.equal(planned[0].storageKey, REF.storageKey);
 	}
 	assert.deepEqual([...collectFramescaperProjectAssetStorageKeys(project(null))], []);
 	assert.deepEqual(collect(inBin(project(null))), []);

@@ -14,7 +14,7 @@ type Data = Record<string, unknown>;
 const EXPECTED: Data = Object.freeze({ id: 'project-1', revision: 3 });
 const LANDED: Data = Object.freeze({ id: 'project-1', revision: 4 });
 
-function fingerprint(project: unknown): string {
+function fingerprint(project: unknown) {
 	return JSON.stringify(project);
 }
 

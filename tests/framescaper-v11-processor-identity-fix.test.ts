@@ -71,11 +71,11 @@ function originOptions(): Data {
 	};
 }
 
-function project(options: Data): Data {
+function project(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
-function destination(): Data {
+function destination() {
 	return project(framescaperV20Options());
 }
 
@@ -106,17 +106,17 @@ function carrierOf(origin: Data): Data {
 	) as unknown as Data;
 }
 
-function commandsOf(value: Data): Data[] {
+function commandsOf(value: Data) {
 	return value.type === 'batch' ? value.commands as Data[] : [value];
 }
 
-function pastedStacks(candidate: Data): unknown[][] {
+function pastedStacks(candidate: Data) {
 	return (candidate.videoProcessorStacks as Data[]).map((row) => [
 		row.id, (row.processors as Data[]).map(({ id }) => id),
 	]);
 }
 
-function pasteInto(destinationProject: Data, carrier: Data): Data {
+function pasteInto(destinationProject: Data, carrier: Data) {
 	const base = preparePasteCommand(carrier.descriptor, {
 		atFrame: 480_000, mode: 'overlap', trackMap: { 'video-track': 'video-track' },
 	}, counter()) as Data;
@@ -125,7 +125,7 @@ function pasteInto(destinationProject: Data, carrier: Data): Data {
 	) as unknown as Data;
 }
 
-function map(...pairs: readonly (readonly [string, string])[]): Map<string, string> {
+function map(...pairs: readonly (readonly [string, string])[]) {
 	return new Map(pairs);
 }
 
@@ -154,7 +154,7 @@ function perStack(...pairs: readonly (readonly [string, Map<string, string>])[])
 	return new Map(pairs);
 }
 
-function preparedStacks(processorIdMap: Map<string, ReadonlyMap<string, string>>): Data[] {
+function preparedStacks(processorIdMap: Map<string, ReadonlyMap<string, string>>) {
 	const carrier = carrierOf(project(originOptions()));
 	const pasted = prepareFramescaperFinishingClipboardPasteV11(
 		carrier.finishing, options(processorIdMap) as never,

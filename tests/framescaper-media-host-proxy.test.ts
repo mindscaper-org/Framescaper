@@ -16,7 +16,7 @@ import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fix
 
 const host = process.env.FRAMESCAPER_MEDIA_HOST_TEST_BINARY;
 const sourceFixture = new URL('../native/framescaper-media-host/tests/fixtures/prores-proxy-64x36-24fps-4frames.mov.b64', import.meta.url);
-const digest = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 const hostTest = {
 	skip: !host && 'Set FRAMESCAPER_MEDIA_HOST_TEST_BINARY to a locally linked, unshipped FFmpeg 9.0.1 fixture.',

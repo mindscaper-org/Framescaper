@@ -15,7 +15,7 @@ type Data = Record<string, unknown>;
 
 const SCHEMA_VERSION = 1;
 
-function project(overrides: Data = {}): Data {
+function project(overrides: Data = {}) {
 	return createFramescaperProject(PROFILE, overrides as never) as unknown as Data;
 }
 

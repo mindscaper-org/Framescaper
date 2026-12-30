@@ -38,7 +38,7 @@ function store(
 async function assertCapacity(
 	capacityStore: never,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	await assertFramescaperVideoProxyAttachmentCapacitySequence(
 		capacityStore,
 		createFramescaperProjectSequence(PROFILE, {}) as never,
@@ -48,7 +48,7 @@ async function assertCapacity(
 	);
 }
 
-function isCapacityRefusal(error: unknown): boolean {
+function isCapacityRefusal(error: unknown) {
 	assert.ok(error instanceof FramescaperVideoProxyAttachmentCapacityErrorSequence);
 	assert.equal(error.code, 'FRAMESCAPER_SEQUENCE_PROXY_CAPACITY_UNAVAILABLE');
 	return true;

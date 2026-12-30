@@ -55,7 +55,7 @@ async function renderPictures(project: Project, positions: readonly number[], ra
 				assert.equal(effect.type, 'color-adjust');
 				for (let index = 0; index < pixels.length; index++) {
 					if (index % 4 === 3) continue;
-					pixels[index] = Math.max(0, Math.min(255, Math.round(pixels[index]! + 255 * effect.params.brightness)));
+					pixels[index] = Math.max(0, Math.min(255, Math.round(pixels[index] + 255 * effect.params.brightness)));
 				}
 			}
 			return Promise.resolve({ ...frame, pixels });
@@ -94,7 +94,7 @@ test('splitting a clip with an adjustment layer preserves both halves’ exact p
 	const original = await adjustedProject();
 	const positions = [0, 4, 5, 9];
 	const unchanged = await renderPictures(original, positions);
-	assert.ok(unchanged[0]![0]! > 96, 'the authored adjustment genuinely brightens the camera plate');
+	assert.ok(unchanged[0][0] > 96, 'the authored adjustment genuinely brightens the camera plate');
 	assert.deepEqual(await renderPictures(split(original), positions), unchanged);
 });
 
@@ -113,7 +113,7 @@ test('a later adjustment edit changes only the split member that owns it', async
 	const control = await renderPictures(halves, positions);
 	const edited = await renderPictures(await setAdjustment(halves, 'right', 0.24), positions);
 	assert.deepEqual(edited[0], control[0]);
-	assert.ok(edited[1]![0]! > control[1]![0]!);
+	assert.ok(edited[1][0] > control[1][0]);
 });
 
 test('range projection still refuses a dangling adjustment effect identity', async () => {

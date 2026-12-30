@@ -24,7 +24,7 @@ for (const rate of [{ num: 24, den: 1 }, { num: 60, den: 1 }, { num: 30_000, den
 		const saved: Blob[] = [];
 		const result = await exportProjectOtio({ getProject: () => project, state: {},
 			fileService: { saveFile: request => { assert.ok(request.blob instanceof Blob); saved.push(request.blob); } } });
-		assert.ok(result); assert.equal(saved.length, 1); assert.equal(await saved[0]!.text(), result.text);
+		assert.ok(result); assert.equal(saved.length, 1); assert.equal(await saved[0].text(), result.text);
 		const clip = referenceItems(readWithReference(result.text, 'otio_json', {}, '.otio')).find(item => item.schema === 'Clip');
 		assert.ok(clip);
 		const sourceSeconds = rate.den / rate.num;

@@ -44,7 +44,7 @@ for (const fixture of fixtures) test(`decoded ${fixture.name} retains original, 
 	const controller = createFramescaperAudioEditorController(environment, { fileService: {
 		...createAudioEditorFileService(), isDesktop: true, chooseFiles: async () => [{ id: 'selected-image' }],
 		async withReadDescriptors<Result>(_descriptors: readonly unknown[], _request: unknown,
-			consume: (files: readonly File[]) => PromiseLike<Result> | Result): Promise<Result> { return await consume([file]); },
+			consume: (files: readonly File[]) => PromiseLike<Result> | Result) { return await consume([file]); },
 	} });
 	try {
 		await controller.ready;
@@ -85,14 +85,14 @@ async function assertBody(store: AudioEditorProjectStore, source: FramescaperIma
 	const reader = await openFramescaperImageFramePackV1({ source: framescaperImagePackSourceCurrentV1(source), read: async (offset, length) => new Uint8Array(await blob.slice(offset, offset + length).arrayBuffer()) });
 	assert.deepEqual(Buffer.from(await reader.readOriginal()), fixture.bytes);
 	for (const [index, pixel] of fixture.frames.entries()) {
-		assert.deepEqual(await reader.readFrame(index), Uint8Array.from({ length: fixture.size ** 2 * 4 }, (_, offset) => pixel[offset % 4]!));
+		assert.deepEqual(await reader.readFrame(index), Uint8Array.from({ length: fixture.size ** 2 * 4 }, (_, offset) => pixel[offset % 4]));
 		const ticks = BigInt(fixture.animated ? 500_000 : 5_000_000);
 		assert.deepEqual(reader.timings[index], { presentationTicks: BigInt(index) * ticks, durationTicks: ticks });
 	}
 }
 
 for (const occupied of [false, true]) test(`Generate > Add Images stays in the selected secondary sequence (${occupied ? 'occupied' : 'empty'} track)`, async context => {
-	const image = fixtures[0]!;
+	const image = fixtures[0];
 	installDecodedFrames(context, image);
 	const file = new File([Uint8Array.from(image.bytes)], 'Poster.png', { type: 'image/png' });
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
@@ -118,7 +118,7 @@ for (const occupied of [false, true]) test(`Generate > Add Images stays in the s
 	const controller = createFramescaperAudioEditorController(environment, { fileService: {
 		...createAudioEditorFileService(), isDesktop: true, chooseFiles: async () => [{ id: 'selected-image' }],
 		async withReadDescriptors<Result>(_descriptors: readonly unknown[], _request: unknown,
-			consume: (files: readonly File[]) => PromiseLike<Result> | Result): Promise<Result> { return await consume([file]); },
+			consume: (files: readonly File[]) => PromiseLike<Result> | Result) { return await consume([file]); },
 	} });
 	try {
 		await controller.ready;
@@ -146,7 +146,7 @@ function installDecodedFrames(context: TestContext, fixture: Fixture) {
 	} });
 	let opened = 0, closed = 0, framesClosed = 0;
 	class Decoder {
-		static async isTypeSupported(): Promise<boolean> { return true; }
+		static async isTypeSupported() { return true; }
 		constructor() { opened++; }
 		readonly tracks = { ready: Promise.resolve(), selectedTrack: { frameCount: fixture.frames.length + (fixture.animated ? 1 : 0) } };
 		async decode({ frameIndex }: { frameIndex: number }) {
@@ -155,14 +155,14 @@ function installDecodedFrames(context: TestContext, fixture: Fixture) {
 				duration: fixture.animated && fixture.frames.length > 1 ? 500_000 : null, pixel,
 				close() { framesClosed++; } } };
 		}
-		close(): void { closed++; }
+		close() { closed++; }
 	}
 	class Canvas {
 		getContext() {
 			let pixel: number[] | undefined;
 			return { clearRect() {}, drawImage(image: { pixel: number[] }) { pixel = image.pixel; }, getImageData() {
 				const value = pixel; assert.ok(value);
-				return { data: Uint8ClampedArray.from({ length: fixture.size ** 2 * 4 }, (_, offset) => value[offset % 4]!) };
+				return { data: Uint8ClampedArray.from({ length: fixture.size ** 2 * 4 }, (_, offset) => value[offset % 4]) };
 			} };
 		}
 	}

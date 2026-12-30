@@ -26,7 +26,7 @@ test('multicamera validation ignores label tracks when finding the output owner'
 		createLabelTrack({ id: 'label-track', name: 'Captions' }),
 		...(options.tracks as Data[]),
 	];
-	const sequence = (options.sequences as Data[])[0]!;
+	const sequence = (options.sequences as Data[])[0];
 	options.sequences = [{
 		...sequence,
 		trackIds: ['label-track', 'video-track', 'audio-track'],

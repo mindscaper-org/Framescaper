@@ -52,13 +52,13 @@ function imageClip(id: string, sourceId: string, sequenceStartFrame: number): Da
 	};
 }
 
-function baseProject(): Data {
+function baseProject() {
 	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as unknown as Data;
 }
 
 function withImage(
 	project: Data, sourceId: string, clipId: string, sequenceStartFrame: number, sha: string,
-): Data {
+) {
 	const withSource = applyFramescaperProjectCommandTimelineImage(PROFILE, project, {
 		type: 'image-source/set', sourceId, expectedSource: null, source: imageSource(sourceId, sha),
 	} as never, { now: NOW });
@@ -98,11 +98,11 @@ function descriptorFor(project: Data, clips: readonly Data[], sourceTrackId = 'v
 	};
 }
 
-function imageProject(): Data {
+function imageProject() {
 	return withImage(baseProject(), 'image-source', 'image-clip', 20, IMAGE_SHA);
 }
 
-function twoImageProject(): Data {
+function twoImageProject() {
 	return withImage(imageProject(), 'alt-image-source', 'image-clip:extra', 60, ALT_SHA);
 }
 
@@ -110,28 +110,28 @@ function mixedDescriptor(project: Data): Data {
 	return descriptorFor(project, [descriptorClip(VIDEO_KEY, 'video-source'), descriptorClip(IMAGE_KEY, 'image-source')]);
 }
 
-function copy(project: Data, descriptor: Data): Data {
+function copy(project: Data, descriptor: Data) {
 	return createFramescaperSessionClipboardV13(PROFILE, project, descriptor as never) as unknown as Data;
 }
 
-function mixedClipboard(): Data {
+function mixedClipboard() {
 	const project = imageProject();
 	return copy(project, mixedDescriptor(project));
 }
 
-function wire(value: unknown): Data {
+function wire(value: unknown) {
 	return JSON.parse(JSON.stringify(value)) as Data;
 }
 
-function ids(sources: unknown): unknown[] {
+function ids(sources: unknown) {
 	return (sources as Data[]).map(({ id }) => id);
 }
 
-function keysOf(descriptor: unknown): unknown[] {
+function keysOf(descriptor: unknown) {
 	return ((descriptor as Data).tracks as Data[]).flatMap((track) => (track.clips as Data[]).map(({ key }) => key));
 }
 
-function refuse(value: unknown, message: RegExp): void {
+function refuse(value: unknown, message: RegExp) {
 	assert.throws(() => normalizeFramescaperSessionClipboardV13(value), message);
 }
 
@@ -161,7 +161,7 @@ test('a v13 copy snapshots the selected image clip beside the exact foundation i
 test('a v13 copy carries the image source as normalized image authority, not as a generic source row', () => {
 	const clipboard = mixedClipboard();
 
-	const source = (clipboard.sources as Data[])[0]!;
+	const source = (clipboard.sources as Data[])[0];
 	assert.deepEqual(source, imageSource('image-source', IMAGE_SHA));
 	assert.equal(Object.isFrozen(source), true);
 	assert.equal(Object.isFrozen((clipboard.images as Data).clips), true);
@@ -277,7 +277,7 @@ test('a v13 image fragment requires bounded, stable, unique and sorted source ID
 
 test('a v13 image fragment requires a bounded clip array with unique clip IDs', () => {
 	const board = wire(mixedClipboard());
-	const clip = ((board.images as Data).clips as Data[])[0]!;
+	const clip = ((board.images as Data).clips as Data[])[0];
 	const withClips = (clips: unknown): Data => ({ ...board, images: { ...board.images as Data, clips } });
 
 	refuse(withClips({ 0: clip }), /V13 image clips must be a bounded array\./u);
@@ -301,7 +301,7 @@ test('a v13 clipboard whose image source closure disagrees with its sources is r
 
 test('a v13 image clip must name a selected image source and its own descriptor binding', () => {
 	const board = wire(mixedClipboard());
-	const clip = ((board.images as Data).clips as Data[])[0]!;
+	const clip = ((board.images as Data).clips as Data[])[0];
 	const withClip = (overrides: Data): Data => (
 		{ ...board, images: { ...board.images as Data, clips: [{ ...clip, ...overrides }] } }
 	);

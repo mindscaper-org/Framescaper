@@ -70,7 +70,7 @@ async function capturePcmFixture(context: TestContext) {
 	});
 	await session.seal();
 	const manifest = session.manifest;
-	const streamManifest = manifest.streams[0]!;
+	const streamManifest = manifest.streams[0];
 	const [stream] = createFramescaperCaptureAssetStreams(manifest, [], 48_000);
 	assert.ok(stream);
 
@@ -98,9 +98,9 @@ test('canonical PCM publication materializes an exact internal hole without shif
 	const channels: number[][] = [[], []];
 	const chunkFrames: number[] = [];
 	for await (const chunk of store.readSourceChunks('microphone-source')) {
-		chunkFrames.push(chunk.channels[0]!.length);
+		chunkFrames.push(chunk.channels[0].length);
 		for (let channel = 0; channel < channels.length; channel += 1) {
-			channels[channel]!.push(...chunk.channels[channel]!);
+			channels[channel].push(...chunk.channels[channel]);
 		}
 	}
 	assert.deepEqual(chunkFrames, [4, 3], 'only the last stored PCM chunk may be short');

@@ -62,7 +62,7 @@ function composition(overrides: Data = {}): Data {
 	} as never) as unknown as Data;
 }
 
-function authoring(built: Data): Data {
+function authoring(built: Data) {
 	return built.authoringRuntime as Data;
 }
 

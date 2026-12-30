@@ -23,12 +23,12 @@ import { framescaperV20Options, opacityKeyframes } from './helpers/framescaper-m
 type Data = Record<string, unknown>;
 
 /** The V20 fixture authors no curves, so its only video clip dispatches to legacy V6. */
-function neutralProject(): Data {
+function neutralProject() {
 	return createFramescaperProjectRetime(PROFILE, framescaperV20Options() as never) as unknown as Data;
 }
 
 /** Authoring one opacity curve is what moves the same range onto the keyed route. */
-function keyedProject(): Data {
+function keyedProject() {
 	const project = neutralProject();
 	const clip = (project.clips as Data[]).find(({ id }) => id === 'video-clip')!;
 	return applyFramescaperProjectCommandRetime(
@@ -110,7 +110,7 @@ function encodeRequest(built: Harness, plan: ProductVideoExportPlan, overrides: 
 	} as unknown as never;
 }
 
-function keyedPlan(built: Harness, overrides: Data = {}): ProductVideoExportPlan {
+function keyedPlan(built: Harness, overrides: Data = {}) {
 	return built.strategy.createPlan(planRequest(built, overrides))!;
 }
 
@@ -317,13 +317,13 @@ test('the offline request forwards the projection, canvas and range and omits un
 	const blobs = videoBlobs();
 	const timing = new Map([['video-source', { kind: 'cfr' }]]);
 	const signal = new AbortController().signal;
-	const assertCurrent = (): undefined => undefined;
+	const assertCurrent = () => undefined;
 
 	await built.strategy.encode(encodeRequest(built, plan, {
 		videoBlobs: blobs, timingBySourceId: timing, signal, assertCurrent,
 	}));
 
-	const request = seen[0]!;
+	const request = seen[0];
 	assert.equal(request.project, built.exportProject);
 	assert.equal(request.timingBySourceId, timing);
 	assert.equal(request.signal, signal);
@@ -350,14 +350,14 @@ test('stated WebCodecs, an output ceiling and the RGBA hooks reach the offline e
 	const plan = keyedPlan(built, { includeAudio: true });
 	const webCodecs = { codec: 'avc1.42001f', bitrate: 1_000_000 };
 	const audioMix = new Blob(['mix']);
-	const rgbaPostprocessor = (): undefined => undefined;
-	const rgbaCompositor = (): undefined => undefined;
+	const rgbaPostprocessor = () => undefined;
+	const rgbaCompositor = () => undefined;
 
 	await built.strategy.encode(encodeRequest(built, plan, {
 		webCodecs, audioMix, maximumOutputBytes: 4_096, rgbaPostprocessor, rgbaCompositor,
 	}));
 
-	const request = seen[0]!;
+	const request = seen[0];
 	assert.equal(request.webCodecs, webCodecs);
 	assert.equal(request.audioMix, audioMix);
 	assert.equal(request.maximumOutputBytes, 4_096);

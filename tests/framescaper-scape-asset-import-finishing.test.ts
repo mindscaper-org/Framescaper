@@ -64,7 +64,7 @@ test('a rebound still streams to the storage key its remapped source owns, under
 		signal: controller.signal,
 	}));
 
-	const log = harnessValue.writes[0]!;
+	const log = harnessValue.writes[0];
 	assert.equal(harnessValue.writes.length, 1);
 	assert.equal(log.storageKey, 'still-body-new');
 	assert.deepEqual(log.metadata, {
@@ -82,7 +82,7 @@ test('a proxy body with no source identity streams to the storage key its refere
 	const harnessValue = harness();
 	await stageFramescaperScapeImportAssetsFinishing(request([proxyFixture()], harnessValue, {}));
 
-	const log = harnessValue.writes[0]!;
+	const log = harnessValue.writes[0];
 	assert.equal(log.storageKey, 'video-proxy-body');
 	assert.equal(log.metadata.kind, 'video-proxy');
 	assert.deepEqual(concat(log.chunks), PROXY_BYTES);
@@ -118,7 +118,7 @@ test('a buffered cube LUT body is written whole once its parsed geometry matches
 	const harnessValue = harness();
 	await stageFramescaperScapeImportAssetsFinishing(request([lutFixture()], harnessValue, {}));
 
-	const log = harnessValue.writes[0]!;
+	const log = harnessValue.writes[0];
 	assert.equal(log.metadata.kind, 'cube-lut');
 	assert.equal(log.metadata.encoding, 'cube-lut-v1');
 	assert.deepEqual(concat(log.chunks), UTF8.encode(LUT_TEXT));
@@ -142,8 +142,8 @@ test('a buffered proxy timing body is written under the video-timing role unless
 		/The timing asset bytes failed their persisted summary binding\./u,
 	);
 
-	assert.equal(staged.writes[0]!.metadata.kind, 'video-timing');
-	assert.deepEqual(concat(staged.writes[0]!.chunks), timingFixture().bytes);
+	assert.equal(staged.writes[0].metadata.kind, 'video-timing');
+	assert.deepEqual(concat(staged.writes[0].chunks), timingFixture().bytes);
 	assert.equal(drifted.writes.length, 0);
 });
 
@@ -164,9 +164,9 @@ test('a rebound motion analysis is re-encoded for its new source and its project
 		request([motion.fixture], harnessValue, { project: motion.project }),
 	);
 
-	const log = harnessValue.writes[0]!;
+	const log = harnessValue.writes[0];
 	const written = concat(log.chunks);
-	const analysis = (motion.project.videoMotionAnalyses as Json[])[0]!;
+	const analysis = (motion.project.videoMotionAnalyses as Json[])[0];
 	assert.equal(digest(written), '5939289531da4c4d96ae7cf7d0c83ec2289087ffdb7fb835cc942a4870a238e4');
 	assert.equal((JSON.parse(new TextDecoder().decode(written)) as Json).sourceId, 'video-new');
 	assert.equal(analysis.sha256, digest(written));
@@ -184,16 +184,16 @@ test('a motion analysis whose source identity did not move keeps its archive byt
 		request([motion.fixture], harnessValue, { project: motion.project }),
 	);
 
-	const log = harnessValue.writes[0]!;
+	const log = harnessValue.writes[0];
 	assert.deepEqual(concat(log.chunks), motion.fixture.bytes);
-	assert.equal((motion.project.videoMotionAnalyses as Json[])[0]!.sha256, digest(motion.fixture.bytes));
+	assert.equal((motion.project.videoMotionAnalyses as Json[])[0].sha256, digest(motion.fixture.bytes));
 	assert.equal(log.storageKey, motion.fixture.reference.storageKey);
 });
 
 test('a motion analysis whose stack and analysis disagree on the rebound source is refused', async () => {
 	const harnessValue = harness();
 	const motion = motionFixture('video-old', 'video-new');
-	(motion.project.videoProcessorStacks as Json[])[0]!.sourceId = 'video-other';
+	(motion.project.videoProcessorStacks as Json[])[0].sourceId = 'video-other';
 	await assert.rejects(
 		stageFramescaperScapeImportAssetsFinishing(
 			request([motion.fixture], harnessValue, { project: motion.project }),
@@ -256,13 +256,13 @@ test('a failed body write aborts its writer, while a refused publication is disc
 	const failure = new Error('the body write failed');
 	const written = harness({ onWrite: () => { throw failure; } });
 	const refused = harness({ onTrack: () => { throw failure; } });
-	const staged = (value: ReturnType<typeof harness>): Promise<void> => (
+	const staged = (value: ReturnType<typeof harness>) => (
 		stageFramescaperScapeImportAssetsFinishing(request([lutFixture()], value, {}))
 	);
 	await assert.rejects(staged(written), (error: unknown) => error === failure);
 	await assert.rejects(staged(refused), (error: unknown) => error === failure);
-	assert.deepEqual([written.writes[0]!.aborted, written.writes[0]!.discarded], [true, false]);
-	assert.deepEqual([refused.writes[0]!.aborted, refused.writes[0]!.discarded], [false, true]);
+	assert.deepEqual([written.writes[0].aborted, written.writes[0].discarded], [true, false]);
+	assert.deepEqual([refused.writes[0].aborted, refused.writes[0].discarded], [false, true]);
 	assert.equal(written.tracked.length, 0);
 });
 
@@ -292,8 +292,8 @@ test('a publication whose metadata contradicts the staged material stays tracked
 		/Stored finishing archive body cube-lut-body has conflicting role, size, or digest\./u,
 	);
 	assert.equal(harnessValue.tracked.length, 1);
-	assert.equal(harnessValue.writes[0]!.discarded, false);
-	assert.equal(harnessValue.writes[0]!.aborted, false);
+	assert.equal(harnessValue.writes[0].discarded, false);
+	assert.equal(harnessValue.writes[0].aborted, false);
 });
 
 test('an already aborted signal stops staging before the store is consulted', async () => {
@@ -347,7 +347,7 @@ function harness(options: HarnessOptions = {}) {
 	};
 	if (!options.withoutLoad) {
 		store.loadMediaAsset = (key: string) => Promise.resolve(
-			new Blob([(options.bodies?.get(key) ?? new Uint8Array()).slice().buffer as ArrayBuffer]),
+			new Blob([(options.bodies?.get(key) ?? new Uint8Array()).slice().buffer]),
 		);
 	}
 	const transaction = {
@@ -514,7 +514,7 @@ function processorStack(sourceId: string): VideoProcessorStackV1 {
 	return { schemaVersion: 1, id: 'stack-1', sourceId, processors: [] };
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return bytesToHex(sha256(bytes));
 }
 

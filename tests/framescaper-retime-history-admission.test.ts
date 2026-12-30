@@ -9,7 +9,7 @@ import {
 	admitFramescaperProjectHistoryRetimeStructure as admit,
 } from '../src/framescaper/editor-project-retime-history-admission.ts';
 
-function chain(depth: number): Record<string, unknown> {
+function chain(depth: number) {
 	const root: Record<string, unknown> = {};
 	let cursor = root;
 	for (let index = 0; index < depth; index += 1) {

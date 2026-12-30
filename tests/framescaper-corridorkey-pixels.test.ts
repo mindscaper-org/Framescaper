@@ -29,7 +29,7 @@ function output(width = 3, height = 1) {
 	return { width, height, alpha: new Float32Array(pixels).fill(1), foreground };
 }
 
-function approximately(actual: number, expected: number): void {
+function approximately(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} differs from ${expected}`);
 }
 
@@ -45,16 +45,16 @@ test('CorridorKey preparation retains full raster geometry and the upstream SDR/
 	assert.equal(prepared.padTop, 0);
 	assert.equal(prepared.modelRgb.length, PADDED_PIXELS * 3);
 	assert.equal(prepared.foundationRgb.length, PADDED_PIXELS * 3);
-	approximately(prepared.foundationRgb[0]!, 0);
-	approximately(prepared.foundationRgb[PADDED_PIXELS]!, 128 / 255);
-	approximately(prepared.foundationRgb[PADDED_PIXELS * 2]!, 1);
-	approximately(prepared.modelRgb[0]!, 0);
-	approximately(prepared.modelRgb[PADDED_PIXELS]!, ENCODED_MID_GREY);
-	approximately(prepared.modelRgb[PADDED_PIXELS * 2]!, ENCODED_WHITE);
+	approximately(prepared.foundationRgb[0], 0);
+	approximately(prepared.foundationRgb[PADDED_PIXELS], 128 / 255);
+	approximately(prepared.foundationRgb[PADDED_PIXELS * 2], 1);
+	approximately(prepared.modelRgb[0], 0);
+	approximately(prepared.modelRgb[PADDED_PIXELS], ENCODED_MID_GREY);
+	approximately(prepared.modelRgb[PADDED_PIXELS * 2], ENCODED_WHITE);
 	// Bytes 10 and 11 straddle the standard sRGB decoding threshold.
-	approximately(prepared.modelRgb[1]!, 0.04471273268261226);
-	approximately(prepared.modelRgb[PADDED_PIXELS + 1]!, 0.04906987942858632);
-	approximately(prepared.modelRgb[PADDED_PIXELS * 2 + 1]!, ENCODED_DARK_GREY);
+	approximately(prepared.modelRgb[1], 0.04471273268261226);
+	approximately(prepared.modelRgb[PADDED_PIXELS + 1], 0.04906987942858632);
+	approximately(prepared.modelRgb[PADDED_PIXELS * 2 + 1], ENCODED_DARK_GREY);
 	rgba.fill(255);
 	assert.equal(prepared.foundationRgb[0], 0, 'prepared tensors own their storage');
 });
@@ -66,9 +66,9 @@ test('native preparation center-pads with reflect-101 instead of stretching or r
 	]));
 	assert.deepEqual([prepared.width, prepared.height, prepared.paddedWidth,
 		prepared.paddedHeight, prepared.padLeft, prepared.padTop], [3, 2, 256, 256, 126, 127]);
-	const red = (x: number, y: number): number => prepared.foundationRgb[y * 256 + x]!;
+	const red = (x: number, y: number) => prepared.foundationRgb[y * 256 + x];
 	for (const [x, byte] of [[124, 255], [125, 64], [126, 0], [127, 64], [128, 255], [129, 64], [130, 0]]) {
-		approximately(red(x!, 127), byte! / 255);
+		approximately(red(x, 127), byte / 255);
 	}
 	approximately(red(127, 126), 128 / 255);
 	approximately(red(127, 128), 128 / 255);
@@ -80,9 +80,9 @@ test('one-pixel dimensions replicate safely through arbitrary reflection padding
 	const prepared = prepareCorridorKeyPixelsV1(raster(1, 1, [[255, 128, 64, 0]]));
 	assert.deepEqual([prepared.padLeft, prepared.padTop], [127, 127]);
 	for (const index of [0, 127 * 256 + 127, PADDED_PIXELS - 1]) {
-		approximately(prepared.foundationRgb[index]!, 1);
-		approximately(prepared.foundationRgb[PADDED_PIXELS + index]!, 128 / 255);
-		approximately(prepared.foundationRgb[PADDED_PIXELS * 2 + index]!, 64 / 255);
+		approximately(prepared.foundationRgb[index], 1);
+		approximately(prepared.foundationRgb[PADDED_PIXELS + index], 128 / 255);
+		approximately(prepared.foundationRgb[PADDED_PIXELS * 2 + index], 64 / 255);
 	}
 });
 
@@ -94,8 +94,8 @@ test('padding crosses shape quanta without reducing the native raster or changin
 		prepared.padTop], [512, 256, 127, 0]);
 	const last = 254 * 512 + 127 + 256;
 	const pixels = 512 * 256;
-	approximately(prepared.foundationRgb[last]!, 10 / 255);
-	approximately(prepared.foundationRgb[pixels + last]!, 11 / 255);
+	approximately(prepared.foundationRgb[last], 10 / 255);
+	approximately(prepared.foundationRgb[pixels + last], 11 / 255);
 	const decoded = decodeCorridorKeyPixelsV1({ width: 257, height: 255,
 		alpha: new Float32Array(pixels).fill(1), foreground: prepared.modelRgb });
 	assert.equal(decoded.rgba.length, rgba.length);

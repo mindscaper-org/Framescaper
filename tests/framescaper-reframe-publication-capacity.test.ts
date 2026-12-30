@@ -46,7 +46,7 @@ test('a reviewed 4097-sample constant Reframe publishes the exact static crop wi
 	assert.equal(commits, 1);
 	assert.ok(validateFramescaperProject(PROFILE, current));
 	const clip = current.clips.find(clip => clip.id === 'clip')!;
-	assert.deepEqual((clip.videoComposition as { crop: unknown }).crop, result.path.keyframes[0]!.crop);
+	assert.deepEqual((clip.videoComposition as { crop: unknown }).crop, result.path.keyframes[0].crop);
 	assert.equal((clip.videoKeyframes as { curves: unknown[] }).curves.length, 0);
 });
 
@@ -64,7 +64,7 @@ test('irreducible long Reframes sample the complete clip within its actual publi
 		? { ...clip, videoKeyframes: { ...(clip.videoKeyframes as object), curves: capacityCurves } } : clip) };
 	assert.ok(countAudioEditorProjectValidationStructure(maximumProject, AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS) <= 100_000);
 	const sampled = createLocalAssistanceSelectedVideoReframeFramePackTiming(subject.timing, [20_479], Math.min(32, budget));
-	assert.equal(sampled.frames[0]!.sourceFrame, 0);
+	assert.equal(sampled.frames[0].sourceFrame, 0);
 	assert.equal(sampled.frames.at(-1)!.sourceFrame, 20_480);
 	assert.ok(sampled.frames.some(frame => frame.sourceFrame === 20_479));
 	const authority = { width: 32, height: 24, timescale: sampled.timescale };

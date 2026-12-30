@@ -126,7 +126,7 @@ function fixture(context: TestContext) {
  const file = join(root, 'SvtAv1Enc.pc'); writeFileSync(file, CAPTURED_PC);
  return { root, file };
 }
-function plan(root: string, target: string): readonly Command[] {
+function plan(root: string, target: string) {
  const executables = Object.fromEntries(['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell']
   .map(role => [role, { path: role === 'shell' ? shell : '/tools/' + role }]));
  return createFramescaperMediaHostBuildCommands({ target: { id: target, cmakePreset: target }, hostRoot,

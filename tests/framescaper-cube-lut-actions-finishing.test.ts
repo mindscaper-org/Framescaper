@@ -19,7 +19,6 @@ import {
 } from '../src/common/editor/project-schema-identity.ts';
 import {
 	VIDEO_COLOR_LIMITS_V1,
-	type VideoCubeLutReferenceV1,
 } from '../src/common/editor/video-color-management-v27.ts';
 import {
 	bindFramescaperCubeLutActionsFinishing,
@@ -129,7 +128,7 @@ test('importing into a visual presentation writes the digest body once and publi
 		size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1],
 	});
 	assert.equal(runner.writes.length, 1);
-	const write = runner.writes[0]!;
+	const write = runner.writes[0];
 	assert.equal(write.key, STORAGE_KEY);
 	assert.equal(write.body.type, 'text/plain');
 	assert.equal(await write.body.text(), LUT_TEXT);
@@ -285,7 +284,7 @@ test('a command that applies before rejecting still owns its newly referenced LU
 	const failure = new Error('The history notification failed.');
 	const runner = harness({ commit(command, project) { applyCommand(command, project); throw failure; } });
 	await assert.rejects(importInto(runner, { kind: 'presentation', id: 'presentation-1' }), error => error === failure);
-	const installed = (runner.project.videoVisualPresentations as Json[])[0]!;
+	const installed = (runner.project.videoVisualPresentations as Json[])[0];
 	assert.equal(((installed.grade as Json).lut as Json).storageKey, STORAGE_KEY);
 	assert.deepEqual(runner.deletes, []);
 });
@@ -298,14 +297,14 @@ test('a cancellation observed after the body write rolls the new body back and f
 		importInto(runner, { kind: 'presentation', id: 'presentation-1' }, cubeFile(), controller.signal),
 		{ name: 'Error', message: 'cancelled mid-write' },
 	);
-	assert.deepEqual(runner.writes[0]!.options, { signal: controller.signal });
+	assert.deepEqual(runner.writes[0].options, { signal: controller.signal });
 	assert.deepEqual(runner.commits, []);
 	assert.deepEqual(runner.deletes, [STORAGE_KEY]);
 });
 
 test('a target changed between its snapshot and publication refuses and removes the new body', async () => {
 	const runner = harness({ onMetadata: (value) => {
-		(value.videoVisualPresentations as Json[])[0]!.opacity = 0.5;
+		(value.videoVisualPresentations as Json[])[0].opacity = 0.5;
 	} });
 
 	await assert.rejects(
@@ -395,7 +394,7 @@ test('an unresolvable or malformed cube LUT target refuses before the store is c
 
 test('a LUT body without a safe .cube file name refuses before it is read', async () => {
 	const runner = harness();
-	const rejected = async (file: Blob): Promise<void> => {
+	const rejected = async (file: Blob) => {
 		await assert.rejects(
 			importInto(runner, { kind: 'presentation', id: 'presentation-1' }, file),
 			{ name: 'TypeError', message: /requires a safe \.cube file name\./u },
@@ -490,15 +489,15 @@ function importInto(
 	target: Readonly<{ kind: string; id: string }>,
 	file: Blob = cubeFile(),
 	signal?: AbortSignal,
-): Promise<VideoCubeLutReferenceV1> {
+) {
 	return runner.actions.importCubeLut({ target: target as never, file, ...(signal ? { signal } : {}) });
 }
 
-function applyCommand(command: Json, projectValue: Json): void {
+function applyCommand(command: Json, projectValue: Json) {
 	applyFramescaperOwnedFinishingCommandFinishing(projectValue, command as never);
 }
 
-function cubeFile(text: string = LUT_TEXT, name = 'fixture.cube'): File {
+function cubeFile(text = LUT_TEXT, name = 'fixture.cube') {
 	return new File([UTF8.encode(text)], name, { type: 'text/plain' });
 }
 

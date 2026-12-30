@@ -13,7 +13,6 @@ import { MessageChannel, MessagePort } from 'node:worker_threads';
 import {
 	createFramescaperNativeImageSequenceRegistration,
 } from '../desktop/framescaper-native-image-sequence-registration.ts';
-import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	receiveHelperDataPlaneFile,
 	sendHelperDataPlaneReservedFile,
@@ -41,8 +40,8 @@ const SOURCE_ID = 'sequence-source';
 const REVISION = 8;
 const RATE = Object.freeze({ num: 60_000, den: 1_001 });
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 });
 
 test('a failed decode IPC mount rolls the import IPC mount back', async (t) => {
@@ -151,27 +150,27 @@ function rendererBridge(
 	const handlerRemovals: string[] = [];
 	const listenerRemovals: string[] = [];
 	const bridge = {
-		handle(channel: string, handler: Handler): void {
+		handle(channel: string, handler: Handler) {
 			mounts.push(channel);
 			if (channel === failingChannel) throw new Error('simulated decode IPC mount failure');
 			assert.equal(handlers.has(channel), false);
 			handlers.set(channel, handler);
 		},
-		removeHandler(channel: string): void {
+		removeHandler(channel: string) {
 			handlerRemovals.push(channel);
 			handlers.delete(channel);
 		},
-		on(channel: string, listener: Listener): void {
+		on(channel: string, listener: Listener) {
 			listenerMounts.push(channel);
 			assert.equal(listeners.has(channel), false);
 			listeners.set(channel, listener);
 		},
-		removeListener(channel: string, listener: Listener): void {
+		removeListener(channel: string, listener: Listener) {
 			listenerRemovals.push(channel);
 			assert.equal(listeners.get(channel), listener);
 			listeners.delete(channel);
 		},
-		ownerFor(event: unknown): object | null {
+		ownerFor(event: unknown) {
 			return event && typeof event === 'object' ? owners.get(event) ?? null : null;
 		},
 	};
@@ -189,7 +188,7 @@ async function stageOwnedResources(
 	harness: ReturnType<typeof rendererBridge>,
 	event: object,
 	requestOrdinal: number,
-): Promise<Readonly<{ transactionId: string; claimId: string }>> {
+) {
 	const begun = await harness.invoke(
 		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.control,
 		event,
@@ -226,18 +225,18 @@ async function registrationFixture(t: TestContext, separateCacheDirectory = fals
 	const packSha256 = digest(packBytes);
 	const inventorySha256 = digest(inventoryBytes);
 	const pack = Object.freeze({
-		kind: 'image-sequence-source-pack' as const,
+		kind: 'image-sequence-source-pack',
 		storageKey: `image-sequence-pack-sha256:${packSha256}`,
 		sha256: packSha256, byteLength: packBytes.byteLength,
 	});
 	const inventory = Object.freeze({
-		kind: 'image-sequence-inventory' as const, version: 1 as const,
+		kind: 'image-sequence-inventory', version: 1,
 		storageKey: `image-sequence-inventory-sha256:${inventorySha256}`,
 		sha256: inventorySha256, byteLength: inventoryBytes.byteLength,
 		frameCount: 1, firstFrameNumber: 1, lastFrameNumber: 1,
 	});
 	const source = Object.freeze({
-		kind: 'video' as const, sourceType: 'image-sequence' as const, version: 1 as const,
+		kind: 'video', sourceType: 'image-sequence', version: 1,
 		id: SOURCE_ID, name: 'Sequence', stem: 'shot.', extension: 'png', frameNumberWidth: 4,
 		firstFrameNumber: 1, lastFrameNumber: 1, frameCount: 1, frameRate: RATE,
 		inventory, sourcePack: pack,
@@ -351,7 +350,7 @@ async function runDecodeJob(
 	const outputPath = join(directory, `helper-output-${String(ordinal)}.rgba-pack`);
 	try {
 		await receiveHelperDataPlaneFile({
-			binding: grant.plan as HelperDataPlaneBinding,
+			binding: grant.plan,
 			port: planPort as unknown as HelperDataPlaneIoPort,
 			path: planPath,
 			...(request.signal ? { signal: request.signal } : {}),
@@ -412,14 +411,14 @@ function decodedPack(): Uint8Array {
 	return bytes;
 }
 
-function stringField(value: unknown, field: string): string {
+function stringField(value: unknown, field: string) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	const result = (value as Readonly<Record<string, unknown>>)[field];
 	if (typeof result !== 'string') assert.fail(`${field} is not a string`);
 	return result;
 }
 
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await lstat(path); return true; }
 	catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
@@ -427,10 +426,10 @@ async function exists(path: string): Promise<boolean> {
 	}
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-function opaque(value: number): string {
+function opaque(value: number) {
 	return value.toString(16).padStart(40, '0');
 }

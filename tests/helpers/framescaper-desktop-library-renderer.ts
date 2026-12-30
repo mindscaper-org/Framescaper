@@ -81,7 +81,7 @@ export function createBridge(library: Library, overrides: Readonly<Record<string
 	};
 	return Object.freeze(Object.fromEntries(API_FIELDS.map((field) => [field, (...args: readonly unknown[]) => {
 		library.calls.push(field);
-		return (overrides[field] ?? base[field]!)(...args);
+		return (overrides[field] ?? base[field])(...args);
 	}])));
 }
 
@@ -97,7 +97,7 @@ export function admissionFor(library: Library, request: Data): Data {
 	};
 }
 
-export function commit(library: Library, request: Data): string {
+export function commit(library: Library, request: Data) {
 	const pending = library.admitted.get(String(request.publicationId));
 	assert.ok(pending, 'the publication was admitted before it finished');
 	const projectId = String(pending.id);
@@ -173,7 +173,7 @@ export function advance(project: FramescaperProject, revision: number, title: st
 	return Object.freeze({ ...project, revision, title });
 }
 
-export function persistentStorage(): StorageManager {
+export function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true, persist: async () => true,
@@ -192,7 +192,7 @@ export function installBridge(context: TestContext, projectLibrary: unknown): vo
 	installGlobal(context, data(frozenTree(projectLibrary)));
 }
 
-export function installGlobal(context: TestContext, descriptor: PropertyDescriptor): void {
+export function installGlobal(context: TestContext, descriptor: PropertyDescriptor) {
 	if (!RESTORED.has(context)) {
 		RESTORED.add(context);
 		const prior = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');

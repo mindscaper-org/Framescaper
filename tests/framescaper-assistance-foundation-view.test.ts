@@ -15,7 +15,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProject(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		framescaperV20Options() as never,

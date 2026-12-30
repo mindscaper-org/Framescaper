@@ -111,7 +111,7 @@ async function withBrowser(
 	extra: Readonly<Record<string, unknown>>,
 	body: (log: StorageLog) => Promise<void>,
 	closeFailure: Error | null = null,
-): Promise<void> {
+) {
 	const tracked = trackedIndexedDB(closeFailure);
 	const restore = installBrowser({ indexedDB: tracked.factory, ...extra });
 	try {

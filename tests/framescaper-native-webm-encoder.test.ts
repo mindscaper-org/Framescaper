@@ -21,7 +21,7 @@ import {
 } from '../src/framescaper/editor-native-project-action-requests.ts';
 
 const jobId = 'ab'.repeat(20);
-const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 test('native WebM menu requests select exact codec tuples and keep transparency opt-in', () => {
 	for (const codec of FRAMESCAPER_NATIVE_WEBM_CODECS) {

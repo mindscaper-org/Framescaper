@@ -252,7 +252,7 @@ class FakeProjectRepository implements ProjectRepositoryPort {
 		return project;
 	}
 
-	claimWriteFence(): Promise<string> {
+	claimWriteFence() {
 		return Promise.resolve('write-fence');
 	}
 
@@ -265,19 +265,19 @@ class FakeProjectRepository implements ProjectRepositoryPort {
 		return this.saveIfCurrent(expected, project);
 	}
 
-	load(projectId: string, _options?: ProjectLoadOptions): Promise<ProjectDocument | null> {
+	load(projectId: string, _options?: ProjectLoadOptions) {
 		return Promise.resolve(this.current.get(projectId) ?? null);
 	}
 
-	list(): Promise<ProjectDocument[]> {
+	list() {
 		return Promise.resolve(this.listed);
 	}
 
-	listRevisions(): Promise<ProjectRevision[]> {
+	listRevisions() {
 		return Promise.resolve(this.revisions);
 	}
 
-	restore(projectId: string, snapshot: ProjectSnapshot): Promise<void> {
+	restore(projectId: string, snapshot: ProjectSnapshot) {
 		this.restored = { projectId, snapshot };
 		return Promise.resolve();
 	}
@@ -292,12 +292,12 @@ class FakeProjectRepository implements ProjectRepositoryPort {
 		return Promise.resolve(true);
 	}
 
-	delete(): Promise<void> {
+	delete() {
 		return Promise.resolve();
 	}
 }
 
-function project(id = 'framescaper-baseline'): FramescaperProject {
+function project(id = 'framescaper-baseline') {
 	return createFramescaperProject(PROFILE, {
 		...framescaperBaselineOptions(),
 		id,
@@ -306,7 +306,7 @@ function project(id = 'framescaper-baseline'): FramescaperProject {
 	} as never);
 }
 
-function withProxyAttachment(base: FramescaperProject, proxyByte = '34'): FramescaperProject {
+function withProxyAttachment(base: FramescaperProject, proxyByte = '34') {
 	const draft = structuredClone(base) as unknown as Record<string, unknown>;
 	const source = (draft.sources as Array<Record<string, unknown>>)
 		.find(({ id }) => id === 'video-source');
@@ -349,6 +349,6 @@ function withProxyAttachment(base: FramescaperProject, proxyByte = '34'): Frames
 	return cloneFramescaperProject(PROFILE, draft);
 }
 
-function opaqueProject(value: Readonly<Record<string, unknown>>): ProjectDocument {
+function opaqueProject(value: Readonly<Record<string, unknown>>) {
 	return Object.freeze(value) as ProjectDocument;
 }

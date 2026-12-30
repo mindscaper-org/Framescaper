@@ -67,7 +67,7 @@ test('a failed publication reclaims newly materialized unreferenced body files',
 		now: '2026-08-31T13:00:00.000Z', sources: [source],
 	});
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'framescaper-video-original-v1',
+		kind: 'video-original', encoding: 'framescaper-video-original-v1',
 		sourceId: storageKey, storageKey, mimeType: 'video/mp4',
 		byteLength: bytes.byteLength, sha256,
 	});
@@ -103,7 +103,7 @@ test('startup recovery reclaims body files recorded by an interrupted publicatio
 	const sha256 = createHash('sha256').update('interrupted body').digest('hex');
 	const storageKey = `media-sha256:${sha256}`;
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'framescaper-video-original-v1',
+		kind: 'video-original', encoding: 'framescaper-video-original-v1',
 		sourceId: storageKey, storageKey, mimeType: 'video/mp4', byteLength: 16, sha256,
 	});
 	const bodyPath = framescaperDesktopExactMediaPath(paths, body);

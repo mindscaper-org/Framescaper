@@ -27,7 +27,7 @@ for (const negative of [true, false]) test(`native OTIO delivery preserves an au
 	const delivered = await exportProjectOtio({ getProject: () => project, state: {}, fileService: { saveFile(request) {
 		assert.equal(request.purpose, 'interchange'); assert.ok(request.blob instanceof Blob); files.push(request.blob);
 	} } });
-	assert.ok(delivered); assert.equal(files.length, 1); assert.equal(await files[0]!.text(), delivered.text);
+	assert.ok(delivered); assert.equal(files.length, 1); assert.equal(await files[0].text(), delivered.text);
 	const [timeline] = readWithReference(delivered.text, 'otio_json', {}, '.otio'); assert.ok(timeline);
 	assert.equal(timeline.globalStartValue, negative ? -300 : 300); assert.equal(timeline.globalStartRate, 30);
 	const item = timeline.tracks[0]?.items[0]; assert.ok(item);

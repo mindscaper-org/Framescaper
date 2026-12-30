@@ -58,7 +58,7 @@ for (const held of ['capture', 'write'] as const) test(`Freeze checks a stale ${
 	controller.actions.transport.seek(7_200);
 	await freeze();
 	assert.equal(writes.length, 1);
-	assert.ok(await environment.store.loadMediaAsset(writes[0]!), 'a successful Freeze owns its saved PNG');
+	assert.ok(await environment.store.loadMediaAsset(writes[0]), 'a successful Freeze owns its saved PNG');
 	controller.actions.edit.undo();
 	controller.actions.timeline.selectClip('video-clip');
 	controller.actions.transport.seek(7_200);
@@ -73,8 +73,8 @@ for (const held of ['capture', 'write'] as const) test(`Freeze checks a stale ${
 	if (held === 'capture') assert.equal(writes.length, 1, 'a capture that is already stale performs no additional write');
 	else {
 		assert.equal(writes.length, 2, 'the repository completed the write before the Freeze became stale');
-		assert.equal(await environment.store.loadMediaAsset(writes[1]!), null,
+		assert.equal(await environment.store.loadMediaAsset(writes[1]), null,
 			'the refused Freeze must release its unpublished stored PNG');
 	}
-	assert.ok(await environment.store.loadMediaAsset(writes[0]!), 'the healthy undoable Freeze retains its media');
+	assert.ok(await environment.store.loadMediaAsset(writes[0]), 'the healthy undoable Freeze retains its media');
 });

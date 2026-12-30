@@ -206,7 +206,7 @@ test('a cancelled library bundle releases the renderer queue before its late rep
 	let signalRead!: () => void;
 	const started = new Promise<void>(resolve => { signalRead = resolve; });
 	let releaseRead!: (value: unknown) => void;
-	const held = new Promise<unknown>(resolve => { releaseRead = resolve; });
+	const held = new Promise(resolve => { releaseRead = resolve; });
 	const requests: string[] = [];
 	const renderer = await connect(context, library, {
 		async readProjectBundle(value) {

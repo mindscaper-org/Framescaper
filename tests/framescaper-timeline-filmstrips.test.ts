@@ -30,13 +30,13 @@ function store(): never {
 	return { loadSource: async () => null } as unknown as never;
 }
 
-function finishingProject(): Data {
+function finishingProject() {
 	return createFramescaperProjectFinishing(FINISHING_PROFILE, {
 		...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] },
 	} as never) as unknown as Data;
 }
 
-function imageProject(): Data {
+function imageProject() {
 	return createFramescaperProjectTimelineImage(
 		IMAGE_PROFILE, framescaperV20Options() as never,
 	) as unknown as Data;

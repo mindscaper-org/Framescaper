@@ -29,7 +29,7 @@ function baseOptions(): Data {
 }
 
 /** The sole video track carries a solid generator, so no decoded picture is keyed. */
-function generatorOptions(): Data {
+function generatorOptions() {
 	const options = baseOptions();
 	options.clips = [
 		...(options.clips as Data[]).filter(({ id }) => id !== 'video-clip'),
@@ -53,7 +53,7 @@ function generatorOptions(): Data {
 	return options;
 }
 
-function projectOf(options: Data): Data {
+function projectOf(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
@@ -244,7 +244,7 @@ test('a plan request is refused when its projection is unowned or its project mo
 		() => built.strategy.createPlan(planRequest(built, { exportProject: { other: true } })),
 		/not owned by this exact finishing project/u,
 	);
-	(built.project.tracks as Data[])[0]!.name = 'Renamed after projection';
+	(built.project.tracks as Data[])[0].name = 'Renamed after projection';
 	assert.throws(
 		() => built.strategy.createPlan(planRequest(built)),
 		/browser export projection is stale/u,
@@ -293,7 +293,7 @@ test('a timeline whose picture track is hidden plans nothing at all', () => {
 test('timing closure names every canonical video source in code-unit order', () => {
 	const options = generatorOptions();
 	options.sources = [...(options.sources as Data[]), {
-		...structuredClone((options.sources as Data[])[0]!),
+		...structuredClone((options.sources as Data[])[0]),
 		id: 'Z-source', name: 'Z', storageKey: 'Z-source', contentSha256: '34'.repeat(32),
 	}];
 	const built = harness(options);
@@ -336,7 +336,7 @@ test('a picture-only encode refuses inputs and timing its detached plan never st
 });
 
 /** Drive the encoder request the strategy built for exactly one output frame. */
-async function compositeOneFrame(request: Data): Promise<void> {
+async function compositeOneFrame(request: Data) {
 	const frame = (request.frameSource as { frame(index: number): unknown }).frame(0);
 	const producer = request.producer as {
 		byteLength: number;
@@ -364,7 +364,7 @@ test('a picture-only encode returns the encoder output and records its V13 dispo
 		[result.byteLength, result.extension, result.mimeType, result.codec],
 		[4, '.mp4', 'video/mp4', 'h264'],
 	);
-	assert.deepEqual((seen[0]!.editorFfmpeg as Data).id, 'editor-ffmpeg');
+	assert.deepEqual((seen[0].editorFfmpeg as Data).id, 'editor-ffmpeg');
 	const disposition = framescaperVideoExportDispositionFinishingFor(plan);
 	assert.equal(disposition.exactPlanVersion, 13);
 	assert.equal(disposition.captionDisposition, 'sidecar-only');
@@ -459,7 +459,7 @@ test('a picture-only encode forwards its stated output ceiling and refuses an in
 
 	await built.strategy.encode(encodeRequest(built, plan, { maximumOutputBytes: 4_096 }));
 
-	assert.equal(seen[0]!.maximumOutputBytes, 4_096);
+	assert.equal(seen[0].maximumOutputBytes, 4_096);
 	await assert.rejects(
 		() => built.strategy.encode(encodeRequest(built, plan, { maximumOutputBytes: 0 })),
 		/maximumOutputBytes must be a positive safe integer/u,
@@ -504,9 +504,9 @@ test('a keyed encode hands the retime delegate the retime projection and the exa
 	}));
 
 	assert.equal(result.byteLength, 4);
-	assert.equal(typeof seen[0]!.rgbaCompositor, 'function');
+	assert.equal(typeof seen[0].rgbaCompositor, 'function');
 	// The delegate encodes the retime projection, never the finishing delivery record.
-	assert.notEqual(seen[0]!.project, built.exportProject);
+	assert.notEqual(seen[0].project, built.exportProject);
 	assert.equal(framescaperVideoExportDispositionFinishingFor(plan).exactPlanVersion, 13);
 	await assert.rejects(
 		() => built.strategy.encode(encodeRequest(built, plan)),

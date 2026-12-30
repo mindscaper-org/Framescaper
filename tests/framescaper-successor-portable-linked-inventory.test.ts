@@ -56,7 +56,7 @@ test('portable admission looks up linked originals in linear work regardless of 
 		});
 		const admitted = admitFramescaperSuccessorPortableEnvelope({ ...envelope, manifest: { ...envelope.manifest, assets: counted } });
 		assert.deepEqual(admitted.linked.map(asset => asset.sha256), [...bodies.keys()].sort());
-		const corrupt = manifestAssets.map(asset => asset.sha256 === admitted.linked[0]!.sha256 ? { ...asset, mimeType: 'video/mp4' } : asset);
+		const corrupt = manifestAssets.map(asset => asset.sha256 === admitted.linked[0].sha256 ? { ...asset, mimeType: 'video/mp4' } : asset);
 		assert.throws(() => admitFramescaperSuccessorPortableEnvelope({ ...envelope, manifest: { ...envelope.manifest, assets: corrupt } }), /differs from its retained snapshot/u);
 		assert.equal(idReads, 2 * count, 'one ID read for indexing and one for descriptor verification');
 	});

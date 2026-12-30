@@ -27,7 +27,7 @@ function harness() {
 		project: createFramescaperProjectFinishing(PROFILE, framescaperV20Options() as never),
 		getSnapshot: () => ({ selectedClipId: null }),
 		getTelemetrySnapshot: () => ({ positionFrame: 0 }),
-		actions: { edit: { commit: async (command: unknown): Promise<void> => {
+		actions: { edit: { commit: async (command: unknown) => {
 			commits.push(command);
 		} } },
 	};

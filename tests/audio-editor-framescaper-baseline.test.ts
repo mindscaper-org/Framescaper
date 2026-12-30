@@ -54,7 +54,6 @@ import {
 	createFramescaperProject,
 	loadFramescaperProject,
 	validateFramescaperProject,
-	type FramescaperProject,
 } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PRODUCT_ROUTE } from '../src/framescaper/product-route.ts';
 import { createFramescaperBaselineImageFixture } from
@@ -87,16 +86,16 @@ test('Framescaper desktop renderer admits the exact preload v1 tuple and catalog
 	const document = JSON.stringify(project);
 	const sha256 = createHash('sha256').update(document).digest('hex');
 	const handshake = Object.freeze({
-		kind: 'framescaper-project-library-handshake' as const,
-		version: 1 as const,
-		owner: 'framescaper' as const,
-		schemaFamily: 'framescaper' as const,
-		schemaVersion: 1 as const,
+		kind: 'framescaper-project-library-handshake',
+		version: 1,
+		owner: 'framescaper',
+		schemaFamily: 'framescaper',
+		schemaVersion: 1,
 		scapeFormatVersions: Object.freeze([1] as const),
-		attachedScapeFormatVersion: 1 as const,
-		storageDatabaseName: 'kw-media-framescaper-editor-v1' as const,
-		desktopLibrarySchemaVersion: 1 as const,
-		desktopDatabaseUserVersion: 1 as const,
+		attachedScapeFormatVersion: 1,
+		storageDatabaseName: 'kw-media-framescaper-editor-v1',
+		desktopLibrarySchemaVersion: 1,
+		desktopDatabaseUserVersion: 1,
 		desktopLibraryScope: Object.freeze([
 			'Framescaper', 'project-library', 'v1',
 		] as const),
@@ -206,7 +205,7 @@ test('Framescaper v1 keeps an oversized whole-mix fallback attached to chunk pla
 	const playback = createFramescaperPlaybackProjectService(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
 	const admission = playback.projectForActivationAdmission!(project);
 	const projection = playback.projectForPlayback(project);
-	const projectedProject = projection.project as FramescaperProject;
+	const projectedProject = projection.project;
 	const projectedTracks = records(projectedProject.tracks);
 	const projectedClips = records(projectedProject.clips);
 
@@ -275,7 +274,7 @@ test('Framescaper rejects pre-release numeric identity and classifies foreign/fu
 
 test('Framescaper baseline retains selected image commands, runtime projection, and history', () => {
 	const fixture = createFramescaperBaselineImageFixture({ imageOnly: true });
-	const project = fixture.project as FramescaperProject;
+	const project = fixture.project;
 	assert.equal(validateFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, project), true);
 	const track = records(project.tracks).find(({ clipIds }) => (
 		Array.isArray(clipIds) && clipIds.includes(fixture.clip.id)
@@ -352,7 +351,7 @@ test('Framescaper selected entry modules have a closed versioned-boundary invent
 	}
 });
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Readonly<Record<string, unknown>>;
 }
@@ -362,7 +361,7 @@ function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
 	return value.map(record);
 }
 
-function persistentStorage(): StorageManager {
+function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true,

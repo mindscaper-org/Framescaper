@@ -39,13 +39,13 @@ function createFixture(options: FixtureOptions = {}) {
 		derivative: FramescaperCaptureVideoDerivativeInput;
 	}>> = [];
 	const audio = Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		id: 'microphone-source',
 		storageKey: 'microphone-storage',
 		name: 'Microphone capture',
 	});
 	const video = Object.freeze({
-		kind: 'video' as const,
+		kind: 'video',
 		id: 'camera-source',
 		storageKey: 'camera-storage',
 		name: 'Camera capture',

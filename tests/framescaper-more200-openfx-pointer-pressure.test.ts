@@ -21,7 +21,7 @@ const geometry = { left: 0, top: 0, width: 256, height: 256 };
 
 let pressurePluginPath: string | undefined;
 
-function pressurePlugin(directory: string): string {
+function pressurePlugin(directory: string) {
 	if (pressurePluginPath !== undefined) return pressurePluginPath;
 	const extension = process.platform === 'darwin' ? '.dylib' : process.platform === 'win32' ? '.dll' : '.so';
 	const pluginPath = join(directory, `pressure${extension}`);
@@ -99,6 +99,6 @@ test('the real native Interact refuses the old pointer-before-focus lifecycle', 
 	assert.match(String(result.stderr), /Interact failed its DrawSuite V1 lifecycle/u);
 });
 
-function sha256(bytes: Uint8Array): string {
+function sha256(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }

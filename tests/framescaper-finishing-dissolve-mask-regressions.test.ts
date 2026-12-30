@@ -99,7 +99,7 @@ test('removing a dissolve uses its persisted geometry even with an invalid apply
 	assert.deepEqual(edited.tracks.find(({ id }) => id === 'video-track')?.videoTransitions, []);
 });
 
-function projectWithMask(): FramescaperProject {
+function projectWithMask() {
 	return timeline([0], {
 		visualModel: { maskMattes: [{
 			schemaVersion: 1, id: 'mask-1', kind: 'mask', inputs: [], outputNodeId: 'node-1',

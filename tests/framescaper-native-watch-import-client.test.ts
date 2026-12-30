@@ -47,7 +47,7 @@ function options(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-function client(overrides: Data = {}): Data {
+function client(overrides: Data = {}) {
 	return createFramescaperNativeWatchImportClient(options(overrides)) as unknown as Data;
 }
 

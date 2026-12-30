@@ -40,8 +40,8 @@ for (const busType of ['group', 'send'] as const) {
 		history = executeFramescaperProjectCommand(PROFILE, history, { type: 'mixer/bus-add', busType,
 			bus: { id: busId, name: 'New bus' } });
 		assert.equal(mixerGraph(history.present)[collection].length, 1);
-		assert.equal(mixerGraph(history.present)[collection][0]!.id, busId);
-		assert.equal(mixerGraph(history.present)[collection][0]!.channelCount, 2);
+		assert.equal(mixerGraph(history.present)[collection][0].id, busId);
+		assert.equal(mixerGraph(history.present)[collection][0].channelCount, 2);
 		assert.equal(history.undoStack.length, 1);
 		assert.deepEqual(mixerGraph(history.present).edges.find(({ source }) => source.kind === 'mixer-node'), {
 			id: `assignment:mixer-node:${busId}:master`, kind: 'assignment',
@@ -62,9 +62,9 @@ for (const busType of ['group', 'send'] as const) {
 		const project = seeded(), before = structuredClone(project);
 		const result = apply(PROFILE, project, { type: 'mixer/bus-update', busType, busId,
 			changes: { gain: .25, mute: true, name: 'Edited bus' } });
-		assert.equal(mixerGraph(result)[collection][0]!.gain, .25);
-		assert.equal(mixerGraph(result)[collection][0]!.mute, true);
-		assert.equal(mixerGraph(result)[collection][0]!.name, 'Edited bus');
+		assert.equal(mixerGraph(result)[collection][0].gain, .25);
+		assert.equal(mixerGraph(result)[collection][0].mute, true);
+		assert.equal(mixerGraph(result)[collection][0].name, 'Edited bus');
 		assert.deepEqual(mixerGraph(result).edges, mixerGraph(project).edges);
 		assert.deepEqual(project, before);
 	});
@@ -176,12 +176,12 @@ for (const busType of ['group', 'send'] as const) {
 		assert.equal(allocated, 0);
 		let history = createFramescaperProjectHistory(PROFILE, project);
 		history = executeFramescaperProjectCommand(PROFILE, history, prepared);
-		assert.equal(mixerGraph(history.present)[collection][0]!.mute, true);
+		assert.equal(mixerGraph(history.present)[collection][0].mute, true);
 		assert.equal(history.undoStack.length, 1);
 		history = undoFramescaperProjectCommand(PROFILE, history);
-		assert.equal(mixerGraph(history.present)[collection][0]!.mute, false);
+		assert.equal(mixerGraph(history.present)[collection][0].mute, false);
 		history = redoFramescaperProjectCommand(PROFILE, history);
-		assert.equal(mixerGraph(history.present)[collection][0]!.mute, true);
+		assert.equal(mixerGraph(history.present)[collection][0].mute, true);
 		assert.deepEqual(project, before);
 	});
 	test(`the actual native transition preparation retains normal ${busType} removal`, () => {
@@ -207,7 +207,7 @@ test('actual native transition preparation respects a mixed compact mixer batch 
 		() => { throw new Error('No visual overlap is authored by compact mixer edits.'); });
 	let history = createFramescaperProjectHistory(PROFILE, project);
 	history = executeFramescaperProjectCommand(PROFILE, history, prepared);
-	assert.equal(mixerGraph(history.present).groups[0]!.mute, true);
+	assert.equal(mixerGraph(history.present).groups[0].mute, true);
 	assert.equal(history.present.master.gain, .75);
 	assert.equal(history.undoStack.length, 1);
 	assert.deepEqual(mixerGraph(history.present).edges.find(({ source }) => source.kind === 'track')?.destination,
@@ -215,7 +215,7 @@ test('actual native transition preparation respects a mixed compact mixer batch 
 	history = undoFramescaperProjectCommand(PROFILE, history);
 	assert.deepEqual(mixerGraph(history.present), mixerGraph(project));
 	history = redoFramescaperProjectCommand(PROFILE, history);
-	assert.equal(mixerGraph(history.present).groups[0]!.mute, true);
+	assert.equal(mixerGraph(history.present).groups[0].mute, true);
 });
 
 test('actual native transition preparation retains the ordinary output/send route', () => {

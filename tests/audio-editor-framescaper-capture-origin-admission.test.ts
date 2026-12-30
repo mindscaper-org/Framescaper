@@ -136,9 +136,9 @@ function origin(
 ) {
 	return Object.freeze({
 		projectFence: Object.freeze({
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId, baseRevision, baseSha256,
 		}),
-		origin: Object.freeze({ sequenceId, playheadMicroseconds, destination: 'both' as const }),
+		origin: Object.freeze({ sequenceId, playheadMicroseconds, destination: 'both' }),
 	});
 }

@@ -111,11 +111,11 @@ test('interlaced H.262 fields become one progressive picture per source frame', 
 	assert.deepEqual(timing.nominalRate, { num: 25, den: 1 });
 });
 
-function digest(value: Uint8Array | string): string {
+function digest(value: Uint8Array | string) {
 	return createHash('sha256').update(value).digest('hex');
 }
 
-function sourceGrant(path: string, bytes: Uint8Array, role: string): string[] {
+function sourceGrant(path: string, bytes: Uint8Array, role: string) {
 	return ['--source', path, '--source-sha256', digest(bytes),
 		'--source-byte-length', String(bytes.byteLength), '--source-role', role];
 }

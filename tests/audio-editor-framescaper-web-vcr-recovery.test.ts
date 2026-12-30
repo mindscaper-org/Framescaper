@@ -121,7 +121,7 @@ function recoveryHarness(options: Readonly<{
 	return { calls, controller, state, warnings };
 }
 
-function recoverySources(): { sourceId: string; role: string }[] {
+function recoverySources() {
 	return [
 		{ sourceId: 'web-vcr:opaque-source', role: 'display' },
 		{ sourceId: 'web-vcr:page-audio', role: 'system-audio' },
@@ -144,7 +144,7 @@ function hostSnapshot(): Readonly<WebVcrSnapshot> {
 	};
 }
 
-async function tick(): Promise<void> {
+async function tick() {
 	await new Promise((resolve) => setTimeout(resolve, 0));
 }
 

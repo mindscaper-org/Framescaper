@@ -63,7 +63,7 @@ test('the current controller clipboard copies, switches tabs, closes its origin 
 		editingBlocked: () => false, createId: prefix => `${prefix}-${String(++ids)}`,
 		sourceBuffers: new Map(), commit: () => { throw new Error('Preparation must not publish.'); }, setStatus: () => {},
 		...bindControllerEditClipboardRuntime(runtime, () => active) });
-	const descriptor = runtime.captureEditClipboardDescriptor!(origin, RANGE);
+	const descriptor = runtime.captureEditClipboardDescriptor(origin, RANGE);
 	assert.equal(descriptor.schemaVersion, 7);
 	const copied = service.setSessionClipboard(descriptor);
 	assert.deepEqual(copied, descriptor);
@@ -75,8 +75,8 @@ test('the current controller clipboard copies, switches tabs, closes its origin 
 	const prepared = service.prepareControllerPaste('overlap', 48_000);
 	const paste = pasteOf(prepared);
 	assert.equal(paste.clipboard.schemaVersion, 7);
-	const descriptorClip = paste.clipboard.tracks[0]!.clips[0]!;
-	assert.deepEqual((descriptorClip.videoEffects as readonly { params: unknown }[])[1]!.params, { lut: REF });
+	const descriptorClip = paste.clipboard.tracks[0].clips[0];
+	assert.deepEqual((descriptorClip.videoEffects as readonly { params: unknown }[])[1].params, { lut: REF });
 	const firstHistory = selected.createHistory(destination);
 	const pastedHistory = selected.executeCommand(firstHistory, prepared);
 	const pasted = pastedHistory.present;
@@ -86,12 +86,12 @@ test('the current controller clipboard copies, switches tabs, closes its origin 
 	assert.deepEqual(effects.map(effect => effect.type), ['tone-ladder-v1', 'cube-lut-profile-v1']);
 	assert.deepEqual(effects.map(effect => effect.id), paste.videoEffectIds![descriptorClip.key as string]);
 	assert.equal(new Set(effects.map(effect => effect.id)).size, 2);
-	assert.deepEqual(effects[1]!.params, { lut: REF }); assert.equal(effects[1]!.enabled, false);
+	assert.deepEqual(effects[1].params, { lut: REF }); assert.equal(effects[1].enabled, false);
 	assert.deepEqual(pasted.sources.map(source => source.id), ['video-source']);
 	assert.deepEqual(origin, original);
 	const undone = selected.undo(pastedHistory); assert.deepEqual(undone.present.clips, destination.clips);
 	const redone = selected.redo(undone); assert.deepEqual(redone.present.clips, pasted.clips);
-	assert.deepEqual(effectsOf(redone.present.clips[0]!)[1]!.params, { lut: REF });
+	assert.deepEqual(effectsOf(redone.present.clips[0])[1].params, { lut: REF });
 	assert.equal(session.clearClipboard().releasedSourceIds.includes('video-source'), true);
 	assert.deepEqual([...session.getHistoryStorageKeys()], []);
 	session.dispose();
@@ -113,7 +113,7 @@ test('current Duplicate preserves the clipboard, complete disabled resources and
 	const added = result.clips.find(clip => clip.id === prepared.selectClipId)!;
 	assert.ok(added);
 	assert.deepEqual(effectsOf(added).map(effect => effect.type), ['tone-ladder-v1', 'cube-lut-profile-v1']);
-	assert.deepEqual(effectsOf(added)[1]!.params, { lut: REF }); assert.equal(effectsOf(added)[1]!.enabled, false);
+	assert.deepEqual(effectsOf(added)[1].params, { lut: REF }); assert.equal(effectsOf(added)[1].enabled, false);
 	assert.equal(effectsOf(added).some(effect => ['tone', 'cube'].includes(effect.id)), false);
 	assert.deepEqual(origin, original);
 });
@@ -212,9 +212,9 @@ test('the real current Frame controller copies selected linked VFR A/V, creates 
 		assert.deepEqual(pastedVideo.timingAsset, fixture.timing.reference);
 		assert.deepEqual(pastedVideo.timingDecision, fixture.videoSource.timingDecision);
 		const effects = effectsOf(video);
-		assert.equal(effects.length, 1); assert.notEqual(effects[0]!.id, 'cube');
-		assert.equal(effects[0]!.type, 'cube-lut-profile-v1'); assert.equal(effects[0]!.enabled, false);
-		assert.deepEqual(effects[0]!.params, { lut: fixture.ref });
+		assert.equal(effects.length, 1); assert.notEqual(effects[0].id, 'cube');
+		assert.equal(effects[0].type, 'cube-lut-profile-v1'); assert.equal(effects[0].enabled, false);
+		assert.deepEqual(effects[0].params, { lut: fixture.ref });
 		await controller.actions.project.save();
 		const saved = await store.loadProject(String(pasted.id)); assert.ok(saved);
 		assert.deepEqual(selected.cloneProject(saved).clips, pasted.clips);

@@ -76,7 +76,7 @@ function faultyEncodedSpools(
 	fixture: ReturnType<typeof createFixture>,
 	boundary: FailureBoundary,
 	active: () => boolean,
-): EncodedCaptureSpoolRepository {
+) {
 	const values = fixture.values;
 	return new EncodedCaptureSpoolRepository({
 		get: values.get.bind(values), putIfAbsent: values.putIfAbsent.bind(values),
@@ -107,7 +107,7 @@ function faultyRawSpools(
 	fixture: ReturnType<typeof createFixture>,
 	boundary: FailureBoundary,
 	active: () => boolean,
-): RawPcmSpoolRepository {
+) {
 	const values = fixture.values;
 	return new RawPcmSpoolRepository({
 		get: values.get.bind(values), putIfAbsent: values.putIfAbsent.bind(values),
@@ -134,12 +134,12 @@ function faultyRawSpools(
 	});
 }
 
-function isDeleting(value: unknown): boolean {
+function isDeleting(value: unknown) {
 	return Boolean(value && typeof value === 'object'
 		&& Object.getOwnPropertyDescriptor(value, 'state')?.value === 'deleting');
 }
 
-function registryContainsDeleting(value: unknown): boolean {
+function registryContainsDeleting(value: unknown) {
 	const records = value && typeof value === 'object'
 		? Object.getOwnPropertyDescriptor(value, 'records')?.value
 		: null;

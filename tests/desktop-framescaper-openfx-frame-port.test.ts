@@ -406,7 +406,7 @@ function frame(value: number) {
 	return { width: 2, height: 2, pixels: new Uint8Array(16).fill(value) };
 }
 
-function plan(): UnifiedExactRenderPlanV14 {
+function plan() {
 	const options = framescaperV20Options();
 	options.ofxEffects = [{
 		schemaVersion: 1, instanceId: 'effect-filter', pluginId: 'net.example.Filter',

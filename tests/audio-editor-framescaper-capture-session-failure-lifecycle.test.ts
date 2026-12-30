@@ -184,7 +184,7 @@ test('a source ending during storage preparation retires the late empty capture 
 test('a retired recorder failure cannot interrupt a later active capture', async () => {
 	const harness = serviceHarness({ cameraTail: true });
 	await harness.service.initialize();
-	async function startCamera(): Promise<void> {
+	async function startCamera() {
 		await harness.service.actions.requestPreview(['camera']);
 		harness.service.actions.arm({ destination: 'timeline', countdownMs: 0 });
 		await harness.service.actions.start();

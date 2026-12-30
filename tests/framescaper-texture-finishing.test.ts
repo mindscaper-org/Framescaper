@@ -51,7 +51,7 @@ test('Photo natural crop and Texture retain different authored neighborhoods in 
 test('Frame Texture final cancellation joins and wipes both undelivered clones without inspecting the opaque reason',async()=>{
 	const pixels=source(),effect=texture(),stop=new AbortController(),nativeSlice=Uint8Array.prototype.slice,copies:Uint8Array[]=[];let reads=0;
 	const reason=new Proxy({}, {get(){reads++;throw Error();},getOwnPropertyDescriptor(){reads++;throw Error();},getPrototypeOf(){reads++;throw Error();}});
-	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args)as Uint8Array<ArrayBuffer>;copies.push(copy);
+	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args);copies.push(copy);
 		if(copies.length===2)queueMicrotask(()=>queueMicrotask(()=>stop.abort(reason)));return copy;};
 	let outcome:Readonly<{rejected:boolean;reason:unknown}>;
 	try{outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels},[effect],stop.signal)

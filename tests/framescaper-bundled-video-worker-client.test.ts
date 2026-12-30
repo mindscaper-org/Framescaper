@@ -50,7 +50,7 @@ test('workers never transfer a subarray’s unrelated backing bytes', async () =
 	const client = createBundledVideoWorkerClient(new AbortController().signal, { spawn: () => worker });
 	const input = Uint8Array.of(9, 1, 2, 8).subarray(1, 3);
 	const pending = client.send({ type: 'audio', input });
-	const request = worker.requests[0]!;
+	const request = worker.requests[0];
 	assert.deepEqual(new Uint8Array(request.transferred[0] as ArrayBuffer), Uint8Array.of(1, 2));
 	worker.receive({ type: 'audio-packet', bytes: new Uint8Array(0) });
 	assert.equal((await pending).type, 'audio-packet');
@@ -101,7 +101,7 @@ test('import releases the codec worker before verifying the returned editing vid
 		}
 	}
 	class IngestWorker extends EventTarget {
-		postMessage({ id }: { id: number }): void {
+		postMessage({ id }: { id: number }) {
 			const editingCopy = new EditingCopy([new Uint8Array(100)], { type: 'video/webm' });
 			this.dispatchEvent(new MessageEvent('message', { data: { id, result: { type: 'ingested', editingCopy } } }));
 		}

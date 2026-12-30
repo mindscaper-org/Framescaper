@@ -31,7 +31,7 @@ for (const planes of [1, 2]) test(`renderer captures and fingerprints a ${String
 	assert.equal(digests, planes === 1 ? 1 : planes + 1, 'one-plane aggregate has the identical admitted plane digest');
 	assert.equal(aggregateCopies, planes === 1 ? 0 : planes);
 	assert.ok(control); assert.equal(control.inputBinding.sha256, createHash('sha256').update(new Uint8Array(planes * 16).fill(7)).digest('hex'));
-	assert.equal(control.inputs[0]!.sha256, createHash('sha256').update(pixels).digest('hex'));
+	assert.equal(control.inputs[0].sha256, createHash('sha256').update(pixels).digest('hex'));
 	assert.equal(pixels.byteLength, 16, 'caller PCM stays attached');
 });
 

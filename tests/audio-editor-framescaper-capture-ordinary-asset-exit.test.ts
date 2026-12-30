@@ -349,7 +349,7 @@ function captureStore(store: AudioEditorProjectStore): FramescaperCaptureCanonic
 function source(
 	project: Readonly<{ readonly sources: readonly Readonly<Record<string, unknown>>[] }>,
 	id: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const value = project.sources.find((candidate) => candidate.id === id);
 	if (!value) throw new Error(`Missing source ${id}`);
 	return value;
@@ -377,13 +377,13 @@ function captureProvenance(value: Readonly<Record<string, unknown>>): Readonly<{
 	});
 }
 
-function timingAssetStorageKey(value: Readonly<Record<string, unknown>>): string {
+function timingAssetStorageKey(value: Readonly<Record<string, unknown>>) {
 	const timingAsset = value.timingAsset as Readonly<Record<string, unknown>>;
 	if (typeof timingAsset.storageKey !== 'string') throw new TypeError('Missing video timing storage key.');
 	return timingAsset.storageKey;
 }
 
-async function requiredMedia(store: AudioEditorProjectStore, storageKey: string): Promise<Blob> {
+async function requiredMedia(store: AudioEditorProjectStore, storageKey: string) {
 	const body = await store.loadMediaAsset(storageKey);
 	if (!body) throw new Error(`Missing media ${storageKey}`);
 	return body instanceof Blob ? body : new Blob([await body.arrayBuffer()], { type: body.type });
@@ -393,7 +393,7 @@ function snapshot(blob: Blob, locatorRevision: string) {
 	return Object.freeze({ blob, locatorRevision });
 }
 
-function requiredShift(values: string[]): string {
+function requiredShift(values: string[]) {
 	const value = values.shift();
 	if (!value) throw new Error('Missing deterministic split identity.');
 	return value;

@@ -23,7 +23,7 @@ async function openPictureTrimProject() {
 		...clips[0], id, sequenceStartFrame: 20 + index * 4, sequenceFrameCount: 4, sourceInFrame: 2, sourceFrameCount: 4,
 	}));
 	options.clips = [...footage, clips[1]];
-	(options.tracks as Record<string, unknown>[])[0]!.clipIds = footage.map(({ id }) => id);
+	(options.tracks as Record<string, unknown>[])[0].clipIds = footage.map(({ id }) => id);
 	const base = createFramescaperProject(PROFILE, options);
 	const { clip, source, bytes } = createFramescaperBaselineImageFixture();
 	const earlierImage = { ...clip, sequenceFrameCount: 10 };

@@ -81,7 +81,7 @@ export async function qualifyFramescaperCompatibilityArchive(bytes: Uint8Array, 
 	} finally { await recipient.close(); }
 }
 
-async function assertSourcePcm(store: AudioEditorProjectStore, project: FramescaperProject, files: readonly CompatibilityPcmInput[]): Promise<void> {
+async function assertSourcePcm(store: AudioEditorProjectStore, project: FramescaperProject, files: readonly CompatibilityPcmInput[]) {
 	assert.equal(project.sampleRate, 48_000); assert.equal(project.sources.length, files.length); assert.equal(project.clips.length, files.length);
 	assert.deepEqual(project.featureRequirements, { schemaVersion: 2, requirements: [
 		{ id: 'framescaper.video-color-management', featureId: 'org.soundscaper.capability.video-color-management', displayName: 'Managed video color', disposition: 'bypass', fallback: null },
@@ -97,15 +97,15 @@ async function assertSourcePcm(store: AudioEditorProjectStore, project: Framesca
 		for (const [index, channel] of channels.entries()) {
 			const expected = Float32Array.from({ length: 38_400 }, (_value, frame) => {
 				const sine = Math.sin(2 * Math.PI * file.frequency * frame / 48_000 + (index ? Math.PI / 3 : 0));
-				return (Math.round(sine * file.amplitudes[index]! * 32_767) || 0) / 32_768;
+				return (Math.round(sine * file.amplitudes[index] * 32_767) || 0) / 32_768;
 			});
 			assertPcmSamplesEqual(channel, expected, `${file.name} channel ${index}`);
 		}
 	}
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
 
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }

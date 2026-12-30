@@ -43,7 +43,7 @@ for (const firstId of ['a:b', 'ordinary']) test(`a live effect gesture on ${firs
 	assert.deepEqual(brightnessOf(controller.project?.clips ?? []), [0, 0]);
 });
 
-function brightnessOf(clips: readonly unknown[]): unknown[] {
+function brightnessOf(clips: readonly unknown[]) {
 	return clips.map((clip: unknown) => {
 		assert.ok(clip && typeof clip === 'object' && 'videoEffects' in clip && Array.isArray(clip.videoEffects));
 		const effect: unknown = clip.videoEffects[0];

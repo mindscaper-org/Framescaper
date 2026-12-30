@@ -133,7 +133,7 @@ test('a nested camera retains its authored clip-owned opacity', async (t) => {
 test('a nested dissolve retains its exact complementary weights on the programme', async (t) => {
 	const middle = (25 + 12) * 1_920;
 	const { session, layersAt, render, written } = await openPicture(t, timeline({ dissolve: true }));
-	const [outgoing, incoming] = layersAt(middle)[0]!.clips;
+	const [outgoing, incoming] = layersAt(middle)[0].clips;
 	assert.equal(outgoing?.role, 'outgoing');
 	assert.equal(incoming?.role, 'incoming');
 	assert.equal(session.resolveTransitionWeight(outgoing.clipId, middle), 0.5);
@@ -237,7 +237,7 @@ test('a cropped adjustment layer retains its native-video target and its own pre
 	const { session, layersAt } = await openPicture(t, croppedPicture({ childKind: 'video', adjustment: true }));
 	const within = 100 * frameSamples;
 	assert.deepEqual(session.resolve(within).adjustments.map(({ targetTrackIds, opacity }) => ({ targetTrackIds, opacity })),
-		[{ targetTrackIds: [layersAt(within)[0]!.trackId], opacity: 0.25 }]);
+		[{ targetTrackIds: [layersAt(within)[0].trackId], opacity: 0.25 }]);
 	assert.deepEqual(session.resolve(102 * frameSamples).adjustments, []);
 });
 

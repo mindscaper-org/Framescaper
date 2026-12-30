@@ -214,7 +214,7 @@ test('capture lease cleanup is exactly once across concurrent and repeated dispo
 	};
 	const lease = createIdempotentCaptureLease(() => {
 		calls += 1;
-		return new Promise<void>((resolve) => {
+		return new Promise((resolve) => {
 			resolveDisposal = resolve;
 		});
 	});

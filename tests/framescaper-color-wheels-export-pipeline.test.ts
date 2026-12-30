@@ -23,7 +23,7 @@ test('actual selected wheel finishing→composition→picture encoder preserves 
 			}, dispose() { disposed++; } } });
 		assert.equal(produced, 1); assert.equal(disposed, 1); assert.equal(encoder.streamsDisposed(), 1);
 		assert.equal(result.videoEncoder, 'ffmpeg'); assert.deepEqual(encoder.inputCopies, [expected]);
-		assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// Lossy YUV/H264 decoding is compared with the same production encoder;
 		// it is separate from the exact authored RGBA process above.
 		assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expected))));

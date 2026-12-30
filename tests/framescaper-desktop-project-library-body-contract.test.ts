@@ -44,7 +44,7 @@ const STILL_KEY = `media-sha256:${STILL_SHA256}`;
 const MOTION_MIME = 'application/vnd.framescaper.motion-analysis+json';
 const PACK_MIME = 'application/vnd.soundscaper.image-sequence-pack';
 
-function projectOf(parts: Data = {}): FramescaperProject {
+function projectOf(parts: Data = {}) {
 	return {
 		sources: [], videoFreezeFallbacks: [], videoVisualPresentations: [],
 		videoFinishingPresets: [], videoProcessorStacks: [], videoMotionAnalyses: [],
@@ -105,7 +105,7 @@ test('desktop handoff inventories TTS scripts as a separate authenticated body r
 		body: { storageKey, mimeType: ASSISTANCE_TTS_SCRIPT_BODY_MIME_TYPE_V1,
 			byteLength: 256, sha256 },
 	}] });
-	const reference = collectTranscripts(project)[0]!;
+	const reference = collectTranscripts(project)[0];
 	assert.equal(reference.descriptor.kind, FRAMESCAPER_DESKTOP_TTS_SCRIPT_BODY_KIND);
 	assert.equal(reference.descriptor.encoding, FRAMESCAPER_DESKTOP_TTS_SCRIPT_BODY_ENCODING);
 	assert.equal(reference.name, 'assistance:tts-script:tts-script-one');

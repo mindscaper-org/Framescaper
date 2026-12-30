@@ -19,10 +19,10 @@ for (const selectedId of ['incoming-clip', 'outgoing-clip']) test(`editing ${sel
 	const clips = options.clips as Data[];
 	clips.push({ ...clips.at(-1), id: 'last-clip', sequenceStartFrame: 12 },
 		{ ...clips.at(-1), id: 'separate-clip', sequenceStartFrame: 22 });
-	const track = (options.tracks as Data[])[0]!;
+	const track = (options.tracks as Data[])[0];
 	track.clipIds = ['outgoing-clip', 'incoming-clip', 'last-clip', 'separate-clip'];
 	const transitions = options.videoTransitionsByTrackId as Record<string, unknown[]>;
-	transitions['video-track']!.push(createDefaultDissolveVideoTransitionV1({ id: 'last-dissolve',
+	transitions['video-track'].push(createDefaultDissolveVideoTransitionV1({ id: 'last-dissolve',
 		outgoingClipId: 'incoming-clip', incomingClipId: 'last-clip', durationFrames: 4 }));
 	const project = createFramescaperProject(PROFILE, options);
 	const runtime = createEditorProjectRuntimeSelection(PROFILE);

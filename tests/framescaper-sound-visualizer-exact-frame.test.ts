@@ -16,7 +16,7 @@ import { renderAuthority, visualFreshness } from './helpers/framescaper-unified-
 
 type Data = Record<string, unknown>;
 
-function pixel(pixels: Uint8Array, x: number, y: number): number[] {
+function pixel(pixels: Uint8Array, x: number, y: number) {
 	const offset = (y * 32 + x) * 4;
 	return Array.from(pixels.subarray(offset, offset + 4));
 }
@@ -29,7 +29,7 @@ test('exact picture execution reads audio PCM and changes consecutive visualizer
 		sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 10,
 		sourceInFrame: 0, sourceFrameCount: 10,
 	});
-	((options.tracks as Data[])[0]!.clipIds as string[]).push('visualizer-clip');
+	((options.tracks as Data[])[0].clipIds as string[]).push('visualizer-clip');
 	options.visualModel = {
 		stillSources: [], adjustmentLayers: [], presets: [], maskMattes: [], freezeFallbacks: [],
 		generatorSources: [{

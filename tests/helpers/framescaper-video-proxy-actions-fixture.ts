@@ -29,7 +29,7 @@ export function scheduler(
 		{ dispose: async () => { onDispose(); } });
 }
 
-export function stubCleanup(overrides: Readonly<Record<string, unknown>> = {}): FramescaperVideoProxyCleanupCoordinatorRetime {
+export function stubCleanup(overrides: Readonly<Record<string, unknown>> = {}) {
 	return { prepareReplacement: async () => ({ id: 'stub-claim' }),
 		cancel: async () => undefined, settle: async () => undefined, ...overrides,
 	} as unknown as FramescaperVideoProxyCleanupCoordinatorRetime;
@@ -72,17 +72,17 @@ export function ownerFixture(proxyAttachment: unknown) {
 					await fixture.reload();
 				} },
 				projectBin: {
-					canRelinkLinkedVideo: async (): Promise<boolean> => fixture.canRelink as boolean,
-					classifyLinkedVideoRelink: async (): Promise<string> => fixture.classify,
+					canRelinkLinkedVideo: async () => fixture.canRelink as boolean,
+					classifyLinkedVideoRelink: async () => fixture.classify,
 					relinkLinkedVideo: (clipId: string, file: File, locator: unknown,
 						options: RelinkCallOptions = {}): Promise<void> => fixture.relink(clipId, file, locator, options),
 				},
 			},
 		},
-		source(): Record<string, unknown> { return (fixture.project.sources as Record<string, unknown>[])[0]!; },
-		detachProxy(): void { fixture.advance(); fixture.source().proxyAttachment = null; },
-		replaceProxy(value: unknown): void { fixture.advance(); fixture.source().proxyAttachment = value; },
-		advance(): void {
+		source() { return (fixture.project.sources as Record<string, unknown>[])[0]; },
+		detachProxy() { fixture.advance(); fixture.source().proxyAttachment = null; },
+		replaceProxy(value: unknown) { fixture.advance(); fixture.source().proxyAttachment = value; },
+		advance() {
 			fixture.project = structuredClone(fixture.project);
 			fixture.project.revision = Number(fixture.project.revision) + 1;
 		},

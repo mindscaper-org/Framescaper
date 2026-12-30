@@ -15,7 +15,7 @@ for (const stage of ['queued', 'preparing'] as const) test(`Generate > Solid can
 	const incoming = createFramescaperProject(PROFILE, { id: 'incoming' });
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
-	const replaceProject = (): void => { project = incoming; generation.activate(project.id); };
+	const replaceProject = () => { project = incoming; generation.activate(project.id); };
 	let readProject = false;
 	let commitStarted!: () => void;
 	let releaseCommit!: () => void;

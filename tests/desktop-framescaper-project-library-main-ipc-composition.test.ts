@@ -140,7 +140,7 @@ async function invoke(
 	event: RendererEvent,
 	channel: string,
 	value?: unknown,
-): Promise<unknown> {
+) {
 	const handler = handlers.get(channel);
 	if (!handler) throw new Error(`Missing fake Electron handler for ${channel}`);
 	return handler(event, value);

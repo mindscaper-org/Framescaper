@@ -99,7 +99,7 @@ test('a corrupt second timeline-image body rolls back the first provisional body
 	const exported = await runtime.exportScapeProject(fixture.project, sender);
 	assert.ok(exported.blob);
 	const secondDescriptor = exported.manifest.assets.find(({ sourceId }) => (
-		sourceId === `framescaper:image:${fixture.images[1]!.source.id}`
+		sourceId === `framescaper:image:${fixture.images[1].source.id}`
 	));
 	assert.ok(secondDescriptor);
 	const corrupt = await corruptArchiveEntry(exported.blob, secondDescriptor.entry);
@@ -176,7 +176,7 @@ function imageProjectFixture(): Readonly<{
 async function seedImages(
 	store: Store,
 	images: ReturnType<typeof imageProjectFixture>['images'],
-): Promise<void> {
+) {
 	for (const { source, bytes } of images) {
 		await store.writeMediaAsset(
 			source.storageKey,
@@ -201,11 +201,11 @@ function durableStore(context: TestContext, label: string): Store {
 	return store;
 }
 
-function imageSources(project: FramescaperProject): ProjectImageSource[] {
+function imageSources(project: FramescaperProject) {
 	return project.sources.filter((source): source is ProjectImageSource => source.kind === 'image');
 }
 
-async function corruptArchiveEntry(archive: Blob, entryName: string): Promise<Blob> {
+async function corruptArchiveEntry(archive: Blob, entryName: string) {
 	const reader = new ZipReader(new BlobReader(archive), { useWebWorkers: false });
 	const contents: { readonly filename: string; readonly body: Blob }[] = [];
 	let found = false;

@@ -37,7 +37,7 @@ test('startup recovery leaves a live capture in another binding writable', async
 		await writer.port.append(take, encodedPacket());
 		assert.equal(await reader.port.findRecovery(take.projectFence.projectId), null);
 		await writer.port.append(take, { ...encodedPacket(), sequence: 1, presentationTimeUs: 1_000 });
-		const storage = writer.coordinatorSession(take).manifest.streams[0]!.storage;
+		const storage = writer.coordinatorSession(take).manifest.streams[0].storage;
 		assert.equal(storage.kind === 'encoded-media' && storage.packetCount, 2);
 	} finally {
 		await writer.port.seal(take);

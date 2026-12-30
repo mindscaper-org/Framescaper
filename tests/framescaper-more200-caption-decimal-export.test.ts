@@ -36,7 +36,7 @@ for (const origin of ['0.0000001', '0.00000000000000000001', `0.${'0'.repeat(323
 	});
 }
 
-function sidecar(origin: string): string {
+function sidecar(origin: string) {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:space="preserve" ttp:timeBase="media" '
 		+ 'ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000">'

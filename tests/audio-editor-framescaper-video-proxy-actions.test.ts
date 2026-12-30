@@ -460,7 +460,7 @@ function ownerFixture(proxyAttachment: unknown) {
 	const fixture = {
 		commit: (_command: unknown): unknown => undefined,
 		undo: (): unknown => undefined,
-		reload: async (): Promise<void> => { fixture.refreshes += 1; },
+		reload: async () => { fixture.refreshes += 1; },
 		refreshes: 0,
 		owner: {
 			get project() { return project; },
@@ -504,8 +504,8 @@ function ownerFixture(proxyAttachment: unknown) {
 			fixture.source().proxyAttachment = proxyAttachment;
 			project.revision = Number(project.revision) + 1;
 		},
-		source(): Record<string, unknown> {
-			return (project.sources as Record<string, unknown>[])[0]!;
+		source() {
+			return (project.sources as Record<string, unknown>[])[0];
 		},
 	};
 	return fixture;

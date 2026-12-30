@@ -79,7 +79,7 @@ test('the rebinder rewrites every visual graph input', () => {
 		((generator?.generator as { inputs: readonly { sourceRef: string }[] }).inputs[0]?.sourceRef),
 		`${UNPLACED.generator}-2`,
 	);
-	const effect = (project.ofxEffects as readonly Record<string, unknown>[])[0]!;
+	const effect = (project.ofxEffects as readonly Record<string, unknown>[])[0];
 	const openFxInput = (effect.inputs as readonly { name: string; sourceRef: string }[])
 		.find(({ name }) => name === 'Matte');
 	assert.equal(openFxInput?.sourceRef, `${UNPLACED.openFx}-2`);

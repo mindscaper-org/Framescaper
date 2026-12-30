@@ -132,7 +132,7 @@ test('the real picture encoder consumes named16 pixels and retains the declared 
 			producer: { width: 2, height: 2, byteLength: 16,
 				async produce(_frame, target) { await execution.render(request(target, stop.signal)); assert.deepEqual(Array.from(target), EXPECTED); },
 				dispose() { return execution.dispose(); } } });
-		assert.deepEqual(encoder.inputCopies, [EXPECTED]); assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.deepEqual(encoder.inputCopies, [EXPECTED]); assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// This codec is lossy and drops alpha; it is qualified against identical
 		// declared parameters, separately from the exact pre-encode RGBA oracle.
 		assert.deepEqual(encoder.decode(encoded.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(EXPECTED))));

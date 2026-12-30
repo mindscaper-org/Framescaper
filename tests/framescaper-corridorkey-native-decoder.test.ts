@@ -33,7 +33,7 @@ test('unsupported browser codecs use native full-source ordinals without changin
 		createDecoder: createKeyingVideoDecoderWithNativeFallback(held.bridge, unsupported) });
 	const packs = [];
 	for await (const pack of prepare(held.run, { signal: new AbortController().signal, assertCurrent() {} })) packs.push(pack);
-	const reviewed = reviewAssistanceVisualFramePackV2(new Uint8Array(await packs[0]!.arrayBuffer()));
+	const reviewed = reviewAssistanceVisualFramePackV2(new Uint8Array(await packs[0].arrayBuffer()));
 	assert.equal(reviewed.frameCount, 3);
 	for (let ordinal = 0; ordinal < 3; ordinal += 1) {
 		assert.deepEqual(reviewed.frameTiming(ordinal), { sourceFrame: ordinal, presentationTick: String(ordinal) });

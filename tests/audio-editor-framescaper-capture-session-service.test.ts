@@ -68,7 +68,7 @@ test('desktop source-list authority never chooses a display and grants non-displ
 		authorize(request) { grants.push(request); },
 	};
 	const harness = serviceHarness({ displaySelection, devices: [
-		{ id: 'camera-b', kind: 'camera' as const, label: 'Document camera' },
+		{ id: 'camera-b', kind: 'camera', label: 'Document camera' },
 	] });
 	await harness.service.initialize();
 	await assert.rejects(

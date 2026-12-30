@@ -283,8 +283,8 @@ test('a run cancelled between frames stops decoding, releases the extractor, and
 
 test('a variable-rate source takes its timestamps from the verified timing asset', async () => {
 	const published = timingAsset();
-	const held = storeHarness({ assets: new Map<string, BlobLike>([
-		['video-source', new Blob([BODY as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })],
+	const held = storeHarness({ assets: new Map([
+		['video-source', new Blob([BODY], { type: 'video/mp4' })],
 		// Served as a foreign blob-like value so the timing adapter has to copy it into a Blob.
 		[published.reference.storageKey, blobLike(published.bytes, 'application/octet-stream')],
 	]) });
@@ -489,7 +489,7 @@ async function withBrowserImageGlobals<T>(fixture: Readonly<{
 	readonly bitmap: Readonly<{ readonly width: number; readonly height: number; close(): void }>;
 	readonly rgba?: Uint8ClampedArray; readonly context?: null; readonly decoded?: Blob[];
 	readonly canvases?: { width: number; height: number }[]; readonly contextOptions?: unknown[];
-}>, body: () => Promise<T>): Promise<T> {
+}>, body: () => Promise<T>) {
 	const names = ['document', 'createImageBitmap'];
 	const originals = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
 	const document = { createElement(name: string): unknown {

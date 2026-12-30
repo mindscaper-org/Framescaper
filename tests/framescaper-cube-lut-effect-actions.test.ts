@@ -64,7 +64,7 @@ test('held file acquisition captures the target, excludes overlap before reflect
 	f.bodies.set(REF.storageKey, file());
 	// Captured before constructing this owner; this is the actual borrowed reader.
 	const original = f.store.loadMediaAsset;
-	f.store.loadMediaAsset = async function (key: string) { entered.resolve(); await held.promise; return Reflect.apply(original, this, [key]) as Promise<Blob | null>; };
+	f.store.loadMediaAsset = async function (key) { entered.resolve(); await held.promise; return Reflect.apply(original, this, [key]); };
 	const actions = createFramescaperCubeLutEffectActionsFinishing({ owner: f.owner, store: f.store });
 	const captured = actions.capture('video-clip', 'cube'); assert.ok(captured); const stop = new AbortController();
 	let traps = 0; const reason = new Proxy({}, { get() { traps++; throw Error('get'); }, getPrototypeOf() { traps++; throw Error('prototype'); }, getOwnPropertyDescriptor() { traps++; throw Error('descriptor'); } });
@@ -81,7 +81,7 @@ test('held file acquisition captures the target, excludes overlap before reflect
 test('same-ID replacement before a held body settles refuses the old binding and never overwrites the new current recipe', async () => {
 	const f = fixture(), entered = deferred<void>(), held = deferred<void>();
 	f.bodies.set(REF.storageKey, file()); const original = f.store.loadMediaAsset;
-	f.store.loadMediaAsset = async function (key: string) { entered.resolve(); await held.promise; return Reflect.apply(original, this, [key]) as Promise<Blob | null>; };
+	f.store.loadMediaAsset = async function (key) { entered.resolve(); await held.promise; return Reflect.apply(original, this, [key]); };
 	const actions = createFramescaperCubeLutEffectActionsFinishing({ owner: f.owner, store: f.store }), binding = actions.capture('video-clip', 'cube'); assert.ok(binding);
 	const work = actions.importFile(binding, file()); const observed = outcome(work); await entered.promise;
 	f.set(applyFramescaperProjectCommandFinishing(PROFILE, f.read(), { type: 'video-effect/update', clipId: 'video-clip', effectId: 'cube', changes: { enabled: false } }));

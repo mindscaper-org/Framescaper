@@ -36,13 +36,13 @@ function frame(
 	return { key, clipId, sourceId, timelineSample, sourceUrl: `blob:${key}` };
 }
 
-function imagePixels(index: number): Uint8Array<ArrayBuffer> {
+function imagePixels(index: number) {
 	return Uint8Array.from({ length: FRAME_BYTES }, (_byte, offset) => (
 		offset % 4 === 3 ? 255 : ((index + 1) * 37 + offset) % 251
-	)) as Uint8Array<ArrayBuffer>;
+	));
 }
 
-function solidPixels(red: number, green: number, blue: number): Uint8Array<ArrayBuffer> {
+function solidPixels(red: number, green: number, blue: number) {
 	const pixels = new Uint8Array(FRAME_BYTES);
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		pixels.set([red, green, blue, 255], offset);
@@ -69,7 +69,7 @@ function render(
 	createInheritedFilmstrip: (
 		request: ProductVideoTimelineFilmstripRequest,
 	) => Promise<readonly ProductVideoTimelineFilmstripFrame[] | null>,
-): Promise<readonly ProductVideoTimelineFilmstripFrame[] | null> {
+) {
 	return filmstrip({
 		profile: PROFILE,
 		width: WIDTH,
@@ -84,7 +84,7 @@ function firstPixel(frameValue: ProductVideoTimelineFilmstripFrame): readonly nu
 	return [...frameValue.pixels.subarray(0, 4)];
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((value, index) => value === right[index]);
 }
 
@@ -92,7 +92,7 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 function captureImageCopies(
 	t: TestContext,
 	expected: readonly Uint8Array[],
-): Uint8Array<ArrayBuffer>[] {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(Uint8Array.prototype, 'slice');
 	const original = Uint8Array.prototype.slice;
 	const constructor = globalThis.Uint8Array;
@@ -109,7 +109,7 @@ function captureImageCopies(
 		configurable: true,
 		writable: true,
 		value(this: Uint8Array, start?: number, end?: number): Uint8Array<ArrayBuffer> {
-			const copy = original.call(this, start, end) as Uint8Array<ArrayBuffer>;
+			const copy = original.call(this, start, end);
 			if (expected.some((pattern) => sameBytes(copy, pattern))) copies.push(copy);
 			return copy;
 		},
@@ -122,7 +122,7 @@ function captureImageCopies(
 	return copies;
 }
 
-function assertZeroized(buffers: readonly Uint8Array[], message: string): void {
+function assertZeroized(buffers: readonly Uint8Array[], message: string) {
 	assert.ok(buffers.length > 0, `${message}: the route must create at least one tracked buffer`);
 	for (const buffer of buffers) {
 		assert.deepEqual(buffer, new Uint8Array(buffer.byteLength), message);
@@ -181,9 +181,9 @@ test('repeated image cells share one resize and each receive independently owned
 
 	assert.ok(rendered);
 	assert.equal(copies.length, 2, 'only the two published pixel arrays need backing buffers');
-	assert.notEqual(rendered[0]!.pixels.buffer, rendered[1]!.pixels.buffer);
-	rendered[0]!.pixels.fill(0);
-	assert.deepEqual(rendered[1]!.pixels, pattern);
+	assert.notEqual(rendered[0].pixels.buffer, rendered[1].pixels.buffer);
+	rendered[0].pixels.fill(0);
+	assert.deepEqual(rendered[1].pixels, pattern);
 });
 
 test('a portrait source keeps its aspect ratio in a square filmstrip box', async () => {
@@ -193,8 +193,8 @@ test('a portrait source keeps its aspect ratio in a square filmstrip box', async
 		async () => { throw new Error('an image cell cannot use the inherited route'); });
 
 	assert.ok(rendered);
-	assert.deepEqual([rendered[0]!.width, rendered[0]!.height], [1, 2]);
-	assert.deepEqual([...rendered[0]!.pixels], [37, 38, 39, 255, 41, 42, 43, 255]);
+	assert.deepEqual([rendered[0].width, rendered[0].height], [1, 2]);
+	assert.deepEqual([...rendered[0].pixels], [37, 38, 39, 255, 41, 42, 43, 255]);
 });
 
 test('image filmstrip reuses one clip timing mapper for a batch of cells', async () => {

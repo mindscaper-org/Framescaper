@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EMPTY, IMPORTED, LOCATOR_REVISION, claim, messages, projectAt, rig, watchedFile, type Rig }
+import { EMPTY, IMPORTED, LOCATOR_REVISION, claim, messages, projectAt, rig, watchedFile }
 	from './helpers/framescaper-native-watch-import-rig.ts';
 
 test('a project swapped out while the locator loads returns the abandoned claim to main', async () => {
-	const scope: Rig = rig({
+	const scope = rig({
 		load: async () => {
 			scope.state.project = projectAt(7, [], []);
 			return { blob: watchedFile(), locatorRevision: LOCATOR_REVISION };
@@ -20,7 +20,7 @@ test('a project swapped out while the locator loads returns the abandoned claim 
 });
 
 test('changing tabs during import acknowledgement never flushes the replacement tab', async () => {
-	const scope: Rig = rig({
+	const scope = rig({
 		onImportFiles: state => { state.project = IMPORTED; },
 		complete: () => { scope.state.project = { ...EMPTY, id: 'project-2' }; return false; },
 	});

@@ -246,7 +246,7 @@ test('publication revalidates authority on both sides of the project token befor
 		assert.deepEqual(held.log,
 			['authority', 'capture', 'authority', 'assert', 'authority', 'commit']);
 		assert.equal(held.commands.length, 1);
-		const batch = held.commands[0]!;
+		const batch = held.commands[0];
 		assert.equal(batch.type, 'batch');
 		assert.equal(Object.isFrozen(batch), true);
 		assert.deepEqual((batch.commands as DataRecord[]).map(({ type }) => type), [
@@ -265,7 +265,7 @@ test('two selected highlights publish as one batch of independent secondary sequ
 			cropKeyframes: [cropKeyframe(6), cropKeyframe(9)],
 		})]), ['highlight-b', 'highlight-a']);
 		assert.equal(held.commands.length, 1);
-		const commands = held.commands[0]!.commands as DataRecord[];
+		const commands = held.commands[0].commands as DataRecord[];
 		assert.equal(commands.length, 14);
 		const sequences = commands.filter(({ type }) => type === 'sequence/create')
 			.map((command) => command.sequence as DataRecord);
@@ -360,7 +360,7 @@ function highlightProject(options: Readonly<{
 	title?: string;
 	labels?: boolean;
 	multicamera?: boolean;
-}> = {}): FramescaperProjectAssistance {
+}> = {}) {
 	const value = structuredClone(framescaperV20Options());
 	value.id = 'highlight-publication-project';
 	value.title = options.title ?? 'Highlight publication project';
@@ -430,7 +430,7 @@ function workflowFence(
 function audioRange(
 	selected: SelectionFenceView,
 	overrides: Partial<AssistanceWorkflowSourceRangeV1> = {},
-): AssistanceWorkflowSourceRangeV1 {
+) {
 	return {
 		slotId: 'audio-main', mediaKind: 'audio', sourceId: 'audio-source',
 		sourceSha256: AUDIO_SHA256, sourceSampleRate: 48_000, occurrenceIds: ['audio-clip'],
@@ -444,7 +444,7 @@ function audioRange(
 function videoRange(
 	selected: SelectionFenceView,
 	overrides: Partial<AssistanceWorkflowSourceRangeV1> = {},
-): AssistanceWorkflowSourceRangeV1 {
+) {
 	return {
 		slotId: 'video-main', mediaKind: 'video', sourceId: 'video-source',
 		sourceSha256: VIDEO_SHA256, sourceSampleRate: null, occurrenceIds: ['video-clip'],
@@ -486,10 +486,10 @@ function incrementalIds(): (prefix: string) => string {
 	return (prefix) => `${prefix}-${String(next += 1)}`;
 }
 
-function records(value: unknown): DataRecord[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.map((entry) => entry as DataRecord) : [];
 }
 
-function strings(value: unknown): string[] {
+function strings(value: unknown) {
 	return Array.isArray(value) ? value.map(String) : [];
 }

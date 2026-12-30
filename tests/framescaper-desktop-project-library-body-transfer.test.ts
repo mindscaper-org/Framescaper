@@ -299,7 +299,7 @@ async function acquisitionSetup(options: StoreOptions & Readonly<{
 		store: assetStore(options.retained ?? new Map(), { ...options, log }) };
 }
 
-function acquire(setup: Awaited<ReturnType<typeof acquisitionSetup>>): Promise<void> {
+function acquire(setup: Awaited<ReturnType<typeof acquisitionSetup>>) {
 	return acquireBodies(setup.project, PROJECT_SHA256, setup.descriptors, setup.bridge, setup.store);
 }
 

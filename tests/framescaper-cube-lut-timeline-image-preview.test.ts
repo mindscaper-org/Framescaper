@@ -240,7 +240,7 @@ test('selected TimelineImage export preserves cube and image painter order throu
 			assert.deepEqual(clips.find(clip => clip.id === 'video-clip')!.videoEffects, []);
 			assert.equal(request.startFrame, 0); assert.equal(request.endFrame, 48_000);
 			const frameSource = createVideoExactPictureExportFrameSource({ sampleRate: Number(value.project.sampleRate),
-				startFrame: request.startFrame!, endFrame: request.endFrame!, canvas: request.canvas }); assert.equal(frameSource.frameCount, 1);
+				startFrame: request.startFrame, endFrame: request.endFrame, canvas: request.canvas }); assert.equal(frameSource.frameCount, 1);
 			return encodeVideoKeyframeVideo(encoder.editor, { frameSource, format: request.format, quality: request.quality,
 				signal: request.signal, assertCurrent: request.assertCurrent, producer: { width: 2, height: 2, byteLength: 16,
 					async produce(frame, target) {
@@ -267,7 +267,7 @@ test('selected TimelineImage export preserves cube and image painter order throu
 			videoBlobs: new Map([['video-source', new Blob(['capture seam'])]]), audioMix: null, editorFfmpeg: {}, webCodecs: null,
 			signal: new AbortController().signal, maximumOutputBytes: 1024 * 1024, assertCurrent() {} });
 		assert.equal(offline, 1); assert.equal(captures, 1); assert.deepEqual(Array.from(input), original); assert.deepEqual(encoder.inputCopies, [expected]);
-		assert.ok(encoder.calls[0]!.includes('libx264')); assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.ok(encoder.calls[0].includes('libx264')); assert.ok(encoder.calls[0].includes('yuv420p'));
 		// Pre-encode straight RGBA is literal-exact. H264/YUV420 delivery is
 		// lossy and drops alpha; the reference uses the same observed parameters.
 		assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expected))));

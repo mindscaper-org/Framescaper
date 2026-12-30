@@ -22,7 +22,7 @@ import {
 	type FramescaperImageClipboardBodyStoreV13,
 	type FramescaperImageClipboardBodyTransferV13,
 } from '../src/framescaper/editor-session-clipboard-v13-paste.ts';
-import { bodyMetadata, bodyStore, type FakeBodyStore, type StoredBody } from './helpers/framescaper-clipboard-image-body-store.ts';
+import { bodyMetadata, bodyStore, type StoredBody } from './helpers/framescaper-clipboard-image-body-store.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
@@ -36,7 +36,7 @@ const AUDIO_SOURCE_ADD = Object.freeze({
 	},
 });
 
-function pack(originalText = 'exact animated PNG input'): FramescaperImageFramePackPublicationV1 {
+function pack(originalText = 'exact animated PNG input') {
 	return createFramescaperImageFramePackV1({
 		original: ENCODER.encode(originalText),
 		receipt: { decoder: { id: 'browser-native', version: '1' }, schemaVersion: 1 },
@@ -70,11 +70,11 @@ const PUBLICATION = pack();
 const ORIGIN = imageSource('image-source', PUBLICATION);
 const COPY = imageSource('image-source-copy', PUBLICATION);
 
-function baseProject(): Data {
+function baseProject() {
 	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as unknown as Data;
 }
 
-function imageProject(source: FramescaperImageSourceV1 = ORIGIN): Data {
+function imageProject(source = ORIGIN) {
 	const withSource = applyFramescaperProjectCommandTimelineImage(PROFILE, baseProject(), {
 		type: 'image-source/set', sourceId: source.id, expectedSource: null, source,
 	} as never, { now: NOW });
@@ -114,7 +114,7 @@ function descriptor(project: Data): Data {
 	};
 }
 
-function clipboard(project: Data = imageProject()): Data {
+function clipboard(project = imageProject()) {
 	return createFramescaperSessionClipboardV13(PROFILE, project, descriptor(project) as never) as unknown as Data;
 }
 
@@ -130,7 +130,7 @@ function counter(): (prefix?: string) => string {
 	return (prefix = 'id') => `${prefix}-${String((index += 1))}`;
 }
 
-function commandsOf(value: unknown): Data[] {
+function commandsOf(value: unknown) {
 	const command = value as Data;
 	return command.type === 'batch' ? command.commands as Data[] : [command];
 }
@@ -219,7 +219,7 @@ test('a v13 paste gives up when the identity factory only offers occupied identi
 
 test('a v13 paste refuses pasted image clip identities that are unstable or already occupied', () => {
 	const board = clipboard();
-	const refuse = (clipIds: Data, message: RegExp): void => {
+	const refuse = (clipIds: Data, message: RegExp) => {
 		assert.throws(() => prepareFramescaperSessionClipboardPasteV13(
 			PROFILE, baseProject(), board, pasteCommand(board, { clipIds }) as never, counter(),
 		), message);
@@ -244,7 +244,7 @@ test('a v13 paste strips image source admissions from the foundation command it 
 });
 
 
-function originStore(...extra: readonly (readonly [string, StoredBody])[]): FakeBodyStore {
+function originStore(...extra: readonly (readonly [string, StoredBody])[]) {
 	const origin = { metadata: bodyMetadata('image-source', ORIGIN), bytes: PUBLICATION.bytes };
 	return bodyStore([['image-source', origin], ...extra]);
 }

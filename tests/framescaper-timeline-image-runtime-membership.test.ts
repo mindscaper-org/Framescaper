@@ -32,7 +32,7 @@ function programme() {
 	const stills = sources.map((value, index) => ({ ...clip, id: `still-${index}`, sourceId: value.id,
 		sequenceId: sequence.id, sequenceStartFrame: index * 2 + 1, sequenceFrameCount: 1,
 	}));
-	const orderedIds = clips.flatMap(({ id }, index) => [id, stills[index]!.id]);
+	const orderedIds = clips.flatMap(({ id }, index) => [id, stills[index].id]);
 	const project = { ...base, sources: [...base.sources, ...sources], clips: [...base.clips, ...stills],
 		tracks: base.tracks.map(value => ({ ...value, clipIds: orderedIds })),
 	};
@@ -41,7 +41,7 @@ function programme() {
 
 test('ordinary video and stills retain authored track order without repeating membership scans', (context) => {
 	const project = programme();
-	const authoredIds = project.tracks[0]!.clipIds;
+	const authoredIds = project.tracks[0].clipIds;
 	const includes = Array.prototype.includes;
 	let scans = 0;
 	context.after(() => { Array.prototype.includes = includes; });

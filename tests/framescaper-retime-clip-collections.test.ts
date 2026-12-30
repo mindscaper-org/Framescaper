@@ -9,7 +9,7 @@ import { visitFramescaperRetimeClipCollections } from
 type DataRecord = Record<string, unknown>;
 
 const accessors = {
-	record: (value: unknown, name: string): DataRecord => {
+	record: (value: unknown, name: string) => {
 		if (!value || typeof value !== 'object' || Array.isArray(value)) {
 			throw new TypeError(`${name} must be an object.`);
 		}

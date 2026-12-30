@@ -44,7 +44,7 @@ for (const sourceStartTicks of ['0', '1000000']) test(`public Duplicate retains 
 	assert.ok(after);
 	const copies = after.clips.filter(clip => clip.kind === 'image' && clip.id !== fixture.clip.id);
 	assert.equal(copies.length, 1, JSON.stringify(controller.getSnapshot().status));
-	const copy = copies[0]!;
+	const copy = copies[0];
 	assert.deepEqual(copy, { ...authoredClip, id: copy.id });
 	assert.equal(after.tracks.length, before.tracks.length + 1);
 	assert.deepEqual(after.tracks.at(-1)?.clipIds, [copy.id]);

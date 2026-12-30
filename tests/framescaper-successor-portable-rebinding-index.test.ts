@@ -22,7 +22,7 @@ test('ordinary portable import resolves media collisions without rescanning the 
 	});
 	const bytes = new Blob([image.bytes.slice()]);
 	const output = await exportFramescaperSuccessorPortableArchive(project, {
-		getMediaAssetMetadata: async (sourceId: string) => ({ sourceId, size: bytes.size, sha256: image.source.contentSha256 }),
+		getMediaAssetMetadata: async (sourceId) => ({ sourceId, size: bytes.size, sha256: image.source.contentSha256 }),
 		loadMediaAsset: async () => bytes, async *readSourceChunks() {},
 	}, { readAsset: async () => null });
 	assert.ok(output.blob);
@@ -31,7 +31,7 @@ test('ordinary portable import resolves media collisions without rescanning the 
 	context.after(() => environment.close());
 	const expected = new Set(sources.slice(2).map(({ id }) => id));
 	context.mock.method(environment.store, 'getMediaAssetMetadata', async (sourceId: string) => {
-		if (sourceId === sources[0]!.id) return null;
+		if (sourceId === sources[0].id) return null;
 		return { sourceId, size: bytes.size, sha256: expected.has(sourceId) ? '0'.repeat(64) : image.source.contentSha256 };
 	});
 	await withFramescaperSuccessorPortableArchive(output.blob, undefined, async (_envelope, closure) => {
@@ -57,7 +57,7 @@ test('ordinary portable import resolves media collisions without rescanning the 
 			const admittedSources = new Set<unknown>(closure.project.sources);
 			const clone = globalThis.structuredClone;
 			let individualSourceClones = 0;
-			globalThis.structuredClone = function <Value>(value: Value, options?: StructuredSerializeOptions): Value {
+			globalThis.structuredClone = function <Value>(value: Value, options?: StructuredSerializeOptions) {
 				if (admittedSources.has(value)) individualSourceClones += 1;
 				return clone(value, options);
 			};

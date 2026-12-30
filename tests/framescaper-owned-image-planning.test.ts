@@ -41,7 +41,7 @@ test('same-project image Paste indexes owned source, binding and descriptor look
 	options.tracks = [{ id: 'video-track', type: 'video', name: 'Images', clipIds: [] }];
 	options.sequences = [{ id: 'main-sequence', rate: { num: 30, den: 1 }, trackIds: ['video-track'] }];
 	const project = createFramescaperProject(PROFILE, options);
-	Object.assign(project, { sources, clips }); Object.assign(project.tracks[0]!, { clipIds: clips.map(clip => clip.id) });
+	Object.assign(project, { sources, clips }); Object.assign(project.tracks[0], { clipIds: clips.map(clip => clip.id) });
 	Object.assign(project, { featureRequirements: reconcileFramescaperProjectFeatureRequirements(PROFILE, project) });
 	const descriptor = createClipboardDescriptor(runtime.projectForEditClipboardConsumers(project), { startFrame: 0, endFrame: 640_000, trackIds: ['video-track'] });
 	const clipboard = runtime.createEditSessionClipboard(project, descriptor);

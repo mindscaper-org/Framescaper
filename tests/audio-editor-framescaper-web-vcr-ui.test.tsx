@@ -392,6 +392,6 @@ function findMenuItem(values: unknown, id: string): MenuItem | null {
 	return null;
 }
 
-function render(node: React.ReactNode): string {
+function render(node: React.ReactNode) {
 	return renderToStaticMarkup(<div id="kw-audio-editor-design-system">{node}</div>);
 }

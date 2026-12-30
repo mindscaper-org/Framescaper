@@ -293,7 +293,7 @@ test('the external display submenu lists non-primary displays and a None entry',
 		activeExternalDisplayId: 'display-2',
 	}, { open: () => undefined, openExternalDisplay: (id) => chosen.push(id) });
 
-	const submenu = items.view[0]!;
+	const submenu = items.view[0];
 	assert.equal(submenu.disabled, false);
 	assert.deepEqual(submenu.items?.map((entry_) => entry_.id), [
 		'framescaper-external-display-none',
@@ -315,13 +315,13 @@ test('external display selection requires a current project with video playback 
 		const submenu = menu({
 			externalDisplays: [display('display-2', 'Programme')],
 			...overrides,
-		}).view[0]!;
+		}).view[0];
 		assert.equal(submenu.disabled, true);
 	}
 });
 
 test('with no second display the submenu explains itself instead of vanishing', () => {
-	const submenu = menu().view[0]!;
+	const submenu = menu().view[0];
 
 	assert.equal(submenu.disabled, true);
 	assert.equal(submenu.items?.length, 1);
@@ -334,7 +334,7 @@ test('the clean-display menu never offers the primary display as an output', () 
 			{ ...display('display-1', 'Primary'), primary: true },
 			display('display-2', 'Programme'),
 		],
-	}).view[0]!;
+	}).view[0];
 
 	assert.deepEqual(submenu.items?.map(({ id }) => id), [
 		'framescaper-external-display-none',
@@ -368,7 +368,7 @@ function allItems(
 	items: ReturnType<typeof createFramescaperNativeServicesMenuItems>,
 ): readonly FramescaperNativeServicesMenuItem[] {
 	const flat: FramescaperNativeServicesMenuItem[] = [];
-	const walk = (entries: readonly FramescaperNativeServicesMenuItem[]): void => {
+	const walk = (entries: readonly FramescaperNativeServicesMenuItem[]) => {
 		for (const entry_ of entries) {
 			flat.push(entry_);
 			if (entry_.items) walk(entry_.items);
@@ -383,7 +383,7 @@ function allItems(
 function item(
 	items: ReturnType<typeof createFramescaperNativeServicesMenuItems>,
 	id: string,
-): FramescaperNativeServicesMenuItem | undefined {
+) {
 	return allItems(items).find((entry_) => entry_.id === id);
 }
 

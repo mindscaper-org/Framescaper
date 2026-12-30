@@ -296,7 +296,7 @@ test('an already absent OPFS entry settles the cleanup instead of failing it', a
 test('cleanupOperation refuses an identity that is not a closed record with a SHA-256 fingerprint', async (context) => {
 	const { repository } = await harness(context);
 
-	const refuse = (operation: Data, message: RegExp): Promise<void> => assert.rejects(
+	const refuse = (operation: Data, message: RegExp) => assert.rejects(
 		() => repository.cleanupOperation({ ...OPERATION, ...operation }, EMPTY_SCOPE), message,
 	);
 
@@ -397,7 +397,7 @@ function indeterminate(code: string, key: string | null): Data {
 	};
 }
 
-function bodyKey(bodyKind: BodyKind, digest: string): string {
+function bodyKey(bodyKind: BodyKind, digest: string) {
 	return `${bodyKind === 'proxy' ? 'video-proxy-sha256:' : 'video-timing-sha256:'}${digest}`;
 }
 
@@ -439,7 +439,7 @@ function claim(identity: Data, overrides: Data = {}): Data {
 	};
 }
 
-function tombstone(claimRecord: Data): Data {
+function tombstone(claimRecord: Data) {
 	return createVideoProxyCleanupTombstone(claimRecord, CREATED_AT) as unknown as Data;
 }
 
@@ -462,7 +462,7 @@ function chunkRecord(sourceId: string): Data {
 }
 
 /** An attachment is admissible only on a source that has an occurrence, so bin the source. */
-function project(): Data {
+function project() {
 	return createFramescaperProject(PROFILE, {
 		id: PROJECT_ID, title: 'Cleanup',
 		createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
@@ -480,9 +480,9 @@ function project(): Data {
 }
 
 /** The creator drops a proxy attachment, so attach it the way the editor does: mutate, reconcile. */
-function attachedProject(): Data {
+function attachedProject() {
 	const attached = structuredClone(project());
-	(attached.sources as Data[])[0]!.proxyAttachment = {
+	(attached.sources as Data[])[0].proxyAttachment = {
 		kind: 'video-proxy-attachment', version: 1,
 		rule: 'exact-original-generation-proxy-content-and-timing-v1',
 		storageKey: PROXY_BODY, mimeType: 'video/mp4',
@@ -511,22 +511,22 @@ function revisionRecord(snapshot: Data): Data {
 	};
 }
 
-function write(database: IDBDatabase, storeName: string, records: readonly Data[] = []): Promise<void> {
+function write(database: IDBDatabase, storeName: string, records: readonly Data[] = []) {
 	return transact(database, storeName, 'readwrite', (stores) => {
-		for (const record of records) stores[storeName]!.put(record);
+		for (const record of records) stores[storeName].put(record);
 	});
 }
 
 function read(database: IDBDatabase, storeName: string, key: string): Promise<unknown> {
-	return transact(database, storeName, 'readonly', (stores) => request(stores[storeName]!.get(key)));
+	return transact(database, storeName, 'readonly', (stores) => request(stores[storeName].get(key)));
 }
 
-function storeValues(database: IDBDatabase, storeName: string): Promise<Data[]> {
+function storeValues(database: IDBDatabase, storeName: string) {
 	return transact(database, storeName, 'readonly', (stores) => (
-		request(stores[storeName]!.getAll() as IDBRequest<Data[]>)
+		request(stores[storeName].getAll() as IDBRequest<Data[]>)
 	));
 }
 
-async function stagingKeys(database: IDBDatabase): Promise<string[]> {
+async function stagingKeys(database: IDBDatabase) {
 	return (await storeValues(database, STAGING)).map((value) => String(value.key)).sort();
 }

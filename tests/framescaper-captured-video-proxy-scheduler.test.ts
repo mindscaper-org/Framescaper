@@ -47,7 +47,7 @@ const CODEC = {
 	),
 } as unknown as CapturedVideoProxySchedulerDependencies;
 
-function proxyAttachment(proxyByte: string, timingByte: string): VideoProxyAttachmentV18 {
+function proxyAttachment(proxyByte: string, timingByte: string) {
 	const sha256 = proxyByte.repeat(32);
 	const timingSha256 = timingByte.repeat(32);
 	return {
@@ -200,7 +200,7 @@ function openTab(present: Data, readOnly = false): SessionTab {
 }
 
 /** Capture the settlement without leaving an unhandled rejection while a gate is open. */
-function settled(promise: Promise<void>): Promise<unknown> {
+function settled(promise: Promise<void>) {
 	return promise.then(() => null, (error: unknown) => error);
 }
 
@@ -240,8 +240,8 @@ test('the landed reconciliation of an open active project synchronizes it withou
 	assert.deepEqual(steps, [LOAD, QUIESCE, LOAD, 'record-persisted', 'sync', 'reservation-release', 'lease-release']);
 	assert.deepEqual(persisted, [ATTACHED]);
 	assert.equal(updates.length, 1);
-	assert.equal(updates[0]!.projectId, PROJECT_ID);
-	assert.equal((updates[0]!.project as Data).revision, ATTACHED.revision);
+	assert.equal(updates[0].projectId, PROJECT_ID);
+	assert.equal((updates[0].project as Data).revision, ATTACHED.revision);
 	await schedule.dispose();
 });
 

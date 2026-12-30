@@ -311,8 +311,8 @@ test('an expired creation fence rejects a late raw metadata commit without creat
 
 	await assert.rejects(fixture.rawPcmSpools.create({
 		projectId: creation.projectFence.projectId,
-		spoolId: creation.streams[0]!.spoolId,
-		spoolToken: creation.streams[0]!.spoolToken,
+		spoolId: creation.streams[0].spoolId,
+		spoolToken: creation.streams[0].spoolToken,
 		creationFence: {
 			key: framescaperCaptureCreationFenceKey(
 				creation.projectFence.projectId, creation.sessionId,

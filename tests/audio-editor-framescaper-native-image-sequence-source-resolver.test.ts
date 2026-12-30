@@ -284,7 +284,7 @@ function descriptor(ordinal: number, rate: Readonly<{ num: number; den: number }
 	const start = exact(BigInt(ordinal) * BigInt(rate.den), BigInt(rate.num));
 	const end = exact(BigInt(ordinal + 1) * BigInt(rate.den), BigInt(rate.num));
 	return Object.freeze({
-		outerCell: ordinal, segmentIndex: 0, mode: 'constant-forward' as const,
+		outerCell: ordinal, segmentIndex: 0, mode: 'constant-forward',
 		sourceFrame: exact(BigInt(ordinal), 1n), sourceTime: start,
 		drawableSourceFrame: ordinal, drawableSourceStartTime: start, drawableSourceEndTime: end,
 	});

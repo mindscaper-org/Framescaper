@@ -72,15 +72,15 @@ test('actual current Frame14 paste preserves the full authored resource order wi
 	const base = preparePasteCommandV7(descriptor, { project: projection, atFrame: 48_000 }, createId);
 	const prepared = prepareFramescaperSessionClipboardPasteV14(PROFILE, project, clipboard, base, createId);
 	const result = applyFramescaperProjectCommand(PROFILE, project, prepared.command);
-	const key = descriptor.tracks[0]!.clips[0]!.key as string;
+	const key = descriptor.tracks[0].clips[0].key as string;
 	const added = result.clips.find(clip => clip.id === base.clipIds![key])!;
 	assert.ok(added); assert.equal(added.sequenceStartFrame, 10);
 	assert.ok(Array.isArray(added.videoEffects));
 	const effects = added.videoEffects as readonly { id: string; type: string; enabled: boolean; params: unknown }[];
 	assert.deepEqual(effects.map(effect => effect.id), base.videoEffectIds![key]);
 	assert.deepEqual(effects.map(effect => effect.type), ['tone-ladder-v1', 'cube-lut-profile-v1']);
-	assert.deepEqual(effects[1]!.params, { lut: REF });
-	assert.equal(effects[1]!.enabled, false);
+	assert.deepEqual(effects[1].params, { lut: REF });
+	assert.equal(effects[1].enabled, false);
 	assert.deepEqual(prepared.cubeLuts, [REF]); assert.deepEqual(project, original);
 });
 
@@ -133,7 +133,7 @@ test('nested current paste transforms one admitted command tree without copying 
 	assert.equal(result.clips.length, project.clips.length + 1);
 	const added = result.clips.find(clip => !project.clips.some(previous => previous.id === clip.id));
 	assert.ok(added && 'videoEffects' in added);
-	const copied = descriptor.tracks[0]!.clips[0]!;
+	const copied = descriptor.tracks[0].clips[0];
 	const effectIds = base.videoEffectIds?.[String(copied.key)];
 	assert.ok(effectIds && Array.isArray(copied.videoEffects));
 	assert.deepEqual(added.videoEffects, copied.videoEffects.map((effect: unknown, index) => {

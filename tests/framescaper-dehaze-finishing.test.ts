@@ -59,7 +59,7 @@ test('final Frame delivery checks cancellation after Dehaze scoped cloning and w
 	const source = new Uint8Array(DEHAZE_SOURCE_V1),effect = dehaze(),stop = new AbortController(),slice = Uint8Array.prototype.slice,copies: Uint8Array[] = []; let reads = 0;
 	const reason = new Proxy({}, { get() { reads++; throw Error(); },getOwnPropertyDescriptor() { reads++; throw Error(); },getPrototypeOf() { reads++; throw Error(); } });
 	Uint8Array.prototype.slice = function(...args: Parameters<typeof slice>) {
-		const copy = Reflect.apply(slice,this,args) as Uint8Array<ArrayBuffer>; copies.push(copy);
+		const copy = Reflect.apply(slice,this,args); copies.push(copy);
 		if (copies.length === 2) queueMicrotask(() => queueMicrotask(() => stop.abort(reason))); return copy;
 	};
 	let result: Readonly<{ rejected: boolean;reason: unknown }>;

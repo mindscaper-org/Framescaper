@@ -72,7 +72,7 @@ for (const conflicting of [{ timescale: 2000 }, { finalFrameDurationTicks: '41' 
 	test(`portable admission refuses a conflicting second timing summary (${Object.keys(conflicting)[0]})`, async () => {
 		const { blob, sources, project } = await sharedTimingArchive();
 		const altered = await rewriteScapeProjectDocument(blob, (document: { sources: { timingAsset: object }[] }) => {
-			const alternate = document.sources[1]!;
+			const alternate = document.sources[1];
 			alternate.timingAsset = { ...alternate.timingAsset, ...conflicting };
 		});
 		const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
@@ -87,7 +87,7 @@ for (const conflicting of [{ timescale: 2000 }, { finalFrameDurationTicks: '41' 
 			assert.match(String(inspection.reason), /conflicting references/u);
 			assert.match(String(importing.reason), /conflicting references/u);
 			assert.equal(await environment.owners.loadOwner(project.id), null);
-			assert.equal(await environment.store.getMediaAssetMetadata(sources[0]!.storageKey), null);
+			assert.equal(await environment.store.getMediaAssetMetadata(sources[0].storageKey), null);
 		} finally { await environment.close(); }
 	});
 }
@@ -101,7 +101,7 @@ test('baseline archive migration also refuses conflicting references to the same
 	});
 	assert.equal((await inspectFramescaperMigrationArchive(baseline)).project.sources.length, 2);
 	const altered = await rewriteScapeProjectDocument(baseline, (document: BaselineDocument) => {
-		const alternate = document.sources[1]!;
+		const alternate = document.sources[1];
 		alternate.timingAsset = { ...alternate.timingAsset, timescale: 2000 };
 	});
 	await assert.rejects(inspectFramescaperMigrationArchive(altered), /conflicting references/u);
@@ -171,7 +171,7 @@ test('ordinary video retains its exact timing through pruning when a composition
 
 test('a portable source without a timeline placement retains the timing it needs when first edited', async (context) => {
 	const { blob, sources } = await sharedTimingArchive();
-	const source = sources[0]!;
+	const source = sources[0];
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
 	const environment = await createFramescaperSuccessorEnvironment({ line: 'successor', storeOptions: { indexedDB, preferOpfs: false } });
 	context.after(() => environment.close());

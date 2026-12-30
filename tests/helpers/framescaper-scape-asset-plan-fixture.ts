@@ -40,7 +40,7 @@ export function coreProject(input: CoreInput = {}): FramescaperDurableScapeAsset
 	};
 }
 
-export function finishingProject(input: ProjectInput = {}): FramescaperProjectFinishing {
+export function finishingProject(input: ProjectInput = {}) {
 	return {
 		sources: [], videoFreezeFallbacks: [], videoVisualPresentations: [], videoFinishingPresets: [],
 		videoProcessorStacks: [], videoMotionAnalyses: [], ...input,
@@ -150,14 +150,14 @@ export function descriptorFor(reference: FramescaperDurableScapeAssetReference):
 	};
 }
 
-export function manifest(assets: readonly ScapeAssetDescriptor[]): ScapeManifest {
+export function manifest(assets: readonly ScapeAssetDescriptor[]) {
 	return { assets: [...assets] } as unknown as ScapeManifest;
 }
 
-export function blob(bytes: Uint8Array): Blob {
-	return new Blob([bytes.slice().buffer as ArrayBuffer]);
+export function blob(bytes: Uint8Array) {
+	return new Blob([bytes.slice().buffer]);
 }
 
-export function digest(bytes: Uint8Array): string {
+export function digest(bytes: Uint8Array) {
 	return bytesToHex(sha256(bytes));
 }

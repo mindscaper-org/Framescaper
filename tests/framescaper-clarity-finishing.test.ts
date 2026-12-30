@@ -14,7 +14,7 @@ const clarity=(amount=100)=>normalizeClarityEffectV1(createVideoEffect('clarity-
 test('actual Frame Clarity scoped clone cancellation retires all undelivered copies and preserves opaque reason/source',async()=>{
 	const source=pixels(),stop=new AbortController(),nativeSlice=Uint8Array.prototype.slice,copies:Uint8Array[]=[];let reads=0;
 	const reason=new Proxy({}, {get(){reads++;throw Error();},getOwnPropertyDescriptor(){reads++;throw Error();},getPrototypeOf(){reads++;throw Error();}});
-	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args)as Uint8Array<ArrayBuffer>;copies.push(copy);return copy;};
+	Uint8Array.prototype.slice=function(...args:Parameters<typeof nativeSlice>){const copy=Reflect.apply(nativeSlice,this,args);copies.push(copy);return copy;};
 	let outcome:Readonly<{rejected:boolean;reason:unknown}>;
 	try{queueMicrotask(()=>stop.abort(reason));outcome=await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels:source},[clarity()],stop.signal)
 		.then(()=>({rejected:false,reason:undefined}),error=>({rejected:true,reason:error as unknown}));}

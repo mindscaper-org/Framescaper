@@ -89,8 +89,8 @@ function fixture(mutate: (options: Data) => void = () => undefined) {
 
 function movedFixture() {
 	return fixture((options) => {
-		(options.clips as Data[])[0]!.sourceInFrame = 1;
-		(options.sources as Data[])[0]!.sourceFrameCount = 2;
+		(options.clips as Data[])[0].sourceInFrame = 1;
+		(options.sources as Data[])[0].sourceFrameCount = 2;
 	});
 }
 
@@ -483,9 +483,9 @@ test('a keyed carrier gets its authenticated timing past the presentation author
 test('a saved untagged NTSC carrier retains its historic picture count during preparation', async () => {
 	const rate = { num: 30_000, den: 1001 };
 	const { project, plan: current } = fixture((options) => {
-		const source = (options.sources as Data[])[0]!;
+		const source = (options.sources as Data[])[0];
 		Object.assign(source, { frameRate: rate, timingDecision: { mode: 'conform-cfr-at-ingest', rate } });
-		(options.sequences as Data[])[0]!.rate = rate;
+		(options.sequences as Data[])[0].rate = rate;
 	});
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		PROFILE, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project, undefined, 1602),

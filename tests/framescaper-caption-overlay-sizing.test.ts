@@ -18,7 +18,7 @@ const range = { startFrame: 0, endFrame: sampleRate * 2 };
 function importSubtitles(lineCount: number, windows: readonly string[]) {
 	const lines = windows.map((_window, cue) => Array.from({ length: lineCount }, (_value, index) =>
 		`Cue ${String(cue + 1)} line ${String(index + 1)}`));
-	const subtitles = windows.map((window, index) => `${String(index + 1)}\n${window}\n${lines[index]!.join('\n')}\n`).join('\n');
+	const subtitles = windows.map((window, index) => `${String(index + 1)}\n${window}\n${lines[index].join('\n')}\n`).join('\n');
 	return { lines, ...importVideoCaptionTrackV1(subtitles, {
 		format: 'srt', sampleRate, trackId: 'captions', trackName: 'Captions', sequenceId: 'main', language: 'en',
 	}) };
@@ -63,7 +63,7 @@ void test('browser burn-in admits an overlapping subtitle stack only if its line
 		assert.ok(baselines.every(({ y }) => y > 0 && y < surface.height));
 		baselines.length = 0;
 		raster.draw(pixels, 0.75);
-		assert.deepEqual(baselines.map(({ line }) => line), [...lines[1]!, ...lines[0]!]);
+		assert.deepEqual(baselines.map(({ line }) => line), [...lines[1], ...lines[0]]);
 		const clipped = baselines.filter(({ y }) => y <= 0 || y >= surface.height);
 		assert.deepEqual(clipped, [], `off-canvas caption baselines on a ${String(surface.height)}px surface`);
 		assert.equal(stage.fontSizePx, VIDEO_BURN_IN_MINIMUM_FONT_SIZE);

@@ -23,7 +23,7 @@ test('capture adapter routing keeps source, display authorization, recorder, and
 		userActionGeneration: 7,
 		roles: ['display', 'system-audio'],
 	});
-	const source = lease.sources[0]!;
+	const source = lease.sources[0];
 	const identity = router.sourceIdentity(source, (prefix) => `${prefix}-one`);
 	await router.createRecorder({
 		sessionId: 'session', streamId: 'stream', sourceId: identity, source,
@@ -82,7 +82,7 @@ function adapter(id: 'devices' | 'web-vcr', events: string[]) {
 
 function source() {
 	return Object.freeze({
-		sourceId: 'source', role: 'display' as const,
+		sourceId: 'source', role: 'display',
 		stream: Object.freeze({}), track: Object.freeze({}),
 		settings: Object.freeze({}), capabilities: Object.freeze({}),
 	});

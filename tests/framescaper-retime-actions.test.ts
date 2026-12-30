@@ -32,7 +32,7 @@ function invoke(name: string, input: Data): Data {
 
 	assert.equal(result, 'executed', 'an action must return whatever its executor returned');
 	assert.equal(executed.length, 1, 'an action must reach the executor exactly once');
-	return executed[0]!;
+	return executed[0];
 }
 
 test('each spelling builds its own command type for the bound executor', () => {

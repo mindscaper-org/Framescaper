@@ -229,7 +229,7 @@ test('renderer neither reloads nor uploads a body retained by main', async (cont
 	assert.equal(loadCount, 0, 'main retained the body, so renderer did not rehash its local blob');
 });
 
-function persistentStorage(): StorageManager {
+function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true,

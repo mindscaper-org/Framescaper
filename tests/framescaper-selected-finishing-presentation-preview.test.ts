@@ -174,7 +174,7 @@ for (const withImage of [false, true]) test(`the TimelineImage programme keeps e
 
 test('programme preview authenticates and decodes a still once across six reused occurrences', async (t) => {
 	const width = 8, height = 4;
-	const pixels = Uint8ClampedArray.from({ length: width * height * 4 }, (_, index) => [3, 71, 219, 255][index % 4]!);
+	const pixels = Uint8ClampedArray.from({ length: width * height * 4 }, (_, index) => [3, 71, 219, 255][index % 4]);
 	let bitmapCloses = 0, assetReads = 0;
 	const painted = useDom(t, { width, height, pixels, close() { bitmapCloses++; } });
 	const body = new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' });
@@ -197,7 +197,7 @@ test('programme preview authenticates and decodes a still once across six reused
 	assert.ok(session);
 	t.after(() => session.close?.());
 	const draws = clips.map(({ sequenceStartFrame }) => {
-		const entry = session.resolve(sequenceStartFrame * 4_800).layers[0]!.entries[0]!;
+		const entry = session.resolve(sequenceStartFrame * 4_800).layers[0].entries[0];
 		return (entry.video as Readonly<{ drawable: unknown }>).drawable;
 	});
 	assert.equal(new Set(draws).size, clips.length);

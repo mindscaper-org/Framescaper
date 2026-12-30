@@ -17,7 +17,7 @@ for(const [name,recipe,copyCount]of [
 	Object.defineProperty(stop.signal,'throwIfAborted',{get(){traps++;throw Error('shadow');}});
 	const intrinsic=Uint8Array.prototype.slice,copies:Uint8Array[]=[],borrowed:Uint8Array[]=[];
 	Uint8Array.prototype.slice=function(...args:Parameters<typeof intrinsic>){
-		const copy=Reflect.apply(intrinsic,this,args) as ReturnType<typeof intrinsic>;borrowed.push(this);copies.push(copy);return copy;
+		const copy=Reflect.apply(intrinsic,this,args);borrowed.push(this);copies.push(copy);return copy;
 	};
 	try{
 		queueMicrotask(()=>{stop.abort(reason);});
@@ -35,7 +35,7 @@ test('actual Frame delivered CPU and geometry outputs retain ownership after a l
 	for(const recipe of [[effect('hsl-mixer-v1',{redHue:60})],[effect('develop-geometry-v1')]]){
 		const pixels=new Uint8Array([255,0,0,127]),stop=new AbortController();
 		const output=await applyVideoExactBrowserEffectsFinishing({width:1,height:1,pixels},recipe,stop.signal);
-		const expected=recipe[0]!.type==='hsl-mixer-v1'?[255,255,0,127]:[255,0,0,127];
+		const expected=recipe[0].type==='hsl-mixer-v1'?[255,255,0,127]:[255,0,0,127];
 		stop.abort(null);await Promise.resolve();
 		assert.deepEqual([...output.pixels],expected);assert.deepEqual([...pixels],[255,0,0,127]);
 	}

@@ -14,7 +14,7 @@ test('ripple-deleting video also closes the gap before a following image', () =>
 	const fixture = createFramescaperBaselineImageFixture();
 	const video = fixture.project.clips.find(clip => clip.id === 'video-clip');
 	assert.ok(video && typeof video.sequenceFrameCount === 'number');
-	const sequence = fixture.project.sequences[0]!;
+	const sequence = fixture.project.sequences[0];
 	const project = applyFramescaperProjectCommand(PROFILE, fixture.project, {
 		type: 'clip/move', clipId: fixture.clip.id,
 		timelineStartFrame: videoFrameToSampleFrame(video.sequenceFrameCount, sequence.rate, fixture.project.sampleRate),

@@ -16,13 +16,13 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] },
 	} as never) as unknown as Data;
 }
 
-function projectWithStill(): Data {
+function projectWithStill() {
 	const options = framescaperV20Options();
 	const still = {
 		schemaVersion: 1, kind: 'still', id: 'still-source', name: 'Plate',
@@ -69,7 +69,7 @@ function harness(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-async function execution(overrides: Data = {}): Promise<Data> {
+async function execution(overrides: Data = {}) {
 	return await createExecution(harness(overrides)) as unknown as Data;
 }
 

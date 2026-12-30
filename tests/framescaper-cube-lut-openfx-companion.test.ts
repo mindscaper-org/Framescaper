@@ -48,10 +48,10 @@ test('the exact current cube stage feeds the existing OpenFX request/reply owner
 		foundationPlan: value.plan, timingViews: value.timingViews, async execute(request) {
 			calls++; assert.equal(request.plan.version, 14); assert.equal(request.instanceId, 'ofx-instance');
 			for (const node of request.plan.nodes) if (node.kind === 'clip') assert.deepEqual(node.pictureState.videoEffects, []);
-			assert.equal(request.inputs.length, 1); const input = request.inputs[0]!.rgba;
+			assert.equal(request.inputs.length, 1); const input = request.inputs[0].rgba;
 			assert.deepEqual(Array.from(input.pixels), AFTER_CUBE);
 			const pixels = new Uint8Array(input.pixels.length);
-			for (let index = 0; index < pixels.length; index += 4) pixels.set([input.pixels[index+1]!, input.pixels[index+2]!, input.pixels[index]!, input.pixels[index+3]!], index);
+			for (let index = 0; index < pixels.length; index += 4) pixels.set([input.pixels[index+1], input.pixels[index+2], input.pixels[index], input.pixels[index+3]], index);
 			return { mode: 'render', rgba: { width: 2, height: 2, pixels }, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
 		} });
 	const execution = await createFramescaperSelectedExactFrameExecutionV16({ project: value.foundation, plan: value.plan,
@@ -78,7 +78,7 @@ test('a native abort observed during complete project currentness prevents the n
 		getOwnPropertyDescriptor() { traps++; throw Error('descriptor'); } });
 	const openFx = createFramescaperOpenFxExecutionForResourceFoundationV16({ profile: NATIVE, project: value.project,
 		foundationPlan: value.plan, timingViews: value.timingViews, async execute(request) {
-			calls++; return { mode: 'render', rgba: request.inputs[0]!.rgba, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
+			calls++; return { mode: 'render', rgba: request.inputs[0].rgba, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
 		} });
 	const mutable = value.project as unknown as Record<string, unknown>;
 	mutable.sources = new Proxy(value.project.sources as object, { getOwnPropertyDescriptor(target, key) {

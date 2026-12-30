@@ -28,7 +28,7 @@ interface ProjectInput {
 	readonly videoMotionAnalyses?: unknown;
 }
 
-function project(input: ProjectInput = {}): FramescaperProject {
+function project(input: ProjectInput = {}) {
 	return { ...createFramescaperProject(), ...input } as unknown as FramescaperProject;
 }
 
@@ -59,11 +59,11 @@ test('a project collects one durable reference per still, proxy, timing, cube LU
 	assert.deepEqual(references.map(({ byteLength }) => byteLength), [null, PROXY_BYTES.byteLength,
 		TIMING.bytes.byteLength, LUT.byteLength, MOTION_BYTES.byteLength]);
 	assert.deepEqual(references.map(({ sourceId }) => sourceId), ['still-1', null, null, null, 'video-1']);
-	assert.equal(references[0]!.archiveId, 'framescaper:still:still-1');
-	assert.deepEqual(references[2]!.timingReference, TIMING.reference);
-	assert.deepEqual(references[3]!.lutReference, lutReference());
-	assert.deepEqual(references[4]!.motionReference, MOTION);
-	assert.deepEqual(references[4]!.processorStack, STACK);
+	assert.equal(references[0].archiveId, 'framescaper:still:still-1');
+	assert.deepEqual(references[2].timingReference, TIMING.reference);
+	assert.deepEqual(references[3].lutReference, lutReference());
+	assert.deepEqual(references[4].motionReference, MOTION);
+	assert.deepEqual(references[4].processorStack, STACK);
 	assert.ok(Object.isFrozen(references) && Object.isFrozen(references[0]));
 });
 
@@ -73,10 +73,10 @@ test('a still whose render backs a freeze fallback is collected under the freeze
 	}));
 
 	assert.equal(references.length, 1);
-	assert.deepEqual([references[0]!.role, references[0]!.kind, references[0]!.encoding],
+	assert.deepEqual([references[0].role, references[0].kind, references[0].encoding],
 		['freeze-render', 'framescaper-freeze-render', 'freeze-render-v1']);
-	assert.equal(references[0]!.archiveId, 'framescaper:freeze-render:still-1');
-	assert.equal(references[0]!.entry, 'framescaper/finishing/freeze/still-1/body');
+	assert.equal(references[0].archiveId, 'framescaper:freeze-render:still-1');
+	assert.equal(references[0].entry, 'framescaper/finishing/freeze/still-1/body');
 });
 
 test('presentations and finishing presets grading through one cube LUT collect a single shared reference', () => {
@@ -86,8 +86,8 @@ test('presentations and finishing presets grading through one cube LUT collect a
 	}));
 
 	assert.equal(references.length, 1);
-	assert.equal(references[0]!.role, 'lut');
-	assert.equal(references[0]!.storageKey, 'cube-lut-body');
+	assert.equal(references[0].role, 'lut');
+	assert.equal(references[0].storageKey, 'cube-lut-body');
 });
 
 test('a grade that is absent or is not a record contributes no cube LUT reference', () => {
@@ -98,7 +98,7 @@ test('a grade that is absent or is not a record contributes no cube LUT referenc
 });
 
 test('a durable collection that is not an array of records is refused before any reference is derived', () => {
-	const refuse = (input: ProjectInput, message: string): void =>
+	const refuse = (input: ProjectInput, message: string) =>
 		assert.throws(() => collect(project(input)), { name: 'TypeError', message });
 
 	refuse({ videoVisualPresentations: 'none' }, 'videoVisualPresentations must be an array.');
@@ -128,10 +128,10 @@ test('planning admits every collected reference and carries timing authority onl
 		`proxy-timing:framescaper:proxy-timing:${TIMING.reference.sha256}`,
 	]);
 	assert.deepEqual(assets.map(({ mimeType }) => mimeType), ['image/png', 'video/mp4', TIMING_MIME]);
-	assert.equal(assets[0]!.expectedSha256, digest(STILL_BYTES));
-	assert.equal(assets[0]!.kind, 'framescaper-still');
-	assert.equal(Object.hasOwn(assets[0]!, 'timingReference'), false);
-	assert.deepEqual(assets[2]!.timingReference, TIMING.reference);
+	assert.equal(assets[0].expectedSha256, digest(STILL_BYTES));
+	assert.equal(assets[0].kind, 'framescaper-still');
+	assert.equal(Object.hasOwn(assets[0], 'timingReference'), false);
+	assert.deepEqual(assets[2].timingReference, TIMING.reference);
 	assert.ok(Object.isFrozen(assets) && Object.isFrozen(assets[0]));
 });
 
@@ -139,13 +139,13 @@ test('import validation admits descriptors that match project authority and igno
 	const projectValue = project({ sources: [stillSource(), proxiedVideoSource()] });
 	const references = collect(projectValue);
 	const descriptors = references.map((reference) => descriptorFor(reference));
-	const foreign = { ...descriptors[0]!, kind: 'soundscaper-audio-source', sourceId: 'audio-1' };
+	const foreign = { ...descriptors[0], kind: 'soundscaper-audio-source', sourceId: 'audio-1' };
 
 	const validated = validateImport(projectValue, manifest([...descriptors, foreign]));
 
 	assert.deepEqual(validated.references, references);
 	assert.deepEqual([...validated.descriptorByArchiveId.keys()], references.map(({ archiveId }) => archiveId));
-	assert.equal(validated.descriptorByArchiveId.get('framescaper:still:still-1')?.entry, references[0]!.entry);
+	assert.equal(validated.descriptorByArchiveId.get('framescaper:still:still-1')?.entry, references[0].entry);
 	assert.ok(Object.isFrozen(validated));
 });
 
@@ -158,8 +158,8 @@ test('the base adapter forwards body and reference-byte validation', async () =>
 	const references = collect(value);
 	const bytes = [STILL_BYTES, UTF8.encode(LUT_TEXT), MOTION_BYTES];
 	for (const [index, asset] of assets.entries()) {
-		await validateBody(asset, blob(bytes[index]!));
-		assert.doesNotThrow(() => validateBytes(references[index]!, bytes[index]!));
+		await validateBody(asset, blob(bytes[index]));
+		assert.doesNotThrow(() => validateBytes(references[index], bytes[index]));
 	}
 });
 
@@ -176,7 +176,7 @@ test('the base adapter forwards cancellation before and during metadata reads an
 	}), midFlight.signal), { name: 'AbortError' });
 	assert.deepEqual(calls, ['still-body']);
 	const [asset] = await plan(value, store());
-	await assert.rejects(validateBody(asset!, blob(STILL_BYTES), aborted.signal), { name: 'AbortError' });
+	await assert.rejects(validateBody(asset, blob(STILL_BYTES), aborted.signal), { name: 'AbortError' });
 });
 
 test('the base adapter retains its own error labels at every core entry point', async () => {
@@ -191,11 +191,11 @@ test('the base adapter retains its own error labels at every core entry point', 
 		message: 'The Framescaper Scape archive has an incomplete durable finishing asset inventory.',
 	});
 	const [asset] = await plan(value, store());
-	await assert.rejects(validateBody(asset!, blob(new Uint8Array(STILL_BYTES.byteLength))), {
+	await assert.rejects(validateBody(asset, blob(new Uint8Array(STILL_BYTES.byteLength))), {
 		message: 'The Framescaper still archive body changed after admission.',
 	});
 	const [lut] = collect(project({ videoVisualPresentations: [presentation(lutReference())] }));
-	assert.throws(() => validateBytes(lut!, UTF8.encode(LUT_TEXT.replace('Fixture', 'Fixturx'))), {
+	assert.throws(() => validateBytes(lut, UTF8.encode(LUT_TEXT.replace('Fixture', 'Fixturx'))), {
 		message: 'The Framescaper cube LUT archive body conflicts with its project reference.',
 	});
 });

@@ -61,7 +61,7 @@ test('large admitted caption documents remain editable', () => {
 
 function caption(id: string, name: string) {
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id,
 		sequenceId: 'main-sequence',
 		name,

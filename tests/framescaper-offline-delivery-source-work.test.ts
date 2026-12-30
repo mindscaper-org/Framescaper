@@ -9,7 +9,7 @@ import { exportFixture, SOURCE_ID } from './helpers/video-keyframe-offline-expor
 
 test('offline delivery does not repeatedly search earlier active occurrences of one camera', async context => {
 	const fixture = await exportFixture();
-	const source = fixture.project.clips[0]!;
+	const source = fixture.project.clips[0];
 	const clipIds = Array.from({ length: 6_400 }, (_, index) => `delivery-occurrence-${index}`);
 	const step = Number(source.durationFrames);
 	const clips = clipIds.map((id, index) => ({ ...source, id, timelineStartFrame: step * index }));
@@ -19,7 +19,7 @@ test('offline delivery does not repeatedly search earlier active occurrences of 
 	const includes = Array.prototype.includes;
 	Array.prototype.includes = function (this: unknown[], value: unknown, fromIndex?: number) {
 		if (this[0] === clipIds[0] && typeof value === 'string' && value.startsWith('delivery-occurrence-')) comparisons += this.length;
-		return Reflect.apply(includes, this, [value, fromIndex]) as boolean;
+		return Reflect.apply(includes, this, [value, fromIndex]);
 	};
 	const started = performance.now();
 	let plan: ReturnType<typeof planVideoKeyframeOfflineVideoSources>;

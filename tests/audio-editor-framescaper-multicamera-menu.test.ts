@@ -29,7 +29,7 @@ test('product actions construct the four exact fenced multicamera command famili
 	actions.createMulticamera('project-a', 7, group);
 	actions.updateMulticamera('project-a', 8, 'group-a', 'camera-a', {
 		...group,
-		members: [{ ...group.members[0]!, syncOffsetSamples: -1 }, group.members[1]!],
+		members: [{ ...group.members[0], syncOffsetSamples: -1 }, group.members[1]],
 	});
 	actions.switchMulticamera('project-a', 9, 'group-a', 'camera-a', 'camera-b');
 	actions.removeMulticamera('project-a', 10, 'group-a', 'camera-b');
@@ -91,7 +91,7 @@ test('multicamera member assignment uses code-unit source ID order', () => {
 		{ ...videoSource, id: 'output-camera' },
 		{ ...videoSource, id: 'Z-camera' },
 	];
-	(input.clips as Record<string, unknown>[])[0]!.sourceId = 'output-camera';
+	(input.clips as Record<string, unknown>[])[0].sourceId = 'output-camera';
 	const menu = createFramescaperMulticameraMenuItems({
 		productId: 'framescaper', project: input, editingBlocked: false, copy: COPY,
 	}, { execute: (command) => commands.push(command) });

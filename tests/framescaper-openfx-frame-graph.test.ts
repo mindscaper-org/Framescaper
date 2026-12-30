@@ -19,7 +19,7 @@ function options(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-function graph(overrides: Data = {}): Data {
+function graph(overrides: Data = {}) {
 	return createGraph(options(overrides)) as unknown as Data;
 }
 
@@ -35,7 +35,7 @@ function request(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-function apply(built: Data, overrides: Data = {}): Promise<Data> {
+function apply(built: Data, overrides: Data = {}) {
 	return (built.apply as (value: unknown) => Promise<Data>)(request(overrides));
 }
 

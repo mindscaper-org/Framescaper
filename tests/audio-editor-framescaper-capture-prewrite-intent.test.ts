@@ -42,7 +42,7 @@ test('fresh fallback storage removes a stopped partial multi-chunk append before
 	assert.deepEqual(recovered, previous);
 	assert.equal(fixture.memory.mediaAssetChunks.size, 0);
 	assert.equal(intentCount(fixture.memory.analysis), 0);
-	const retried = await appendEncoded(reopened, recovered!, 0, Uint8Array.of(9));
+	const retried = await appendEncoded(reopened, recovered, 0, Uint8Array.of(9));
 	await acknowledgeEncoded(reopened, retried);
 	assert.equal(fixture.memory.mediaAssetChunks.size, 1);
 	assert.equal((await collect(reopened.read(retried))).length, 1);
@@ -83,7 +83,7 @@ test('fresh OPFS storage removes a stopped partial multi-chunk append before sam
 	const recovered = await reopened.load(previous.projectId, previous.spoolId);
 	assert.deepEqual(recovered, previous);
 	assert.equal(files.size, 0);
-	const retried = await appendEncoded(reopened, recovered!, 0, Uint8Array.of(7));
+	const retried = await appendEncoded(reopened, recovered, 0, Uint8Array.of(7));
 	await acknowledgeEncoded(reopened, retried);
 	assert.equal(files.size, 1);
 	assert.equal((await collect(reopened.read(retried))).length, 1);
@@ -114,7 +114,7 @@ test('fresh raw storage removes a body committed before its registry CAS and per
 	const recovered = await reopened.load(previous.projectId, previous.spoolId);
 	assert.deepEqual(recovered, previous);
 	assert.equal(fixture.memory.sourceChunks.size, 0);
-	const retried = await reopened.append(recovered!, [Float32Array.of(9)], recovered!.data);
+	const retried = await reopened.append(recovered, [Float32Array.of(9)], recovered.data);
 	await acknowledgeRaw(reopened, retried);
 	assert.equal((await reopened.chunk(retried, 0)).frames, 1);
 	assert.equal(await source.chunk(retried.spoolToken, 1), null);
@@ -384,8 +384,8 @@ function createRaw(
 
 function rawOwner(sessionId: string) {
 	return Object.freeze({
-		version: 1 as const, kind: 'framescaper-capture-raw-pcm' as const,
-		sessionId, streamId: 'microphone-stream', sourceId: 'microphone-source', role: 'microphone' as const,
+		version: 1, kind: 'framescaper-capture-raw-pcm',
+		sessionId, streamId: 'microphone-stream', sourceId: 'microphone-source', role: 'microphone',
 	});
 }
 
@@ -446,7 +446,7 @@ function initialManifest(
 	};
 }
 
-function intentCount(values: Map<string, unknown>): number {
+function intentCount(values: Map<string, unknown>) {
 	return [...values.keys()].filter((key) => key.startsWith(APPEND_INTENT_PREFIX)).length;
 }
 
@@ -456,17 +456,17 @@ function deferred<Value>() {
 	return { promise, resolve: resolve as Value extends void ? () => void : typeof resolve };
 }
 
-async function collect<Value>(values: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(values: AsyncIterable<Value>) {
 	const collected: Value[] = [];
 	for await (const value of values) collected.push(value);
 	return collected;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-prewrite-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function opfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function opfsDirectory(files: Map<string, Blob>) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {

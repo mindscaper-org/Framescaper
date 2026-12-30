@@ -28,8 +28,8 @@ test('removing a video track also removes its visual clips and adjustment target
 test('removing a source prunes only its unused mask input', () => {
 	const project = structuredClone(visualProject()) as unknown as Data;
 	const masks = project.videoMaskMattes as Data[];
-	const inputs = masks[0]!.inputs as Data[];
-	inputs[0]!.sourceRef = 'video-source';
+	const inputs = masks[0].inputs as Data[];
+	inputs[0].sourceRef = 'video-source';
 
 	const removed = applyFramescaperProjectCommandVisual(
 		PROFILE,

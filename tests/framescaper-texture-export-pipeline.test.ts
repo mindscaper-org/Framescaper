@@ -31,7 +31,7 @@ test('selected finishing and picture export encode the persisted texture neighbo
 				assert.deepEqual(output.pixels,preEncode);assert.ok(output.consumedNodeIds.length>0);target.set(output.pixels);
 			},dispose(){disposed++;}}});
 		assert.equal(produced,1);assert.equal(disposed,1);assert.equal(encoder.streamsDisposed(),1);assert.equal(result.videoEncoder,'ffmpeg');
-		assert.deepEqual(encoder.inputCopies,[preEncode]);assert.ok(encoder.calls[0]!.includes('libx264'));assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.deepEqual(encoder.inputCopies,[preEncode]);assert.ok(encoder.calls[0].includes('libx264'));assert.ok(encoder.calls[0].includes('yuv420p'));
 		assert.deepEqual(encoder.decode(result.bytes),encoder.decode(encoder.referenceEncode(new Uint8Array(preEncode))));
 		assert.deepEqual([...source],original);
 	}finally{encoder.close();}
@@ -58,13 +58,13 @@ test('owning graph dispatcher executes consecutive Texture and an intervening cu
 });
 
 interface Core{FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void}
-async function createCore():Promise<Core>{
+async function createCore(){
 	const require=createRequire(import.meta.url),previous=Object.getOwnPropertyDescriptor(globalThis,'self');
 	Object.defineProperty(globalThis,'self',{configurable:true,value:{location:{href:'file:///ffmpeg-core.js'}}});
 	try{const create=require('@ffmpeg/core')as(options:{wasmBinary:Uint8Array})=>Promise<Core>;return await create({wasmBinary:await readFile(require.resolve('@ffmpeg/core/wasm'))});}
 	finally{if(previous)Object.defineProperty(globalThis,'self',previous);else Reflect.deleteProperty(globalThis,'self');}
 }
-function execute(core:Core,source:Uint8Array,filters:readonly string[],label:string):number[]{
+function execute(core:Core,source:Uint8Array,filters:readonly string[],label:string){
 	const logs:string[]=[];core.FS.writeFile('texture.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
 	try{core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size','16x16','-i','texture.rgba',
 		'-filter_complex',filters.join(';'),'-map',`[${label}]`,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','texture-out.rgba'),0,logs.join('\n'));

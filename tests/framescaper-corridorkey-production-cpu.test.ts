@@ -37,8 +37,8 @@ interface CpuReport {
 
 const root = new URL('../', import.meta.url);
 const retainedRuntimeRoot = 'evidence/corridorkey-production-cpu-sources-2026-10-22';
-const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-const readJson = async <T>(path: string): Promise<T> => JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
+const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const readJson = async <T>(path: string) => JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
 const report = (): Promise<CpuReport> => readJson('evidence/framescaper-corridorkey-production-cpu-candidate.json');
 
 test('prospective CPU diagnostics require a complete measured standalone five-graph inventory', async () => {
@@ -50,7 +50,7 @@ test('prospective CPU diagnostics require a complete measured standalone five-gr
 		artifacts: graph.artifacts.map(artifact => ({ ...artifact, fileName: '../substitute.onnx' })) })) }));
 });
 
-async function assertFilePin(pin: FilePin): Promise<void> {
+async function assertFilePin(pin: FilePin) {
 	assert.ok(pin.path.length > 0 && !pin.path.startsWith('/') && !pin.path.split('/').includes('..'));
 	const bytes = await readFile(new URL(pin.path, root));
 	assert.equal(pin.byteLength, bytes.length, pin.path);
@@ -88,7 +88,7 @@ test('historical CPU evidence authenticates its retained runtime and measured pr
 		readonly schemaVersion: number; readonly targetId: string; readonly sourceRevision: string; readonly files: Readonly<Record<string, string>> };
 	assert.equal(snapshot.schemaVersion, 1);
 	assert.equal(snapshot.targetId, measured.environment.target);
-	const distribution = validateAssistanceRuntimeDistribution(JSON.parse(snapshot.files['config/assistance-runtime-distribution.json']!), 'linux-x64');
+	const distribution = validateAssistanceRuntimeDistribution(JSON.parse(snapshot.files['config/assistance-runtime-distribution.json']), 'linux-x64');
 	const bundle = distribution.bundles.find(row => row.familyId === 'onnxruntime-node');
 	assert.ok(bundle);
 	assert.equal(measured.runtime.provider, 'cpu');

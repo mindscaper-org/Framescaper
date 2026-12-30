@@ -32,7 +32,7 @@ function moduleLoader(
 	}) as unknown as never;
 }
 
-function bind(factory: () => unknown, loads: { count: number }, owner: unknown = {}): Data {
+function bind(factory: () => unknown, loads: { count: number }, owner: unknown = {}) {
 	return bindRenderQueue(
 		{},
 		owner as never,

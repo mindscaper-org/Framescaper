@@ -23,9 +23,7 @@ import {
 	createFramescaperProfessionalMediaClipboardPasteCommandProfessionalMedia,
 	framescaperProfessionalSourceStateProfessionalMedia,
 	snapshotFramescaperProjectCommandProfessionalMedia,
-	type FramescaperProfessionalSourceStateProfessionalMedia,
 	type FramescaperProfessionalSourceStateSetCommandProfessionalMedia,
-	type FramescaperProjectCommandBatchProfessionalMedia,
 } from '../src/framescaper/editor-project-professional-media-commands.ts';
 import {
 	createFramescaperProfessionalMediaClipboardV9,
@@ -262,7 +260,7 @@ test('snapshotting a professional state command deep-clones and freezes it away 
 
 	assert.equal(command.type, 'video-source/professional-state-set');
 	assert.equal(Object.isFrozen(command), true);
-	const state: FramescaperProfessionalSourceStateProfessionalMedia =
+	const state =
 		(command as FramescaperProfessionalSourceStateSetCommandProfessionalMedia).state;
 	assert.equal(state.characteristics.bitDepth, 10);
 });
@@ -342,7 +340,7 @@ test('snapshotting refuses a batch tree wider than the traversal node budget', (
 test('a clipboard paste becomes a frozen batch of admissions under the caller-allocated identities', () => {
 	const project = plainProject();
 	const clipboard = createFramescaperProfessionalMediaClipboardV9(PROFILE, project, ['video-source']);
-	const command: FramescaperProjectCommandBatchProfessionalMedia =
+	const command =
 		createFramescaperProfessionalMediaClipboardPasteCommandProfessionalMedia(clipboard, {
 			sourceIdMap: new Map([['video-source', 'pasted-source']]),
 		});
@@ -371,17 +369,17 @@ test('a clipboard paste refuses an unmapped source and an allocation map that is
 	}), TypeError);
 });
 
-function plainProject(): FramescaperProjectProfessionalMedia {
+function plainProject() {
 	return createFramescaperProjectProfessionalMedia(PROFILE, {
 		...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] },
 	});
 }
 
-function videoSource(project: FramescaperProjectProfessionalMedia): Data {
+function videoSource(project: FramescaperProjectProfessionalMedia) {
 	return project.sources.find(({ id }) => id === 'video-source') as Data;
 }
 
-function currentState(project: FramescaperProjectProfessionalMedia): Data {
+function currentState(project: FramescaperProjectProfessionalMedia) {
 	const source = videoSource(project);
 	return structuredClone({
 		characteristics: source.characteristics,
@@ -390,7 +388,7 @@ function currentState(project: FramescaperProjectProfessionalMedia): Data {
 	}) as Data;
 }
 
-function extraVideoSource(): Data {
+function extraVideoSource() {
 	const source = structuredClone(videoSource(plainProject()));
 	source.id = 'second-source';
 	source.name = 'Second';

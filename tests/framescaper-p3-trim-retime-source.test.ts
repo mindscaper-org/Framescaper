@@ -109,7 +109,7 @@ function copyLease() {
 		});
 	} };
 }
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value));
 	return value as Readonly<Record<string, unknown>>;
 }

@@ -15,19 +15,19 @@ test('actual selected image Copy shares source inventories after exact descripto
 	const count = 200, template = createFramescaperBaselineImageFixture({ imageOnly: true });
 	const options = framescaperV20Options();
 	options.sources = []; options.clips = []; options.projectBin = { clips: [] };
-	const track = (options.tracks as Record<string, unknown>[])[0]!;
+	const track = (options.tracks as Record<string, unknown>[])[0];
 	options.tracks = [{ ...track, clipIds: [] }];
-	(options.sequences as Record<string, unknown>[])[0]!.trackIds = [track.id];
+	(options.sequences as Record<string, unknown>[])[0].trackIds = [track.id];
 	const project = structuredClone(createFramescaperProject(profile, options)) as unknown as Record<string, unknown>;
 	const sources = Array.from({ length: count }, (_, index) => normalizeFramescaperImageSourceV1({ ...template.source, id: `image-source-${index}`, storageKey: `image-source-${index}` }));
 	const clips = Array.from({ length: count }, (_, index) => normalizeFramescaperImageClipV1({ ...template.clip, id: `image-clip:${index}:0`,
-		sourceId: sources[index]!.id, sequenceId: 'main-sequence', sequenceStartFrame: index * 10, sequenceFrameCount: 10 }));
+		sourceId: sources[index].id, sequenceId: 'main-sequence', sequenceStartFrame: index * 10, sequenceFrameCount: 10 }));
 	project.sources = sources; project.clips = clips;
-	(project.tracks as Record<string, unknown>[])[0]!.clipIds = clips.map(clip => clip.id);
+	(project.tracks as Record<string, unknown>[])[0].clipIds = clips.map(clip => clip.id);
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirements(profile, project); validateFramescaperProject(profile, project);
 	const runtime = createEditorProjectRuntimeSelection(profile);
 	const descriptor = createClipboardDescriptor(runtime.projectForEditClipboardConsumers(project), { startFrame: 0, endFrame: count * 48_000, trackIds: [String(track.id)] });
-	assert.equal(descriptor.tracks[0]!.clips.length, count);
+	assert.equal(descriptor.tracks[0].clips.length, count);
 	const find = Array.prototype.find;
 	let visits = 0;
 	Array.prototype.find = function<T>(this: T[], callback: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
@@ -35,7 +35,7 @@ test('actual selected image Copy shares source inventories after exact descripto
 		return find.call(this, (value: T, index: number, array: T[]) => { visits++; return callback.call(receiver, value, index, array); });
 	};
 	let copied: unknown;
-	try { copied = runtime.createEditSessionClipboard!(project, descriptor); }
+	try { copied = runtime.createEditSessionClipboard(project, descriptor); }
 	finally { Array.prototype.find = find; }
 	const clipboard = normalizeFramescaperSessionClipboardV13(copied);
 	assert.deepEqual(clipboard.images.clips, clips);

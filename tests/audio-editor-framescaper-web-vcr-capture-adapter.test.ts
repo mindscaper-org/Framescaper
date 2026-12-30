@@ -75,7 +75,7 @@ test('Web VCR adapter rejects a grant or preview without both owned roles', asyn
 			async probe() { return { status: 'available', sourceRoles: ['display'] }; },
 			async enumerate() { return { devices: [] }; },
 			async openPreview() { return {
-				sources: [{ sourceId: 'video', role: 'display' as const, track: track('video', []), stream: stream([]), settings: {}, capabilities: {} }],
+				sources: [{ sourceId: 'video', role: 'display', track: track('video', []), stream: stream([]), settings: {}, capabilities: {} }],
 				async dispose() {},
 			}; },
 		},
@@ -112,8 +112,8 @@ for (const heldStep of ['context', 'resume'] as const) test(`Web VCR cancellatio
 			async enumerate() { return { devices: [] }; },
 			async openPreview() { return {
 				sources: [
-					{ sourceId: 'video', role: 'display' as const, track: video, stream: stream([video]), settings: {}, capabilities: {} },
-					{ sourceId: 'audio', role: 'system-audio' as const, track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
+					{ sourceId: 'video', role: 'display', track: video, stream: stream([video]), settings: {}, capabilities: {} },
+					{ sourceId: 'audio', role: 'system-audio', track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
 				],
 				async dispose() { events.push('source-dispose'); },
 			}; },
@@ -162,8 +162,8 @@ test('Web VCR adapter releases a staged monitor when authority attachment fails'
 			async enumerate() { return { devices: [] }; },
 			async openPreview() { return {
 				sources: [
-					{ sourceId: 'video', role: 'display' as const, track: video, stream: stream([video]), settings: {}, capabilities: {} },
-					{ sourceId: 'audio', role: 'system-audio' as const, track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
+					{ sourceId: 'video', role: 'display', track: video, stream: stream([video]), settings: {}, capabilities: {} },
+					{ sourceId: 'audio', role: 'system-audio', track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
 				],
 				async dispose() { events.push('source-dispose'); throw new Error('lease cleanup failed'); },
 			}; },
@@ -206,8 +206,8 @@ test('Web VCR preview disposal aggregates detach failure without skipping owned 
 			async enumerate() { return { devices: [] }; },
 			async openPreview() { return {
 				sources: [
-					{ sourceId: 'video', role: 'display' as const, track: video, stream: stream([video]), settings: {}, capabilities: {} },
-					{ sourceId: 'audio', role: 'system-audio' as const, track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
+					{ sourceId: 'video', role: 'display', track: video, stream: stream([video]), settings: {}, capabilities: {} },
+					{ sourceId: 'audio', role: 'system-audio', track: audio, stream: stream([audio]), settings: {}, capabilities: {} },
 				],
 				async dispose() { events.push('source-dispose'); },
 			}; },

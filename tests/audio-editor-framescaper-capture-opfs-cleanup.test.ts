@@ -182,8 +182,8 @@ test('a fresh coordinator resumes durable OPFS tail intent before the failed pac
 	assert.ok(recovered);
 	assert.equal(files.size, 1, 'fresh coordinator load must drain the exact failed packet tail');
 	await recovered.append(coordinatorPacket(1));
-	assert.equal(recovered.manifest.streams[0]!.storage.kind, 'encoded-media');
-	assert.equal(recovered.manifest.streams[0]!.storage.chunkCount, 2);
+	assert.equal(recovered.manifest.streams[0].storage.kind, 'encoded-media');
+	assert.equal(recovered.manifest.streams[0].storage.chunkCount, 2);
 	assert.equal(files.size, 2, 'the failed packet index must be reusable after restart');
 	await recovered.delete();
 });
@@ -288,7 +288,7 @@ function acknowledge(
 	});
 }
 
-async function collect<Value>(values: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(values: AsyncIterable<Value>) {
 	const collected: Value[] = [];
 	for await (const value of values) collected.push(value);
 	return collected;
@@ -326,6 +326,6 @@ function opfsDirectory(
 	return directory as unknown as FileSystemDirectoryHandle;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `framescaper-capture-opfs-cleanup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

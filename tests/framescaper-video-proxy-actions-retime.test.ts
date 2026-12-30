@@ -18,7 +18,7 @@ test('an omitted session factory draws its identifier from secure randomness', a
 		createSessionId: undefined,
 		createScheduler: scheduler(async (request) => { requests.push(request); }),
 	}).generate('video-source');
-	assert.match(requests[0]!.sessionId, /^editorial-proxy-[0-9a-f-]{36}$/u);
+	assert.match(requests[0].sessionId, /^editorial-proxy-[0-9a-f-]{36}$/u);
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
 	Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
 	try {
@@ -264,9 +264,9 @@ test('detaching without a command builder commits the default detach command onc
 	const runtime = build(owner);
 	await runtime.detach('video-source');
 	assert.equal(commands.length, 1);
-	assert.equal(commands[0]!.type, 'framescaper/video-proxy-detach');
-	assert.equal(commands[0]!.sourceId, 'video-source');
-	assert.equal((commands[0]!.expectedAttachment as Record<string, unknown>).storageKey, PROXY_KEY);
+	assert.equal(commands[0].type, 'framescaper/video-proxy-detach');
+	assert.equal(commands[0].sourceId, 'video-source');
+	assert.equal((commands[0].expectedAttachment as Record<string, unknown>).storageKey, PROXY_KEY);
 	assert.equal(owner.refreshes, 1);
 	await runtime.detach('video-source');
 	assert.equal(commands.length, 1, 'a source without a proxy has nothing to detach');
@@ -302,7 +302,7 @@ test('regenerating a source without a proxy generates one without a cleanup clai
 	}).regenerate('video-source');
 	assert.equal(claims, 0);
 	assert.equal(requests.length, 1);
-	assert.equal(requests[0]!.expectedProxyAttachment, undefined);
+	assert.equal(requests[0].expectedProxyAttachment, undefined);
 	assert.equal(owner.refreshes, 1);
 });
 

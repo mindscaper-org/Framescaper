@@ -19,7 +19,7 @@ test('the authoring form reseeds on document identity, not on the playhead', asy
 	const source = await readFile(DIALOG, 'utf8');
 	const reseed = /setPairId\(model\.selectedPairId[\s\S]*?\n\t\}, \[([\s\S]*?)\]\);/u.exec(source);
 	assert.ok(reseed, 'the reseed effect is present');
-	const dependencies = reseed[1]!;
+	const dependencies = reseed[1];
 
 	assert.doesNotMatch(
 		dependencies,

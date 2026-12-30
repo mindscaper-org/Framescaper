@@ -82,7 +82,7 @@ test('a visible generator exports through current16 while an inactive bin cube r
 			audioMix: null, editorFfmpeg: {}, webCodecs: null, signal: new AbortController().signal, maximumOutputBytes: 1024 * 1024, assertCurrent() {} });
 		assert.equal(framescaperVideoExportDispositionFinishingFor(plan).exactPlanVersion, 16);
 		assert.deepEqual(encoder.inputCopies, [literal]); assert.equal(demands, 0);
-		assert.deepEqual((project.projectBin as Readonly<{ clips: readonly Readonly<{ videoEffects: readonly unknown[] }>[] }>).clips[0]!.videoEffects, [CUBE]);
+		assert.deepEqual((project.projectBin as Readonly<{ clips: readonly Readonly<{ videoEffects: readonly unknown[] }>[] }>).clips[0].videoEffects, [CUBE]);
 	} finally { encoder.close(); }
 });
 
@@ -134,7 +134,7 @@ for (const scenario of scenarios) {
 			async encodeOffline(request) {
 				offlineCalls += 1;
 				assert.equal(request.sources.length, 1);
-				assert.equal(request.sources[0]!.sourceId, 'source');
+				assert.equal(request.sources[0].sourceId, 'source');
 				assert.ok(request.rgbaCompositor, 'The maintained strategy must supply its own exact compositor.');
 				assert.equal(request.startFrame, 0);
 				assert.equal(request.endFrame, 4800);
@@ -210,8 +210,8 @@ for (const scenario of scenarios) {
 			const encoder = encoderOwner.value;
 			assert.ok(encoder);
 			assert.deepEqual(encoder.inputCopies, [expected]);
-			assert.ok(encoder.calls[0]!.includes('libx264'));
-			assert.ok(encoder.calls[0]!.includes('yuv420p'));
+			assert.ok(encoder.calls[0].includes('libx264'));
+			assert.ok(encoder.calls[0].includes('yuv420p'));
 			// H264/YUV delivery is lossy and drops alpha. Compare the decoded
 			// result with a reference using the observed declared codec arguments.
 			assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expected))));

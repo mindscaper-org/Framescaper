@@ -170,7 +170,7 @@ test('a publication must describe the exact next revision of one attached video 
 	const { expected, published } = scenario;
 	const base = Number(expected.revision);
 	const earlier = new Date(new Date(String(expected.updatedAt)).getTime() - 1_000).toISOString();
-	const publication = (project: unknown, sourceId: string = SOURCE_ID) => ({ expected, project, sourceId });
+	const publication = (project: unknown, sourceId = SOURCE_ID) => ({ expected, project, sourceId });
 	// The base project's own source is still detached, so it doubles as the null-attachment case.
 	const detached = { ...expected, revision: base + 1, updatedAt: published.updatedAt };
 	const cases: readonly (readonly [string, unknown, RegExp])[] = [
@@ -365,7 +365,7 @@ async function createScenario(context: TestContext, options: ScenarioOptions = {
 		stores.mediaAssetStaging.put(proxyClaim);
 		stores.mediaAssetStaging.put(timingClaim);
 	});
-	const plan = (): Promise<VideoProxyPreservationPlan> => claims.preparePreservationPlan({
+	const plan = () => claims.preparePreservationPlan({
 		operationId: String(proxyClaim.operationId),
 		projectId: String(proxyClaim.projectId),
 		sourceId: String(proxyClaim.sourceId),
@@ -485,7 +485,7 @@ function bodyRow(bodyKind: BodyKind): Data {
 	};
 }
 
-function revisionKey(revision: number): string {
+function revisionKey(revision: number) {
 	return `${PROJECT_ID}:${String(revision).padStart(12, '0')}`;
 }
 
@@ -500,6 +500,6 @@ function read(database: IDBDatabase, store: string, key: string): Promise<unknow
 	return transact(database, store, 'readonly', (stores) => request(stores[store].get(key)));
 }
 
-function write(database: IDBDatabase, store: string, mutate: (objectStore: IDBObjectStore) => void): Promise<void> {
+function write(database: IDBDatabase, store: string, mutate: (objectStore: IDBObjectStore) => void) {
 	return transact(database, store, 'readwrite', (stores) => { mutate(stores[store]); });
 }

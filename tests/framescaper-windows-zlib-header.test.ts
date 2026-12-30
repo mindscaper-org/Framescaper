@@ -40,7 +40,7 @@ function fixture(context: TestContext, text = HEADER) {
  context.after(() => rmSync(root, { recursive: true, force: true }));
  const file = join(root, 'zconf.h'); writeFileSync(file, text); return { root, file };
 }
-function plan(root: string, target: string): readonly Command[] {
+function plan(root: string, target: string) {
  const executables = Object.fromEntries(['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell']
   .map(role => [role, { path: '/tools/' + role }]));
  return createFramescaperMediaHostBuildCommands({ target: { id: target, cmakePreset: target }, hostRoot,

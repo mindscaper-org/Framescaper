@@ -89,7 +89,7 @@ function storeOptions() {
 	};
 }
 
-function restore(previous: PropertyDescriptor | undefined): void {
+function restore(previous: PropertyDescriptor | undefined) {
 	if (previous) Object.defineProperty(globalThis, GLOBAL_NAME, previous);
 	else Reflect.deleteProperty(globalThis, GLOBAL_NAME);
 }

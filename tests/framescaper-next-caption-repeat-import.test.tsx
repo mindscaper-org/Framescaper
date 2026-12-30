@@ -61,7 +61,7 @@ test('reimporting the same sidecar succeeds without issuing a native no-op histo
 	}
 });
 
-function sidecar(text: string): string {
+function sidecar(text: string) {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xml:id="captions" xml:lang="en" xml:space="preserve" ttp:timeBase="media" '
 		+ 'ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000">'

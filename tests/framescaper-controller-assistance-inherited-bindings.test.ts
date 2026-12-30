@@ -62,7 +62,7 @@ function loader(exportName: string, factory: () => unknown, loads: Loads): never
 }
 
 /** An owner that already carries an unrelated action slice, as the real view does. */
-function ownerWithExistingRuntime(calls: string[]): Data {
+function ownerWithExistingRuntime(calls: string[]) {
 	const owner: Data = {};
 	bindFramescaperNativeProjectActionRuntime(owner, createFramescaperNativeProjectActionSubsetRuntime(
 		['proxy-attach'] as const,
@@ -356,7 +356,7 @@ function environmentStub(): Data {
 	return { runtime: { profile: PROFILE }, store, controllerStore: store };
 }
 
-function inherit(controller: unknown, bridge: unknown): void {
+function inherit(controller: unknown, bridge: unknown) {
 	bindInheritedRuntimes({
 		controller,
 		environment: environmentStub(),

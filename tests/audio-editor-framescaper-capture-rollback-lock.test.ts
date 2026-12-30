@@ -292,7 +292,7 @@ async function encodedRollbackExcludesConcurrentWork(): Promise<void> {
 	assert.equal(fixture.memory.mediaAssetChunks.size, 2);
 }
 
-async function encodedPassiveRecoveryExcludesConcurrentWork(): Promise<void> {
+async function encodedPassiveRecoveryExcludesConcurrentWork() {
 	const fixture = encodedFixture('encoded-passive-lock');
 	const { acknowledged, advanced } = await encodedAdvanced(fixture.repository);
 	const stopped = new EncodedCaptureSpoolRepository(fixture.values, {
@@ -370,7 +370,7 @@ async function rawRollbackExcludesConcurrentWork(): Promise<void> {
 	assert.equal(fixture.memory.sourceChunks.size, 2);
 }
 
-async function rawPassiveRecoveryExcludesConcurrentWork(): Promise<void> {
+async function rawPassiveRecoveryExcludesConcurrentWork() {
 	const fixture = rawFixture('raw-passive-lock');
 	const { acknowledged, advanced } = await rawAdvanced(fixture.repository);
 	const stopped = new RawPcmSpoolRepository(fixture.values, {
@@ -485,10 +485,10 @@ function deferred<Value>() {
 	return { promise, resolve: resolve as Value extends void ? () => void : typeof resolve };
 }
 
-async function tick(): Promise<void> { await Promise.resolve(); await Promise.resolve(); }
-function intentCount(values: Map<string, unknown>): number {
+async function tick() { await Promise.resolve(); await Promise.resolve(); }
+function intentCount(values: Map<string, unknown>) {
 	return [...values.keys()].filter((key) => key.startsWith(APPEND_INTENT_PREFIX)).length;
 }
-function uniqueName(id: string): string {
+function uniqueName(id: string) {
 	return `${id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

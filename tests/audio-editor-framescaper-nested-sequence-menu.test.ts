@@ -363,7 +363,7 @@ function copyValues(): object {
 	});
 }
 
-function topLevelMenu(values: unknown, id: string): MenuItem {
+function topLevelMenu(values: unknown, id: string) {
 	const item = (values as readonly MenuItem[]).find(({ id: candidate }) => candidate === id);
 	assert.ok(item);
 	return item;

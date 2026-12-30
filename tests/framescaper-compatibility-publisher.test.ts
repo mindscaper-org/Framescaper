@@ -13,7 +13,7 @@ function input(name: string, frequency: number, amplitudes: readonly [number, nu
 	view.setUint32(24, 48_000, true); view.setUint32(28, 192_000, true);
 	view.setUint16(32, 4, true); view.setUint16(34, 16, true); ascii(36, 'data'); view.setUint32(40, bytes.length - 44, true);
 	for (let frame = 0; frame < 38_400; frame++) for (let channel = 0; channel < 2; channel++) {
-		const value = Math.sin(2 * Math.PI * frequency * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * amplitudes[channel]!;
+		const value = Math.sin(2 * Math.PI * frequency * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * amplitudes[channel];
 		view.setInt16(44 + (frame * 2 + channel) * 2, Math.round(value * 32_767), true);
 	}
 	return { name, bytes, frequency, amplitudes };
@@ -23,7 +23,7 @@ for (const pair of [false, true]) test(`actual Framescaper publisher qualifies $
 	const files = [input('browser-tone-a.wav', 330, [.35, .35]), ...(pair ? [input('browser-asymmetric-stereo-tone.wav', 275, [.1, .7])] : [])];
 	const result = await createFramescaperCompatibilityArchive(files);
 	assert.ok(result.projectId); assert.ok(result.bytes.byteLength > 0);
-	const document: unknown = JSON.parse(strFromU8(unzipSync(result.bytes)['project.json']!));
+	const document: unknown = JSON.parse(strFromU8(unzipSync(result.bytes)['project.json']));
 	assert.ok(document && typeof document === 'object' && 'id' in document);
 	assert.equal(document.id, result.projectId);
 	assert.equal((await qualifyFramescaperCompatibilityArchive(result.bytes, files)).id, result.projectId);
@@ -45,7 +45,7 @@ test('publisher custody authenticates the final source frame independently of th
 test('publisher qualification rejects a corrupt Scape asset digest before browser delivery', async () => {
 	const file = input('browser-tone-a.wav', 330, [.35, .35]);
 	const original = await createFramescaperCompatibilityArchive([file]);
-	const entries = unzipSync(original.bytes), manifest = JSON.parse(strFromU8(entries['manifest.json']!)) as { assets: { sha256: string }[] };
+	const entries = unzipSync(original.bytes), manifest = JSON.parse(strFromU8(entries['manifest.json'])) as { assets: { sha256: string }[] };
 	assert.ok(manifest.assets[0]); manifest.assets[0].sha256 = '0'.repeat(64);
 	entries['manifest.json'] = new TextEncoder().encode(JSON.stringify(manifest));
 	await assert.rejects(qualifyFramescaperCompatibilityArchive(zipSync(entries), [file]), /digest|sha256/u);

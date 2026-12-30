@@ -14,7 +14,7 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 test('Framescaper playback flattens inherited folder mute and hidden state', () => {
-	const options = framescaperV20Options() as Record<string, unknown>;
+	const options = framescaperV20Options();
 	const sequences = options.sequences as Record<string, unknown>[];
 	sequences[0] = {
 		...sequences[0],

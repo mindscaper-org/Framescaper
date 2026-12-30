@@ -29,7 +29,7 @@ test('visual mask multiplication rounds after every authored mask in stable orde
 test('identity visual placement freezes full-aperture geometry and retains a fixed normal mode', () => {
 	const placement = identityVisualPlacement(1_920, 1_080, 'screen');
 	const fixedNormal = identityVisualPlacement(640, 480, 'normal');
-	const fixedNormalMode: 'normal' = fixedNormal.blendMode;
+	const fixedNormalMode = fixedNormal.blendMode;
 
 	assert.deepEqual(placement, {
 		crop: {

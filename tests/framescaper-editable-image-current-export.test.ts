@@ -32,7 +32,7 @@ function exportHarness(f: ReturnType<typeof editableImageFixture>, store: typeof
 	const project = f.project(), seen: number[][] = [];
 	const produce = async (request: VideoKeyframeVideoEncoderRequest) => { const pixels = new Uint8Array(request.producer.byteLength);
 		await request.producer.produce(request.frameSource.frame(0), pixels, { signal: request.signal! }); seen.push([...pixels]); };
-	const identity = { byteLength: 3, videoEncoder: 'ffmpeg' as const, codec: 'h264', format: 'mp4' as const, extension: '.mp4', mimeType: 'video/mp4', frameCount: 1, rgbaChunkCount: 1, outputChunkCount: 1 } as const;
+	const identity = { byteLength: 3, videoEncoder: 'ffmpeg', codec: 'h264', format: 'mp4', extension: '.mp4', mimeType: 'video/mp4', frameCount: 1, rgbaChunkCount: 1, outputChunkCount: 1 } as const;
 	const strategy = createFramescaperVideoExportStrategy(PROFILE, {
 		encodeOffline: async () => { throw Error('Unexpected video decoder route'); }, encodeOfflineToSink: async () => { throw Error('Unexpected video decoder route'); },
 		encodePicture: async (_owner, request) => { await produce(request); return { ...identity, bytes: Uint8Array.of(1,2,3) }; },

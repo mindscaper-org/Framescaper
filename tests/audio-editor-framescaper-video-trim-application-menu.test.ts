@@ -43,7 +43,7 @@ test('Framescaper trim planning is lazy per menu open and activation reads the l
 		},
 		planVideoTrim: (request: unknown) => {
 			previewRequests.push(request);
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 		commitVideoTrim: (request: unknown) => {
 			commitRequests.push(request);
@@ -51,7 +51,7 @@ test('Framescaper trim planning is lazy per menu open and activation reads the l
 		},
 		planVideoRollRippleTrim: (request: unknown) => {
 			previewRequests.push(request);
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 		commitVideoRollRippleTrim: (request: unknown) => {
 			commitRequests.push(request);
@@ -168,12 +168,12 @@ test('Framescaper slip/slide leaves build and plan only on menu materialization'
 			steps.push(step);
 			const request = step.mode === 'slip'
 				? Object.freeze({
-					mode: 'slip' as const,
+					mode: 'slip',
 					activeClipId: step.activeClipId,
 					requestedSourceInFrame: step.direction === 'earlier' ? 19 : 21,
 				})
 				: Object.freeze({
-					mode: 'slide' as const,
+					mode: 'slide',
 					activeClipId: step.activeClipId,
 					requestedStartSample: step.direction === 'earlier' ? 36_800 : 40_000,
 				});
@@ -182,7 +182,7 @@ test('Framescaper slip/slide leaves build and plan only on menu materialization'
 		},
 		planVideoSlipSlide: (request: unknown) => {
 			planned.push(request);
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 		commitVideoSlipSlide: (request: unknown) => {
 			committed.push(request);
@@ -246,7 +246,7 @@ test('Framescaper rate-stretch leaves plan lazily and activate from a fresh live
 		},
 		planVideoRateStretch: (request: unknown) => {
 			planned.push(request);
-			return Object.freeze({ kind: 'transform' as const });
+			return Object.freeze({ kind: 'transform' });
 		},
 		commitVideoRateStretch: (request: unknown) => {
 			committed.push(request);
@@ -338,20 +338,20 @@ test('workspace menu ports preserve ordinary and every nested trim facade reques
 	};
 	const actions = createVideoTrimApplicationMenuActions(controller, (operation) => operation());
 	const ordinary = Object.freeze({
-		activeClipId: 'video-clip', edge: 'left' as const, requestedBoundarySample: PLAYHEAD_SAMPLE,
+		activeClipId: 'video-clip', edge: 'left', requestedBoundarySample: PLAYHEAD_SAMPLE,
 	});
 	const rollRipple = Object.freeze({
-		mode: 'roll' as const, activeClipId: 'video-clip', edge: 'right' as const,
+		mode: 'roll', activeClipId: 'video-clip', edge: 'right',
 		requestedBoundarySample: PLAYHEAD_SAMPLE,
 	});
 	const step = Object.freeze({
-		mode: 'slip' as const, activeClipId: 'video-clip', direction: 'later' as const,
+		mode: 'slip', activeClipId: 'video-clip', direction: 'later',
 	});
 	const slipSlide = Object.freeze({
-		mode: 'slip' as const, activeClipId: 'video-clip', requestedSourceInFrame: 21,
+		mode: 'slip', activeClipId: 'video-clip', requestedSourceInFrame: 21,
 	});
 	const rateStretch = Object.freeze({
-		activeClipId: 'video-clip', edge: 'right' as const,
+		activeClipId: 'video-clip', edge: 'right',
 		requestedBoundarySample: PLAYHEAD_SAMPLE,
 	});
 
@@ -404,7 +404,7 @@ function clipBoundaryItems(value: unknown): readonly MenuItem[] {
 	}));
 }
 
-function topLevelMenu(value: unknown, id: string): MenuItem {
+function topLevelMenu(value: unknown, id: string) {
 	const menus = value as readonly MenuItem[];
 	const menu = menus.find((candidate) => candidate.id === id);
 	assert.ok(menu);

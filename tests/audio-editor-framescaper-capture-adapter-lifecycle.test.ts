@@ -16,12 +16,12 @@ test('adapter identities remain durable and shutdown seals recovery without disp
 		enabled: true,
 		embedded: false,
 		sourcePort: {
-			async probe() { return { status: 'available' as const, sourceRoles: ['display' as const] }; },
+			async probe() { return { status: 'available', sourceRoles: ['display'] }; },
 			async enumerate() { return { devices: [] }; },
 			async openPreview() {
 				return {
 					sources: [{
-						sourceId: 'guest-display', role: 'display' as const,
+						sourceId: 'guest-display', role: 'display',
 						stream: {}, track: {}, settings: {}, capabilities: {},
 					}],
 					async dispose() {},
@@ -42,7 +42,7 @@ test('adapter identities remain durable and shutdown seals recovery without disp
 			async findRecovery() { return null; },
 		},
 		captureOrigin: () => ({
-			projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: 'project-a', baseRevision: 1, baseSha256: SHA },
+			projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-a', baseRevision: 1, baseSha256: SHA },
 			origin: { sequenceId: 'sequence-a', playheadMicroseconds: 0, destination: 'both' },
 		}),
 		createSourceIdentity: (source) => `web-vcr:${source.sourceId}`,

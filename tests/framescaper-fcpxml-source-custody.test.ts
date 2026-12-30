@@ -11,7 +11,7 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
-function timeline(resource: string, story: string): string {
+function timeline(resource: string, story: string) {
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.10">
@@ -53,8 +53,8 @@ test('FCPXML materializes the explicit channel of a single-source companion inst
 	const { runtime } = createFixture({ createStableId: prefix => `${prefix}-${++id}` });
 	runtime.store.beginSourceWrite = async () => ({ write: async channels => {
 		assert.equal(channels.length, 1);
-		assert.equal(channels[0]![0], .5);
-		frames += channels[0]!.length;
+		assert.equal(channels[0][0], .5);
+		frames += channels[0].length;
 	}, commit: async () => undefined, abort: async () => undefined });
 	const imported = await createNativeProjectService(runtime).openInterchange(new File([text], 'Dialogue.fcpxml'), { mediaFiles: [audio] });
 	assert.ok(imported);

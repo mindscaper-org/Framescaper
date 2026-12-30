@@ -83,7 +83,7 @@ test('cancelling proxy body staging reports cancellation through its preserved c
 		pressure: () => null,
 		reportPreviewPressure: async () => undefined,
 		generate: async () => undefined,
-		attachExisting: (_sourceId, _candidate, options) => new Promise<void>((_resolve, reject) => {
+		attachExisting: (_sourceId, _candidate, options) => new Promise((_resolve, reject) => {
 			options?.signal?.addEventListener('abort', () => {
 				reject(failure);
 			}, { once: true });
@@ -386,8 +386,8 @@ for (const repaint of [false, true]) test(`Video Proxy retires a queued preview 
 		copy={{}} fileService={{}} run={operation => operation()} onClose={() => undefined} />);
 	try {
 		await act(async () => { render(); });
-		await change(dom.elements('select')[1]!, 'proxy');
-		await change(dom.elements('select')[1]!, 'original');
+		await change(dom.elements('select')[1], 'proxy');
+		await change(dom.elements('select')[1], 'original');
 		assert.deepEqual(calls, ['outgoing/proxy']);
 		generation += 1;
 		if (repaint) {
@@ -421,7 +421,7 @@ function deferred<Value>(): Readonly<{
 	return Object.freeze({ promise, resolve, reject });
 }
 
-async function change(node: TestElement, value: string): Promise<void> {
+async function change(node: TestElement, value: string) {
 	await act(async () => {
 		node.value = value;
 		props(node).onChange({ currentTarget: node, target: node });

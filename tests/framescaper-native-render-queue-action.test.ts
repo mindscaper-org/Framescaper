@@ -67,7 +67,7 @@ function installBridge(context: TestContext, overrides: Data = {}, queueEnabled 
 	});
 }
 
-function enqueue(runtime: Data, request?: unknown): Promise<void> {
+function enqueue(runtime: Data, request?: unknown) {
 	return (runtime.run as (surface: string, request: unknown) => Promise<void>)(
 		'render-queue-enqueue',
 		request,

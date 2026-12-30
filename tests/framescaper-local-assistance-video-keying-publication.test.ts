@@ -14,7 +14,6 @@ import { createVideoTimingAssetPublication } from '../src/common/editor/video-ti
 import { createUnreportedVideoSourceCharacteristicsV25 } from '../src/common/editor/video-source-professional-characteristics-v25.ts';
 import {
 	createFramescaperProjectAssistance,
-	type FramescaperProjectAssistance,
 } from '../src/framescaper/editor-project-assistance.ts';
 import {
 	createFramescaperProjectHistoryAssistance,
@@ -30,7 +29,7 @@ const PROFILE = FRAMESCAPER_ASSISTANCE_PROJECT_RUNTIME_PROFILE;
 const NOW = '2026-10-22T16:00:00.000Z';
 const BODY = new Blob([Uint8Array.of(0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4)], { type: 'video/webm' });
 
-function sourceProject(): FramescaperProjectAssistance {
+function sourceProject() {
 	const options = framescaperV20Options();
 	options.selection = { startFrame: 0, endFrame: 48_000,
 		trackIds: ['video-track'], clipIds: ['video-clip'], frequencyRange: null, annotationIds: [] };
@@ -134,7 +133,7 @@ async function result() {
 		modelId: 'corridorkey-2.0', modelVersion: '2.0' };
 }
 
-function rows(value: unknown): Data[] { return value as Data[]; }
+function rows(value: unknown) { return value as Data[]; }
 
 test('keying publishes the full source and changes only the chosen occurrence through undo and redo', async () => {
 	const original = sourceProject();
@@ -164,7 +163,7 @@ test('keying publishes the full source and changes only the chosen occurrence th
 	assert.deepEqual(fixture.project.clips, original.clips);
 	assert.equal(fixture.records.size, 2);
 	fixture.redo();
-	assert.equal(rows(fixture.project.clips)[0]!.sourceId, accepted.sourceId);
+	assert.equal(rows(fixture.project.clips)[0].sourceId, accepted.sourceId);
 	assert.equal(fixture.records.size, 2);
 	await assert.rejects(fixture.publication.accept(run, await result()), /already accepted/u);
 });
@@ -294,7 +293,7 @@ test('failed history admission cleans storage, but failed visual reload retains 
 	assert.equal(accepted.records.size, 2);
 	assert.ok(accepted.events.includes('commit'));
 	accepted.undo(); accepted.redo();
-	assert.equal(rows(accepted.project.clips)[0]!.sourceId, 'keyed-video-1');
+	assert.equal(rows(accepted.project.clips)[0].sourceId, 'keyed-video-1');
 });
 
 
@@ -302,7 +301,7 @@ test('full-source publication preserves a trimmed retime and the other occurrenc
 	const options = framescaperV20Options();
 	options.selection = { startFrame: 0, endFrame: 48_000,
 		trackIds: ['video-track'], clipIds: ['video-clip'], frequencyRange: null, annotationIds: [] };
-	const sourceClip = rows(options.clips)[0]!;
+	const sourceClip = rows(options.clips)[0];
 	options.clips = [
 		{ ...sourceClip, sequenceStartFrame: 3, sequenceFrameCount: 3, sourceInFrame: 2,
 			sourceFrameCount: 6, retimeMap: {
@@ -342,7 +341,7 @@ test('post-admission callback failure never reclaims media retained by the publi
 	await assert.rejects(fixture.publication.accept(run, await result()), /notification failed/u);
 	assert.equal(fixture.records.size, 2);
 	fixture.undo(); fixture.redo();
-	assert.equal(rows(fixture.project.clips)[0]!.sourceId, 'keyed-video-1');
+	assert.equal(rows(fixture.project.clips)[0].sourceId, 'keyed-video-1');
 });
 
 test('uncertain history ownership preserves both failure causes and the possibly referenced bodies', async () => {

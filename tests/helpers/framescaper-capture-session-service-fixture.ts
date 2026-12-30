@@ -114,7 +114,7 @@ export function serviceHarness(options: Readonly<{
 		},
 		releaseUserAction: (generation) => { events.push(`release-user-action:${String(generation)}`); },
 		captureOrigin: () => ({
-			projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, projectId: options.currentProjectId ?? 'project-a', baseRevision: 4, baseSha256: SHA },
+			projectFence: { schemaFamily: 'framescaper', schemaVersion: 1, projectId: options.currentProjectId ?? 'project-a', baseRevision: 4, baseSha256: SHA },
 			origin: { sequenceId: 'sequence-a', playheadMicroseconds: 2_000_000, destination: 'both' },
 		}),
 		originGuard: origin,

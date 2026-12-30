@@ -93,10 +93,10 @@ test('window follows the nearest same-sequence audio clip and advances with vide
 	assert.equal(first.sampleRate, sampleRate);
 	assert.equal(first.timelineFrame, 6);
 	assert.equal(first.windowStartFrame, 19);
-	assert.deepEqual([...first.channels![0]!], [0, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
+	assert.deepEqual([...first.channels![0]], [0, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
 	const next = await reader.window(entry(), 25, 7, signal);
 	assert.equal(next.windowStartFrame, 20);
-	assert.deepEqual([...next.channels![0]!], [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
+	assert.deepEqual([...next.channels![0]], [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
 	assert.ok(reads.length > 0);
 	reader.dispose();
 });
@@ -110,8 +110,8 @@ test('the window moves from timeline zero through leading silence', async () => 
 	const second = await reader.window(entry(), 1, 1, signal);
 	assert.equal(first.windowStartFrame, -5);
 	assert.equal(second.windowStartFrame, -4);
-	assert.deepEqual([...first.channels![0]!], [0, 0, 0, 0, 0, 0, 1, 2, 3, 4]);
-	assert.deepEqual([...second.channels![0]!], [0, 0, 0, 0, 0, 1, 2, 3, 4, 5]);
+	assert.deepEqual([...first.channels![0]], [0, 0, 0, 0, 0, 0, 1, 2, 3, 4]);
+	assert.deepEqual([...second.channels![0]], [0, 0, 0, 0, 0, 1, 2, 3, 4, 5]);
 	reader.dispose();
 });
 
@@ -139,7 +139,7 @@ test('specific source IDs select among overlaps and ignore clips in other sequen
 	});
 	const signal = new AbortController().signal;
 	const chosen = await reader.window(entry(['audio-source-b']), 8, 2, signal);
-	assert.deepEqual([...chosen.channels![0]!], [0, 0, 20, 21, 22, 23, 24, 25, 26, 27]);
+	assert.deepEqual([...chosen.channels![0]], [0, 0, 20, 21, 22, 23, 24, 25, 26, 27]);
 	await assert.rejects(reader.window(entry(['other-source']), 8, 2, signal), /audio clip|sequence|source/iu);
 	reader.dispose();
 });
@@ -151,7 +151,7 @@ test('source offsets, reverse, gain and fades affect PCM supplied to the picture
 		})]), store: store([]),
 	});
 	const window = await reader.window(entry(['audio-source']), 5, 1, new AbortController().signal);
-	assert.deepEqual([...window.channels![0]!], [0, 12, 22, 20, 18, 16, 14, 12, 10, 8]);
+	assert.deepEqual([...window.channels![0]], [0, 12, 22, 20, 18, 16, 14, 12, 10, 8]);
 	reader.dispose();
 });
 
@@ -171,7 +171,7 @@ test('warped audio follows the shared clip source map at each timeline sample', 
 	const window = await reader.window(entry(), 5, 1, new AbortController().signal);
 	const expected = [4, 4.4, 4.8, 5.2, 5.6, 6, 7.6, 9.2, 10.8, 12.4];
 	for (const [index, value] of expected.entries()) {
-		assert.ok(Math.abs(window.channels![0]![index]! - value) < 0.000_001);
+		assert.ok(Math.abs(window.channels![0][index] - value) < 0.000_001);
 	}
 	reader.dispose();
 });
@@ -192,7 +192,7 @@ test('surround source channels all contribute to the visual signal', async () =>
 	});
 	const window = await reader.window(entry(), 5, 1, new AbortController().signal);
 	assert.equal(window.channels?.length, 1);
-	assert.ok(window.channels![0]!.every((value) => Math.abs(value - 1 / 6) < 0.000_001));
+	assert.ok(window.channels[0].every((value) => Math.abs(value - 1 / 6) < 0.000_001));
 	reader.dispose();
 });
 
@@ -211,9 +211,9 @@ test('high-rate ten-second windows use bounded PCM at the effective sample rate'
 	assert.equal(window.windowStartFrame, 0);
 	assert.equal(window.sampleRate, 96_000);
 	assert.equal(window.channels?.length, 2);
-	assert.equal(window.channels![0]!.length, 960_001);
-	assert.deepEqual([...window.channels![0]!.subarray(0, 4)], [0, 8, 16, 24]);
-	assert.deepEqual([...window.channels![1]!.subarray(0, 4)], [7, 15, 23, 31]);
+	assert.equal(window.channels[0].length, 960_001);
+	assert.deepEqual([...window.channels[0].subarray(0, 4)], [0, 8, 16, 24]);
+	assert.deepEqual([...window.channels[1].subarray(0, 4)], [7, 15, 23, 31]);
 	assert.equal(renderSoundVisualizerRgba({
 		mode: 'waveform', channels: window.channels, sampleRate: window.sampleRate,
 		windowStartFrame: window.windowStartFrame, timelineFrame: window.timelineFrame,
@@ -245,12 +245,12 @@ test('high-rate waveform bins retain positive and negative off-grid transients',
 	const first = await reader.window(entry([], 10), 3_840_000, 1, signal);
 	const shifted = await reader.window(entry([], 10), 3_840_001, 2, signal);
 	const nextBin = await reader.window(entry([], 10), 3_840_008, 3, signal);
-	assert.equal(first.channels![0]![0], -0.75);
-	assert.equal(first.channels![1]![0], 1);
-	assert.equal(shifted.channels![0]![0], -0.75);
-	assert.equal(shifted.channels![1]![0], 1);
-	assert.equal(nextBin.channels![0]![0], 0);
-	assert.equal(nextBin.channels![1]![0], 0);
+	assert.equal(first.channels![0][0], -0.75);
+	assert.equal(first.channels![1][0], 1);
+	assert.equal(shifted.channels![0][0], -0.75);
+	assert.equal(shifted.channels![1][0], 1);
+	assert.equal(nextBin.channels![0][0], 0);
+	assert.equal(nextBin.channels![1][0], 0);
 	reader.dispose();
 });
 
@@ -268,9 +268,9 @@ test('reused high-rate edge bin clears a transient after the view passes its cli
 	const signal = new AbortController().signal;
 	const first = await reader.window(entry([], 10), 3_840_000, 1, signal);
 	const shifted = await reader.window(entry([], 10), 3_840_001, 2, signal);
-	assert.equal(first.channels![1]![0], 1);
-	assert.equal(shifted.channels![0]![0], 0);
-	assert.equal(shifted.channels![1]![0], 0);
+	assert.equal(first.channels![1][0], 1);
+	assert.equal(shifted.channels![0][0], 0);
+	assert.equal(shifted.channels![1][0], 0);
 	reader.dispose();
 });
 
@@ -292,13 +292,13 @@ test('sequential waveform windows reuse overlap and read only the exposed PCM', 
 	});
 	const signal = new AbortController().signal;
 	const first = await reader.window(entry([], 0.16), 100, 1, signal);
-	first.channels![0]![4] = -1;
+	first.channels![0][4] = -1;
 	const firstReadCount = reads.length;
 	const next = await reader.window(entry([], 0.16), 104, 2, signal);
 	assert.equal(firstReadCount, 40);
 	assert.deepEqual(reads.slice(firstReadCount), [45]);
-	assert.deepEqual([...next.channels![0]!], Array.from({ length: 160 }, (_, index) => index + 24));
-	assert.equal(first.channels![0]![0], 20);
+	assert.deepEqual([...next.channels![0]], Array.from({ length: 160 }, (_, index) => index + 24));
+	assert.equal(first.channels![0][0], 20);
 	assert.notStrictEqual(first.channels![0], next.channels![0]);
 	reader.dispose();
 });
@@ -311,8 +311,8 @@ test('waveform overlap cache does not cross a changed nearest clip or a seek', a
 	const early = await reader.window(entry(), 9, 1, signal);
 	const late = await reader.window(entry(), 10, 2, signal);
 	const back = await reader.window(entry(), 9, 3, signal);
-	assert.deepEqual([...early.channels![0]!], [4, 5, 6, 7, 8, 9, 0, 0, 0, 0]);
-	assert.deepEqual([...late.channels![0]!], [0, 0, 0, 0, 0, 20, 21, 22, 23, 24]);
+	assert.deepEqual([...early.channels![0]], [4, 5, 6, 7, 8, 9, 0, 0, 0, 0]);
+	assert.deepEqual([...late.channels![0]], [0, 0, 0, 0, 0, 20, 21, 22, 23, 24]);
 	assert.deepEqual(back.channels, early.channels);
 	reader.dispose();
 });
@@ -325,7 +325,7 @@ test('reused waveform PCM matches a fresh read through reverse, gain and fades',
 	const signal = new AbortController().signal;
 	const reader = createFramescaperSoundVisualizerWindowReader({ project: audioProject, store: store([]) });
 	const first = await reader.window(entry(), 10, 1, signal);
-	const before = first.channels![0]!.slice();
+	const before = first.channels![0].slice();
 	const reused = await reader.window(entry(), 11, 2, signal);
 	const fresh = createFramescaperSoundVisualizerWindowReader({ project: audioProject, store: store([]) });
 	const reference = await fresh.window(entry(), 11, 2, signal);

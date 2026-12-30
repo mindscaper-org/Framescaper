@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { framescaperCaptionCustody } from './helpers/framescaper-caption-custody.ts';
 
-function imsc(body: string, options: Readonly<{ encoding?: string; language?: string; id?: string; head?: string }> = {}): string {
+function imsc(body: string, options: Readonly<{ encoding?: string; language?: string; id?: string; head?: string }> = {}) {
 	return `<?xml version="1.0" encoding="${options.encoding ?? 'UTF-8'}"?>`
 		+ '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ `xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:id="${options.id ?? 'captions'}" xml:lang="${options.language ?? 'en'}" xml:space="preserve" `
@@ -13,7 +13,7 @@ function imsc(body: string, options: Readonly<{ encoding?: string; language?: st
 		+ `${options.head ?? ''}<body><div>${body}</div></body></tt>`;
 }
 
-function cue(text: string, attributes = ''): string {
+function cue(text: string, attributes = '') {
 	return `<p xml:id="cue" begin="0t" end="1000t"${attributes}>${text}</p>`;
 }
 

@@ -75,7 +75,7 @@ function presentation(overrides: Data = {}): Data {
 	};
 }
 
-function finishingNode(overrides: Data = {}): UnifiedExactRenderFinishingNode {
+function finishingNode(overrides: Data = {}) {
 	return {
 		kind: 'finishing', nodeId: 'render:finishing:main-sequence', sequenceId: 'main-sequence',
 		colorContext: {
@@ -91,7 +91,7 @@ function finishingNode(overrides: Data = {}): UnifiedExactRenderFinishingNode {
 	} as unknown as UnifiedExactRenderFinishingNode;
 }
 
-function visualEntry(source: Data, overrides: Data = {}): UnifiedExactRenderVisualFrameEntryV13 {
+function visualEntry(source: Data, overrides: Data = {}) {
 	return {
 		nodeId: 'render:visual:still-clip', modelId: 'still-clip', modelKind: source.kind,
 		trackId: 'video-track', authoredState: { source, clip: { id: 'still-clip' } },
@@ -108,7 +108,7 @@ function rectangleGraph(id: string, x: number, y: number, width: number, height:
 }
 
 /** Swap in a fake document and hand back the restoration the test must run. */
-function installDocument(value: unknown): () => void {
+function installDocument(value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value });
 	return () => {

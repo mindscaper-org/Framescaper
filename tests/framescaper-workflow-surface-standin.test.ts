@@ -35,7 +35,7 @@ const ADDRESS: ParameterAddress = {
 	parameterId: 'gain',
 };
 
-function source(relativePath: string): string {
+function source(relativePath: string) {
 	return readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8');
 }
 

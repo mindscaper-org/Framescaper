@@ -17,7 +17,7 @@ import { deferred } from './helpers/async-test-control.ts';
 
 type Data = Record<string, unknown>;
 
-function project(): Data {
+function project() {
 	return createFramescaperProjectTimelineImage(PROFILE, {} as never) as unknown as Data;
 }
 
@@ -52,7 +52,7 @@ function request(overrides: Data = {}): never {
 	} as unknown as never;
 }
 
-async function run(overrides: Data = {}): Promise<Data> {
+async function run(overrides: Data = {}) {
 	return await importImages(request(overrides)) as unknown as Data;
 }
 
@@ -79,7 +79,7 @@ test('a file whose decode fails is reported without failing the whole gesture', 
 		{ fileName: 'second.png', status: 'failed' },
 	]);
 	assert.equal(
-		(result.files as Data[])[0]!.message,
+		(result.files as Data[])[0].message,
 		'the image could not be decoded',
 		'each file carries its own reason rather than one gesture-wide error',
 	);
@@ -104,7 +104,7 @@ test('a file that changed size while being read is refused as changed', async ()
 	});
 
 	assert.match(
-		String((result.files as Data[])[0]!.message),
+		String((result.files as Data[])[0].message),
 		/changed while it was read/u,
 	);
 });
@@ -240,7 +240,7 @@ test('an accepted image file warning runs before reading, while refusal or a rep
 		events.push('confirmed'); return true;
 	} });
 	assert.deepEqual(events, ['confirmed', 'read']);
-	assert.equal((result.files as Data[])[0]!.message, 'read stopped');
+	assert.equal((result.files as Data[])[0].message, 'read stopped');
 	events.length = 0;
 	await assert.rejects(run({ files: [oversized], confirmFileSizeWarning: async () => false }), { name: 'AbortError' });
 	let current = true;

@@ -18,13 +18,13 @@ import { framescaperModelOptions } from './helpers/framescaper-model-fixture-com
 const snapshot = Object.freeze({
 	id: 'clip',
 	retimeMap: Object.freeze({
-		feature: 'video-retime' as const,
-		version: 2 as const,
+		feature: 'video-retime',
+		version: 2,
 		points: Object.freeze([
 			Object.freeze({ outerFrame: 0, sourceFrame: Object.freeze({ num: 0, den: 1 }) }),
 			Object.freeze({ outerFrame: 10, sourceFrame: Object.freeze({ num: 5, den: 1 }) }),
 		]),
-		segments: Object.freeze([Object.freeze({ mode: 'constant-forward' as const })]),
+		segments: Object.freeze([Object.freeze({ mode: 'constant-forward' })]),
 	}),
 });
 
@@ -53,14 +53,14 @@ test('re-probe retime conformance rescales ramp velocities with source points', 
 	const ramp = Object.freeze({
 		id: 'clip',
 		retimeMap: Object.freeze({
-			feature: 'video-retime' as const,
-			version: 2 as const,
+			feature: 'video-retime',
+			version: 2,
 			points: Object.freeze([
 				Object.freeze({ outerFrame: 0, sourceFrame: Object.freeze({ num: 0, den: 1 }) }),
 				Object.freeze({ outerFrame: 10, sourceFrame: Object.freeze({ num: 10, den: 1 }) }),
 			]),
 			segments: Object.freeze([Object.freeze({
-				mode: 'ramp-forward' as const,
+				mode: 'ramp-forward',
 				startVelocity: Object.freeze({ num: 1, den: 1 }),
 				endVelocity: Object.freeze({ num: 1, den: 1 }),
 			})]),

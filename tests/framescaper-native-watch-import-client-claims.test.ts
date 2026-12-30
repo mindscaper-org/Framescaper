@@ -8,7 +8,7 @@ import test from 'node:test';
 import {
 	ATTACHED, BYTES, CLAIM_ID, CONTENT_SHA256, EMPTY, IMPORTED, LAST_MODIFIED, LOCATOR_ID, LOCATOR_REVISION,
 	MIME, NAME, PROJECT_ID, PROXY_SHA256, SIZE, WITH_EXISTING, claim, messages, projectAt, rig, videoSource, watchedFile,
-	type Data, type Rig,
+	type Data,
 } from './helpers/framescaper-native-watch-import-rig.ts';
 
 test('a claim that is not an exact pathless record is refused before any acknowledgement', async () => {
@@ -43,7 +43,7 @@ test('every out-of-contract claim field is refused with an invalid-claim type er
 	];
 
 	for (const overrides of invalid) {
-		const label = Object.keys(overrides)[0]!;
+		const label = Object.keys(overrides)[0];
 		const scope = rig({ claim: claim(overrides) });
 
 		assert.equal(await scope.watcher.pollNow(), false, `${label} must not import`);
@@ -94,7 +94,7 @@ test('a claim aimed at a stale project revision is negatively acknowledged', asy
 
 	assert.equal(await other.watcher.pollNow(), false);
 	assert.deepEqual(messages(other.rec), ['A watch-import claim targets a stale selected project.']);
-	assert.equal(other.rec.completions[0]!.projectId, 'project-2');
+	assert.equal(other.rec.completions[0].projectId, 'project-2');
 });
 
 test('an unavailable or stale watched locator fails the import before it starts', async () => {
@@ -109,7 +109,7 @@ test('an unavailable or stale watched locator fails the import before it starts'
 		assert.equal(await scope.watcher.pollNow(), false);
 		assert.deepEqual(messages(scope.rec), ['The watched linked-video locator is unavailable or stale.']);
 		assert.deepEqual(scope.rec.imports, []);
-		assert.equal(scope.rec.completions[0]!.success, false);
+		assert.equal(scope.rec.completions[0].success, false);
 	}
 });
 
@@ -138,17 +138,17 @@ test('a materialized file whose content digest no longer matches the claim is re
 	assert.equal(await scope.watcher.pollNow(), false);
 	assert.deepEqual(messages(scope.rec), ['The watched video digest changed before import.']);
 	assert.deepEqual(scope.rec.imports, []);
-	assert.equal(scope.rec.completions[0]!.contentSha256, 'f'.repeat(64));
+	assert.equal(scope.rec.completions[0].contentSha256, 'f'.repeat(64));
 });
 
 test('a link-mode import commits one revision, flushes it and acknowledges success', async () => {
-	const scope: Rig = rig({ onImportFiles: (state) => { state.project = IMPORTED; } });
+	const scope = rig({ onImportFiles: (state) => { state.project = IMPORTED; } });
 
 	assert.equal(await scope.watcher.pollNow(), true);
 	assert.deepEqual(messages(scope.rec), []);
 	assert.equal(scope.rec.imports.length, 1);
-	assert.equal((scope.rec.imports[0]!.files[0] as File).name, NAME);
-	assert.deepEqual(scope.rec.imports[0]!.options, {
+	assert.equal((scope.rec.imports[0].files[0] as File).name, NAME);
+	assert.deepEqual(scope.rec.imports[0].options, {
 		destination: 'project-bin',
 		linkedVideoLocatorId: LOCATOR_ID,
 		linkedVideoLocatorRevision: LOCATOR_REVISION,
@@ -168,7 +168,7 @@ test('a copy-mode import carries no linked-video locator into the importer', asy
 	});
 
 	assert.equal(await scope.watcher.pollNow(), true);
-	assert.deepEqual(scope.rec.imports[0]!.options, { destination: 'project-bin' });
+	assert.deepEqual(scope.rec.imports[0].options, { destination: 'project-bin' });
 });
 
 test('an import that does not advance the project by exactly one revision is refused', async () => {
@@ -231,8 +231,8 @@ test('an existing-source claim that names no committed source is negatively ackn
 	assert.deepEqual(messages(scope.rec),
 		['The watched video is not uniquely committed in the selected project bin.']);
 	assert.deepEqual(scope.rec.imports, [], 'an existing-source claim never imports');
-	assert.equal(scope.rec.completions[0]!.success, false);
-	assert.equal(scope.rec.completions[0]!.sourceId, null);
+	assert.equal(scope.rec.completions[0].success, false);
+	assert.equal(scope.rec.completions[0].sourceId, null);
 });
 
 test('an existing-source claim with no proxy work reports empty work and returns the claim', async () => {
@@ -259,8 +259,8 @@ test('proxy generation on an existing source commits and acknowledges the attach
 	assert.deepEqual(messages(scope.rec), []);
 	assert.deepEqual(scope.rec.generated, ['source-existing']);
 	assert.deepEqual(scope.rec.flushes, [{ forceCurrentSnapshot: true }]);
-	assert.equal(scope.rec.completions[0]!.committedProjectRevision, 3);
-	assert.equal(scope.rec.completions[0]!.success, true);
+	assert.equal(scope.rec.completions[0].committedProjectRevision, 3);
+	assert.equal(scope.rec.completions[0].success, true);
 });
 
 test('a proxy claim offered against an already-attached source is refused as complete work', async () => {
@@ -273,7 +273,7 @@ test('a proxy claim offered against an already-attached source is refused as com
 	assert.equal(await scope.watcher.pollNow(), false);
 	assert.deepEqual(messages(scope.rec), ['The main process offered already-complete proxy work.']);
 	assert.deepEqual(scope.rec.generated, [], 'complete work must not be regenerated');
-	assert.equal(scope.rec.completions[0]!.success, false);
+	assert.equal(scope.rec.completions[0].success, false);
 });
 
 test('a proxy claim without a bound proxy scheduler is refused', async () => {
@@ -284,7 +284,7 @@ test('a proxy claim without a bound proxy scheduler is refused', async () => {
 
 	assert.equal(await scope.watcher.pollNow(), false);
 	assert.deepEqual(messages(scope.rec), ['The selected authenticated proxy scheduler is unavailable.']);
-	assert.equal(scope.rec.completions[0]!.success, false);
+	assert.equal(scope.rec.completions[0].success, false);
 });
 
 test('proxy generation that publishes no exact attachment returns the unfinished claim', async () => {

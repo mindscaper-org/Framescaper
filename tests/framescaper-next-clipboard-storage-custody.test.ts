@@ -10,7 +10,7 @@ import { createNativeMediaCapabilitySnapshotV1 } from '../src/common/editor/nati
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 type Data = Readonly<Record<string, unknown>>;
-function record(value: unknown): Data { assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
+function record(value: unknown) { assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
 function nativeBridge() {
 	const transactionId = 'f'.repeat(40), bodies = new Map<string, Uint8Array>();
 	const bytes = Uint8Array.of(1,2,3);

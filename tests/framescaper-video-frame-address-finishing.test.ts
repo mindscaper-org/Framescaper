@@ -16,7 +16,7 @@ test('concurrent frame resolves share decoder creation and account for one cache
 	const addressing = createFramescaperVideoFrameAddressFinishing({
 		sources: new Map([['video-source', new Blob(['video'])]]),
 		timingViewsBySourceId: new Map([[
-			'video-source', { kind: 'cfr' as const, rate: { num: 30, den: 1 }, frameCount: 2 },
+			'video-source', { kind: 'cfr', rate: { num: 30, den: 1 }, frameCount: 2 },
 		]]),
 		maximumCacheBytes: 8,
 		async createDecoder() {
@@ -55,7 +55,7 @@ test('an oversized frame request preserves smaller warm cache entries', async ()
 	const addressing = createFramescaperVideoFrameAddressFinishing({
 		sources: new Map([['video-source', new Blob(['video'])]]),
 		timingViewsBySourceId: new Map([[
-			'video-source', { kind: 'cfr' as const, rate: { num: 30, den: 1 }, frameCount: 2 },
+			'video-source', { kind: 'cfr', rate: { num: 30, den: 1 }, frameCount: 2 },
 		]]),
 		maximumCacheBytes: 8,
 		createDecoder: () => ({
@@ -109,7 +109,7 @@ test('decoder creation finishing after disposal cannot reopen frame addressing',
 	const addressing = createFramescaperVideoFrameAddressFinishing({
 		sources: new Map([['video-source', new Blob(['video'])]]),
 		timingViewsBySourceId: new Map([[
-			'video-source', { kind: 'cfr' as const, rate: { num: 30, den: 1 }, frameCount: 1 },
+			'video-source', { kind: 'cfr', rate: { num: 30, den: 1 }, frameCount: 1 },
 		]]),
 		async createDecoder() {
 			await decoderReady;

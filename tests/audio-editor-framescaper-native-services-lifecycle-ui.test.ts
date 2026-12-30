@@ -27,8 +27,8 @@ const ROOT_ID = 'ab'.repeat(16);
 const RULE_ID = 'cd'.repeat(16);
 const JOB_ID = '12'.repeat(20);
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 });
 
 test('renderer lifecycle actions call only exact bridge methods and refresh authoritative state', async () => {
@@ -143,11 +143,11 @@ test('polling reuses validated queue rows and checks changed rows for malformed 
 	const first = await store.refresh();
 	queue = queue.map((item) => ({ ...item }));
 	assert.equal(await store.refresh(), first);
-	queue = [queue[0]!, { ...queue[1]!, progress: 0.6 }];
+	queue = [queue[0], { ...queue[1], progress: 0.6 }];
 	const second = await store.refresh();
 	assert.equal(second.services.queue[0], first.services.queue[0]);
 	assert.notEqual(second.services.queue[1], first.services.queue[1]);
-	queue = [queue[0]!, { ...queue[1]!, progress: 2 }];
+	queue = [queue[0], { ...queue[1], progress: 2 }];
 	await assert.rejects(() => store.refresh(), /progress value is invalid/u);
 	assert.equal(store.getSnapshot(), second);
 	assert.equal(changes, 2);
@@ -298,7 +298,7 @@ test('a superseded refresh response never overwrites a newer one', async () => {
 	const pending: Array<(value: FramescaperNativeServicesProjection) => void> = [];
 	const bridge = {
 		...lifecycleBridge().bridge,
-		snapshot: () => new Promise<FramescaperNativeServicesProjection>((resolve) => {
+		snapshot: () => new Promise((resolve) => {
 			pending.push(resolve);
 		}),
 	} as FramescaperNativeServicesBridge;
@@ -307,11 +307,11 @@ test('a superseded refresh response never overwrites a newer one', async () => {
 	const slow = store.refresh();
 	const fast = store.refresh();
 	// The newer request answers first, then the older one arrives late.
-	pending[1]!({ ...snapshot(), nativeMediaEnabled: false });
+	pending[1]({ ...snapshot(), nativeMediaEnabled: false });
 	await fast;
 	assert.equal(store.getSnapshot()?.services.nativeMediaEnabled, false);
 
-	pending[0]!({ ...snapshot(), nativeMediaEnabled: true });
+	pending[0]({ ...snapshot(), nativeMediaEnabled: true });
 	await slow;
 	assert.equal(
 		store.getSnapshot()?.services.nativeMediaEnabled,

@@ -43,7 +43,7 @@ function pictureOptions(): Data {
 	return { ...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] } };
 }
 
-function projectOf(options: Data): Data {
+function projectOf(options: Data) {
 	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
 }
 
@@ -100,12 +100,12 @@ test('every requested cell is rendered through the exact preview session at its 
 		{ url: 'blob:cell-1', width: WIDTH, height: HEIGHT, aborted: false },
 	], 'each cell is decoded at the requested thumbnail box, not at source size');
 	assert.deepEqual(disposals, ['8x4', '8x4'], 'every decoded plate is released with its cell');
-	canvases[0]!.getContext!('2d')!.putImageData({ data: new Uint8ClampedArray(WIDTH * HEIGHT * 4).fill(91) });
-	assert.notEqual(rendered[0]!.pixels.buffer, rendered[1]!.pixels.buffer);
+	canvases[0].getContext!('2d')!.putImageData({ data: new Uint8ClampedArray(WIDTH * HEIGHT * 4).fill(91) });
+	assert.notEqual(rendered[0].pixels.buffer, rendered[1].pixels.buffer);
 	for (const [index, cell] of rendered.entries()) {
 		assert.ok(cell.pixels instanceof Uint8Array);
 		assert.equal(cell.pixels.length, WIDTH * HEIGHT * 4);
-		assert.ok(cell.pixels.buffer === canvases[0]!.readbacks[index]!.buffer,
+		assert.ok(cell.pixels.buffer === canvases[0].readbacks[index].buffer,
 			'the independently owned canvas readback needs no second full pixel buffer');
 		assert.deepEqual(
 			[...cell.pixels.slice(0, 4)],
@@ -184,14 +184,14 @@ test('the authored clip presentation is carried into the cell the strip composit
 	installDom(t, { plateFill: 255 });
 	const brightness = async (opacity: number): Promise<readonly number[]> => {
 		const options = pictureOptions();
-		(options.clips as Data[])[0]!.videoComposition = {
+		(options.clips as Data[])[0].videoComposition = {
 			...DEFAULT_VIDEO_CLIP_COMPOSITION, opacity,
 		};
 		const rendered = await cells({
 			project: projectOf(options),
 			decodeSource: () => Promise.resolve(decoded([], WIDTH, HEIGHT)),
 		});
-		return [...rendered[0]!.pixels.slice(0, 4)];
+		return [...rendered[0].pixels.slice(0, 4)];
 	};
 
 	const opaque = await brightness(1);
@@ -228,7 +228,7 @@ test('a project with no picture clips composes no session and answers with no fi
 	const options = pictureOptions();
 	options.clips = (options.clips as Data[]).filter(({ kind }) => kind === 'audio');
 	options.tracks = (options.tracks as Data[]).filter(({ type }) => type === 'audio');
-	(options.sequences as Data[])[0]!.trackIds = ['audio-track'];
+	(options.sequences as Data[])[0].trackIds = ['audio-track'];
 	(options.projectBin as Data).clips = [];
 	delete options.videoTransitionsByTrackId;
 
@@ -332,7 +332,7 @@ test('a decode failure is surfaced to the caller unchanged', async (t) => {
  * the decode seam. Nothing is created between that canvas and the first decode,
  * so the newest canvas is the output the strip will read its pixels back from.
  */
-function sabotage(canvases: readonly CanvasStub[], replacement: CanvasStub['getContext']): void {
+function sabotage(canvases: readonly CanvasStub[], replacement: CanvasStub['getContext']) {
 	const output = canvases.at(-1);
 	assert.ok(output, 'the session opens its exact output canvas before the first decode');
 	output.getContext = replacement;
@@ -382,7 +382,7 @@ test('the shipped decode scales an object URL down through an image element and 
 	);
 	assert.equal(dom.images.length, 1);
 	assert.deepEqual(
-		{ decoding: dom.images[0]!.decoding, src: dom.images[0]!.src },
+		{ decoding: dom.images[0].decoding, src: dom.images[0].src },
 		{ decoding: 'async', src: 'blob:cell-0' },
 		'the plate is loaded as an image, which is what the shipped policy admits for a blob URL',
 	);
@@ -392,7 +392,7 @@ test('the shipped decode scales an object URL down through an image element and 
 		dom.canvases.map(({ width, height }) => [width, height]),
 		[[WIDTH, HEIGHT], [64, 16], [64, 16]],
 	);
-	assert.equal(dom.canvases[1]!.clears, 1, 'the plate canvas is cleared when its cell is released');
+	assert.equal(dom.canvases[1].clears, 1, 'the plate canvas is cleared when its cell is released');
 	assert.equal(abortListeners, 0, 'a completed image decode releases its abort listener');
 });
 
@@ -403,7 +403,7 @@ test('cancelling while the plate image decodes rejects with the caller reason an
 		bitmap: { width: 128, height: 72 },
 		decodeImage: () => {
 			queueMicrotask(() => { controller.abort(reason); });
-			return new Promise<void>(() => undefined);
+			return new Promise(() => undefined);
 		},
 	});
 
@@ -412,7 +412,7 @@ test('cancelling while the plate image decodes rejects with the caller reason an
 		(error: unknown) => error === reason,
 	);
 	assert.equal(dom.images.length, 1);
-	assert.equal(dom.images[0]!.src, '', 'an abandoned load releases the object URL it was given');
+	assert.equal(dom.images[0].src, '', 'an abandoned load releases the object URL it was given');
 });
 
 test('cancelling after the plate image loads skips a bitmap acquisition', async (t) => {
@@ -449,8 +449,8 @@ test('cancelling while the browser bitmap is pending releases the filmstrip befo
 		await started.promise;
 		controller.abort(reason);
 		assert.equal(await remainsPending(result), false);
-		assert.equal(images[0]!.src, '', 'the image load is released during cancellation');
-		assert.equal(canvases[0]!.clears, 1, 'the exact output is retired while native decode is still pending');
+		assert.equal(images[0].src, '', 'the image load is released during cancellation');
+		assert.equal(canvases[0].clears, 1, 'the exact output is retired while native decode is still pending');
 	} finally {
 		bitmap.resolve({ width: 128, height: 72, close() { closes++; } } as ImageBitmap);
 		assert.strictEqual(await result, reason);

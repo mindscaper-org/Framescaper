@@ -35,22 +35,22 @@ function videoClip(id: string, start: number, count: number, overrides: Data = {
 	};
 }
 
-async function author(surface: string, value: unknown): Promise<Prepared> {
+async function author(surface: string, value: unknown) {
 	return await prepare(surface as never, value) as unknown as Prepared;
 }
 
-function batched(prepared: Prepared): Data[] {
+function batched(prepared: Prepared) {
 	assert.equal(prepared.command.type, 'batch', 'generator authoring is committed as one batch');
 	return prepared.command.commands as Data[];
 }
 
-function commandOfType(commands: readonly Data[], type: string): Data {
+function commandOfType(commands: readonly Data[], type: string) {
 	const found = commands.find((command) => command.type === type);
 	assert.ok(found, `the batch must carry a ${type} command`);
 	return found;
 }
 
-function sourceOf(commands: readonly Data[]): Data {
+function sourceOf(commands: readonly Data[]) {
 	return commandOfType(commands, 'video-visual-source/set').source as Data;
 }
 
@@ -132,7 +132,7 @@ test('a generator follows the selected unlocked track and lands after its existi
 			videoClip('b1', 0, 4), videoClip('b2', 10, 6, { sequenceId: 'other-sequence' }),
 		],
 	});
-	const placement = async (surface: string, trackIds: readonly string[]): Promise<Data> => commandOfType(
+	const placement = async (surface: string, trackIds: readonly string[]) => commandOfType(
 		batched(await author(surface, { ...placed, selection: { trackIds: [...trackIds] } })),
 		'video-visual-clip/set',
 	);

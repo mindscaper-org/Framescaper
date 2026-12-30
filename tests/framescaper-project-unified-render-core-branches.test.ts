@@ -104,11 +104,11 @@ test('project sample rate and sequence rate must be positive reduced rationals',
 
 test('opaque extension state on a source, a track, or a clip is refused as unrepresented', () => {
 	const cases: readonly [string, (project: Data) => void, RegExp][] = [
-		['source', (project) => { sources(project)[0]!.opaqueExtensions = { legacy: 1 }; },
+		['source', (project) => { sources(project)[0].opaqueExtensions = { legacy: 1 }; },
 			/video source video-source\.opaqueExtensions contains render state/u],
-		['track', (project) => { tracks(project)[0]!.opaqueExtensions = { legacy: 1 }; },
+		['track', (project) => { tracks(project)[0].opaqueExtensions = { legacy: 1 }; },
 			/video track video-track\.opaqueExtensions contains render state/u],
-		['clip', (project) => { clips(project)[0]!.opaqueExtensions = { legacy: 1 }; },
+		['clip', (project) => { clips(project)[0].opaqueExtensions = { legacy: 1 }; },
 			/video clip video-clip\.opaqueExtensions contains render state/u],
 	];
 	for (const [name, mutate, message] of cases) {
@@ -124,25 +124,25 @@ test('opaque extension state on a source, a track, or a clip is refused as unrep
 
 test('legacy clip speed state and inexact inherited picture state are refused', () => {
 	const speed = baseProject();
-	clips(speed)[0]!.speedRatio = 2;
+	clips(speed)[0].speedRatio = 2;
 	assert.throws(
 		() => createFramescaperUnifiedRenderFoundation(speed, authorityFor(speed)),
 		{ name: 'RangeError', message: /Video clip video-clip has legacy speed state/u },
 	);
 	const effects = baseProject();
-	clips(effects)[0]!.videoEffects = {};
+	clips(effects)[0].videoEffects = {};
 	assert.throws(
 		() => createFramescaperUnifiedRenderFoundation(effects, authorityFor(effects)),
 		{ name: 'TypeError', message: /Video clip video-clip effects must be an exact array/u },
 	);
 	const keyframes = baseProject();
-	clips(keyframes)[0]!.videoKeyframes = null;
+	clips(keyframes)[0].videoKeyframes = null;
 	assert.throws(
 		() => createFramescaperUnifiedRenderFoundation(keyframes, authorityFor(keyframes)),
 		{ name: 'TypeError', message: /video clip video-clip\.videoKeyframes must be an object/u },
 	);
 	const composition = baseProject();
-	clips(composition)[0]!.videoComposition = [];
+	clips(composition)[0].videoComposition = [];
 	assert.throws(
 		() => createFramescaperUnifiedRenderFoundation(composition, authorityFor(composition)),
 		{ name: 'TypeError', message: /video clip video-clip\.videoComposition must be an object/u },
@@ -158,7 +158,7 @@ test('generatedNodeId names the family-scoped identity and refuses project colli
 		{ name: 'RangeError', message: /render:clip:video-clip collides with project identity/u },
 	);
 	const project = baseProject();
-	(record(project.projectBin).clips as Data[])[0]!.id = 'render:source:video-source';
+	(record(project.projectBin).clips as Data[])[0].id = 'render:source:video-source';
 	assert.throws(
 		() => createFramescaperUnifiedRenderFoundation(project, authorityFor(project)),
 		{ name: 'RangeError', message: /render:source:video-source collides with project identity/u },
@@ -198,7 +198,7 @@ test('clips that end before the render range are dropped and partial coverage ke
 	}));
 
 	assert.deepEqual(foundation.baseNodes.map((node) => node.clipId), ['incoming-clip']);
-	const intent = clipIntent(foundation.baseNodes[0]!);
+	const intent = clipIntent(foundation.baseNodes[0]);
 	assert.equal(intent.outputFrameCount, 8);
 	assert.deepEqual(intersections(intent).map((row) => [row.startOutputFrame, row.endOutputFrame]), [[0, 4]]);
 });
@@ -222,7 +222,7 @@ test('a clip that starts inside the render range keeps leading black before its 
 
 test('render nodes are ordered by video track order before clip start sample', () => {
 	const project = baseProject();
-	const upper = { ...structuredClone(clips(project)[0]!), id: 'upper-clip' };
+	const upper = { ...structuredClone(clips(project)[0]), id: 'upper-clip' };
 	clips(project).unshift(upper);
 	addUpperVideoTrack(project, ['upper-clip']);
 
@@ -239,19 +239,19 @@ test('render nodes are ordered by video track order before clip start sample', (
 test('a transition is skipped when its track, participants, or overlap fall outside the render', () => {
 	const cases: readonly [string, (project: Data) => void][] = [
 		['transitions on a non-video track', (project) => {
-			tracks(project)[1]!.videoTransitions = tracks(project)[0]!.videoTransitions;
-			tracks(project)[0]!.videoTransitions = [];
+			tracks(project)[1].videoTransitions = tracks(project)[0].videoTransitions;
+			tracks(project)[0].videoTransitions = [];
 		}],
 		['a video track holding no transition array', (project) => {
-			delete tracks(project)[0]!.videoTransitions;
+			delete tracks(project)[0].videoTransitions;
 		}],
 		['an unknown outgoing participant', (project) => { transition(project).outgoingClipId = 'ghost'; }],
 		['an unknown incoming participant', (project) => { transition(project).incomingClipId = 'ghost'; }],
 		['an outgoing participant in another sequence', (project) => {
-			clips(project)[0]!.sequenceId = 'other-sequence';
+			clips(project)[0].sequenceId = 'other-sequence';
 		}],
 		['an incoming participant in another sequence', (project) => {
-			clips(project)[2]!.sequenceId = 'other-sequence';
+			clips(project)[2].sequenceId = 'other-sequence';
 		}],
 	];
 	for (const [name, mutate] of cases) {
@@ -268,7 +268,7 @@ test('an active transition whose participant is not a rendered video clip is ref
 		kind: 'still', id: 'still-clip', sourceId: 'still-source', sequenceId: 'main-sequence',
 		sequenceStartFrame: 6, sequenceFrameCount: 4,
 	});
-	(tracks(project)[0]!.clipIds as string[]).push('still-clip');
+	(tracks(project)[0].clipIds as string[]).push('still-clip');
 	transition(project).incomingClipId = 'still-clip';
 
 	assert.throws(
@@ -401,14 +401,14 @@ test('the timing sidecar snapshot is a copy that later finalizations do not shar
 	assert.deepEqual([...snapshotFramescaperUnifiedRenderTimingSidecars(foundation).keys()], ['video-source']);
 });
 
-function baseProject(): Data {
+function baseProject() {
 	return structuredClone(createFramescaperProjectTransitions(
 		FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE,
 		{ ...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] } },
 	)) as unknown as Data;
 }
 
-function transitionsProject(): Data {
+function transitionsProject() {
 	return structuredClone(createFramescaperProjectTransitions(
 		FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE, transitionProjectOptions(),
 	)) as unknown as Data;
@@ -437,18 +437,18 @@ function nativeMediaRender() {
 	};
 }
 
-function addUpperVideoTrack(project: Data, clipIds: readonly string[]): void {
+function addUpperVideoTrack(project: Data, clipIds: readonly string[]) {
 	tracks(project).push({
-		...structuredClone(tracks(project)[0]!), id: 'upper-track', name: 'Upper', clipIds: [...clipIds],
+		...structuredClone(tracks(project)[0]), id: 'upper-track', name: 'Upper', clipIds: [...clipIds],
 	});
 	sequence(project).trackIds = ['video-track', 'upper-track', 'audio-track'];
 }
 
-function record(value: unknown): Data { return value as Data; }
-function clips(project: Data): Data[] { return project.clips as Data[]; }
-function sources(project: Data): Data[] { return project.sources as Data[]; }
-function tracks(project: Data): Data[] { return project.tracks as Data[]; }
-function sequence(project: Data): Data { return (project.sequences as Data[])[0]!; }
-function transition(project: Data): Data { return (tracks(project)[0]!.videoTransitions as Data[])[0]!; }
-function clipIntent(node: Readonly<Record<string, unknown>>): Data { return record(record(node.sourceTimeMapping).intent); }
-function intersections(intent: Data): readonly Data[] { return intent.intersections as readonly Data[]; }
+function record(value: unknown) { return value as Data; }
+function clips(project: Data) { return project.clips as Data[]; }
+function sources(project: Data) { return project.sources as Data[]; }
+function tracks(project: Data) { return project.tracks as Data[]; }
+function sequence(project: Data) { return (project.sequences as Data[])[0]; }
+function transition(project: Data) { return (tracks(project)[0].videoTransitions as Data[])[0]; }
+function clipIntent(node: Readonly<Record<string, unknown>>) { return record(record(node.sourceTimeMapping).intent); }
+function intersections(intent: Data) { return intent.intersections as readonly Data[]; }

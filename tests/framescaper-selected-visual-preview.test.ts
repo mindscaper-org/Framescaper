@@ -21,14 +21,14 @@ function store(): never {
 	return { loadSource: async () => null } as unknown as never;
 }
 
-function visualProject(): Data {
+function visualProject() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(),
 		videoTransitionsByTrackId: { 'video-track': [] },
 	} as never) as unknown as Data;
 }
 
-function plainProject(): Data {
+function plainProject() {
 	return createFramescaperProjectFinishing(PROFILE, {} as never) as unknown as Data;
 }
 

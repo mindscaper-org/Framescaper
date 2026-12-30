@@ -10,7 +10,7 @@ import {
 	renderVideoTestImageRgba,
 } from '../src/common/editor/video-test-image-noise-rgba.ts';
 
-function pixel(frame: Readonly<{ width: number; pixels: Uint8Array }>, x: number, y: number): number[] {
+function pixel(frame: Readonly<{ width: number; pixels: Uint8Array }>, x: number, y: number) {
 	return Array.from(frame.pixels.subarray((y * frame.width + x) * 4, (y * frame.width + x + 1) * 4));
 }
 

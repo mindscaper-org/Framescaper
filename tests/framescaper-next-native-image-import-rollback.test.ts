@@ -11,7 +11,7 @@ import { selectAudioEditorBusyBlock } from '../src/common/editor/edit-blocking.t
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 type Data = Readonly<Record<string, unknown>>;
-function record(value: unknown): Data { assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
+function record(value: unknown) { assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
 function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: Error) => void; const promise = new Promise<T>((a,b) => { resolve=a; reject=b; }); return { promise, resolve, reject }; }
 function nativeBridge() {
 	const transactionId = 'f'.repeat(40), bodies = new Map<string, Uint8Array>();

@@ -13,7 +13,7 @@ const BASE: Data = Object.freeze({ id: 'project-1', revision: 3 });
 const TARGET: Data = Object.freeze({ id: 'project-1', revision: 4 });
 
 const RECONCILIATION = Object.freeze({
-	outcome: 'committed' as const,
+	outcome: 'committed',
 	base: BASE,
 	target: TARGET,
 	cleanupOperation: null,
@@ -26,7 +26,7 @@ const CLEANUP_OPERATION = Object.freeze({
 	baseFingerprint: 'fingerprint-1',
 });
 
-function sameProject(left: unknown, right: unknown): boolean {
+function sameProject(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
@@ -68,9 +68,9 @@ function dependencies(options: Readonly<{
 
 function reconcile(
 	deps: never,
-	signal: AbortSignal = new AbortController().signal,
+	signal = new AbortController().signal,
 	...ticket: readonly unknown[]
-): Promise<void> {
+) {
 	return reconcileLandedCapturedVideoProxyProject(
 		deps,
 		RECONCILIATION as never,

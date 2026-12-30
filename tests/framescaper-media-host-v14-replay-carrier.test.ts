@@ -64,13 +64,13 @@ test('V14 admits authenticated replay files and the exact live pair, with no mix
 	assert.match(mismatched.stderr, /source.*digest|authenticate/u);
 });
 
-async function fileGrant(directory: string, name: string, role: string): Promise<string[]> {
+async function fileGrant(directory: string, name: string, role: string) {
 	const path = join(directory, name);
 	const bytes = Buffer.from(role);
 	await writeFile(path, bytes);
 	return ['--source', path, '--source-sha256', sha256(bytes), '--source-byte-length', String(bytes.byteLength), '--source-role', role];
 }
 
-function sha256(bytes: Uint8Array): string {
+function sha256(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }

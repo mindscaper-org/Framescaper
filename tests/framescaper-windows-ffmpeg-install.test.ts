@@ -145,7 +145,7 @@ const SOURCE_HEADERS = [
 ];
 const BUILT_HEADERS = ['libavutil/avconfig.h', 'libavutil/ffversion.h'];
 interface Command { readonly phase: string; readonly executable: string; readonly args: readonly string[]; readonly cwd: string; readonly environment: NodeJS.ProcessEnv }
-function plan(root: string, source: string, shellPath: string, target: string): readonly Command[] {
+function plan(root: string, source: string, shellPath: string, target: string) {
 	const executables = Object.fromEntries(['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell']
 		.map(role => [role, { path: role === 'shell' ? shellPath : '/tools/' + role }]));
 	return createFramescaperMediaHostBuildCommands({ target: { id: target, cmakePreset: target }, hostRoot,
@@ -161,7 +161,7 @@ function fixture(context: TestContext, target: string) {
 	writeFileSync(boundary, '#!/bin/bash\nset -eu\nscript=${!#}\nprintf "%s\\0" "$script" >> "$INSTALL_FIXTURE_SCRIPTS"\nexec /bin/bash -e -c "${script:0:8191}"\n', { mode: 0o755 });
 	const commands = plan(root, source, boundary, target), install = commands.find(command => command.phase === 'ffmpeg-install')!;
 	mkdirSync(install.cwd, { recursive: true });
-	const paths = [...SOURCE_HEADERS.map(name => PREFIXES[target]! + 'libavutil/' + name), ...BUILT_HEADERS];
+	const paths = [...SOURCE_HEADERS.map(name => PREFIXES[target] + 'libavutil/' + name), ...BUILT_HEADERS];
 	const originals = paths.map((path, index) => ({ path, bytes: Buffer.from('retained-header-' + index + ':' + path + '\n') }));
 	for (const { path, bytes } of originals) { const file = join(install.cwd, path); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytes); }
 	const library = Buffer.from('unchanged-static-library-bytes\0\xff'), pkg = Buffer.from('Name: libavutil\nVersion: 60.26.100\n');
@@ -203,13 +203,13 @@ for (const target of ['win-x64', 'win-arm64']) test(`${target} FFmpeg install pr
 
 test('captured native quiet command truncates exactly at the reported partial fourth header for both targets', () => {
 	for (const target of ['win-x64', 'win-arm64']) {
-		const names = [...SOURCE_HEADERS.map(name => PREFIXES[target]! + 'libavutil/' + name), ...BUILT_HEADERS], args = names.join(' ');
+		const names = [...SOURCE_HEADERS.map(name => PREFIXES[target] + 'libavutil/' + name), ...BUILT_HEADERS], args = names.join(' ');
 		const command = 'printf "INSTALL\\t%s\\n" ' + args + '; install -m 644 ' + args + ' "'
-			+ PREFIXES[target]!.slice(0, 2) + '/a/_temp/framescaper-media-work/media-build/ffmpeg-install/include/libavutil"';
+			+ PREFIXES[target].slice(0, 2) + '/a/_temp/framescaper-media-work/media-build/ffmpeg-install/include/libavutil"';
 		assert.equal(Buffer.byteLength(args), 7847); assert.equal(Buffer.byteLength(command), 15815);
 		const verboseCommand = command.slice(command.indexOf('; ') + 2);
 		assert.ok(Buffer.byteLength(verboseCommand) <= 8191, 'The complete production V=1 command retains the actual captured destination within the native boundary.');
-		assert.ok(command.slice(0, 8191).endsWith(PREFIXES[target]! + 'libavutil/ambient_viewin'));
+		assert.ok(command.slice(0, 8191).endsWith(PREFIXES[target] + 'libavutil/ambient_viewin'));
 	}
 });
 

@@ -49,7 +49,7 @@ const FRAME_BYTES: readonly Uint8Array[] = Object.freeze([
 	Uint8Array.of(11, 12, 13), Uint8Array.of(21, 22, 23, 24), Uint8Array.of(31, 32, 33, 34, 35),
 ]);
 
-function project(): Data {
+function project() {
 	return createFramescaperProject(PROFILE, {
 		id: 'framescaper-image-sequence', primarySequenceId: 'main-sequence',
 		sequences: [{ id: 'main-sequence', rate: { ...RATE } }],
@@ -108,9 +108,9 @@ function harness(names: readonly string[] = ['shot.0001.png', 'shot.0002.png', '
 	const state = {
 		project: project(),
 		files: names.map((name, index) => selectedFile(name, FRAME_BYTES[index % FRAME_BYTES.length]!)),
-		usable: (_call: number): boolean => true,
+		usable: (_call: number) => true,
 		admit: (request: Request): unknown => admissionResponse(request),
-		writer: (value: Data): Data => value,
+		writer: (value: Data) => value,
 		onCommit: (): void => undefined,
 		onRelease: (): void => undefined,
 		onDiscard: (): void => undefined,
@@ -170,7 +170,7 @@ function harness(names: readonly string[] = ['shot.0001.png', 'shot.0002.png', '
 		state.onCommit();
 	};
 
-	const run = (overrides: Partial<Options> = {}): Promise<void> => (
+	const run = (overrides: Partial<Options> = {}) => (
 		composeFramescaperImageSequenceImport({
 			profile: PROFILE, project: state.project as never, select, ports, commit, ...overrides,
 		})
@@ -192,8 +192,8 @@ test('an admitted png sequence authors one source and bin clip from its packed f
 		'capabilities', 'admit', 'commit', 'complete',
 	]);
 	assert.equal(fixture.commits.length, 1);
-	const { source, clip } = fixture.commits[0]!;
-	const pack = fixture.packs[0]!;
+	const { source, clip } = fixture.commits[0];
+	const pack = fixture.packs[0];
 	const expectedSource = {
 		kind: 'video', id: 'image-sequence-source', name: 'Plate', storageKey: pack.storageKey,
 		mimeType: 'image/png', contentSha256: pack.sha256, videoCodec: 'png',
@@ -221,8 +221,8 @@ test('the admission request names the exact project revision, decode profile and
 
 	await fixture.run();
 
-	const request = fixture.requests[0]!;
-	const inventory = fixture.publications[0]!.reference;
+	const request = fixture.requests[0];
+	const inventory = fixture.publications[0].reference;
 	const expected = {
 		kind: 'framescaper-image-sequence-admission-v1', schemaFamily: 'framescaper', schemaVersion: 1,
 		projectId: 'framescaper-image-sequence', projectRevision: Number(fixture.state.project.revision),
@@ -241,7 +241,7 @@ test('the published inventory carries the per-frame digests its storage key is b
 
 	await fixture.run();
 
-	const { bytes, reference } = fixture.publications[0]!;
+	const { bytes, reference } = fixture.publications[0];
 	assert.equal(bytesToHex(sha256(bytes)), reference.sha256);
 	assert.equal(reference.storageKey, `image-sequence-inventory-sha256:${reference.sha256}`);
 	assert.equal(reference.byteLength, bytes.byteLength);
@@ -270,13 +270,13 @@ test('the packed payload follows numeric frame order rather than the selected or
 	await fixture.run();
 
 	const payload = fixture.written.slice(HEADER_BYTES + INDEX_BYTES * 3);
-	assert.deepEqual(payload, [...FRAME_BYTES[0]!, ...FRAME_BYTES[1]!, ...FRAME_BYTES[2]!]);
+	assert.deepEqual(payload, [...FRAME_BYTES[0], ...FRAME_BYTES[1], ...FRAME_BYTES[2]]);
 	assert.equal(
 		fixture.written.length, HEADER_BYTES + INDEX_BYTES * 3 + 12,
 		'the pack is exactly its header, its per-frame index and the twelve payload bytes',
 	);
-	assert.equal(fixture.packs[0]!.byteLength, fixture.written.length);
-	assert.equal(bytesToHex(sha256(Uint8Array.from(fixture.written))), fixture.packs[0]!.sha256);
+	assert.equal(fixture.packs[0].byteLength, fixture.written.length);
+	assert.equal(bytesToHex(sha256(Uint8Array.from(fixture.written))), fixture.packs[0].sha256);
 });
 
 test('each supported still extension selects its own decode profile and mime type', async () => {
@@ -289,9 +289,9 @@ test('each supported still extension selects its own decode profile and mime typ
 
 		await fixture.run();
 
-		assert.equal(fixture.requests[0]!.profileId, profileId, extension);
-		assert.equal(fixture.commits[0]!.source.mimeType, mimeType, extension);
-		assert.equal((fixture.commits[0]!.source.imageSequence as Data).extension, extension);
+		assert.equal(fixture.requests[0].profileId, profileId, extension);
+		assert.equal(fixture.commits[0].source.mimeType, mimeType, extension);
+		assert.equal((fixture.commits[0].source.imageSequence as Data).extension, extension);
 	}
 });
 
@@ -329,7 +329,7 @@ test('a capability withdrawn between packing and admission rolls the whole impor
 		'capabilities', 'select', 'createSourcePackWriter', 'writer.commit', 'publishInventory',
 		'capabilities', 'cleanupInventory', 'writer.discard',
 	]);
-	assert.deepEqual(fixture.cleanups, [fixture.publications[0]!.reference]);
+	assert.deepEqual(fixture.cleanups, [fixture.publications[0].reference]);
 	assert.deepEqual(fixture.commits, []);
 	assert.equal(fixture.counts().releases, 1, 'the picker hold is released after a failed import');
 });

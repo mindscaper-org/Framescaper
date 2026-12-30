@@ -61,7 +61,7 @@ function adopting(overrides: Data = {}): Readonly<{ dependencies: never; calls: 
 	return built;
 }
 
-function publish(dependencies: never, body = BODY): Promise<Data> {
+function publish(dependencies: never, body = BODY) {
 	return createPort(dependencies).publish({
 		project: PROJECT,
 		command: { type: 'timeline-image/publish' },

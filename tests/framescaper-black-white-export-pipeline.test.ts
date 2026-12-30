@@ -22,7 +22,7 @@ test('production selected finishing and pinned picture encoder preserve ordered 
 				assert.deepEqual(output.pixels,preEncode);assert.ok(output.consumedNodeIds.length>0);target.set(output.pixels);
 			},dispose(){disposed++;}}});
 		assert.equal(produced,1);assert.equal(disposed,1);assert.equal(encoder.streamsDisposed(),1);assert.equal(result.videoEncoder,'ffmpeg');
-		assert.deepEqual(encoder.inputCopies,[preEncode]);assert.ok(encoder.calls[0]!.includes('libx264'));assert.ok(encoder.calls[0]!.includes('yuv420p'));
+		assert.deepEqual(encoder.inputCopies,[preEncode]);assert.ok(encoder.calls[0].includes('libx264'));assert.ok(encoder.calls[0].includes('yuv420p'));
 		// Existing linear UNORM8 composition retains these exact gray values. Decode
 		// compares identical declared lossy/alpha-free codec parameters, not RGBA.
 		assert.deepEqual(encoder.decode(result.bytes),encoder.decode(encoder.referenceEncode(new Uint8Array(preEncode))));

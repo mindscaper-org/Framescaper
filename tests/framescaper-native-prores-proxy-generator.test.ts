@@ -91,7 +91,7 @@ function world(): World {
 			return Promise.resolve();
 		},
 	};
-	const note = <T>(method: string, value: T): T => { self.log.push(method); return value; };
+	const note = <T>(method: string, value: T) => { self.log.push(method); return value; };
 	self.bridge = {
 		snapshot: () => Promise.resolve(note('snapshot', {
 			snapshotVersion: 1, runtimeAvailable: self.runtimeAvailable, roots: [], watchRules: [],
@@ -542,7 +542,7 @@ test('a failure after the job is queued cancels only a job that could still be r
 	assert.deepEqual(mute.controls, []);
 });
 
-function video(sources: Data[]): Data {
+function video(sources: Data[]) {
 	const row = sources.find(({ kind }) => kind === 'video');
 	if (!row) throw new Error('the fixture project lost its video source');
 	return row;

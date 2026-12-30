@@ -175,7 +175,7 @@ async function publishDirectly(
 	session: FramescaperSession,
 	project: FramescaperProject,
 	publicationId: string,
-): Promise<void> {
+) {
 	const current = await session.readProjectBundle(String(project.id)) as Readonly<{
 		metadataRevision: number;
 		project: Readonly<{ projectRevision: number; sha256: string }>;
@@ -197,7 +197,7 @@ async function publishDirectly(
 async function authoritativeProject(
 	session: FramescaperSession,
 	projectId: string,
-): Promise<unknown> {
+) {
 	const snapshot = await session.readProjectBundle(projectId) as Readonly<{ document: string }> | null;
 	assert.ok(snapshot);
 	return JSON.parse(snapshot.document) as unknown;
@@ -212,7 +212,7 @@ function advance(
 	return Object.freeze({ ...project, revision, title, updatedAt });
 }
 
-function persistentStorage(): StorageManager {
+function persistentStorage() {
 	return {
 		estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
 		persisted: async () => true,

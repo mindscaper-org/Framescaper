@@ -37,8 +37,8 @@ test('a finalizing capture stays discardable through the recovery inventory it i
 	const inventory = await coordinator.recoveryInventory('project-capture');
 
 	assert.equal(inventory.length, 1);
-	assert.equal(inventory[0]!.manifest.state, 'finalizing');
-	assert.equal(inventory[0]!.storageStatus, 'exact');
+	assert.equal(inventory[0].manifest.state, 'finalizing');
+	assert.equal(inventory[0].storageStatus, 'exact');
 	const session = await coordinator.load('project-capture', 'session-capture');
 	assert.ok(session);
 	await session.delete();
