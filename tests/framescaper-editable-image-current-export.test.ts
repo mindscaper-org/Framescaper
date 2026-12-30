@@ -38,7 +38,7 @@ function exportHarness(f: ReturnType<typeof editableImageFixture>, store: typeof
 		encodePicture: async (_owner, request) => { await produce(request); return { ...identity, bytes: Uint8Array.of(1,2,3) }; },
 		encodePictureToSink: async (_owner, request, sink) => { await produce(request); await sink.open(3); await sink.write(Uint8Array.of(1,2,3)); return { ...identity, output: await sink.close() }; },
 	}, store);
-	const canonicalProject = project as unknown as Readonly<Record<string, unknown>>;
+	const canonicalProject = project as Readonly<Record<string, unknown>>;
 	const exportProject = strategy.createExportProject({ canonicalProject, delivery: { project: {}, audioRenderedFallback: null, videoRenderedFallback: null, requiredAudioSourceIds: [], requiredVideoSourceIds: [] } });
 	const plan = strategy.createPlan({ canonicalProject, exportProject, format: 'mp4', range: 'project', includeAudio: false,
 		canvas: { width: 2, height: 2, frameRate: { num: 1, den: 1 }, fit: 'contain', backgroundColor: '#00000000' } }); assert.ok(plan);

@@ -62,7 +62,7 @@ test('Frame geometry admits bounded native source bytes before any copy even whe
 		let copies = 0, reads = 0;
 		const effect = createVideoEffect('develop-geometry-v1', { enabled });
 		const invalid = { width: 65_536, height: 65_536, pixels: { slice() { copies++; return new Uint8Array(4); } } };
-		await assert.rejects(applyVideoExactBrowserEffectsFinishing(invalid as unknown as { width: number; height: number; pixels: Uint8Array<ArrayBuffer> }, [effect], LIVE));
+		await assert.rejects(applyVideoExactBrowserEffectsFinishing(invalid as { width: number; height: number; pixels: Uint8Array<ArrayBuffer> }, [effect], LIVE));
 		assert.equal(copies, 0);
 		const accessor = Object.defineProperty({ height: 1, pixels: pixels([1]) }, 'width', { enumerable: true, get() { reads++; return 1; } });
 		await assert.rejects(applyVideoExactBrowserEffectsFinishing(accessor as { width: number; height: number; pixels: Uint8Array<ArrayBuffer> }, [effect], LIVE));

@@ -53,7 +53,7 @@ function capabilities(): unknown {
 export function project(id = 'framescaper-v20') {
 	return createFramescaperProjectNativeMedia(
 		PROFILE, { ...framescaperV20Options(), id } as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 /** One in-memory stand-in for the main-owned import authority and the local body store. */
@@ -194,7 +194,7 @@ export function harness() {
 	const options = {
 		profile: PROFILE, owner, store, bridge, mintId: () => state.mintId(),
 	};
-	const runtime = () => createRuntime(options as never) as unknown as ActionRuntime;
+	const runtime = () => createRuntime(options as never) as ActionRuntime;
 	const run = (target: ActionRuntime) => target.run(
 		'image-sequence-import', { frameRate: RATE },
 	);

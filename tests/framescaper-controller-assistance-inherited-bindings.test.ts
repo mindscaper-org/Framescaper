@@ -250,7 +250,7 @@ test('the authoring facade forwards every call to the deferred authoring runtime
 		actionRuntime: ofxSlice([]),
 		authoringRuntime: authoringStub(calls),
 	}), loads);
-	const authoring = openFxAuthoringFor(owner) as unknown as AuthoringFacade;
+	const authoring = openFxAuthoringFor(owner) as AuthoringFacade;
 	const request = Object.freeze({ instanceId: 'instance' });
 	const result = Object.freeze({ mutations: [] });
 
@@ -295,7 +295,7 @@ test('a failed OpenFX load is discarded so the next authoring call retries it', 
 			};
 		}) as never,
 	);
-	const authoring = openFxAuthoringFor(owner) as unknown as AuthoringFacade;
+	const authoring = openFxAuthoringFor(owner) as AuthoringFacade;
 
 	await assert.rejects(() => authoring.model(), /OpenFX module is unavailable/u);
 	failing = false;

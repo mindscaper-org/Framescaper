@@ -71,7 +71,7 @@ const ORIGIN = imageSource('image-source', PUBLICATION);
 const COPY = imageSource('image-source-copy', PUBLICATION);
 
 function baseProject() {
-	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as unknown as Data;
+	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as Data;
 }
 
 function imageProject(source = ORIGIN) {
@@ -85,7 +85,7 @@ function imageProject(source = ORIGIN) {
 			sequenceStartFrame: 20, sequenceFrameCount: 10, sourceStartTicks: '0',
 		},
 		placement: { scope: 'timeline', trackId: 'video-track' },
-	} as never, { now: NOW }) as unknown as Data;
+	} as never, { now: NOW }) as Data;
 }
 
 function descriptor(project: Data): Data {
@@ -127,7 +127,7 @@ function pasteCommand(board: Data, overrides: Data = {}): Data {
 
 function counter(): (prefix?: string) => string {
 	let index = 0;
-	return (prefix = 'id') => `${prefix}-${String((index += 1))}`;
+	return (prefix = 'id') => `${prefix}-${String(index += 1)}`;
 }
 
 function commandsOf(value: unknown) {
@@ -169,7 +169,7 @@ test('the prepared v13 paste command applies to the destination project as one t
 	);
 	const pasted = applyFramescaperProjectCommandTimelineImage(
 		PROFILE, baseProject(), prepared.command as never, { now: NOW },
-	) as unknown as Data;
+	) as Data;
 
 	assert.ok((pasted.clips as Data[]).some(({ id }) => id === 'pasted-image-clip'));
 	assert.ok((pasted.sources as Data[]).some(({ id }) => id === 'image-source'));
@@ -193,7 +193,7 @@ test('a v13 paste copies an image source whose identity is occupied by different
 
 	const prepared = prepareFramescaperSessionClipboardPasteV13(
 		PROFILE, conflicting, board, pasteCommand(board) as never,
-		(prefix = 'id') => (prefix === 'image-source' ? 'image-source-copy' : `${prefix}-1`),
+		(prefix = 'id') => prefix === 'image-source' ? 'image-source-copy' : `${prefix}-1`,
 	);
 
 	const sourceCommand = commandsOf(prepared.command).find(({ type }) => type === 'image-source/set');
@@ -211,7 +211,7 @@ test('a v13 paste gives up when the identity factory only offers occupied identi
 
 	assert.throws(() => prepareFramescaperSessionClipboardPasteV13(
 		PROFILE, conflicting, board, pasteCommand(board) as never,
-		(prefix = 'id') => (prefix === 'image-source' ? 'video-clip' : `${prefix}-1`),
+		(prefix = 'id') => prefix === 'image-source' ? 'video-clip' : `${prefix}-1`,
 	), /could not allocate a fresh image-source ID/u);
 });
 

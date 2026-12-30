@@ -138,9 +138,9 @@ test('preflight refuses an extension body whose metadata identity changed betwee
 	const stored = assets.get(STILL_KEY)!.metadata;
 	let reads = 0;
 	// Only the second read of the still drops the storage kind, leaving every other field intact.
-	const store = assetStore(assets, { metadata: (key) => (key === STILL_KEY && ++reads === 2
+	const store = assetStore(assets, { metadata: (key) => key === STILL_KEY && ++reads === 2
 		? { sourceId: stored.sourceId, mimeType: stored.mimeType, size: stored.size, sha256: stored.sha256 }
-		: undefined) });
+		: undefined });
 	await assert.rejects(prepareBodies(projectOf(), PROJECT_SHA256, store),
 		/Managed baseline framescaper-still metadata changed during preflight/u);
 });
@@ -336,7 +336,7 @@ test('acquisition refuses a bridge chunk of the wrong length and abandons its wr
 
 test('acquisition refuses bytes that fail the descriptor digest and rolls back what it published', async () => {
 	const setup = await acquisitionSetup({
-		mutate: (bytes, key) => (key === STILL_KEY ? new Uint8Array(bytes.byteLength) : bytes) });
+		mutate: (bytes, key) => key === STILL_KEY ? new Uint8Array(bytes.byteLength) : bytes });
 	await assert.rejects(acquire(setup), /baseline framescaper-still body failed its SHA-256 binding/u);
 	assert.deepEqual(setup.log.committed, BODY_KEYS.slice(0, 4));
 	assert.deepEqual(setup.log.aborted, [STILL_KEY]);

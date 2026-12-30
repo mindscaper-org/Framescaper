@@ -346,7 +346,7 @@ function session(options: SessionOptions = {}) {
 		createId: options.createId ?? incrementalIds(),
 		commit: (command) => {
 			log.push('commit');
-			commands.push(command as unknown as DataRecord);
+			commands.push(command as DataRecord);
 			return options.commit?.(command);
 		},
 	};

@@ -18,7 +18,7 @@ import {
 type Data = Record<string, unknown>;
 
 function project() {
-	return createFramescaperProject(PROFILE, {} as never) as unknown as Data;
+	return createFramescaperProject(PROFILE, {} as never) as Data;
 }
 
 function asset(overrides: Data = {}): Data {
@@ -53,7 +53,7 @@ test('a project with no durable assets plans no export bodies', async () => {
 });
 
 test('an archive matching the project authority is admitted', () => {
-	const validated = validateImport(project() as never, { assets: [] } as never) as unknown as Data;
+	const validated = validateImport(project() as never, { assets: [] } as never) as Data;
 
 	assert.deepEqual(validated.references, []);
 	assert.equal((validated.descriptorByArchiveId as Map<string, unknown>).size, 0);

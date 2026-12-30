@@ -120,7 +120,7 @@ test('the timeline automation components render nothing for any props', () => {
 	const components = [TrackAutomationCurveMenu, TrackAutomationOverlay, TrackAutomationSelectors];
 
 	for (const component of components) {
-		const render = component as unknown as (props?: unknown) => unknown;
+		const render = component as (props?: unknown) => unknown;
 		assert.equal(render({ copy: {}, target: null, onSelect: () => undefined }), null);
 	}
 });

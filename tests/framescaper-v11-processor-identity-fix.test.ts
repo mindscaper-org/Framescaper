@@ -72,7 +72,7 @@ function originOptions(): Data {
 }
 
 function project(options: Data) {
-	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 }
 
 function destination() {
@@ -97,7 +97,7 @@ function fullDescriptor(origin: Data): Data {
 
 function counter(): (prefix?: string) => string {
 	let index = 0;
-	return (prefix = 'id') => `${prefix}-${String((index += 1))}`;
+	return (prefix = 'id') => `${prefix}-${String(index += 1)}`;
 }
 
 function carrierOf(origin: Data): Data {
@@ -122,7 +122,7 @@ function pasteInto(destinationProject: Data, carrier: Data) {
 	}, counter()) as Data;
 	return prepareFramescaperSessionClipboardPasteCommandV11(
 		PROFILE, destinationProject, carrier, base as never, counter(),
-	) as unknown as Data;
+	) as Data;
 }
 
 function map(...pairs: readonly (readonly [string, string])[]) {
@@ -197,7 +197,7 @@ test('the pasted project keeps both stacks distinct and still builds a unified e
 
 	const pasted = applyFramescaperProjectCommandFinishing(
 		PROFILE, destination() as never, prepared as never,
-	) as unknown as Data;
+	) as Data;
 	assert.doesNotThrow(() => createFramescaperProjectUnifiedExactRenderPlanFinishing(
 		PROFILE, pasted as never, {
 			...renderAuthority(pasted, 130), visualFreshnessByModelId: new Map(),

@@ -102,7 +102,7 @@ function operationDouble(project: FramescaperProjectNativeMedia, finish: () => v
 	const controller = new AbortController();
 	const calls = { finish: 0 };
 	const operation: ProductNativeRenderInputOperation = Object.freeze({
-		project: project as unknown as Readonly<Data>,
+		project: project as Readonly<Data>,
 		signal: controller.signal,
 		assertCurrent: () => undefined,
 		renderAudio: async () => null,
@@ -123,10 +123,10 @@ function authorityDouble(operation: ProductNativeRenderInputOperation) {
 function unusedPorts(): Dependencies {
 	const refuse = (name: string) => () => { throw new Error(`${name} is not reached by this test.`); };
 	return {
-		acquireTiming: refuse('timing') as unknown as Dependencies['acquireTiming'],
-		createCanvas: refuse('canvas') as unknown as Dependencies['createCanvas'],
-		createResolver: refuse('resolver') as unknown as Dependencies['createResolver'],
-		createRenderer: refuse('renderer') as unknown as Dependencies['createRenderer'],
+		acquireTiming: refuse('timing') as Dependencies['acquireTiming'],
+		createCanvas: refuse('canvas') as Dependencies['createCanvas'],
+		createResolver: refuse('resolver') as Dependencies['createResolver'],
+		createRenderer: refuse('renderer') as Dependencies['createRenderer'],
 	};
 }
 
@@ -155,7 +155,7 @@ function producerFor(
 		produce: createProducer(PROFILE, authority.value, {
 			...unusedPorts(),
 			produceCarrier: (async () => carrierBytes()) as unknown as Dependencies['produceCarrier'],
-			produceAudio: (async () => null) as unknown as Dependencies['produceAudio'],
+			produceAudio: (async () => null) as Dependencies['produceAudio'],
 			...overrides,
 		}),
 	};
@@ -183,7 +183,7 @@ test('complete carrier dependencies resolve to a frozen record that fills in bot
 
 test('supplied carrier and audio producers survive dependency resolution unreplaced', () => {
 	const produceCarrier = (async () => carrierBytes()) as unknown as Dependencies['produceCarrier'];
-	const produceAudio = (async () => null) as unknown as Dependencies['produceAudio'];
+	const produceAudio = (async () => null) as Dependencies['produceAudio'];
 
 	const resolved = resolveDependencies({ ...unusedPorts(), produceCarrier, produceAudio });
 
@@ -192,7 +192,7 @@ test('supplied carrier and audio producers survive dependency resolution unrepla
 });
 
 test('the default dependency bundle refuses a host without a document and uses one when present', (t: TestContext) => {
-	const scope = globalThis as unknown as Data;
+	const scope = globalThis as Data;
 	const previous = scope.document;
 	t.after(() => {
 		if (previous === undefined) delete scope.document;
@@ -219,7 +219,7 @@ test('a produced render input pairs the frozen evaluated carrier with the staged
 		produceCarrier: (async (plan: UnifiedExactRenderPlanV14, carried: FramescaperProjectNativeMedia) => {
 			seen.plan = plan; seen.project = carried; return carrierBytes();
 		}) as unknown as Dependencies['produceCarrier'],
-		produceAudio: (async () => audioInput()) as unknown as Dependencies['produceAudio'],
+		produceAudio: (async () => audioInput()) as Dependencies['produceAudio'],
 	});
 
 	const inputs = await produce(request);
@@ -319,7 +319,7 @@ test('a carrier failure is rethrown unchanged once the operation has been finish
 	const { project, request } = fixture();
 	const failure = new Error('the frame pack could not be spooled');
 	const { produce, double } = producerFor(project, {
-		produceCarrier: (async () => { throw failure; }) as unknown as Dependencies['produceCarrier'],
+		produceCarrier: (async () => { throw failure; }) as Dependencies['produceCarrier'],
 	});
 
 	await assert.rejects(() => produce(request), (error: unknown) => error === failure);
@@ -339,7 +339,7 @@ test('a carrier failure and a cleanup failure aggregate with the carrier failure
 	const cleanupFailure = new Error('the authority lease would not close');
 	const carrierFailure = new Error('the frame pack could not be spooled');
 	const { produce } = producerFor(project, {
-		produceCarrier: (async () => { throw carrierFailure; }) as unknown as Dependencies['produceCarrier'],
+		produceCarrier: (async () => { throw carrierFailure; }) as Dependencies['produceCarrier'],
 	}, () => { throw cleanupFailure; });
 
 	await assert.rejects(() => produce(request), (error: unknown) => {
@@ -353,7 +353,7 @@ test('a carrier failure and a cleanup failure aggregate with the carrier failure
 
 test('the carrier frame source clocks the plan canvas across the requested sample range', () => {
 	const { project, plan } = fixture();
-	const exportProject = foundationShape(project) as unknown as Readonly<Data>;
+	const exportProject = foundationShape(project) as Readonly<Data>;
 
 	const source = createFrameSource({ plan, exportProject, startFrame: 0, endFrame: 48_000 });
 
@@ -374,7 +374,7 @@ test('a supplied presentation resolver is consulted for every carrier frame laye
 	const consulted = new Error('presentation resolver reached');
 
 	const source = createFrameSource({
-		plan, exportProject: foundationShape(project) as unknown as Readonly<Data>,
+		plan, exportProject: foundationShape(project) as Readonly<Data>,
 		startFrame: 0, endFrame: 48_000,
 		resolvePresentationDescriptor: () => { throw consulted; },
 	});
@@ -393,7 +393,7 @@ test('a carrier whose project no longer matches its plan is refused before any t
 			...unusedPorts(),
 			acquireTiming: (async () => {
 				timingCalls += 1; throw new Error('unreachable');
-			}) as unknown as Dependencies['acquireTiming'],
+			}) as Dependencies['acquireTiming'],
 		}, { write: () => undefined }),
 		/exceed the exact inherited V13 Web carrier subset/u,
 	);
@@ -492,7 +492,7 @@ test('a saved untagged NTSC carrier retains its historic picture count during pr
 	);
 	assert.equal(plan.timebase.pictureCadence, undefined);
 	assert.equal(plan.output.frameCount, 2);
-	const exportProject = foundationShape(project) as unknown as Readonly<Data>;
+	const exportProject = foundationShape(project) as Readonly<Data>;
 	const input = { exportProject, startFrame: 0, endFrame: 1602 };
 	assert.equal(current.output.frameCount, 1);
 	assert.equal(createFrameSource({ ...input, plan: current }).frameCount, 1);

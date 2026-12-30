@@ -25,7 +25,7 @@ function options(overrides: Data = {}): never {
 }
 
 function resolver(mode: string, overrides: Data = {}) {
-	return createResolver(options({ getMode: () => mode, ...overrides })) as unknown as
+	return createResolver(options({ getMode: () => mode, ...overrides })) as
 		(request: unknown) => Promise<unknown>;
 }
 
@@ -88,7 +88,7 @@ test('trust status is reported for every source the resolver inspects', async ()
 	const observed: string[] = [];
 	const resolve = createResolver(options({
 		onTrustStatus: (sourceId: string) => { observed.push(sourceId); },
-	})) as unknown as (value: unknown) => Promise<unknown>;
+	})) as (value: unknown) => Promise<unknown>;
 
 	await resolve(request({ id: 'source-1', kind: 'video', proxyAttachment: null }));
 	await resolve(request({ id: 'source-2', kind: 'video', proxyAttachment: { kind: 'nonsense' } }));

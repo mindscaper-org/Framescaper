@@ -11,7 +11,7 @@ import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../..
 
 type Result = Readonly<{ status: number | null; stdout: string; stderr: string }>;
 
-export function assertNativeNtscCarrierParity(sourceSha256: string, admit: (plan: unknown) => Result): void {
+export function assertNativeNtscCarrierParity(sourceSha256: string, admit: (plan: unknown) => Result) {
 	const rate = { num: 30_000, den: 1001 };
 	const options = {
 		id: 'native-ntsc', title: 'Native NTSC', primarySequenceId: 'main',

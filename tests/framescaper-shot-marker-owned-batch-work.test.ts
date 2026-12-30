@@ -36,7 +36,7 @@ test('actual500-cut acceptance retains every command and marker while canonicali
 	const { kind: _, ...wire } = review, bytes = new TextEncoder().encode(JSON.stringify(wire));
 	const captured: { value?: FramescaperProjectCommandNativeMedia } = {};
 	const acceptance = createLocalAssistanceShotAcceptance({ currentAuthority: () => authority,
-		captureProject: () => project, assertProject: (token) => assert.equal(token, project), commit: (command) => { captured.value = command as unknown as FramescaperProjectCommandNativeMedia; } });
+		captureProject: () => project, assertProject: (token) => assert.equal(token, project), commit: (command) => { captured.value = command as FramescaperProjectCommandNativeMedia; } });
 	await acceptance.acceptValidatedResult({ sourceId: source.id, operation: 'shot-detection', selectionFence: authority.fence, models: [], outputs: [{
 		claim: { claimVersion: 1, claimId: '1'.repeat(40), jobId: '2'.repeat(40), role: 'shot-boundaries',
 			mediaType: 'application/vnd.soundscaper.shot-boundaries+json', byteLength: bytes.byteLength,

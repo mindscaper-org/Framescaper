@@ -58,7 +58,7 @@ function services(overrides: Data = {}, queueEnabled = true): Data {
 }
 
 function installBridge(context: TestContext, overrides: Data = {}, queueEnabled = true): void {
-	const scope = globalThis as unknown as Data;
+	const scope = globalThis as Data;
 	const previous = scope.framescaperDesktop;
 	scope.framescaperDesktop = { v1: { nativeServices: services(overrides, queueEnabled) } };
 	context.after(() => {
@@ -109,7 +109,7 @@ test('a delivery request carrying unknown fields is refused', async () => {
 });
 
 test('enqueueing without an authenticated desktop bridge is refused', async () => {
-	const scope = globalThis as unknown as Data;
+	const scope = globalThis as Data;
 	const previous = scope.framescaperDesktop;
 	delete scope.framescaperDesktop;
 	try {

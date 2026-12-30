@@ -371,9 +371,9 @@ async function harness(context: TestContext, options: HarnessOptions = {}): Prom
 	const repository = new FramescaperProjectSequenceClaimCleanupRepository(PROFILE, {
 		port: {
 			memory: {},
-			database: async () => (options.database === undefined ? database : options.database),
-		} as unknown as StorageRepositoryPort,
-		opfs: { directory: async () => (options.directory === null ? null : directory) } as unknown as OpfsRepository,
+			database: async () => options.database === undefined ? database : options.database,
+		} as StorageRepositoryPort,
+		opfs: { directory: async () => options.directory === null ? null : directory } as OpfsRepository,
 		now: () => NOW,
 		...(options.maximumInventory === undefined ? {} : { maximumInventory: options.maximumInventory }),
 	});
@@ -440,7 +440,7 @@ function claim(identity: Data, overrides: Data = {}): Data {
 }
 
 function tombstone(claimRecord: Data) {
-	return createVideoProxyCleanupTombstone(claimRecord, CREATED_AT) as unknown as Data;
+	return createVideoProxyCleanupTombstone(claimRecord, CREATED_AT) as Data;
 }
 
 function mediaRow(identity: Data, overrides: Data = {}): Data {
@@ -476,7 +476,7 @@ function project() {
 				sequenceStartFrame: 0, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10,
 			}],
 		},
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 /** The creator drops a proxy attachment, so attach it the way the editor does: mutate, reconcile. */

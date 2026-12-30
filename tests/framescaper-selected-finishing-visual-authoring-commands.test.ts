@@ -27,7 +27,7 @@ const VIDEO_SOURCE = createVideoSource({
 	id: 'video-source', name: 'Reel', storageKey: 'video-source', mimeType: 'video/mp4',
 	contentSha256: 'ab'.repeat(32), sampleFrameCount: 16_000, sourceFrameCount: 10,
 	frameRate: { num: 30, den: 1 }, width: 640, height: 360,
-}) as unknown as Data;
+}) as Data;
 const GENERATOR_SOURCE: Data = {
 	schemaVersion: 1, kind: 'generator', id: 'generator-source', name: 'Bars', width: 640, height: 360,
 	frameRate: { num: 30, den: 1 }, frameCount: 10, generator: { kind: 'solid', color: '#808080ff' },

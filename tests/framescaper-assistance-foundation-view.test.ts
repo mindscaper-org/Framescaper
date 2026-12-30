@@ -19,7 +19,7 @@ function project() {
 	return createFramescaperProject(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		framescaperV20Options() as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function controller(overrides: Data = {}): Data {

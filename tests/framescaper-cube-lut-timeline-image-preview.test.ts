@@ -230,7 +230,7 @@ test('same-revision TimelineImage drift during a held LUT refuses publication af
 });
 
 test('selected TimelineImage export preserves cube and image painter order through the real pinned H264 encoder', async () => {
-	const value = fixture(), canonicalProject = value.project as unknown as Readonly<Record<string, unknown>>;
+	const value = fixture(), canonicalProject = value.project as Readonly<Record<string, unknown>>;
 	const encoder = await createPinnedExportEncoderV1(), input = new Uint8Array(original); let captures = 0, offline = 0;
 	const strategy = createFramescaperVideoExportStrategyTimelineImage(PROFILE, {
 		captureExactFrame() { captures++; return { width: 2, height: 2, pixels: input }; },

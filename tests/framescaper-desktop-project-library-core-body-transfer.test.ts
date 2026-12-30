@@ -256,9 +256,9 @@ test('preflight refuses a body whose metadata changed between its two reads', as
 	await assert.rejects(prepareBodies(projectOf(videoSource()), PROJECT_SHA256, {
 		...assetStore(assets),
 		// Only the second read of the original body reports a different resident size.
-		getMediaAssetMetadata: (key) => (++reads === 2
+		getMediaAssetMetadata: (key) => ++reads === 2
 			? { ...assets.get(key)?.metadata, size: ORIGINAL_BYTES.byteLength + 1 }
-			: assets.get(key)?.metadata ?? null),
+			: assets.get(key)?.metadata ?? null,
 	}), /video-original body .* changed during preflight/u);
 });
 
@@ -287,7 +287,7 @@ test('preflight refuses managed bodies that exceed their aggregate byte budget',
 			size: Number.MAX_SAFE_INTEGER, sha256: ORIGINAL_SHA256 }),
 		loadMediaAsset: () => { throw new Error('an unselected body must not be loaded'); },
 		beginMediaAssetWrite: () => { throw new Error('preflight never writes'); },
-	} as unknown as FramescaperDesktopCoreBodyStore, undefined, () => false),
+	} as FramescaperDesktopCoreBodyStore, undefined, () => false),
 	/exceed their aggregate byte limit/u);
 });
 
@@ -501,7 +501,7 @@ test('acquisition refuses bytes that fail the descriptor digest and rolls back w
 	let reads = 0;
 	// The second body is served the right length of the wrong bytes.
 	const setup = await acquisitionSetup({
-		mutate: (bytes) => (++reads === 2 ? new Uint8Array(bytes.byteLength) : bytes),
+		mutate: (bytes) => ++reads === 2 ? new Uint8Array(bytes.byteLength) : bytes,
 	});
 	await assert.rejects(acquire(setup), /video-timing body failed its SHA-256 binding/u);
 	assert.deepEqual(setup.log.committed, [ORIGINAL_KEY]);

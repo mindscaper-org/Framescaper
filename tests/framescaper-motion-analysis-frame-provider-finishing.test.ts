@@ -461,7 +461,7 @@ function timingAsset(): Readonly<{ reference: Data & { storageKey: string }; byt
 	const published = createVideoTimingAssetPublication(BODY_DIGEST, {
 		timescale: 1_000, presentationTicks: [0n, 400n, 1_000n], finalFrameDurationTicks: 600n,
 	});
-	return { reference: published.reference as unknown as Data & { storageKey: string }, bytes: published.bytes };
+	return { reference: published.reference as Data & { storageKey: string }, bytes: published.bytes };
 }
 
 function timingAssets(published: ReturnType<typeof timingAsset>): ReadonlyMap<string, BlobLike> {

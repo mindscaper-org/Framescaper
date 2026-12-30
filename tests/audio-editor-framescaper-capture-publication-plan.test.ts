@@ -60,7 +60,7 @@ test('exact NTSC camera and microphone capture shares the video-snapped timeline
 	assert.equal(microphone?.laneGroupId, camera.laneGroupId);
 
 	const clips = plan.command.commands.filter(({ type }) => type === 'clip/add').map((command) => (
-		(command as unknown as { readonly clip: Readonly<Record<string, unknown>> }).clip
+		(command as { readonly clip: Readonly<Record<string, unknown>> }).clip
 	));
 	const video = clips.find(({ kind }) => kind === 'video');
 	const audio = clips.find(({ kind }) => kind === 'audio');

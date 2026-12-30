@@ -101,7 +101,7 @@ test('capture-published assets traverse ordinary relink, edit, Scape, and delive
 	const edited = applyFramescaperProjectCommand(
 		PROFILE,
 		published,
-		splitCommand as unknown as FramescaperProjectCommand,
+		splitCommand as FramescaperProjectCommand,
 		{ now: '2026-08-20T12:02:00.000Z' },
 	) as CaptureProject;
 	assert.equal(validateFramescaperProject(PROFILE, edited), true);
@@ -140,7 +140,7 @@ test('capture-published assets traverse ordinary relink, edit, Scape, and delive
 	assert.equal(validateFramescaperProject(PROFILE, imported.project), true);
 	const reopenedValue = await recipient.loadProject(edited.id);
 	assert.ok(reopenedValue);
-	const reopened = reopenedValue as unknown as CaptureProject;
+	const reopened = reopenedValue as CaptureProject;
 	assert.equal(validateFramescaperProject(PROFILE, reopened), true);
 	assert.deepEqual(reopened.clips, edited.clips);
 	assert.deepEqual(

@@ -35,7 +35,7 @@ function fixture(reverse: boolean) {
 	const project = createFramescaperProjectFinishing(PROFILE, options as never);
 	const runtimeProject = framescaperProjectForRuntimeConsumersFinishing(PROFILE, project);
 	const timingBySourceId = new Map([['video-source', bindCfrTiming('video-source', frameCount, NTSC)]]);
-	return { project: project as unknown as Data, runtimeProject, timingBySourceId,
+	return { project: project as Data, runtimeProject, timingBySourceId,
 		clip: (project.clips as readonly unknown[])[0] as Data,
 		source: (project.sources as readonly unknown[])[0] as Data };
 }

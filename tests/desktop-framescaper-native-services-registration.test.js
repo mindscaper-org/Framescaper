@@ -180,11 +180,11 @@ async function verifyNativeRegistration(splitDirectories) {
 			},
 			startOpenFxRuntime: async () => openFxRuntime,
 			createOpenFxService: (value) => { openFxServiceOptions = value; return openFxService; },
-			createOpenFxFrameRegistration: async (value) => { openFxFrameOptions = value; return ({
+			createOpenFxFrameRegistration: async (value) => { openFxFrameOptions = value; return {
 				open: () => ({}),
 				disposeOwner: () => { openFxFrameOwnerDisposals += 1; return 1; },
 				dispose: () => { openFxFrameDisposals += 1; },
-			}); },
+			}; },
 			createNodePorts: (value) => { nodePortOptions = value; return nodePorts; },
 			createExternalDisplayPort: () => externalDisplay,
 			createQueueCapacityProvider: (value) => { queueCapacityOptions = value; return queueCapacity; },

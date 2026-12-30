@@ -29,7 +29,7 @@ const MEDIA_TOKEN = 'media-content-0123456789abcdef';
 
 const FIXTURE = createFramescaperBaselineImageFixture({ sourceId: 'image-source', imageOnly: true });
 const SOURCE = FIXTURE.source as unknown as Data;
-const EXPECTED = createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as unknown as Data;
+const EXPECTED = createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as Data;
 const TARGET = applyCommand(PROFILE, EXPECTED, {
 	type: 'batch',
 	commands: [{
@@ -42,7 +42,7 @@ const TARGET = applyCommand(PROFILE, EXPECTED, {
 		},
 		placement: { scope: 'timeline', trackId: 'video-track' },
 	}],
-}, { now: NOW }) as unknown as Data;
+}, { now: NOW }) as Data;
 const TRANSITION: Data = { expected: EXPECTED, project: TARGET };
 const NEXT_KEY = revisionKey(EXPECTED.id, Number(TARGET.revision));
 
@@ -86,7 +86,7 @@ function seededPort(overrides: Readonly<{
 test('a fresh image source, clip and placement publish the exact next revision into memory storage', async () => {
 	const { memory, port } = seededPort();
 
-	const published = await new Repository(PROFILE, port).publishIfCurrent(TRANSITION) as unknown as Data;
+	const published = await new Repository(PROFILE, port).publishIfCurrent(TRANSITION) as Data;
 
 	assert.notEqual(published, TARGET, 'the caller receives an independent clone, not the argument');
 	assert.deepEqual(published, TARGET);
@@ -152,7 +152,7 @@ test('a staged body that drifted from its immutable source authority refuses the
 test('an indexeddb-backed publication roots project, revision and body, or aborts writing nothing', async () => {
 	const { database, port, memory } = await indexedPort();
 	try {
-		const published = await new Repository(PROFILE, port).publishIfCurrent(TRANSITION) as unknown as Data;
+		const published = await new Repository(PROFILE, port).publishIfCurrent(TRANSITION) as Data;
 
 		assert.deepEqual(published, TARGET);
 		assert.deepEqual(await read(database, 'projects', String(EXPECTED.id)), TARGET);
@@ -337,7 +337,7 @@ test('a publication that also creates the timeline video track it needs is roote
 		},
 	] }, { now: NOW }) as unknown as Data;
 	const { memory, port } = seededPort();
-	const published = await new Repository(PROFILE, port).publishIfCurrent({ expected: EXPECTED, project }) as unknown as Data;
+	const published = await new Repository(PROFILE, port).publishIfCurrent({ expected: EXPECTED, project }) as Data;
 	assert.deepEqual(published, project);
 	assert.deepEqual(memory.projects.get(String(EXPECTED.id)), project);
 	assert.equal((published.tracks as Data[]).some(({ id }) => id === 'image-track'), true);
@@ -409,7 +409,7 @@ function publication(overrides: Data = {}): Data {
 test('a publisher streams the staged body in writer-sized chunks and then publishes the revision', async () => {
 	const { memory, port } = seededPort();
 	const harness = createStore({ maximumChunkBytes: 128 });
-	const published = await publisherFor(harness, port).publishIfCurrent(publication()) as unknown as Data;
+	const published = await publisherFor(harness, port).publishIfCurrent(publication()) as Data;
 
 	assert.deepEqual(published, TARGET);
 	assert.deepEqual(harness.log, ['begin', 'commit'], 'a published revision never rolls the owned body back');

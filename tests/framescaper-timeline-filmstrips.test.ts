@@ -33,13 +33,13 @@ function store(): never {
 function finishingProject() {
 	return createFramescaperProjectFinishing(FINISHING_PROFILE, {
 		...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] },
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 function imageProject() {
 	return createFramescaperProjectTimelineImage(
 		IMAGE_PROFILE, framescaperV20Options() as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function frame(overrides: Data = {}): Data {

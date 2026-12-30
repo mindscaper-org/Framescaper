@@ -170,7 +170,7 @@ function harness(space: 'srgb' | 'rec709', keyed: boolean, supplemental?: Create
 	options.finishing = { colorContexts: initial.videoColorContexts.map(context => ({ ...context,
 		outputSpace: context.sequenceId === 'main-sequence' ? space : space === 'srgb' ? 'rec709' : 'srgb',
 	})).reverse() };
-	const project = createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	const project = createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 	const seen: Data[] = [];
 	async function observe(request: Data, picture: boolean) {
 		seen.push(request);
@@ -203,6 +203,6 @@ function harness(space: 'srgb' | 'rec709', keyed: boolean, supplemental?: Create
 	const request = { canonicalProject: project, exportProject, plan, timingBySourceId: new Map(), timingViewsBySourceId,
 		videoBlobs: keyed ? new Map([['video-source', new Blob(['picture'])]]) : new Map(), audioMix: null, editorFfmpeg: {},
 		webCodecs: { codec: 'avc1.4d001e', bitrate: 737 }, signal: new AbortController().signal,
-		assertCurrent() {}, maximumOutputBytes: undefined } as unknown as ProductVideoExportStrategyEncodeRequest;
+		assertCurrent() {}, maximumOutputBytes: undefined } as ProductVideoExportStrategyEncodeRequest;
 	return { project, strategy, request, seen };
 }

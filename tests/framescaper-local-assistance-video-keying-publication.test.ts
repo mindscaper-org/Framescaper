@@ -172,7 +172,7 @@ test('keying refuses read-only documents and locked tracks before capture', asyn
 	const fixture = harness(); fixture.setReadOnly(true);
 	await assert.rejects(fixture.publication.capture(), /read.only/u);
 	fixture.setReadOnly(false);
-	const locked = structuredClone(fixture.project) as unknown as Record<string, unknown>;
+	const locked = structuredClone(fixture.project) as Record<string, unknown>;
 	(rows(locked.tracks)[0] as Record<string, unknown>).locked = true;
 	fixture.setCurrent(locked);
 	await assert.rejects(fixture.publication.capture(), /locked/u);
@@ -207,7 +207,7 @@ test('keying refuses a changed selection, source, project activation, or writabl
 		if (mutation === 'selection') fixture.setSelection('other-clip');
 		if (mutation === 'read-only') fixture.setReadOnly(true);
 		if (mutation === 'source') {
-			const changed = structuredClone(fixture.project) as unknown as Record<string, unknown>;
+			const changed = structuredClone(fixture.project) as Record<string, unknown>;
 			(rows(changed.sources)[0] as Record<string, unknown>).contentSha256 = 'ab'.repeat(32);
 			fixture.setCurrent(changed);
 		}
@@ -248,7 +248,7 @@ test('keying accepts only the explicitly bounded one millisecond output quantiza
 });
 
 test('keying refuses genuinely variable source timing before starting model work', async () => {
-	const original = structuredClone(sourceProject()) as unknown as Record<string, unknown>;
+	const original = structuredClone(sourceProject()) as Record<string, unknown>;
 	const source = rows(original.sources)[0] as Record<string, unknown>;
 	const timing = createVideoTimingAssetPublication(String(source.contentSha256), {
 		timescale: 1_000, presentationTicks: [0n, 120n, 200n, 300n, 400n, 500n, 600n, 700n, 800n, 900n],

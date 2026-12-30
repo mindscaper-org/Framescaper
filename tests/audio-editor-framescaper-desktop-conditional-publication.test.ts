@@ -44,7 +44,7 @@ test('Framescaper desktop conditional saves publish and compare against main aut
 		storageManager: persistentStorage(),
 	});
 	await store.ready();
-	const repository = store.projectRepository as unknown as {
+	const repository = store.projectRepository as {
 		restore(...args: unknown[]): unknown;
 		delete(...args: unknown[]): unknown;
 	};

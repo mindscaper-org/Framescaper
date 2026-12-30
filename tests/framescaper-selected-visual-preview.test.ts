@@ -25,11 +25,11 @@ function visualProject() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(),
 		videoTransitionsByTrackId: { 'video-track': [] },
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 function plainProject() {
-	return createFramescaperProjectFinishing(PROFILE, {} as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, {} as never) as Data;
 }
 
 function session(overrides: Data = {}): Promise<unknown> {
@@ -107,7 +107,7 @@ test('a legal adjustment beyond the selected picture range does not poison previ
 		},
 	} as never);
 
-	const root = globalThis as unknown as Data;
+	const root = globalThis as Data;
 	const previousDocument = root.document;
 	root.document = {
 		createElement: () => ({

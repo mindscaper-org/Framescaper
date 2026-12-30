@@ -204,7 +204,7 @@ test('an unparsable now option refuses the command instead of stamping an invali
 });
 
 test('a source admission refuses to advance a revision that has run out of safe integers', () => {
-	const project = structuredClone(plainProject()) as unknown as Data;
+	const project = structuredClone(plainProject()) as Data;
 	project.revision = Number.MAX_SAFE_INTEGER;
 
 	assert.throws(() => applyFramescaperProjectCommandProfessionalMedia(PROFILE, project, {

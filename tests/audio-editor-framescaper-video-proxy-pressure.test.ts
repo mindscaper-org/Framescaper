@@ -17,7 +17,7 @@ const VIEWPORT = Object.freeze({
 /** A stable decoder whose quality counters advance between reports. */
 function pressureProbe() {
 	let quality = { totalVideoFrames: 0, droppedVideoFrames: 0 };
-	const video = { getVideoPlaybackQuality: () => quality } as unknown as HTMLVideoElement;
+	const video = { getVideoPlaybackQuality: () => quality } as HTMLVideoElement;
 	const videos = new Map([['clip', video]]);
 	const entries = [{ clipId: 'clip', sourceId: 'source' }];
 	const counters: FramescaperVideoProxyPressureCounters = new Map();
@@ -91,7 +91,7 @@ test('automatic preview measures replaced media by its own decoded frames', asyn
 	const video = {
 		get currentSrc() { return url; },
 		getVideoPlaybackQuality: () => ({ totalVideoFrames: total, droppedVideoFrames: dropped }),
-	} as unknown as HTMLVideoElement;
+	} as HTMLVideoElement;
 	const entries = [{ clipId: 'clip', sourceId: 'source' }];
 	const videos = new Map([['clip', video]]);
 	const observed: { ratio: number; kind: string }[] = [];
@@ -116,7 +116,7 @@ test('a new decoder for the same object URL does not inherit the previous frame 
 		const video = {
 			currentSrc: 'blob:camera',
 			getVideoPlaybackQuality: () => ({ totalVideoFrames, droppedVideoFrames }),
-		} as unknown as HTMLVideoElement;
+		} as HTMLVideoElement;
 		await reportFramescaperVideoProxyPreviewPressure((_source, pressure) => {
 			observed.push(pressure.droppedFrameRatio);
 		}, entries, new Map([['clip', video]]), VIEWPORT, counters);

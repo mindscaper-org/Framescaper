@@ -22,7 +22,7 @@ import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fix
 type Data = Record<string, unknown>;
 
 function project() {
-	return createFramescaperProjectTimelineImage(PROFILE, {} as never) as unknown as Data;
+	return createFramescaperProjectTimelineImage(PROFILE, {} as never) as Data;
 }
 
 function options(overrides: Data = {}): never {

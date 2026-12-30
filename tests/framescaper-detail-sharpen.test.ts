@@ -36,7 +36,7 @@ test('actual Frame and owning registry refuse disabled corrupt detail settings b
 	const bad={id:'bad',type:'detail-sharpen-v1',enabled:false,params};
 	assert.throws(()=>createVideoEffect('detail-sharpen-v1',{enabled:false,params}));
 	const frame=Object.defineProperty({},'pixels',{enumerable:true,get(){reads++;throw Error('Source must not be admitted');}});
-	await assert.rejects(applyVideoExactBrowserEffectsFinishing(frame as unknown as Parameters<typeof applyVideoExactBrowserEffectsFinishing>[0],[bad],new AbortController().signal));
+	await assert.rejects(applyVideoExactBrowserEffectsFinishing(frame as Parameters<typeof applyVideoExactBrowserEffectsFinishing>[0],[bad],new AbortController().signal));
 	assert.equal(reads,0);
 });
 

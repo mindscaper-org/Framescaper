@@ -31,7 +31,7 @@ function vfrProject() {
 test('the native render menu carries its verified VFR plan into desktop queue admission', async context => {
 	const { project, source } = vfrProject();
 	context.after(() => { unregisterVideoTimingIndex(source); });
-	const scope = globalThis as unknown as Record<string, unknown>; const previous = scope.framescaperDesktop;
+	const scope = globalThis as Record<string, unknown>; const previous = scope.framescaperDesktop;
 	let snapshots = 0;
 	scope.framescaperDesktop = { v1: { nativeServices: {
 		snapshot: async () => { snapshots += 1; throw new Error('verified plan reached desktop admission'); },

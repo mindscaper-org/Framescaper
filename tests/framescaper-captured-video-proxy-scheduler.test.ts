@@ -72,12 +72,12 @@ function proxyAttachment(proxyByte: string, timingByte: string) {
 
 const UNATTACHED = createFramescaperProject(
 	PROFILE, framescaperV20Options() as never,
-) as unknown as Data;
+) as Data;
 const ATTACHMENT = proxyAttachment('34', '56');
 /** The durable project a completed capture leaves behind: one attached video source. */
 const ATTACHED = nextCapturedVideoProxyAttachmentProject(
 	CODEC, UNATTACHED as never, SOURCE_ID, ATTACHMENT,
-) as unknown as Data;
+) as Data;
 const INSTALLED_ATTACHMENT = (ATTACHED.sources as Data[])
 	.find(({ id }) => id === SOURCE_ID)!.proxyAttachment as VideoProxyAttachmentV18;
 

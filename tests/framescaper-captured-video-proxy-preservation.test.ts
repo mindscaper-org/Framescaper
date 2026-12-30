@@ -337,7 +337,7 @@ async function createScenario(context: TestContext, options: ScenarioOptions = {
 	const port: StorageRepositoryPort = { memory: getMemoryDatabase(name), database: async () => database };
 	const claims = new VideoProxyClaimRepository(port, { now: () => NOW });
 	const repository = new Repository(SCHEMA_VERSION, PROFILE, { port, claims } as never);
-	const expected = createFramescaperProject(PROFILE, framescaperV20Options() as never) as unknown as Data;
+	const expected = createFramescaperProject(PROFILE, framescaperV20Options() as never) as Data;
 	const published = nextCapturedVideoProxyAttachmentProject(
 		{
 			profile: PROFILE,
@@ -349,7 +349,7 @@ async function createScenario(context: TestContext, options: ScenarioOptions = {
 		expected as never,
 		SOURCE_ID,
 		attachmentFor(expected) as never,
-	) as unknown as Data;
+	) as Data;
 	const baseFingerprint = fingerprintOf(SCHEMA_VERSION, PROFILE, expected as never);
 	const proxyClaim = claimRecord('proxy', baseFingerprint, options.proxyClaim, options.proxyRow);
 	const timingClaim = claimRecord('timing', baseFingerprint, options.timingClaim, {
@@ -378,7 +378,7 @@ async function createScenario(context: TestContext, options: ScenarioOptions = {
 		proxyClaim, timingClaim, plan,
 		publish: async (prepared) => await repository.publishIfCurrent({
 			expected, project: published, sourceId: SOURCE_ID, plan: prepared ?? await plan(),
-		} as never) as unknown as Data | null,
+		} as never) as Data | null,
 		rollback: (cleanup = [proxyClaim, timingClaim]) => (
 			repository.rollbackIfCurrent(expected, published, SOURCE_ID, cleanup)
 		),

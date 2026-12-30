@@ -94,7 +94,7 @@ async function seedCapturedOriginal(value: Readonly<FramescaperEditorProjectEnvi
 	options.sources = (options.sources as Data[]).map((source) => source.id === SOURCE_ID
 		? { ...source, contentSha256: digest }
 		: source);
-	const project = createFramescaperProject(PROFILE, options as never) as unknown as Data;
+	const project = createFramescaperProject(PROFILE, options as never) as Data;
 	assert.ok(await value.createProjectIfAbsent(project as never));
 	const loaded = await value.store.loadProject(PROJECT_ID) as Data | null;
 	assert.ok(loaded);

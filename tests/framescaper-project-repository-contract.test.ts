@@ -307,7 +307,7 @@ function project(id = 'framescaper-baseline') {
 }
 
 function withProxyAttachment(base: FramescaperProject, proxyByte = '34') {
-	const draft = structuredClone(base) as unknown as Record<string, unknown>;
+	const draft = structuredClone(base) as Record<string, unknown>;
 	const source = (draft.sources as Array<Record<string, unknown>>)
 		.find(({ id }) => id === 'video-source');
 	if (!source) throw new Error('The repository contract fixture requires a video source.');

@@ -151,7 +151,7 @@ export function descriptorFor(reference: FramescaperDurableScapeAssetReference):
 }
 
 export function manifest(assets: readonly ScapeAssetDescriptor[]) {
-	return { assets: [...assets] } as unknown as ScapeManifest;
+	return { assets: [...assets] } as ScapeManifest;
 }
 
 export function blob(bytes: Uint8Array) {

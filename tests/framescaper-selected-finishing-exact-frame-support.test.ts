@@ -475,7 +475,7 @@ test('mask graphs read the raster inputs they are handed and refuse a source bin
 
 test('the background decodes through the output space and refuses a colour name it cannot resolve', () => {
 	const plan = (backgroundColor: string) => (
-		{ output: { canvas: { backgroundColor } } } as unknown as UnifiedExactRenderPlanV13
+		{ output: { canvas: { backgroundColor } } } as UnifiedExactRenderPlanV13
 	);
 	const rec709 = finishingNode({
 		colorContext: {

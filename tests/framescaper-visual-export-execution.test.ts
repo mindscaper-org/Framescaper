@@ -19,7 +19,7 @@ type Data = Record<string, unknown>;
 function project() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] },
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 function projectWithStill() {

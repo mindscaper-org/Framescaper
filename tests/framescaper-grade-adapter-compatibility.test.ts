@@ -72,7 +72,7 @@ const GRADERS: readonly Readonly<{ name: string; run: (signal: AbortSignal) => u
 test('all grade adapters reject forged signals without acquiring their public fields', () => {
 	for (const { name, run } of GRADERS) {
 		let reads = 0;
-		const signal = { get aborted() { reads++; return true; }, get reason() { reads++; return undefined; } } as unknown as AbortSignal;
+		const signal = { get aborted() { reads++; return true; }, get reason() { reads++; return undefined; } } as AbortSignal;
 		assert.throws(() => run(signal), TypeError, name);
 		assert.equal(reads, 0, name);
 	}

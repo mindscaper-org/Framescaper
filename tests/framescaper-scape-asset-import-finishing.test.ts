@@ -46,7 +46,7 @@ type HarnessOptions = Readonly<{
 }>;
 
 const UTF8 = new TextEncoder();
-const MANIFEST = {} as unknown as ScapeManifest;
+const MANIFEST = {} as ScapeManifest;
 const MOTION_TRANSFORM = { scale: 1, rotationRadians: 0, translateX: 0, translateY: 0, inlierCount: 0, meanError: 0 };
 const STILL_BYTES = UTF8.encode('finishing still body');
 const PROXY_BYTES = UTF8.encode('finishing proxy body');
@@ -355,7 +355,7 @@ function harness(options: HarnessOptions = {}) {
 			options.onTrack?.();
 			tracked.push(publication);
 		},
-	} as unknown as ScapeImportTransaction;
+	} as ScapeImportTransaction;
 	return { store: store as unknown as ScapeImportStore, transaction, writes, tracked };
 }
 

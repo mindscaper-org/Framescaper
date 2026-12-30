@@ -31,7 +31,7 @@ function baseProject() {
 	return createFramescaperProject(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		framescaperV20Options() as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function originalDigest(project: Data) {
@@ -84,7 +84,7 @@ function advance(base: Data, next: Data, expected?: Data) {
 		SOURCE_ID,
 		next as never,
 		expected as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 test('the first attachment advances the revision without mutating the base project', () => {

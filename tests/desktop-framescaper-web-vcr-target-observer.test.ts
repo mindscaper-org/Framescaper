@@ -162,10 +162,10 @@ test('observer installs only a fixed isolated-world binding and maps targets to 
 		name: FRAMESCAPER_WEB_VCR_TARGET_BINDING,
 		payload: JSON.stringify(clipped), executionContextId: 33,
 	});
-	assert.deepEqual((observations[3] as {
+	assert.deepEqual(observations[3] as {
 		selection: { kind: string; target: { aperture: unknown; generation: number } };
 		targets: unknown;
-	}), {
+	}, {
 		selection: {
 			kind: 'target',
 			target: {

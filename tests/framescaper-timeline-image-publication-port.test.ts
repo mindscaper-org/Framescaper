@@ -15,11 +15,11 @@ import {
 
 type Data = Record<string, unknown>;
 
-const PROJECT = createFramescaperProjectTimelineImage(PROFILE, {}) as unknown as Data;
+const PROJECT = createFramescaperProjectTimelineImage(PROFILE, {}) as Data;
 const PUBLISHED = createFramescaperProjectTimelineImage(
 	PROFILE,
 	{ title: 'Published' } as never,
-) as unknown as Data;
+) as Data;
 
 const BODY = Object.freeze({
 	arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
@@ -49,7 +49,7 @@ function harness(overrides: Data = {}): Readonly<{ dependencies: never; calls: s
 
 function adopting(overrides: Data = {}): Readonly<{ dependencies: never; calls: string[] }> {
 	const built = harness(overrides);
-	const controller = (built.dependencies as unknown as Data).controller as Data;
+	const controller = (built.dependencies as Data).controller as Data;
 	(controller.actions as Data).project = {
 		flush: async () => { built.calls.push('flush'); },
 		openById: async (_projectId: string, options: Data = {}) => {
@@ -66,7 +66,7 @@ function publish(dependencies: never, body = BODY) {
 		project: PROJECT,
 		command: { type: 'timeline-image/publish' },
 		body,
-	} as never) as unknown as Promise<Data>;
+	} as never) as Promise<Data>;
 }
 
 function isStale(pattern: RegExp): (error: Error) => boolean {
@@ -139,7 +139,7 @@ test('a superseded compare-and-set is refused rather than retried', async () => 
 test('changing projects while reading the image body prevents a late publication', async () => {
 	let publications = 0;
 	const { dependencies } = adopting({ publishIfCurrent: async () => { publications += 1; return PUBLISHED; } });
-	const controller = (dependencies as unknown as Data).controller as Data;
+	const controller = (dependencies as Data).controller as Data;
 	const cancellation = publish(dependencies, { arrayBuffer: async () => {
 		controller.project = { ...PROJECT, id: 'replacement-project' };
 		return BODY.arrayBuffer();
@@ -154,7 +154,7 @@ test('an image saved during a project switch updates its origin history without 
 		controller.project = replacement;
 		return PUBLISHED;
 	} });
-	const controller = (dependencies as unknown as Data).controller as Data;
+	const controller = (dependencies as Data).controller as Data;
 	assert.equal(await publish(dependencies), PUBLISHED);
 	assert.equal(controller.project, replacement);
 	assert.ok(calls.includes('markSaved'));

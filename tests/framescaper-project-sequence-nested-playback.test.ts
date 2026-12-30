@@ -521,9 +521,9 @@ function nestedProject(overrides: NestedOverrides = {}): Readonly<Record<string,
 	readonly sources: readonly Record17[];
 } {
 	const options = framescaperV20Options();
-	options.clips = (options.clips as Data[]).map((clip) => (clip.kind === 'video'
+	options.clips = (options.clips as Data[]).map((clip) => clip.kind === 'video'
 		? { ...clip, sequenceId: 'nested-sequence', ...overrides.videoClip }
-		: { ...clip, ...overrides.audioClip }));
+		: { ...clip, ...overrides.audioClip });
 	options.tracks = [
 		{ id: 'label-track', name: 'Captions', type: 'label' },
 		...options.tracks as Data[],
@@ -539,5 +539,5 @@ function nestedProject(overrides: NestedOverrides = {}): Readonly<Record<string,
 	return createFramescaperProjectSequence(
 		PROFILE,
 		{ ...options, ...overrides.project } as never,
-	) as unknown as Readonly<Record<string, unknown>> & { readonly sources: readonly Record17[] };
+	) as Readonly<Record<string, unknown>> & { readonly sources: readonly Record17[] };
 }

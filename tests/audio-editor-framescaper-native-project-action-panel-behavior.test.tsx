@@ -108,7 +108,7 @@ test('mounted OpenFX manager ignores an older list response after a scan refresh
 	const scanned = deferred<readonly FramescaperOpenFxPluginProjectionV1[]>();
 	let listCalls = 0;
 	const bridge = {
-		listOpenFxPlugins: () => (++listCalls === 1 ? initial.promise : scanned.promise),
+		listOpenFxPlugins: () => ++listCalls === 1 ? initial.promise : scanned.promise,
 		scanOpenFxPlugin: async () => null,
 		controlOpenFxPlugin: async () => undefined,
 	} as unknown as FramescaperNativeServicesBridge;

@@ -54,7 +54,7 @@ function generatorOptions() {
 }
 
 function projectOf(options: Data) {
-	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 }
 
 const ENCODED_IDENTITY = Object.freeze({

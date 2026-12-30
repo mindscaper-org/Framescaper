@@ -25,14 +25,14 @@ function project() {
 	return createFramescaperProjectFinishing(PROFILE, {
 		...framescaperV20Options(),
 		videoTransitionsByTrackId: { 'video-track': [] },
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 function plan(source: Data) {
 	return createPlan(PROFILE, source, {
 		...renderAuthority(source as never, 10),
 		visualFreshnessByModelId: new Map(),
-	} as never) as unknown as Data;
+	} as never) as Data;
 }
 
 function timingViews(source: Data): Map<string, unknown> {
@@ -93,7 +93,7 @@ function frameRequest(built: Data, timelineSample: number): Data {
 test('rendering writes exactly one full canvas of pixels', async () => {
 	const { options, written } = harness();
 	const preview = await createPreview(options) as unknown as Data;
-	const built = (options as unknown as Data).plan as Data;
+	const built = (options as Data).plan as Data;
 	const canvas = (built.output as Data).canvas as Data;
 
 	await (preview.render as (request: unknown) => Promise<unknown>)(frameRequest(built, 0))
@@ -110,7 +110,7 @@ test('rendering writes exactly one full canvas of pixels', async () => {
 test('a negative timeline sample is refused before any pixels are produced', async () => {
 	const { options, written } = harness();
 	const preview = await createPreview(options) as unknown as Data;
-	const built = (options as unknown as Data).plan as Data;
+	const built = (options as Data).plan as Data;
 
 	await assert.rejects(
 		() => (preview.render as (request: unknown) => Promise<unknown>)(frameRequest(built, -1)),
@@ -123,7 +123,7 @@ test('a negative timeline sample is refused before any pixels are produced', asy
 test('a disposed preview refuses further renders', async () => {
 	const { options } = harness();
 	const preview = await createPreview(options) as unknown as Data;
-	const built = (options as unknown as Data).plan as Data;
+	const built = (options as Data).plan as Data;
 
 	(preview.dispose as () => void)();
 

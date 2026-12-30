@@ -22,7 +22,7 @@ function actions(): Readonly<{ actions: Data; executed: Data[] }> {
 		actions: createFramescaperVideoRetimeActionsRetime((command: unknown) => {
 			executed.push(command as Data);
 			return 'executed';
-		}) as unknown as Data,
+		}) as Data,
 	};
 }
 

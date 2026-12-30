@@ -37,23 +37,23 @@ export function options(silent: boolean): Data {
 /** Silent legacy-unmanaged colour is the only V14 family main renders carrier-free. */
 export function carrierFreeProject(): Data {
 	const input = options(true);
-	const derived = createFramescaperProjectNativeMedia(PROFILE, input as never) as unknown as Data;
+	const derived = createFramescaperProjectNativeMedia(PROFILE, input as never) as Data;
 	input.finishing = {
 		sourceColorInterpretations: (derived.videoSourceColorInterpretations as Data[])
 			.map((row) => ({ ...row, provenance: 'legacy-unmanaged-encoded' })),
 	};
-	return createFramescaperProjectNativeMedia(PROFILE, input as never) as unknown as Data;
+	return createFramescaperProjectNativeMedia(PROFILE, input as never) as Data;
 }
 
-export function silentCarrierProject(): Data {
-	return createFramescaperProjectNativeMedia(PROFILE, options(true) as never) as unknown as Data;
+export function silentCarrierProject() {
+	return createFramescaperProjectNativeMedia(PROFILE, options(true) as never) as Data;
 }
 
-export function audioCarrierProject(): Data {
-	return createFramescaperProjectNativeMedia(PROFILE, options(false) as never) as unknown as Data;
+export function audioCarrierProject() {
+	return createFramescaperProjectNativeMedia(PROFILE, options(false) as never) as Data;
 }
 
-export function destination(project: Data, suffix = '.mov'): string {
+export function destination(project: Data, suffix = '.mov') {
 	return `renders/framescaper-${String(project.id)}-r${String(project.revision)}${suffix}`;
 }
 
@@ -124,8 +124,8 @@ export function owner(project: Data, prepared: Data | null = null): Data {
 		: { project, prepareNativeRenderInputStreamNativeMedia: async () => prepared };
 }
 
-export function install(context: TestContext, bridge: Data): void {
-	const global = globalThis as unknown as Data;
+export function install(context: TestContext, bridge: Data) {
+	const global = globalThis as Data;
 	const previous = global.framescaperDesktop;
 	global.framescaperDesktop = { v1: { nativeServices: bridge } };
 	context.after(() => {
@@ -134,8 +134,8 @@ export function install(context: TestContext, bridge: Data): void {
 	});
 }
 
-export function replace(bridge: Data): void {
-	(globalThis as unknown as Data).framescaperDesktop = { v1: { nativeServices: bridge } };
+export function replace(bridge: Data) {
+	(globalThis as Data).framescaperDesktop = { v1: { nativeServices: bridge } };
 }
 
 export function enqueue(runtime: FramescaperNativeProjectActionRuntime, request?: unknown): ReturnType<FramescaperNativeProjectActionRuntime['run']> {

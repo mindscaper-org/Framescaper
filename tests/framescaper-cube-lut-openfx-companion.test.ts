@@ -80,7 +80,7 @@ test('a native abort observed during complete project currentness prevents the n
 		foundationPlan: value.plan, timingViews: value.timingViews, async execute(request) {
 			calls++; return { mode: 'render', rgba: request.inputs[0].rgba, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };
 		} });
-	const mutable = value.project as unknown as Record<string, unknown>;
+	const mutable = value.project as Record<string, unknown>;
 	mutable.sources = new Proxy(value.project.sources as object, { getOwnPropertyDescriptor(target, key) {
 		checks++; stop.abort(reason); return Reflect.getOwnPropertyDescriptor(target, key);
 	} });
@@ -109,6 +109,6 @@ test('complete resource identity/order and full native project freshness are req
 		primary: { identity: 'video-source', frame: { width: 2, height: 2, pixels: new Uint8Array(SOURCE) } }, named: [], signal: new AbortController().signal });
 	const observed = work.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
 	await entered.promise; assert.equal(await remainsPending(work), true);
-	const mutable = value.project as unknown as Record<string, unknown>; mutable.title = 'same-revision drift';
+	const mutable = value.project as Record<string, unknown>; mutable.title = 'same-revision drift';
 	held.resolve(); assert.match(String((await observed).error), /changed|stale/iu);
 });

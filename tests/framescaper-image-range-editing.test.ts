@@ -61,7 +61,7 @@ test('Edit > Trim Outside Selection keeps just the selected animated image inter
 
 test('a range edit resolves its clock once for all native pictures on a sequence', () => {
 	const { project, clip } = createFramescaperBaselineImageFixture({ imageOnly: true });
-	const base = project as unknown as FramescaperProjectTimelineImage;
+	const base = project as FramescaperProjectTimelineImage;
 	const owner = base.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id));
 	assert.ok(owner);
 	const clips = Array.from({ length: 64 }, (_, index) => ({

@@ -343,7 +343,7 @@ test('export body validation requires the planned asset to still carry the refer
 	const assets = await plan(project({ sources: [stillSource()] }), store());
 	const asset = assets[0];
 	const rewritten = (overrides: Json) =>
-		({ ...asset, ...overrides } as unknown as PlannedScapeExportAsset);
+		({ ...asset, ...overrides } as PlannedScapeExportAsset);
 
 	await assert.rejects(validateBody(rewritten({ source: 'still-1' }), blob(STILL_BYTES)), {
 		name: 'TypeError', message: 'finishing planned archive source is missing.',

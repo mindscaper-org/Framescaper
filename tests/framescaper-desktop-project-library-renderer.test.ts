@@ -379,7 +379,7 @@ test('duplicating requires an available source and a bounded copy identity', asy
 	await assert.rejects(duplicating({ timestamp: 'whenever' }), /project timestamp is invalid/u);
 	await assert.rejects(duplicating({ id: 'a copy id with spaces' }),
 		/bounded printable Framescaper desktop project id/u);
-	const copy = await renderer.duplicateProject(String(project.id), options) as unknown as Data;
+	const copy = await renderer.duplicateProject(String(project.id), options) as Data;
 	assert.deepEqual([copy.id, copy.title, copy.revision], ['duplicate-copy', 'Copy', 0]);
 	assert.deepEqual(committed(library, 'duplicate-copy'), copy);
 });

@@ -17,7 +17,7 @@ import {
 type Data = Record<string, unknown>;
 
 function project() {
-	return createFramescaperProjectTimelineImage(PROFILE, {} as never) as unknown as Data;
+	return createFramescaperProjectTimelineImage(PROFILE, {} as never) as Data;
 }
 
 function port(): never {

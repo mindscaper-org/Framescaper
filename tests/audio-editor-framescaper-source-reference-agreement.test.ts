@@ -76,7 +76,7 @@ test('the rebinder rewrites every visual graph input', () => {
 	const generator = (project.sources as readonly Record<string, unknown>[])
 		.find((source) => source.kind === 'generator');
 	assert.equal(
-		((generator?.generator as { inputs: readonly { sourceRef: string }[] }).inputs[0]?.sourceRef),
+		(generator?.generator as { inputs: readonly { sourceRef: string }[] }).inputs[0]?.sourceRef,
 		`${UNPLACED.generator}-2`,
 	);
 	const effect = (project.ofxEffects as readonly Record<string, unknown>[])[0];

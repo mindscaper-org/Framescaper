@@ -129,7 +129,7 @@ test('a closing OpenFX frame client joins cancellation on an admitted session wh
 		const sibling = { close() { siblingCloses++; } } as FramescaperOpenFxRendererMessagePort;
 		for (const listener of listeners) listener(siblingOffer, sibling);
 		assert.equal(siblingCloses, 0, 'a retired client does not close another controller’s offer');
-		for (const listener of listeners) listener(offer, channel.port1 as unknown as FramescaperOpenFxRendererMessagePort);
+		for (const listener of listeners) listener(offer, channel.port1 as FramescaperOpenFxRendererMessagePort);
 		assert.deepEqual(await Promise.race([remoteCancellation.promise, done.then(() => assert.fail('the remote close is still pending'))]),
 			{ protocolVersion: 1, type: 'cancel', sessionId: offer.sessionId });
 		assert.equal(retired, false);

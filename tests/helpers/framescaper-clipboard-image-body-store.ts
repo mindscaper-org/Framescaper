@@ -39,7 +39,7 @@ export function bodyStore(seed: readonly (readonly [string, StoredBody])[] = [])
 			store.calls.push(`load:${key}`);
 			const body = store.bodies.get(key);
 			if (!body) throw new ReferenceError(`No stored body ${key}.`);
-			return new Blob([body.bytes as unknown as BlobPart]);
+			return new Blob([body.bytes as BlobPart]);
 		},
 		beginMediaAssetWrite(key, metadata, options) {
 			store.calls.push(`begin:${key}`);

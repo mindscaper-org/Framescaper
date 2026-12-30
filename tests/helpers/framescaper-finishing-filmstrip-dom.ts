@@ -57,7 +57,7 @@ export function installFinishingFilmstripDom(t: TestContext, options: Readonly<{
 	decodeImage?: (image: ImageStub) => Promise<void>;
 	plateFill?: number;
 }> = {}): DomHandles {
-	const root = globalThis as unknown as Data;
+	const root = globalThis as Data;
 	const previous = {
 		document: root.document, ImageData: root.ImageData, createImageBitmap: root.createImageBitmap,
 	};
@@ -68,7 +68,7 @@ export function installFinishingFilmstripDom(t: TestContext, options: Readonly<{
 			if (tag === 'img') {
 				const image: ImageStub = {
 					decoding: '', src: '',
-					decode: () => (options.decodeImage ? options.decodeImage(image) : Promise.resolve()),
+					decode: () => options.decodeImage ? options.decodeImage(image) : Promise.resolve(),
 				};
 				images.push(image);
 				return image;

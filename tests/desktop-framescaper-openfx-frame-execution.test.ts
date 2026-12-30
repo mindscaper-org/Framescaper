@@ -122,7 +122,7 @@ test('OpenFX frame execution refuses a result completed after cancellation', asy
 
 test('a canonical same-revision forged effect is refused before missing-plugin fallback', async () => {
 	const fixture = requestFixture();
-	const raw = JSON.parse(fixture.request.planPayload) as unknown as {
+	const raw = JSON.parse(fixture.request.planPayload) as {
 		nodes: Array<{ kind: string; state?: { pluginId: string } }>;
 	};
 	const effect = raw.nodes.find((node) => node.kind === 'openfx');
@@ -193,7 +193,7 @@ test('the missing-plugin frozen gate derives freshness from the plan, not the au
 			FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, project,
 			createFramescaperNativeRenderPlanAuthorityNativeMedia(project),
 		);
-		const raw = structuredClone(original) as unknown as Record<string, unknown>;
+		const raw = structuredClone(original) as Record<string, unknown>;
 		const output = raw.output as Record<string, unknown>;
 		output.canvas = { ...(output.canvas as Record<string, unknown>), width: canvasSize, height: canvasSize };
 		const plan = createUnifiedExactRenderPlan(raw);
@@ -246,7 +246,7 @@ function requestFixture() {
 		FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, project,
 		createFramescaperNativeRenderPlanAuthorityNativeMedia(project),
 	);
-	const raw = structuredClone(original) as unknown as Record<string, unknown>;
+	const raw = structuredClone(original) as Record<string, unknown>;
 	const output = raw.output as Record<string, unknown>;
 	output.canvas = { ...(output.canvas as Record<string, unknown>), width: 2, height: 2 };
 	const plan = createUnifiedExactRenderPlan(raw);

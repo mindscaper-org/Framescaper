@@ -21,11 +21,11 @@ function project(options: Data = {}) {
 	return createFramescaperProjectTimelineImage(
 		PROFILE,
 		options as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function mediaProject() {
-	return project(framescaperV20Options() as unknown as Data);
+	return project(framescaperV20Options() as Data);
 }
 
 function store(): never {

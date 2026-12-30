@@ -75,7 +75,7 @@ function recordingStore(bodies: readonly (readonly [string, Uint8Array])[], read
 		loadMediaAsset(storageKey: string, loadOptions?: Readonly<{ signal?: AbortSignal }>) {
 			reads.push({ storageKey, signal: loadOptions?.signal });
 			const bytes = byKey.get(storageKey);
-			return Promise.resolve(bytes === undefined ? null : new Blob([bytes as unknown as BlobPart]));
+			return Promise.resolve(bytes === undefined ? null : new Blob([bytes as BlobPart]));
 		},
 	};
 }

@@ -9,7 +9,7 @@ export { opacityKeyframes };
 
 export const FRAMESCAPER_BASELINE_FIXTURE_NOW = '2026-08-13T12:00:00.000Z';
 
-export function framescaperBaselineOptions(): Record<string, unknown> {
+export function framescaperBaselineOptions() {
 	return framescaperModelOptions({
 		id: 'framescaper-baseline',
 		title: 'Framescaper baseline',

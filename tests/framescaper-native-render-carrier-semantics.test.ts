@@ -61,10 +61,10 @@ function fixture() {
 
 /** A detached, mutable copy of an authored plan, ready to be driven off its foundation. */
 function mutablePlan(plan: UnifiedExactRenderPlanV14) {
-	return structuredClone(plan) as unknown as Data;
+	return structuredClone(plan) as Data;
 }
 
-const asPlan = (value: Data) => value as unknown as UnifiedExactRenderPlanV14;
+const asPlan = (value: Data) => value as UnifiedExactRenderPlanV14;
 
 /** A V14 delivery tuple whose every parity-relevant field is stated outright. */
 function v14(overrides: Data = {}) {

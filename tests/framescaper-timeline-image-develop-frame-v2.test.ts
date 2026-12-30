@@ -69,7 +69,7 @@ test('the common and Frame owners preserve authored LUT/effect order after natur
 
 test('a disabled resource capability must actually prove its body rather than resolve without invoking its consumer', async () => {
 	const f = fixture({ ...defaultImageDevelopStateV2(), effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false, params: { lut: ref } }] });
-	const source = { withBytes: () => Promise.resolve(undefined) } as unknown as CubeLutSourcePortV1;
+	const source = { withBytes: () => Promise.resolve(undefined) } as CubeLutSourcePortV1;
 	let delivered = false;
 	await assert.rejects(withFramescaperImageDevelopFrameV2(f.request, () => { delivered = true; }, { source })); assert.equal(delivered, false);
 });

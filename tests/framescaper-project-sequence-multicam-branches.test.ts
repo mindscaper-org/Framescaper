@@ -49,7 +49,7 @@ function fixtureOptions(): Data {
 	return options;
 }
 
-const PROJECT = createFramescaperProjectSequence(PROFILE, fixtureOptions() as never) as unknown as Data;
+const PROJECT = createFramescaperProjectSequence(PROFILE, fixtureOptions() as never) as Data;
 const REVISION = PROJECT.revision as number;
 
 function withProject(mutate: (project: Data) => void) {

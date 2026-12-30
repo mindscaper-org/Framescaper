@@ -62,13 +62,13 @@ async function fixture(kind: Kind, mode: Mode, events: string[] = [], staleBody 
 			return { width: WIDTH, height: HEIGHT, pixels: expected.slice() };
 		},
 	}, undefined, () => ({ resolve: () => [], dispose: () => { events.push('dispose'); } }));
-	const exportProject = strategy.createExportProject({ canonicalProject: project as unknown as Record<string, unknown>, delivery: {
+	const exportProject = strategy.createExportProject({ canonicalProject: project as Record<string, unknown>, delivery: {
 		project: {}, audioRenderedFallback: null, videoRenderedFallback: null, requiredAudioSourceIds: [], requiredVideoSourceIds: [],
 	} });
-	const plan = strategy.createPlan({ canonicalProject: project as unknown as Record<string, unknown>, exportProject,
+	const plan = strategy.createPlan({ canonicalProject: project as Record<string, unknown>, exportProject,
 		format: 'mp4', range: 'project', includeAudio: false, canvas: undefined })!;
 	const run = (postprocess?: VideoKeyframeOfflineRgbaPostprocessor, signal = new AbortController().signal) => {
-		const request: ProductVideoExportStrategyEncodeRequest = { canonicalProject: project as unknown as Record<string, unknown>, exportProject, plan,
+		const request: ProductVideoExportStrategyEncodeRequest = { canonicalProject: project as Record<string, unknown>, exportProject, plan,
 			timingBySourceId: new Map(), timingViewsBySourceId: new Map([['video-source', { kind: 'cfr', rate: { num: 10, den: 1 }, frameCount: 10 }]]),
 			videoBlobs: new Map(), audioMix: null, editorFfmpeg: {}, webCodecs: null, signal,
 			assertCurrent: () => {}, maximumOutputBytes: undefined, ...(postprocess ? { rgbaPostprocessor: postprocess } : {}) };

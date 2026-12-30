@@ -254,7 +254,7 @@ test('stale discarded inventory cannot retire a replacement generation with the 
 	assert.ok(await fixture.encodedSpools.load('project-capture', 'replacement-spool'));
 });
 
-async function encodedRollbackExcludesConcurrentWork(): Promise<void> {
+async function encodedRollbackExcludesConcurrentWork() {
 	const fixture = encodedFixture('encoded-rollback-lock');
 	const { acknowledged, advanced } = await encodedAdvanced(fixture.repository);
 	const deletion = deferred<void>();
@@ -333,7 +333,7 @@ async function encodedPassiveRecoveryExcludesConcurrentWork() {
 	assert.equal(fixture.memory.mediaAssetChunks.size, 2);
 }
 
-async function rawRollbackExcludesConcurrentWork(): Promise<void> {
+async function rawRollbackExcludesConcurrentWork() {
 	const fixture = rawFixture('raw-rollback-lock');
 	const { acknowledged, advanced } = await rawAdvanced(fixture.repository);
 	const deletion = deferred<void>();

@@ -248,7 +248,7 @@ test('snapshotting a command tree closes its batches and refuses malformed types
 	const snapshot = snapshotFramescaperProjectCommandRetime({
 		type: 'batch',
 		commands: [batch([rename('Inner')]), retimeWire('video-retime/reset', CLIP)],
-	}) as unknown as Data;
+	}) as Data;
 	assert.ok(Object.isFrozen(snapshot.commands));
 	assert.deepEqual((snapshot.commands as readonly Data[]).map((child) => child.type), [
 		'batch', 'video-retime/reset',
@@ -445,7 +445,7 @@ test('the command timestamp accepts a Date, an ISO string or the wall clock but 
 function apply(target: unknown, command: unknown, now?: string | Date) {
 	return applyFramescaperProjectCommandRetime(
 		PROFILE, target, command as never, now === undefined ? {} : { now },
-	) as unknown as Data;
+	) as Data;
 }
 
 function rational(num: number, den = 1): Rational {
@@ -494,7 +494,7 @@ function addVideoClip(id: string, sequenceStartFrame: number): Data {
 function project(mutate?: (options: Data) => void) {
 	const options = framescaperV20Options();
 	mutate?.(options);
-	return createFramescaperProjectRetime(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectRetime(PROFILE, options as never) as Data;
 }
 
 function clipOf(value: unknown, id: string, scope: 'timeline' | 'project-bin' = 'timeline'): Data {

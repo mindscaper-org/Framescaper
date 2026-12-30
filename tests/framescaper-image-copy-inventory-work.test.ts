@@ -18,7 +18,7 @@ test('actual selected image Copy shares source inventories after exact descripto
 	const track = (options.tracks as Record<string, unknown>[])[0];
 	options.tracks = [{ ...track, clipIds: [] }];
 	(options.sequences as Record<string, unknown>[])[0].trackIds = [track.id];
-	const project = structuredClone(createFramescaperProject(profile, options)) as unknown as Record<string, unknown>;
+	const project = structuredClone(createFramescaperProject(profile, options)) as Record<string, unknown>;
 	const sources = Array.from({ length: count }, (_, index) => normalizeFramescaperImageSourceV1({ ...template.source, id: `image-source-${index}`, storageKey: `image-source-${index}` }));
 	const clips = Array.from({ length: count }, (_, index) => normalizeFramescaperImageClipV1({ ...template.clip, id: `image-clip:${index}:0`,
 		sourceId: sources[index].id, sequenceId: 'main-sequence', sequenceStartFrame: index * 10, sequenceFrameCount: 10 }));

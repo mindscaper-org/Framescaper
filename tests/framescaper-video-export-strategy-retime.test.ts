@@ -24,7 +24,7 @@ type Data = Record<string, unknown>;
 
 /** The V20 fixture authors no curves, so its only video clip dispatches to legacy V6. */
 function neutralProject() {
-	return createFramescaperProjectRetime(PROFILE, framescaperV20Options() as never) as unknown as Data;
+	return createFramescaperProjectRetime(PROFILE, framescaperV20Options() as never) as Data;
 }
 
 /** Authoring one opacity curve is what moves the same range onto the keyed route. */
@@ -35,7 +35,7 @@ function keyedProject() {
 		PROFILE, project as never,
 		createSetVideoKeyframesCommand('video-clip', clip.videoKeyframes, opacityKeyframes()) as never,
 		{ now: '2026-09-01T00:00:00.000Z' } as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function delivery(): Data {

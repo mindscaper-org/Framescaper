@@ -65,7 +65,7 @@ test('a visible generator exports through current16 while an inactive bin cube r
 			width: 2, height: 2, frameRate: RATE, frameCount: 1, generator: { kind: 'solid', color: '#ff0000ff' } }] },
 	});
 	const project = cloneFramescaperProjectFinishing(PROFILE, { ...generator, projectBin: moved.projectBin });
-	const canonicalProject = project as unknown as Readonly<Record<string, unknown>>, encoder = await createPinnedExportEncoderV1();
+	const canonicalProject = project as Readonly<Record<string, unknown>>, encoder = await createPinnedExportEncoderV1();
 	const literal = [255,0,0,255,255,0,0,255,255,0,0,255,255,0,0,255]; let demands = 0;
 	const strategy = createFramescaperVideoExportStrategyFinishing(PROFILE, {
 		async encodeOffline() { throw Error('An inactive bin video never opens the video decoder.'); },
@@ -120,7 +120,7 @@ for (const scenario of scenarios) {
 		const expected = scenario.expected;
 		const authoredProject = projectFixture(scenario.effects);
 		const sampleRate = authoredProject.sampleRate; assert.ok(typeof sampleRate === 'number');
-		const canonicalProject = authoredProject as unknown as Readonly<Record<string, unknown>>;
+		const canonicalProject = authoredProject as Readonly<Record<string, unknown>>;
 		const sourcePixels = new Uint8Array(SOURCE);
 		const captures: string[] = [];
 		const loads: string[] = [];

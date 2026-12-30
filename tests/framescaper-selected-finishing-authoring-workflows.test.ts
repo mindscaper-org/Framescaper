@@ -36,7 +36,7 @@ function videoClip(id: string, start: number, count: number, overrides: Data = {
 }
 
 async function author(surface: string, value: unknown) {
-	return await prepare(surface as never, value) as unknown as Prepared;
+	return await prepare(surface as never, value) as Prepared;
 }
 
 function batched(prepared: Prepared) {

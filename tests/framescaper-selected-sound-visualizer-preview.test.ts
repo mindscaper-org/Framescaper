@@ -37,7 +37,7 @@ function deferred<T>() {
 }
 
 function drawableFor(t: TestContext, painted: Uint8Array[]) {
-	const root = globalThis as unknown as Record<string, unknown>;
+	const root = globalThis as Record<string, unknown>;
 	const previousImageData = root.ImageData;
 	root.ImageData = class {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}

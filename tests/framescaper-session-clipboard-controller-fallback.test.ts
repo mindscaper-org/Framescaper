@@ -83,5 +83,5 @@ function flattenCommands(value: unknown): Data[] {
 
 function stableIds(): (prefix?: string) => string {
 	let next = 0;
-	return (prefix = 'id') => `${prefix}-${String((next += 1))}`;
+	return (prefix = 'id') => `${prefix}-${String(next += 1)}`;
 }

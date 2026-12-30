@@ -405,13 +405,13 @@ function baseProject() {
 	return structuredClone(createFramescaperProjectTransitions(
 		FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE,
 		{ ...framescaperV20Options(), videoTransitionsByTrackId: { 'video-track': [] } },
-	)) as unknown as Data;
+	)) as Data;
 }
 
 function transitionsProject() {
 	return structuredClone(createFramescaperProjectTransitions(
 		FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE, transitionProjectOptions(),
-	)) as unknown as Data;
+	)) as Data;
 }
 
 function authorityFor(project: Data, overrides: Partial<Authority> = {}): Authority {

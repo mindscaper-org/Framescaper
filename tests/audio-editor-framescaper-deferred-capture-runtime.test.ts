@@ -101,7 +101,7 @@ function harness(options: Readonly<{
 				if (initializations === 1 && options.initializeFailure) throw options.initializeFailure;
 			}, options.disposeFailure),
 			createDerivativeScheduler: () => async () => { calls.push('scheduled'); },
-		} as unknown as typeof FRAMESCAPER_EDITOR_CAPTURE_IMPLEMENTATION;
+		} as typeof FRAMESCAPER_EDITOR_CAPTURE_IMPLEMENTATION;
 	};
 	const repository = options.repository === false ? undefined : {
 		async listCreations() {
@@ -284,7 +284,7 @@ test('the deferred runtime keeps the synchronous ports real and defers only the 
 		return {
 			createAppBinding: () => null,
 			createDerivativeScheduler: () => async () => undefined,
-		} as unknown as typeof FRAMESCAPER_EDITOR_CAPTURE_IMPLEMENTATION;
+		} as typeof FRAMESCAPER_EDITOR_CAPTURE_IMPLEMENTATION;
 	});
 	assert.equal(typeof runtime.createAdminInterlock().beginAdminOperation, 'function');
 	assert.equal(typeof runtime.createProjectWriteAuthority({

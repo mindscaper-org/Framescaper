@@ -25,7 +25,7 @@ test('the maintained nativeMedia selected export pairs current16 cube rendering 
 	const original = liveFixture(true).project, clips = original.clips as readonly Readonly<Record<string, unknown>>[];
 	const project = cloneFramescaperProjectNativeMedia(PROFILE, { ...original,
 		clips: clips.map(clip => clip.id === 'video-clip' ? { ...clip, videoEffects: [effect] } : clip) });
-	const canonicalProject = project as unknown as Readonly<Record<string, unknown>>;
+	const canonicalProject = project as Readonly<Record<string, unknown>>;
 	const rate = { num: 1, den: 1 }, input = new Uint8Array(source), encoder = await createPinnedExportEncoderV1();
 	let pluginCalls = 0, offlineCalls = 0; const captures: string[] = [], loads: string[] = [];
 	const dependencies: FramescaperVideoExportStrategyFinishingDependencies = {

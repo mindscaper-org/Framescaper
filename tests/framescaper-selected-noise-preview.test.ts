@@ -26,7 +26,7 @@ const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 };
 
 test('live noise preview paints each output frame once and matches exact seeded pixels', (t) => {
-	const root = globalThis as unknown as Record<string, unknown>;
+	const root = globalThis as Record<string, unknown>;
 	const previousImageData = root.ImageData;
 	root.ImageData = class {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}

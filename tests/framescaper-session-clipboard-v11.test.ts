@@ -26,7 +26,7 @@ function project() {
 	return createFramescaperProjectFinishing(
 		PROFILE,
 		framescaperV20Options() as never,
-	) as unknown as Data;
+	) as Data;
 }
 
 function descriptor(source: Data): Data {

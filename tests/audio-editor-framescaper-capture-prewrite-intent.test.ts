@@ -262,7 +262,7 @@ test('passive encoded and raw scans wait for live physical writes and concurrent
 	await assertLiveRawScanWaits();
 });
 
-async function assertLiveEncodedScanWaits(): Promise<void> {
+async function assertLiveEncodedScanWaits() {
 	const fixture = fallbackFixture();
 	const write = deferred<void>();
 	const started = deferred<void>();
@@ -296,7 +296,7 @@ async function assertLiveEncodedScanWaits(): Promise<void> {
 	await acknowledgeEncoded(scanner, next);
 }
 
-async function assertLiveRawScanWaits(): Promise<void> {
+async function assertLiveRawScanWaits() {
 	const fixture = fallbackFixture();
 	const source = new SourceRecordRepository(fixture.port);
 	const write = deferred<void>();

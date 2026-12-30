@@ -76,7 +76,7 @@ function emptyMaps() {
 	return {
 		sourceIdMap: new Map(), clipIdMap: new Map(), adjustmentLayerIdMap: new Map(),
 		presetIdMap: new Map(), maskMatteIdMap: new Map(), projectReferenceIdMap: new Map(),
-	} as unknown as PasteOptions;
+	} as PasteOptions;
 }
 
 function ids(values: readonly unknown[]) {
@@ -119,7 +119,7 @@ test('a v8 clipboard leaves the ordinary audio and video state of the project be
 });
 
 test('creating a v8 clipboard demands the authenticated profile and a valid visual project', () => {
-	const misdirected = structuredClone(project()) as unknown as Data;
+	const misdirected = structuredClone(project()) as Data;
 	(misdirected.videoAdjustmentLayers as Data[])[0].targetTrackIds = ['audio-track'];
 
 	assert.throws(

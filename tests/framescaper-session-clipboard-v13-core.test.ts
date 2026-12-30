@@ -53,7 +53,7 @@ function imageClip(id: string, sourceId: string, sequenceStartFrame: number): Da
 }
 
 function baseProject() {
-	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as unknown as Data;
+	return createFramescaperProjectTimelineImage(PROFILE, framescaperV20Options() as never) as Data;
 }
 
 function withImage(
@@ -66,7 +66,7 @@ function withImage(
 		type: 'image-clip/set', clipId, expectedClip: null, expectedPlacement: null,
 		clip: imageClip(clipId, sourceId, sequenceStartFrame),
 		placement: { scope: 'timeline', trackId: 'video-track' },
-	} as never, { now: NOW }) as unknown as Data;
+	} as never, { now: NOW }) as Data;
 }
 
 function descriptorClip(key: string, sourceId: string): Data {

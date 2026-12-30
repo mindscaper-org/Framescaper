@@ -164,7 +164,7 @@ function generate(self: World, options: Readonly<GenerateOptions> = {}): Promise
 
 /** A project whose sources are reshaped without disturbing the shared fixture. */
 function projectWith(mutate: (sources: Data[]) => void): () => unknown {
-	const clone = structuredClone(PROJECT) as unknown as Data;
+	const clone = structuredClone(PROJECT) as Data;
 	mutate(clone.sources as Data[]);
 	return () => clone;
 }

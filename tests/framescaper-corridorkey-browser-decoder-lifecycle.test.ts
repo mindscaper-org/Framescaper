@@ -51,11 +51,11 @@ function fixture(context: TestContext, options: FixtureOptions = {}) {
 			if (options.onSource) options.onSource();
 			else queueMicrotask(() => { this.dispatchEvent(new Event('loadeddata')); });
 		}
-		setAttribute(name: string, value: string): void { attributes.set(name, value); }
-		pause(): void { this.release('pause'); }
-		removeAttribute(name: string): void { attributes.delete(name); this.release('clear-src'); }
-		load(): void { this.release('load'); }
-		remove(): void { this.mounted = false; this.release('remove'); }
+		setAttribute(name: string, value: string) { attributes.set(name, value); }
+		pause() { this.release('pause'); }
+		removeAttribute(name: string) { attributes.delete(name); this.release('clear-src'); }
+		load() { this.release('load'); }
+		remove() { this.mounted = false; this.release('remove'); }
 		private release(name: string): void {
 			events.push(name);
 			if (failures.has(name)) throw new Error(`Native ${name} failed`);

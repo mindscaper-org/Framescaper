@@ -93,7 +93,7 @@ function resolver(assets: readonly Data[], overrides: Data = {}, disposed: strin
 function resolve(carrier: Data, sourceId: string): unknown {
 	return (carrier.resolveSource as (entry: Data, request: Data) => unknown)(
 		{ sourceId },
-		REQUEST as unknown as Data,
+		REQUEST as Data,
 	);
 }
 

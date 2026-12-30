@@ -40,7 +40,7 @@ test('motion analysis progress translates its live phase and reorders literal co
 	const markup = renderToStaticMarkup(<MotionAnalysisControls blocked={false} analyzeBlocked={false} rangeIssue={null}
 		checkBody={undefined} targets={[target]} target={target} stackId="stack"
 		startFrame={0} endFrame={10} source={{ id: 'source', kind: 'video', sourceFrameCount: 10, frameRate: { num: 30, den: 1 }, timingDecision: { mode: 'conform-cfr-at-ingest', rate: { num: 30, den: 1 } } }}
-		progress={{ phase: 'decoding', completed: 0, total: 10 }} pending={true} copy={{ motionPhaseDecoding: 'Dekodieren', motionProgress: '{completed} von {total}: {phase}' }}
+		progress={{ phase: 'decoding', completed: 0, total: 10 }} pending copy={{ motionPhaseDecoding: 'Dekodieren', motionProgress: '{completed} von {total}: {phase}' }}
 		onStack={noop} onStartFrame={noop} onEndFrame={noop} onAnalyze={noop} onCancel={noop} />);
 	assert.match(markup, /0 von 10: Dekodieren/u);
 });

@@ -70,7 +70,7 @@ function adjustmentLayer(effectIds: readonly string[] = []): Data {
 }
 
 function projectOf(options: Data) {
-	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 }
 
 /** An opaque plate: full alpha keeps painter order observable. */
@@ -124,7 +124,7 @@ async function harness(config: Readonly<{
 		...authority,
 		canvas: { ...(authority.canvas as Data), width: WIDTH, height: HEIGHT },
 		visualFreshnessByModelId: visualFreshness(project as never),
-	} as never) as unknown as Data;
+	} as never) as Data;
 	const captured: Data[] = [];
 	const effected: { readonly effects: readonly unknown[] }[] = [];
 	const execution = await createExecution({

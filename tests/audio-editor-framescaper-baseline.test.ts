@@ -234,7 +234,7 @@ test('Framescaper v1 keeps an oversized whole-mix fallback attached to chunk pla
 		readStorageChunk: () => Object.freeze([new Float32Array(1), new Float32Array(1)]),
 	});
 	const plans = buildClipSchedulePlans({
-		project: projectedProject as unknown as EngineProject,
+		project: projectedProject as EngineProject,
 		sources: new Map(),
 		chunkSources: new Map([[fallbackSource.id, provider]]),
 		trackInputs: new Map([[PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.track, {} as AudioNode]]),

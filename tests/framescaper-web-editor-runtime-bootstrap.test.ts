@@ -39,13 +39,13 @@ interface ControllerProbe {
  * back. Wrapping `close` also lets a refused close drive the disposal failures.
  */
 function trackedIndexedDB(closeFailure: Error | null = null) {
-	const inner = createInstrumentedIndexedDB() as unknown as {
+	const inner = createInstrumentedIndexedDB() as {
 		open(name: string, version?: number): { result: unknown };
 	};
 	const log: StorageLog = { opens: 0, closes: 0, closeFailure };
 	const wrapped = new WeakSet<object>();
 	const factory = {
-		...(inner as unknown as Record<string, unknown>),
+		...(inner as Record<string, unknown>),
 		open(name: string, version?: number) {
 			log.opens += 1;
 			const request = inner.open(name, version);
@@ -72,7 +72,7 @@ function trackedIndexedDB(closeFailure: Error | null = null) {
 			return request;
 		},
 	};
-	return { factory: factory as unknown as IDBFactory, log };
+	return { factory: factory as IDBFactory, log };
 }
 
 function installBrowser(extra: Readonly<Record<string, unknown>> = {}): () => void {

@@ -53,7 +53,7 @@ function project() {
 	return createFramescaperProject(PROFILE, {
 		id: 'framescaper-image-sequence', primarySequenceId: 'main-sequence',
 		sequences: [{ id: 'main-sequence', rate: { ...RATE } }],
-	}) as unknown as Data;
+	}) as Data;
 }
 
 function snapshot(userEnabled: boolean): unknown {

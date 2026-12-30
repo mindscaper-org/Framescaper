@@ -126,7 +126,7 @@ function originOptions(): Data {
 }
 
 function project(options: Data) {
-	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 }
 
 function destination() {
@@ -170,7 +170,7 @@ function fullBoard(stillExtra: Data = {}): Readonly<{ origin: Data; carrier: Dat
 
 function counter(): (prefix?: string) => string {
 	let index = 0;
-	return (prefix = 'id') => `${prefix}-${String((index += 1))}`;
+	return (prefix = 'id') => `${prefix}-${String(index += 1)}`;
 }
 
 function pasteCommand(carrier: Data, overrides: Data = {}, trackMap: Data = { 'video-track': 'video-track' }): Data {
@@ -183,7 +183,7 @@ function pasteCommand(carrier: Data, overrides: Data = {}, trackMap: Data = { 'v
 function prepare(destinationProject: Data, carrier: Data, command: Data, createId = counter()) {
 	return prepareFramescaperSessionClipboardPasteCommandV11(
 		PROFILE, destinationProject, carrier, command as never, createId,
-	) as unknown as Data;
+	) as Data;
 }
 
 function commandsOf(value: Data) {
@@ -266,7 +266,7 @@ test('the prepared paste applies to the destination project as one transaction',
 	const prepared = prepare(destination(), carrier, pasteCommand(carrier));
 	const pasted = applyFramescaperProjectCommandFinishing(
 		PROFILE, destination() as never, prepared as never,
-	) as unknown as Data;
+	) as Data;
 
 	assert.deepEqual((pasted.clips as Data[]).map(({ id, kind }) => [id, kind]), [
 		['video-clip', 'video'], ['audio-clip', 'audio'], ['clip-1', 'video'],

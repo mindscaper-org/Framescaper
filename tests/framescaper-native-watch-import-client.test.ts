@@ -48,7 +48,7 @@ function options(overrides: Data = {}): never {
 }
 
 function client(overrides: Data = {}) {
-	return createFramescaperNativeWatchImportClient(options(overrides)) as unknown as Data;
+	return createFramescaperNativeWatchImportClient(options(overrides)) as Data;
 }
 
 test('a fully wired watch import client reports itself available', () => {

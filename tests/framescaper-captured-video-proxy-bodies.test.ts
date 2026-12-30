@@ -145,7 +145,7 @@ class FakeStaging {
 		this.signals.push(Boolean(options.signal));
 		const failure = this.verifyFailure?.(claim);
 		if (failure !== undefined && failure !== null) throw failure;
-		return Object.freeze({ ...claim, status: 'verified' }) as unknown as Claim;
+		return Object.freeze({ ...claim, status: 'verified' }) as Claim;
 	}
 
 	async releaseVerifiedClaimIfCurrent(claim: Claim): Promise<boolean> {
@@ -443,7 +443,7 @@ test('cancelling before or during a write surfaces the caller abort reason', asy
 test('a claim verification failure keeps the unverified claim and every earlier body staged', async () => {
 	const fixture = await scene();
 	const failure = new Error('the claimed body failed digest verification');
-	fixture.staging.verifyFailure = (claim) => (claim.bodyKind === 'timing' ? failure : null);
+	fixture.staging.verifyFailure = (claim) => claim.bodyKind === 'timing' ? failure : null;
 	const error = await stagingFailure(() => fixture.stage());
 	assert.equal(error.cause, failure);
 	assert.deepEqual(error.staged.map((body) => body.bodyKind), ['proxy', 'timing']);
@@ -490,7 +490,7 @@ test('releasing skips created bodies and collects each reuse failure without sto
 	);
 	assert.deepEqual(staging.released.map((claim) => claim.bodyKind), ['timing']);
 	const refusal = new Error('the verified claim changed before release');
-	staging.releaseFailure = (claim) => (claim.bodyKind === 'proxy' ? refusal : null);
+	staging.releaseFailure = (claim) => claim.bodyKind === 'proxy' ? refusal : null;
 	const failures = await releaseReusedCapturedVideoProxyClaims(staging.repository(), [
 		body('proxy', true), body('proxy', false), body('timing', false),
 	]);

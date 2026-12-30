@@ -351,7 +351,7 @@ async function runDecodeJob(
 	try {
 		await receiveHelperDataPlaneFile({
 			binding: grant.plan,
-			port: planPort as unknown as HelperDataPlaneIoPort,
+			port: planPort as HelperDataPlaneIoPort,
 			path: planPath,
 			...(request.signal ? { signal: request.signal } : {}),
 		});
@@ -360,7 +360,7 @@ async function runDecodeJob(
 		const output = completion(grant.output, decoded);
 		await sendHelperDataPlaneReservedFile({
 			reservation: grant.output,
-			port: outputPort as unknown as HelperDataPlaneIoPort,
+			port: outputPort as HelperDataPlaneIoPort,
 			path: outputPath,
 			completion: output,
 			...(request.signal ? { signal: request.signal } : {}),

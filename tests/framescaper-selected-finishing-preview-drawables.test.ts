@@ -7,7 +7,7 @@ import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { decodeStill } from '../src/framescaper/selected-finishing-preview-drawables.ts';
 
 test('finishing still decode stops on cancellation after a retained body or bitmap arrives', async (t) => {
-	const root = globalThis as unknown as Record<string, unknown>;
+	const root = globalThis as Record<string, unknown>;
 	const previous = { document: root.document, createImageBitmap: root.createImageBitmap };
 	t.after(() => {
 		for (const [key, value] of Object.entries(previous)) {

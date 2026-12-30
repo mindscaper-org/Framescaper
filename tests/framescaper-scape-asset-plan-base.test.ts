@@ -29,7 +29,7 @@ interface ProjectInput {
 }
 
 function project(input: ProjectInput = {}) {
-	return { ...createFramescaperProject(), ...input } as unknown as FramescaperProject;
+	return { ...createFramescaperProject(), ...input } as FramescaperProject;
 }
 
 test('a project collects one durable reference per still, proxy, timing, cube LUT and motion body', () => {

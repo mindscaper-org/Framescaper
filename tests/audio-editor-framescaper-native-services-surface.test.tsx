@@ -367,7 +367,7 @@ test('the menu-opened surface creates no host before open and disposes one root'
 	const container = {
 		dataset: {},
 		remove: () => { removed += 1; },
-	} as unknown as HTMLElement;
+	} as HTMLElement;
 	const documentValue = {
 		createElement: () => container,
 		querySelector: () => null,

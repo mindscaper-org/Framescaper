@@ -19,7 +19,7 @@ type Data = Readonly<Record<string, unknown>>;
 function useDom(context: TestContext, still?: Readonly<{
 	width: number; height: number; pixels: Uint8ClampedArray; close: () => void;
 }>): readonly Uint8ClampedArray[] {
-	const root = globalThis as unknown as Record<string, unknown>;
+	const root = globalThis as Record<string, unknown>;
 	const painted: Uint8ClampedArray[] = [];
 	const definitions = {
 		document: { createElement: () => ({ getContext: () => ({

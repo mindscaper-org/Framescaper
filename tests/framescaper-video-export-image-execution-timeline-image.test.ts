@@ -199,14 +199,14 @@ function createOptions(overrides: Data) {
 async function execution(overrides: Data) {
 	const created = await createExecution(createOptions(overrides));
 	assert.ok(created !== null, 'the fixture must compose a supplemental picture execution');
-	return created as unknown as Execution;
+	return created as Execution;
 }
 
 function request(overrides: Data = {}) {
 	return {
 		sequencePosition: { num: 0, den: 1 }, width: CANVAS.width, height: CANVAS.height,
 		signal: new AbortController().signal, ...overrides,
-	} as unknown as Parameters<Execution['resolve']>[0];
+	} as Parameters<Execution['resolve']>[0];
 }
 
 /** One clip on one track, backed by one authentic frame pack the store may withhold. */

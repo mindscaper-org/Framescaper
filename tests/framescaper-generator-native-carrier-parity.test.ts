@@ -15,7 +15,7 @@ import { isFramescaperVideoVisualPlanFinishing } from '../src/framescaper/video-
 for (const rate of [{ num: 30, den: 1 }, { num: 30_000, den: 1001 }]) test(
 	'a generator-only native delivery accepts its raw visual carrier plan at ' + String(rate.num) + '/' + String(rate.den), () => {
 	const options = visualProjectOptions();
-	const generator = ((options.visualModel as { generatorSources: Record<string, unknown>[] }).generatorSources[0]);
+	const generator = (options.visualModel as { generatorSources: Record<string, unknown>[] }).generatorSources[0];
 	options.sources = [];
 	options.visualModel = { generatorSources: [{ ...generator, width: 2, height: 2, generator: { kind: 'solid', color: '#ff0000ff' } }] };
 	options.clips = [{ schemaVersion: 1, kind: 'generator', id: 'solid', sourceId: generator.id, sequenceId: 'main-sequence', sequenceStartFrame: 0, sequenceFrameCount: 1, sourceInFrame: 0, sourceFrameCount: 1 }];

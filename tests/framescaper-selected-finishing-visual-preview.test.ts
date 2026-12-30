@@ -68,7 +68,7 @@ function canvasStub() {
 
 /** Give the module the browser image surfaces its drawables and still decode demand. */
 function installPreviewDom(bitmap?: Readonly<{ width: number; height: number }>) {
-	const root = globalThis as unknown as Data;
+	const root = globalThis as Data;
 	const previous = {
 		document: root.document, ImageData: root.ImageData, createImageBitmap: root.createImageBitmap,
 	};
@@ -151,7 +151,7 @@ function externalGeneratorOptions(): Data {
 }
 
 function projectOf(options: Data) {
-	return createFramescaperProjectFinishing(PROFILE, options as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, options as never) as Data;
 }
 
 async function openSession(t: TestContext, overrides: Data = {}): Promise<PreviewSession> {

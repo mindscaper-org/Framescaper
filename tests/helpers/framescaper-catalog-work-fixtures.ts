@@ -34,7 +34,7 @@ export function proxyCatalog(count: number) {
 	options.tracks = [{ ...(options.tracks as Data[])[0], clipIds: clips.map(clip => clip.id) }];
 	(options.sequences as Data[])[0].trackIds = [(options.tracks as Data[])[0].id];
 	options.selection = { trackIds: [], clipIds: [], startFrame: 0, endFrame: 0 };
-	const project = structuredClone(createFramescaperProject(profile, options)) as unknown as Data;
+	const project = structuredClone(createFramescaperProject(profile, options)) as Data;
 	project.sources = (project.sources as Data[]).map((source, index) => {
 		const sha = (index + 1000).toString(16).padStart(64, '0'), timing = (index + 2000).toString(16).padStart(64, '0');
 		return { ...source, proxyAttachment: normalizeVideoProxyAttachmentV18({ kind: 'video-proxy-attachment', version: 1,

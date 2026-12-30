@@ -27,7 +27,7 @@ test('OTIO keeps successive incoming pictures above outgoing pictures throughout
 	const runtime = projectForRuntimeConsumers(project as never);
 	const layers = resolveActiveVideoLayers(runtime, 120_000);
 	assert.deepEqual(layers[0]?.clips.map(({ clipId }: { clipId: string }) => clipId), ['B', 'C']);
-	const exported = createOtioExport({ project: runtime as unknown as Readonly<Record<string, unknown>>, sequenceId: 'main', sequenceRate: { num: 30, den: 1 } });
+	const exported = createOtioExport({ project: runtime as Readonly<Record<string, unknown>>, sequenceId: 'main', sequenceRate: { num: 30, den: 1 } });
 	assert.equal(referenceTopClipId(exported.text, 45, 30), 'B');
 	assert.equal(referenceTopClipId(exported.text, 75, 30), 'C', 'a retired lower lane must not put the next incoming clip behind the outgoing clip');
 });

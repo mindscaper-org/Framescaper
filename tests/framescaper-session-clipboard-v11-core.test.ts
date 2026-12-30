@@ -27,7 +27,7 @@ const ORIGIN_ID = 'origin-project';
 const ORIGIN_REVISION = 4;
 
 function project(input: Data) {
-	return createFramescaperProjectFinishing(PROFILE, input as never) as unknown as Data;
+	return createFramescaperProjectFinishing(PROFILE, input as never) as Data;
 }
 
 function plainProject() {

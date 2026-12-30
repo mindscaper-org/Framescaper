@@ -198,7 +198,7 @@ export function harness(setup: Partial<HarnessSetup> = {}): PreviewHarness {
 			return resolve({ ...current, hasOriginal: original.hasOriginal });
 		},
 		createVisualService: (lease) => createProjectVisualService({
-			getProject: () => project as unknown as PreviewRequest['project'],
+			getProject: () => project as PreviewRequest['project'],
 			captureProject: () => project.id,
 			assertProject: request.assertCurrent,
 			resolveProductVideoPreviewMedia: resolve,

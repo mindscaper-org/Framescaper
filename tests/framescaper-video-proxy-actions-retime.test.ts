@@ -51,7 +51,7 @@ test('proxy actions refuse a project that is not a writable Framescaper 1.0 docu
 	const runtime = build(owner);
 	for (const project of [null, 'project', [], { schemaFamily: 'soundscaper', schemaVersion: 1 },
 		{ schemaFamily: 'framescaper', schemaVersion: 2 }]) {
-		owner.project = project as unknown as Record<string, unknown>;
+		owner.project = project as Record<string, unknown>;
 		assert.throws(() => runtime.previewTrust('video-source'),
 			{ message: 'Editorial proxy mutation requires a writable Framescaper 1.0 project.' });
 	}

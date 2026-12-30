@@ -21,7 +21,7 @@ import { bindFramescaperSelectedImagePreviewControllerTimelineImage as bindPrevi
 	from '../src/framescaper/editor-selected-timeline-image-image-preview-controller.ts';
 
 const PROFILE: unknown = Object.freeze({ id: 'timeline-image-preview-test-profile' });
-const STORE = {} as unknown as AudioEditorProjectStore;
+const STORE = {} as AudioEditorProjectStore;
 
 interface CloneCall {
 	readonly profile: unknown;

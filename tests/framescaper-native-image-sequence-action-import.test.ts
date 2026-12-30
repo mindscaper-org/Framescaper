@@ -92,13 +92,13 @@ test('a body already held locally is verified against its descriptor instead of 
 
 test('a local body whose metadata contradicts the descriptor refuses the whole import', async () => {
 	const fixture = harness();
-	fixture.state.metadataFor = (storageKey) => (storageKey.startsWith(INVENTORY_PREFIX)
+	fixture.state.metadataFor = (storageKey) => storageKey.startsWith(INVENTORY_PREFIX)
 		? {
 			sourceId: storageKey, kind: 'image-sequence-inventory',
 			encoding: 'framescaper-image-sequence-inventory-v0', mimeType: 'application/json',
 			size: 1, sha256: storageKey.slice(INVENTORY_PREFIX.length),
 		}
-		: null);
+		: null;
 
 	await assert.rejects(
 		() => fixture.run(fixture.runtime()),
@@ -188,7 +188,7 @@ test('a document notification failure after image sequence edit publication reta
 	const owner = { get project() { return fixture.state.project; }, actions: { ...fixture.owner.actions, edit: {
 		...fixture.owner.actions.edit,
 		commit(command: unknown) {
-			fixture.state.project = applyFramescaperProjectCommandNativeMedia(PROFILE, fixture.state.project, command) as unknown as Data;
+			fixture.state.project = applyFramescaperProjectCommandNativeMedia(PROFILE, fixture.state.project, command) as Data;
 			throw notificationError;
 		},
 	} } };
