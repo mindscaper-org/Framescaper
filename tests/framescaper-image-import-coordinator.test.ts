@@ -64,9 +64,7 @@ test('an import gesture is bounded to between one and sixty-four files', async (
 	);
 });
 
-test('an import refuses a project outside the Framescaper schema family', async () => {
-	await assert.rejects(() => run({ project: { schemaFamily: 'soundscaper' } }), TypeError);
-});
+test('an import refuses a project outside the Framescaper schema family', async () => assert.rejects(() => run({ project: { schemaFamily: 'soundscaper' } }), TypeError));
 
 test('a file whose decode fails is reported without failing the whole gesture', async () => {
 	const result = await run({

@@ -71,15 +71,15 @@ test('a neighboring dissolve bounds the next pair and keeps the persisted durati
 	assert.equal(model.transitionPairs[0]?.durationFrames, 9);
 });
 
-test('removing a dissolve refuses a move that would create a different dissolve', async () => {
-	await assert.rejects(() => dissolve(timeline([0, 7, 17], transitions(1, 2, 3)), 'remove'),
-		/would change the overlap with clip-3/u);
-});
+test('removing a dissolve refuses a move that would create a different dissolve', async () =>
+	assert.rejects(() => dissolve(timeline([0, 7, 17], transitions(1, 2, 3)), 'remove'),
+		/would change the overlap with clip-3/u)
+);
 
-test('applying a dissolve refuses a move that would shorten a different dissolve', async () => {
-	await assert.rejects(() => dissolve(timeline([0, 10, 16], transitions(2, 3, 4)), 'apply'),
-		/would change the overlap with clip-3/u);
-});
+test('applying a dissolve refuses a move that would shorten a different dissolve', async () =>
+	assert.rejects(() => dissolve(timeline([0, 10, 16], transitions(2, 3, 4)), 'apply'),
+		/would change the overlap with clip-3/u)
+);
 
 test('the dissolve editor preserves an unregistered authored transition', async () => {
 	const project = timeline([0, 7], transitions(1, 2, 3, 'unregistered-wipe'));

@@ -58,30 +58,30 @@ test('the fence gate runs before any surface-specific work', async () => {
 	);
 });
 
-test('a fence that never covered the authored clip is refused', async () => {
-	await assert.rejects(
+test('a fence that never covered the authored clip is refused', async () =>
+	assert.rejects(
 		() => author('video-mask-matte', { fence: fence(), clipId: 'clip-2', operation: 'apply' }),
 		/stale selection\. Reopen the dialog/u,
-	);
-});
+	)
+);
 
-test('a selection that changed under the dialog is refused', async () => {
-	await assert.rejects(
+test('a selection that changed under the dialog is refused', async () =>
+	assert.rejects(
 		() => author(
 			'video-mask-matte',
 			{ fence: fence(), clipId: 'clip-1', operation: 'apply' },
 			project({ selection: { clipIds: [] } }),
 		),
 		/selection changed\. Reopen the dialog/u,
-	);
-});
+	)
+);
 
-test('a dissolve naming a pair the project no longer offers is refused', async () => {
-	await assert.rejects(
+test('a dissolve naming a pair the project no longer offers is refused', async () =>
+	assert.rejects(
 		() => author('video-transition-dissolve', {
 			fence: fence(), clipId: 'clip-1', operation: 'apply',
 			pairId: 'pair-that-went-away', durationFrames: 2,
 		}),
 		/dissolve pair is stale\. Reopen the dialog/u,
-	);
-});
+	)
+);

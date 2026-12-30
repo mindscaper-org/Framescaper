@@ -60,13 +60,9 @@ async function afterCaptionProjectReplacement(draft: 'sidecar' | 'document',
 	}
 }
 
-test('Caption Tracks clears the old sidecar draft when an OS-opened project replaces its owner', async () => {
-	await afterCaptionProjectReplacement('sidecar', ({ format, text }) => assert.deepEqual({ format, text }, { format: 'srt', text: '' }));
-});
+test('Caption Tracks clears the old sidecar draft when an OS-opened project replaces its owner', async () => afterCaptionProjectReplacement('sidecar', ({ format, text }) => assert.deepEqual({ format, text }, { format: 'srt', text: '' })));
 
-test('Caption Tracks reloads its authored document when an OS-opened project has an identical saved document', async () => {
-	await afterCaptionProjectReplacement('document', ({ document }) => assert.equal(document, '[]'));
-});
+test('Caption Tracks reloads its authored document when an OS-opened project has an identical saved document', async () => afterCaptionProjectReplacement('document', ({ document }) => assert.equal(document, '[]')));
 
 test('a pending outgoing caption file read cannot block or report into the next project', async () => {
 	const dom = installReactTestDom();

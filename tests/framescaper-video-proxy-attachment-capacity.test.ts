@@ -54,9 +54,7 @@ function isCapacityRefusal(error: unknown) {
 	return true;
 }
 
-test('a persistent store with ample known quota admits the attachment', async () => {
-	await assert.doesNotReject(() => assertCapacity(store(true, 0, AMPLE_QUOTA)));
-});
+test('a persistent store with ample known quota admits the attachment', async () => assert.doesNotReject(() => assertCapacity(store(true, 0, AMPLE_QUOTA))));
 
 test('storage that is not durably persistent is refused', async () => {
 	await assert.rejects(() => assertCapacity(store(false, 0, AMPLE_QUOTA)), isCapacityRefusal);
@@ -69,31 +67,29 @@ test('an unknown or nonsensical usage or quota is refused rather than assumed', 
 	await assert.rejects(() => assertCapacity(store(true, -1, AMPLE_QUOTA)), isCapacityRefusal);
 });
 
-test('existing usage counts against the quota the attachment needs', async () => {
-	await assert.rejects(
+test('existing usage counts against the quota the attachment needs', async () =>
+	assert.rejects(
 		() => assertCapacity(store(true, AMPLE_QUOTA - 1, AMPLE_QUOTA)),
 		(error: Error) => {
 			isCapacityRefusal(error);
 			assert.match(error.message, /quota is insufficient for atomic proxy attachment/u);
 			return true;
 		},
-	);
-});
+	)
+);
 
-test('usage already beyond the quota clamps to no free space rather than going negative', async () => {
-	await assert.rejects(
+test('usage already beyond the quota clamps to no free space rather than going negative', async () =>
+	assert.rejects(
 		() => assertCapacity(store(true, AMPLE_QUOTA * 2, AMPLE_QUOTA)),
 		(error: Error) => {
 			isCapacityRefusal(error);
 			assert.match(error.message, /quota is insufficient for atomic proxy attachment/u);
 			return true;
 		},
-	);
-});
+	)
+);
 
-test('a quota too small for the staged publication is refused', async () => {
-	await assert.rejects(() => assertCapacity(store(true, 0, 1_024)), isCapacityRefusal);
-});
+test('a quota too small for the staged publication is refused', async () => assert.rejects(() => assertCapacity(store(true, 0, 1_024)), isCapacityRefusal));
 
 test('a cancelled capacity check rethrows its own abort reason', async () => {
 	const controller = new AbortController();

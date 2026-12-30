@@ -147,8 +147,8 @@ test('a runtime refuses to open over ephemeral memory storage', async () => {
 	}
 });
 
-test('an opened runtime is frozen, browser-bound, and closes its database exactly once', async () => {
-	await withBrowser({}, async (log) => {
+test('an opened runtime is frozen, browser-bound, and closes its database exactly once', async () =>
+	withBrowser({}, async (log) => {
 		const runtime = await createFramescaperWebEditorRuntime({
 			locale: 'en',
 			// A null-prototype copy is a plain record the bootstrap accepts.
@@ -175,8 +175,8 @@ test('an opened runtime is frozen, browser-bound, and closes its database exactl
 			{ name: 'EditorDisposedError', code: 'DISPOSED' },
 			'the disposed controller refuses further edits',
 		);
-	});
-});
+	})
+);
 
 test('a desktop bridge binds a desktop file service to the same runtime', async () => {
 	const desktop = frozenDesktopGlobal();
@@ -195,8 +195,8 @@ test('a desktop bridge binds a desktop file service to the same runtime', async 
 	});
 });
 
-test('a desktop global that is not an enumerable frozen record refuses the runtime', async () => {
-	await withBrowser({}, async (log) => {
+test('a desktop global that is not an enumerable frozen record refuses the runtime', async () =>
+	withBrowser({}, async (log) => {
 		const desktop = { v1: { projectLibrary: {} } };
 		try {
 			for (const [value2, expected] of [
@@ -215,8 +215,8 @@ test('a desktop global that is not an enumerable frozen record refuses the runti
 			Reflect.deleteProperty(globalThis, 'framescaperDesktop');
 		}
 		assert.equal(log.closes, 2, 'each refused startup still closes the database it opened');
-	});
-});
+	})
+);
 
 test('a controller that cannot be built closes the environment and rethrows the original failure', async () => {
 	const failure = new Error('planned controller construction failure');

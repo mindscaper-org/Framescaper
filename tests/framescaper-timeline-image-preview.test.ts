@@ -126,6 +126,4 @@ test('a Project Bin thumbnail is absent for a clip that carries no image', async
 	assert.equal(await thumbnail({ clipId: 'bin-video' }), null);
 });
 
-test('a Project Bin thumbnail needs a stable clip identity', async () => {
-	await assert.rejects(() => thumbnail({ clipId: '' }), /must be a stable ID/u);
-});
+test('a Project Bin thumbnail needs a stable clip identity', async () => assert.rejects(() => thumbnail({ clipId: '' }), /must be a stable ID/u));

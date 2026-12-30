@@ -18,10 +18,10 @@ void test('retained capture probes receive canonical bytes with subclass overrid
 });
 
 for (const stored of [null, new Blob(['short']), { size: 10, arrayBuffer: () => new ArrayBuffer(10) }]) {
-	void test(`retained capture refuses invalid body ${String(stored)}`, async () => {
-		await assert.rejects(loadRetainedCaptureVideoBody({ loadMediaAsset: () => Promise.resolve(stored) },
-			'capture', 10, null), /missing or truncated|genuine Blob/u);
-	});
+	void test(`retained capture refuses invalid body ${String(stored)}`, async () =>
+		assert.rejects(loadRetainedCaptureVideoBody({ loadMediaAsset: () => Promise.resolve(stored) },
+			'capture', 10, null), /missing or truncated|genuine Blob/u)
+	);
 }
 
 void test('capture cancellation fences the retained media read on both sides', async () => {

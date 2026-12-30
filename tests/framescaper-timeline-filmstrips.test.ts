@@ -67,12 +67,12 @@ function image(overrides: Data = {}): Promise<unknown> {
 	} as never);
 }
 
-test('a filmstrip frame list stays within its frame budget', async () => {
-	await assert.rejects(
+test('a filmstrip frame list stays within its frame budget', async () =>
+	assert.rejects(
 		() => finishing({ frames: Array.from({ length: 257 }, (_, index) => frame({ key: `frame-${index}` })) }),
 		/limited to 256 frames/u,
-	);
-});
+	)
+);
 
 test('a cancelled filmstrip surfaces the caller abort reason in either product', async () => {
 	const controller = new AbortController();

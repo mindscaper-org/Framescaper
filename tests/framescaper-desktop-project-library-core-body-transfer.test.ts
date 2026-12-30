@@ -262,12 +262,12 @@ test('preflight refuses a body whose metadata changed between its two reads', as
 	}), /video-original body .* changed during preflight/u);
 });
 
-test('preflight refuses body content that fails its immutable digest', async () => {
-	await assert.rejects(prepareBodies(projectOf(videoSource()), PROJECT_SHA256, {
+test('preflight refuses body content that fails its immutable digest', async () =>
+	assert.rejects(prepareBodies(projectOf(videoSource()), PROJECT_SHA256, {
 		...assetStore(retainedAssets()),
 		loadMediaAsset: () => new Blob([new Uint8Array(ORIGINAL_BYTES.byteLength)]),
-	}), /video-original body failed immutable verification/u);
-});
+	}), /video-original body failed immutable verification/u)
+);
 
 test('preflight loads only the bodies its selection predicate admits', async () => {
 	const log = emptyLog();

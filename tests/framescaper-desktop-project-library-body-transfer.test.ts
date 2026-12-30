@@ -145,10 +145,10 @@ test('preflight refuses an extension body whose metadata identity changed betwee
 		/Managed baseline framescaper-still metadata changed during preflight/u);
 });
 
-test('preflight refuses a cube LUT body whose geometry contradicts its project reference', async () => {
-	await assert.rejects(preparedFixture(projectOf({ videoVisualPresentations: [conflictingLut()] })),
-		/cube LUT archive body conflicts with its project reference/u);
-});
+test('preflight refuses a cube LUT body whose geometry contradicts its project reference', async () =>
+	assert.rejects(preparedFixture(projectOf({ videoVisualPresentations: [conflictingLut()] })),
+		/cube LUT archive body conflicts with its project reference/u)
+);
 
 test('a still that backs a freeze fallback transfers under its freeze-render storage kind', async () => {
 	const assets = retainedAssets();

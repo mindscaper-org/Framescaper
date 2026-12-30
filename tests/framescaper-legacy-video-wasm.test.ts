@@ -24,9 +24,7 @@ test('legacy MPEG-2 import produces a timed editing WebM', async () => {
 	assert.deepEqual(timing.nominalRate, { num: 25, den: 1 });
 });
 
-test('legacy video import rejects unrecognized media', async () => {
-	await assert.rejects(transcodeLegacyVideo(new Uint8Array(1024), payload), /legacy video/i);
-});
+test('legacy video import rejects unrecognized media', async () => assert.rejects(transcodeLegacyVideo(new Uint8Array(1024), payload), /legacy video/i));
 
 test('legacy video copies a selected Blob by bounded ranges and never materializes it whole', async () => {
 	const fixture = new URL('../native/framescaper-media-host/tests/fixtures/interlaced-64x64-25fps-12frames.m2v.b64', import.meta.url);

@@ -119,8 +119,8 @@ for (const abandoned of [false, true]) test(`a ${abandoned ? 'closed' : 'current
 	}, { choose: (signal) => { choosing.resolve(signal); return picker.promise; } });
 });
 
-for (const dismiss of ['cancel', 'close'] as const) test(`a proxy relink confirmation releases its locator on ${dismiss}`, async () => {
-	await withProxyDialog(async ({ click, close, waitForOperation, released, relinks }) => {
+for (const dismiss of ['cancel', 'close'] as const) test(`a proxy relink confirmation releases its locator on ${dismiss}`, async () =>
+	withProxyDialog(async ({ click, close, waitForOperation, released, relinks }) => {
 		await click('Relink original');
 		await waitForOperation();
 		assert.deepEqual(released, []);
@@ -129,8 +129,8 @@ for (const dismiss of ['cancel', 'close'] as const) test(`a proxy relink confirm
 		await waitForOperation();
 		assert.deepEqual(released, [LOCATOR]);
 		assert.deepEqual(relinks, ['Selected.webm']);
-	}, { relink: async () => 'confirmation-required' });
-});
+	}, { relink: async () => 'confirmation-required' })
+);
 
 for (const confirmed of [false, true]) for (const transferred of [false, true]) {
 	test(`a failed proxy relink ${confirmed ? 'confirmation' : 'selection'} honors the locator handoff (${transferred})`, async () => {
@@ -163,8 +163,8 @@ test('closing a proxy dialog during classification releases the late confirmatio
 	}, { relink: () => preflight.promise });
 });
 
-test('a same-ID reactivation prevents approval of an outgoing proxy relink before render', async () => {
-	await withProxyDialog(async ({ click, reactivate, waitForOperation, released, relinks }) => {
+test('a same-ID reactivation prevents approval of an outgoing proxy relink before render', async () =>
+	withProxyDialog(async ({ click, reactivate, waitForOperation, released, relinks }) => {
 		await click('Relink original');
 		await waitForOperation();
 		reactivate();
@@ -172,8 +172,8 @@ test('a same-ID reactivation prevents approval of an outgoing proxy relink befor
 		await assert.rejects(waitForOperation(), { name: 'AbortError' });
 		assert.deepEqual(relinks, ['Selected.webm']);
 		assert.deepEqual(released, [LOCATOR]);
-	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
-});
+	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' })
+);
 
 test('a native chooser result cannot enter the proxy runtime after same-ID reactivation', async () => {
 	const picker = deferred<typeof CHOICE>();
@@ -188,8 +188,8 @@ test('a native chooser result cannot enter the proxy runtime after same-ID react
 });
 
 for (const mutation of ['original replacement', 'Project Bin replacement', 'unrelated edit'] as const) {
-	test(`proxy approval checks target ownership after ${mutation}`, async () => {
-		await withProxyDialog(async ({ click, editProject, waitForOperation, released, relinks }) => {
+	test(`proxy approval checks target ownership after ${mutation}`, async () =>
+		withProxyDialog(async ({ click, editProject, waitForOperation, released, relinks }) => {
 			await click('Relink original');
 			await waitForOperation();
 			editProject(project => ({ ...project, revision: project.revision + 1,
@@ -210,12 +210,12 @@ for (const mutation of ['original replacement', 'Project Bin replacement', 'unre
 				assert.deepEqual(relinks, ['Selected.webm']);
 				assert.deepEqual(released, [LOCATOR]);
 			}
-		}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
-	});
+		}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' })
+	);
 }
 
-test('a read-only proxy project keeps cancel available and disables original approval', async () => {
-	await withProxyDialog(async ({ click, lockProject, isDisabled, waitForOperation, released, relinks }) => {
+test('a read-only proxy project keeps cancel available and disables original approval', async () =>
+	withProxyDialog(async ({ click, lockProject, isDisabled, waitForOperation, released, relinks }) => {
 		await click('Relink original');
 		await waitForOperation();
 		await lockProject(true);
@@ -226,11 +226,11 @@ test('a read-only proxy project keeps cancel available and disables original app
 		await click('Cancel');
 		await waitForOperation();
 		assert.deepEqual(released, [LOCATOR]);
-	}, { relink: async () => 'confirmation-required' });
-});
+	}, { relink: async () => 'confirmation-required' })
+);
 
-test('a newly read-only proxy project refuses stale approval before the dialog redraws', async () => {
-	await withProxyDialog(async ({ click, lockProject, waitForOperation, released, relinks }) => {
+test('a newly read-only proxy project refuses stale approval before the dialog redraws', async () =>
+	withProxyDialog(async ({ click, lockProject, waitForOperation, released, relinks }) => {
 		await click('Relink original');
 		await waitForOperation();
 		await lockProject(false);
@@ -238,5 +238,5 @@ test('a newly read-only proxy project refuses stale approval before the dialog r
 		await assert.rejects(waitForOperation(), { name: 'AbortError' });
 		assert.deepEqual(relinks, ['Selected.webm']);
 		assert.deepEqual(released, [LOCATOR]);
-	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' });
-});
+	}, { relink: async (_sourceId, _candidate, options) => options?.allowChangedContent ? 'relinked' : 'confirmation-required' })
+);

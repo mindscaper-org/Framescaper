@@ -46,12 +46,12 @@ test('the candidate picker turns opaque desktop ranges into fresh pathless strea
 	assert.equal(releases, 1);
 });
 
-test('the candidate picker fails closed unless the complete pathless bridge is mounted', async () => {
-	await assert.rejects(() => selectFramescaperDesktopImageSequenceProfessionalMedia({
+test('the candidate picker fails closed unless the complete pathless bridge is mounted', async () =>
+	assert.rejects(() => selectFramescaperDesktopImageSequenceProfessionalMedia({
 		bridge: {}, sourceId: 'source', projectBinClipId: 'clip', name: 'Sequence',
 		frameRate: { num: 24, den: 1 },
-	}), /pathless desktop image-sequence bridge/u);
-});
+	}), /pathless desktop image-sequence bridge/u)
+);
 
 test('a malformed frame inventory still releases its admitted desktop selection', async () => {
 	const selectionId = 'c'.repeat(40);
