@@ -181,9 +181,9 @@ test('candidate visual entries fail closed for read-only, missing actions, and m
 		projectCapabilities: { videoStills: true, videoGenerators: true },
 		actionSurfaces: ['video-still'],
 	}, { open: () => { throw new Error('disabled action ran'); } });
-	assert.equal(items.tracks.every(({ disabled }) => disabled), true);
-	assert.equal(items.generate.every(({ disabled }) => disabled), true);
-	assert.equal(items.effect.every(({ disabled }) => disabled), true);
+	for (const property of ['tracks', 'generate', 'effect'] as const) {
+		assert.equal(items[property].every(({ disabled }) => disabled), true);
+	}
 	items.generate[0]?.onClick?.();
 });
 

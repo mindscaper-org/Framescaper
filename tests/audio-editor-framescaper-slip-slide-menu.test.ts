@@ -149,9 +149,9 @@ test('no-op, request refusal, and plan refusal disable only their own lazy item'
 		{ disabled: false }, { disabled: true }, { disabled: true }, { disabled: true },
 	]);
 	assert.equal(items[0]?.onClick(), 1);
-	assert.equal(items[1]?.onClick(), undefined);
-	assert.equal(items[2]?.onClick(), undefined);
-	assert.equal(items[3]?.onClick(), undefined);
+	for (const input of [1, 2, 3] as const) {
+		assert.equal(items[input]?.onClick(), undefined);
+	}
 	assert.equal(commits.length, 1);
 	assert.deepEqual(builderSteps, [
 		'slip:earlier', 'slip:later', 'slide:earlier', 'slide:later',

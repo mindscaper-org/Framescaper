@@ -20,10 +20,14 @@ test('session security requires the exact focused Framescaper main document and 
 	harness.configure();
 	const details = { requestingUrl: `${ORIGIN}/`, mediaTypes: ['audio', 'video'] };
 
-	assert.equal(harness.permissionCheck(harness.webContents, 'media', ORIGIN, details), true);
-	assert.equal(harness.permissionCheck(harness.webContents, 'display-capture', ORIGIN, details), true);
-	assert.equal(harness.permissionCheck(harness.webContents, 'fullscreen', ORIGIN, details), true);
-	assert.equal(harness.permissionCheck(harness.webContents, 'notifications', ORIGIN, details), false);
+	for (const [input, expected] of [
+		['media', true],
+		['display-capture', true],
+		['fullscreen', true],
+		['notifications', false],
+	] as const) {
+		assert.equal(harness.permissionCheck(harness.webContents, input, ORIGIN, details), expected);
+	}
 	assert.equal(harness.permissionCheck({}, 'media', ORIGIN, details), false);
 	assert.equal(harness.permissionCheck(harness.webContents, 'media', 'https://example.com', details), false);
 	harness.focused = false;

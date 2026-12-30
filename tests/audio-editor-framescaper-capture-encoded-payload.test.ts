@@ -36,9 +36,9 @@ test('capture spool snapshots exact packet bytes without staging an ordinary buf
 	assert.ok(ordinary instanceof Uint8Array);
 	assert.ok(shared instanceof Uint8Array);
 	assert.ok(resizable instanceof Uint8Array);
-	assert.equal(ordinary.buffer, first.buffer);
-	assert.equal(ordinary.byteOffset, first.byteOffset);
-	assert.equal(ordinary.byteLength, first.byteLength);
+	for (const property of ['buffer', 'byteOffset', 'byteLength'] as const) {
+		assert.equal(ordinary[property], first[property]);
+	}
 	assert.ok(shared.buffer instanceof ArrayBuffer);
 	assert.equal(shared.byteLength, second.byteLength);
 	assert.notEqual(resizable.buffer, resizableBuffer);

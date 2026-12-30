@@ -324,10 +324,14 @@ test('full-source publication preserves a trimmed retime and the other occurrenc
 	const originalClip = rows(original.clips).find(({ id }) => id === 'video-clip')!;
 	const replaced = rows(fixture.project.clips).find(({ id }) => id === 'video-clip')!;
 	assert.equal(replaced.sourceId, accepted.sourceId);
-	assert.equal(replaced.sourceInFrame, originalClip.sourceInFrame);
-	assert.equal(replaced.sourceFrameCount, originalClip.sourceFrameCount);
-	assert.equal(replaced.sequenceStartFrame, originalClip.sequenceStartFrame);
-	assert.equal(replaced.sequenceFrameCount, originalClip.sequenceFrameCount);
+	for (const property of [
+		'sourceInFrame',
+		'sourceFrameCount',
+		'sequenceStartFrame',
+		'sequenceFrameCount',
+	] as const) {
+		assert.equal(replaced[property], originalClip[property]);
+	}
 	assert.deepEqual(replaced.retimeMap, originalClip.retimeMap);
 	assert.deepEqual(rows(fixture.project.clips).find(({ id }) => id === 'other-video-clip'),
 		rows(original.clips).find(({ id }) => id === 'other-video-clip'));

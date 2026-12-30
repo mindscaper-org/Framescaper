@@ -29,12 +29,16 @@ test('Windows FFmpeg uses native Make source paths and the attested Git shell', 
 		assert.equal(restrictAac.args.at(-1), join('D:/work', 'build', 'ffmpeg-aac-lc-he-v1.patch'));
 		assert.ok(plan.indexOf(restrictAac) < plan.findIndex(({ phase }) => phase === 'ffmpeg-configure'));
 		for (const command of plan.filter(({ phase }) => ['ffmpeg-build', 'ffmpeg-install'].includes(phase))) {
-			assert.ok(command.args.includes('-f'));
-			assert.ok(command.args.includes('C:/sources/ffmpeg/Makefile'));
-			assert.ok(command.args.includes('SRC_PATH=src'));
-			assert.ok(command.args.includes('SRC_LINK=src'));
-			assert.ok(command.args.includes('SHELL=C:/Program Files/Git/bin/bash.exe'));
-			assert.ok(command.args.includes('.SHELLFLAGS=-e -c'));
+			for (const input of [
+				'-f',
+				'C:/sources/ffmpeg/Makefile',
+				'SRC_PATH=src',
+				'SRC_LINK=src',
+				'SHELL=C:/Program Files/Git/bin/bash.exe',
+				'.SHELLFLAGS=-e -c',
+			] as const) {
+				assert.ok(command.args.includes(input));
+			}
 		}
 		assert.ok(plan.find(({ phase }) => phase === 'ffmpeg-configure')!.args.includes('--prefix=D:/work/ffmpeg-install'));
 	}

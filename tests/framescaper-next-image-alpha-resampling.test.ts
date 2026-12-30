@@ -15,10 +15,14 @@ for (const opacity of [1, 0.5]) test(`scaled PNG edges filter premultiplied colo
 			sourceDisplaySize: { width: 2, height: 1 }, canvas: { width: 4, height: 1, fit: 'stretch' }, opacityStart: opacity }),
 	});
 	// At x1, the bilinear weights are 3/4 opaque red plus1/4 transparent black.
-	assert.equal(placed.pixels[4], 0.75 * opacity);
-	assert.equal(placed.pixels[7], 0.75 * opacity);
-	assert.equal(placed.pixels[8], 0.25 * opacity);
-	assert.equal(placed.pixels[11], 0.25 * opacity);
+	for (const [input, expected] of [
+		[4, 0.75],
+		[7, 0.75],
+		[8, 0.25],
+		[11, 0.25],
+	] as const) {
+		assert.equal(placed.pixels[input], expected * opacity);
+	}
 });
 
 for (const transparent of [[0, 0, 0], [0, 255, 0]] as const) test(`motion resampling ignores invisible RGB${transparent.join(',')}`, () => {

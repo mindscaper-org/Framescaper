@@ -54,13 +54,13 @@ for (const owner of ['main', 'cut'] as const) for (const operation of ['move', '
 		assert.deepEqual(records(after.sequences).find(sequence => sequence.id === other)?.trackIds, [`${other}-audio`]);
 		assert.equal(records(after.clips).length, operation === 'move' ? 1 : 2);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.project?.tracks, before?.tracks);
-		assert.deepEqual(controller.project?.clips, before?.clips);
-		assert.deepEqual(controller.project?.sequences, before?.sequences);
+		for (const property of ['tracks', 'clips', 'sequences'] as const) {
+			assert.deepEqual(controller.project?.[property], before?.[property]);
+		}
 		controller.actions.edit.redo();
-		assert.deepEqual(controller.project?.tracks, after.tracks);
-		assert.deepEqual(controller.project?.clips, after.clips);
-		assert.deepEqual(controller.project?.sequences, after.sequences);
+		for (const property of ['tracks', 'clips', 'sequences'] as const) {
+			assert.deepEqual(controller.project?.[property], after[property]);
+		}
 	});
 }
 

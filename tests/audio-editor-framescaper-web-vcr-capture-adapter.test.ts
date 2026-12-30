@@ -190,9 +190,9 @@ test('Web VCR adapter releases a staged monitor when authority attachment fails'
 	}), /attach failed/iu);
 	assert.equal(events.filter((value) => value === 'stop:audio-clone').length, 1);
 	assert.equal(events.includes('stop:audio'), false);
-	assert.equal(events.filter((value) => value === 'source:disconnect').length, 1);
-	assert.equal(events.filter((value) => value === 'gain:disconnect').length, 1);
-	assert.equal(events.filter((value) => value === 'source-dispose').length, 1);
+	for (const input of ['source:disconnect', 'gain:disconnect', 'source-dispose'] as const) {
+		assert.equal(events.filter((value) => value === input).length, 1);
+	}
 });
 
 test('Web VCR preview disposal aggregates detach failure without skipping owned cleanup', async () => {
@@ -232,9 +232,9 @@ test('Web VCR preview disposal aggregates detach failure without skipping owned 
 	});
 
 	await assert.rejects(() => lease.dispose(), /did not dispose cleanly/iu);
-	assert.equal(events.filter((value) => value === 'detach').length, 1);
-	assert.equal(events.filter((value) => value === 'stop:audio-clone').length, 1);
-	assert.equal(events.filter((value) => value === 'source-dispose').length, 1);
+	for (const input of ['detach', 'stop:audio-clone', 'source-dispose'] as const) {
+		assert.equal(events.filter((value) => value === input).length, 1);
+	}
 });
 
 function track(kind: string, events: string[]) {

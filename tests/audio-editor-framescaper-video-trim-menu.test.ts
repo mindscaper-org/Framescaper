@@ -73,10 +73,10 @@ test('writability, selection, and playhead gates keep the menu inert without pla
 				return changedPlan('left');
 			},
 		});
-		assert.equal(model.left?.disabled, true, name);
-		assert.equal(model.left?.request, null, name);
-		assert.equal(model.right?.disabled, true, name);
-		assert.equal(model.right?.request, null, name);
+		for (const property of ['left', 'right'] as const) {
+			assert.equal(model[property]?.disabled, true, name);
+			assert.equal(model[property]?.request, null, name);
+		}
 		assert.equal(calls, 0, name);
 	}
 });
@@ -191,10 +191,10 @@ test('models and nested requests are frozen without mutating menu input', () => 
 
 	assert.deepEqual(value, before);
 	assert.ok(Object.isFrozen(model));
-	assert.ok(Object.isFrozen(model.left));
-	assert.ok(Object.isFrozen(model.left?.request));
-	assert.ok(Object.isFrozen(model.right));
-	assert.ok(Object.isFrozen(model.right?.request));
+	for (const property of ['left', 'right'] as const) {
+		assert.ok(Object.isFrozen(model[property]));
+		assert.ok(Object.isFrozen(model[property]?.request));
+	}
 });
 
 function input(overrides: Readonly<Record<string, unknown>> = {}) {

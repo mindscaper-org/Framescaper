@@ -112,10 +112,9 @@ test('a v8 clipboard leaves the ordinary audio and video state of the project be
 		...ids(fragment.sources as unknown[]),
 		...ids(fragment.clips as unknown[]),
 	].map(String));
-	assert.equal(carried.has('video-source'), false);
-	assert.equal(carried.has('audio-source'), false);
-	assert.equal(carried.has('video-clip'), false);
-	assert.equal(carried.has('audio-clip'), false);
+	for (const input of ['video-source', 'audio-source', 'video-clip', 'audio-clip'] as const) {
+		assert.equal(carried.has(input), false);
+	}
 });
 
 test('creating a v8 clipboard demands the authenticated profile and a valid visual project', () => {

@@ -78,9 +78,13 @@ test('historical CPU evidence authenticates its retained runtime and measured pr
 		measured.provenance.toolchainLock, ...measured.provenance.processorSources, ...measured.provenance.runnerSources]) {
 		await assertFilePin(pin);
 	}
-	assert.ok(measured.provenance.processorSources.some(pin => pin.path === 'desktop/assistance-corridorkey-inference.ts'));
-	assert.ok(measured.provenance.processorSources.some(pin => pin.path === 'src/common/editor/assistance/corridorkey-pixels-v1.ts'));
-	assert.ok(measured.provenance.runnerSources.some(pin => pin.path === 'scripts/models/corridorkey-production-cpu-reference.py'));
+	for (const [property, input] of [
+		['processorSources', 'desktop/assistance-corridorkey-inference.ts'],
+		['processorSources', 'src/common/editor/assistance/corridorkey-pixels-v1.ts'],
+		['runnerSources', 'scripts/models/corridorkey-production-cpu-reference.py'],
+	] as const) {
+		assert.ok(measured.provenance[property].some(pin => pin.path === input));
+	}
 	const lock = await readJson<{ readonly targets: Readonly<Record<string, {
 		readonly sourceRevision: string; readonly byteLength: number; readonly sha256: string }>> }>(`${retainedRuntimeRoot}/desktop-test-assistance-runtime-snapshots.json`);
 	assert.deepEqual(measured.runtime.snapshot, { path: `${retainedRuntimeRoot}/linux-x64-runtime-snapshot.json.gz`, ...lock.targets['linux-x64'] });
@@ -120,8 +124,9 @@ test('measured source reference records two recurrent frames with soft alpha and
 		assert.ok(frame.transparent > 0 && frame.partial > 0 && frame.opaque > 0);
 		assert.equal(frame.transparent + frame.partial + frame.opaque, 256 * 256);
 	}
-	assert.notEqual(measured.frames[0]!.inputRgbaSha256, measured.frames[1]!.inputRgbaSha256);
-	assert.notEqual(measured.frames[0]!.referenceRgbaSha256, measured.frames[1]!.referenceRgbaSha256);
+	for (const property of ['inputRgbaSha256', 'referenceRgbaSha256'] as const) {
+		assert.notEqual(measured.frames[0]![property], measured.frames[1]![property]);
+	}
 	assert.equal(measured.invocation.slice(0, 4).join(' '), 'node --import tsx scripts/models/validate-corridorkey-production-cpu-candidate.ts');
 	for (const flag of ['--runtime-root', '--model-root', '--source-root', '--python', '--output']) assert.ok(measured.invocation.includes(flag));
 	assert.throws(() => createCorridorKeyCpuDiagnosticFrameV1(2), /exactly two/iu);

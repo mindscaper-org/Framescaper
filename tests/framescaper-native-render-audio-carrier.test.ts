@@ -77,9 +77,9 @@ test('the native audio carrier streams an exact mapped float32 WAV and authentic
 		sha256: createHash('sha256').update(bytes).digest('hex'),
 		chunkCount: 3,
 	});
-	assert.equal(completed.byteLength, trailer.byteLength);
-	assert.equal(completed.sha256, trailer.sha256);
-	assert.equal(completed.chunkCount, trailer.chunkCount);
+	for (const property of ['byteLength', 'sha256', 'chunkCount'] as const) {
+		assert.equal(completed[property], trailer[property]);
+	}
 	assert.equal(completed.bytes.type, 'audio/wav');
 	assert.equal(spool.peakByteLength, expectedByteLength);
 	assert.equal(spool.abortCount, 0);

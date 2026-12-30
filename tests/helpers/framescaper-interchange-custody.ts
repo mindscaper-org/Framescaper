@@ -63,9 +63,9 @@ export async function framescaperInterchangeCustody(context: TestContext, option
 				const result = await archive.importScapeProject(exported.blob, recipient);
 				assert.equal(result.readOnly, false);
 				const reopened = cloneFramescaperProject(PROFILE, result.project);
-				assert.deepEqual(reopened.sources, current.sources);
-				assert.deepEqual(reopened.clips, current.clips);
-				assert.deepEqual(reopened.sequences, current.sequences);
+				for (const property of ['sources', 'clips', 'sequences'] as const) {
+					assert.deepEqual(reopened[property], current[property]);
+				}
 				const retained = reopened.sources[0]; assert.ok(retained?.kind === 'video');
 				const body = await recipient.loadMediaAsset(retained.storageKey);
 				assert.ok(body instanceof Blob);

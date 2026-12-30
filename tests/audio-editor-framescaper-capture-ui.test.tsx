@@ -53,11 +53,15 @@ test('Window exposes recording setup only in Framescaper', () => {
 });
 
 test('Framescaper exposes Record by default and retains active capture or recovery controls', () => {
-	assert.equal(framescaperCaptureRecordVisible('framescaper', capture('inactive'), false), true);
-	assert.equal(framescaperCaptureRecordVisible('framescaper', capture('inactive'), true), true);
-	assert.equal(framescaperCaptureRecordVisible('framescaper', capture('recording'), false), true);
-	assert.equal(framescaperCaptureRecordVisible('framescaper', capture('recovery'), false), true);
-	assert.equal(framescaperCaptureRecordVisible('soundscaper', capture('recording'), true), false);
+	for (const [input, input2, input3, expected] of [
+		['framescaper', 'inactive', false, true],
+		['framescaper', 'inactive', true, true],
+		['framescaper', 'recording', false, true],
+		['framescaper', 'recovery', false, true],
+		['soundscaper', 'recording', true, false],
+	] as const) {
+		assert.equal(framescaperCaptureRecordVisible(input, capture(input2), input3), expected);
+	}
 });
 
 test('active media ownership overrides a hidden customized Record slot', () => {
@@ -71,13 +75,17 @@ test('active media ownership overrides a hidden customized Record slot', () => {
 });
 
 test('record primary action focuses setup until armed and never implicitly requests media', () => {
-	assert.deepEqual(capturePrimaryAction(capture('inactive')), { kind: 'open-setup', disabled: false });
-	assert.deepEqual(capturePrimaryAction(capture('previewing')), { kind: 'open-setup', disabled: false });
-	assert.deepEqual(capturePrimaryAction(capture('armed')), { kind: 'start', disabled: false });
-	assert.deepEqual(capturePrimaryAction(capture('recording')), { kind: 'stop', disabled: false });
-	assert.deepEqual(capturePrimaryAction(capture('paused')), { kind: 'stop', disabled: false });
-	assert.deepEqual(capturePrimaryAction(capture('finalizing')), { kind: 'finalizing', disabled: true });
-	assert.deepEqual(capturePrimaryAction(capture('recovery')), { kind: 'open-setup', disabled: false });
+	for (const [input, expected, expected2] of [
+		['inactive', 'open-setup', false],
+		['previewing', 'open-setup', false],
+		['armed', 'start', false],
+		['recording', 'stop', false],
+		['paused', 'stop', false],
+		['finalizing', 'finalizing', true],
+		['recovery', 'open-setup', false],
+	] as const) {
+		assert.deepEqual(capturePrimaryAction(capture(input)), { kind: expected, disabled: expected2 });
+	}
 	assert.deepEqual(capturePrimaryAction(capture('inactive', 'unavailable')), { kind: 'open-setup', disabled: false });
 });
 

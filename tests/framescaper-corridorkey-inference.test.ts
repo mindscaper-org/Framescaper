@@ -121,12 +121,14 @@ test('five graphs receive exact frame layouts, native resampling, normalized fea
 	assert.ok((stage1.hint.data as Float32Array).every(value => value === 0));
 	assert.deepEqual(stage1.quality.dims, [1, 1]);
 	assert.deepEqual([...stage1.quality.data], [-1]);
-	assert.deepEqual(stage1.moge.dims, [1, 1, 768, 4, 4]);
-	assert.equal(stage1.moge.data[0], 2);
-	assert.deepEqual(stage1.cradio.dims, [1, 1, 1152, 4, 4]);
-	assert.equal(stage1.cradio.data[0], 1);
-	assert.deepEqual(stage1.rvm.dims, [1, 1, 384, 4, 4]);
-	assert.equal(stage1.rvm.data[0], 3);
+	for (const [property, expected, expected2] of [
+		['moge', 768, 2],
+		['cradio', 1152, 1],
+		['rvm', 384, 3],
+	] as const) {
+		assert.deepEqual(stage1[property].dims, [1, 1, expected, 4, 4]);
+		assert.equal(stage1[property].data[0], expected2);
+	}
 	assert.deepEqual(stage2.baton.dims, [1, 1, 512, 16, 16]);
 	assert.equal(stage2.baton.data[0], 4);
 	assert.deepEqual([result.width, result.height], [256, 256]);

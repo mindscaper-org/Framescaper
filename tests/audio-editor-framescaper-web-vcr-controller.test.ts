@@ -224,9 +224,9 @@ test('a target aperture change during app admission aborts before desktop or sha
 	}));
 	admissionGate.resolve();
 	await assert.rejects(recording, /authority changed during start admission/iu);
-	assert.equal(fixture.calls.includes('host:preparing'), false);
-	assert.equal(fixture.calls.includes('arm'), false);
-	assert.equal(fixture.calls.includes('start'), false);
+	for (const input of ['host:preparing', 'arm', 'start'] as const) {
+		assert.equal(fixture.calls.includes(input), false);
+	}
 	assert.equal(fixture.calls.filter((entry) => entry === 'admission:release').length, 1);
 });
 
@@ -268,9 +268,13 @@ test('a panel hidden during capture drops the destroyed guest and reopens a fres
 	assert.equal(fixture.calls.filter((entry) => entry === 'preview:display,system-audio').length, 1);
 	assert.equal(fixture.controller.snapshot.modeActive, false);
 	await fixture.controller.actions.activate();
-	assert.equal(fixture.calls.filter((entry) => entry === 'preview:display,system-audio').length, 2);
-	assert.equal(fixture.calls.filter((entry) => entry === 'open:1080p').length, 2);
-	assert.equal(fixture.calls.filter((entry) => entry === 'dispatch:set-visibility').length, 1);
+	for (const [input, expected] of [
+		['preview:display,system-audio', 2],
+		['open:1080p', 2],
+		['dispatch:set-visibility', 1],
+	] as const) {
+		assert.equal(fixture.calls.filter((entry) => entry === input).length, expected);
+	}
 });
 
 test('delayed desktop snapshots cannot replace or close a newer guest generation', async () => {

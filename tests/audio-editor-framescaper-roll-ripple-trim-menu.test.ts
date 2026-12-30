@@ -52,10 +52,10 @@ test('each live planner result solely owns that action disabled state', () => {
 
 	assert.equal(model.rollLeft?.disabled, false);
 	assert.deepEqual(model.rollLeft?.request, request('roll', 'left'));
-	assert.equal(model.rollRight?.disabled, true);
-	assert.equal(model.rollRight?.request, null);
-	assert.equal(model.rippleLeft?.disabled, true);
-	assert.equal(model.rippleLeft?.request, null);
+	for (const property of ['rollRight', 'rippleLeft'] as const) {
+		assert.equal(model[property]?.disabled, true);
+		assert.equal(model[property]?.request, null);
+	}
 	assert.equal(model.rippleRight?.disabled, false);
 	assert.deepEqual(model.rippleRight?.request, request('ripple', 'right'));
 	assert.deepEqual(calls, ['roll:left', 'roll:right', 'ripple:left', 'ripple:right']);
@@ -90,10 +90,9 @@ test('frozen items dispatch the exact immutable request stored by their menu ren
 	}
 	assert.ok(Object.isFrozen(model));
 	assert.ok(Object.isFrozen(items));
-	assert.ok(Object.isFrozen(items.rollLeft));
-	assert.ok(Object.isFrozen(items.rollRight));
-	assert.ok(Object.isFrozen(items.rippleLeft));
-	assert.ok(Object.isFrozen(items.rippleRight));
+	for (const property of ['rollLeft', 'rollRight', 'rippleLeft', 'rippleRight'] as const) {
+		assert.ok(Object.isFrozen(items[property]));
+	}
 });
 
 test('invalid menu context stays inert without consulting geometry', () => {

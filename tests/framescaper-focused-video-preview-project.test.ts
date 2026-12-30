@@ -39,12 +39,9 @@ void test('a selected secondary camera gets an executable preview without changi
 	const focused = focusVideoPreviewProjects(canonical, preview, sequenceId);
 	assert.equal(canonical.primarySequenceId, 'main');
 	assert.equal(focused.canonicalProject.primarySequenceId, 'cut');
-	assert.equal(focused.canonicalProject.id, canonical.id);
-	assert.equal(focused.canonicalProject.revision, canonical.revision);
-	assert.equal(focused.canonicalProject.clips, canonical.clips);
-	assert.equal(focused.canonicalProject.tracks, canonical.tracks);
-	assert.equal(focused.canonicalProject.sequences, canonical.sequences);
-	assert.equal(focused.canonicalProject.sources, canonical.sources);
+	for (const property of ['id', 'revision', 'clips', 'tracks', 'sequences', 'sources'] as const) {
+		assert.equal(focused.canonicalProject[property], canonical[property]);
+	}
 	assert.equal(focused.project.primarySequenceId, 'cut');
 	assert.ok(isRuntimeProjectProjection(preview));
 	assert.ok(isRuntimeProjectProjection(focused.project), 'scoping retains genuine resolved-coordinate authority');

@@ -11,10 +11,14 @@ import {
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('caption file interchange recognizes every selected V27 sidecar extension', () => {
-	assert.equal(captionSidecarFormatForFileName('captions.srt'), 'srt');
-	assert.equal(captionSidecarFormatForFileName('captions.VTT'), 'webvtt');
-	assert.equal(captionSidecarFormatForFileName('captions.ttml'), 'imsc1.1');
-	assert.equal(captionSidecarFormatForFileName('captions.imsc'), 'imsc1.1');
+	for (const [input, expected] of [
+		['captions.srt', 'srt'],
+		['captions.VTT', 'webvtt'],
+		['captions.ttml', 'imsc1.1'],
+		['captions.imsc', 'imsc1.1'],
+	] as const) {
+		assert.equal(captionSidecarFormatForFileName(input), expected);
+	}
 	assert.throws(() => captionSidecarFormatForFileName('captions.txt'), /extension|format/iu);
 });
 

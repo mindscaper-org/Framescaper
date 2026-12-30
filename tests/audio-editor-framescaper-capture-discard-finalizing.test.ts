@@ -22,9 +22,13 @@ test('discard releases a capture stranded in finalizing by a crash during public
 
 	await session.delete();
 
-	assert.equal(await fixture.manifests.load('project-capture', 'session-capture'), null);
-	assert.equal(await fixture.encodedSpools.load('project-capture', 'camera-spool'), null);
-	assert.equal(await fixture.rawPcmSpools.load('project-capture', 'microphone-spool'), null);
+	for (const [property, input] of [
+		['manifests', 'session-capture'],
+		['encodedSpools', 'camera-spool'],
+		['rawPcmSpools', 'microphone-spool'],
+	] as const) {
+		assert.equal(await fixture[property].load('project-capture', input), null);
+	}
 	assert.equal(fixture.memory.mediaAssetChunks.size, 0);
 	assert.equal(fixture.memory.sourceChunks.size, 0);
 });

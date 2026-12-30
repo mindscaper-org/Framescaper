@@ -178,9 +178,13 @@ test('authoring surfaces do not borrow broad playback capability gates', () => {
 		},
 	});
 
-	assert.equal(item(items, 'framescaper-import-image-sequence')?.disabled, true);
-	assert.equal(item(items, 'framescaper-proxy-generate')?.disabled, true);
-	assert.equal(item(items, 'framescaper-ofx-add')?.disabled, true);
+	for (const input of [
+		'framescaper-import-image-sequence',
+		'framescaper-proxy-generate',
+		'framescaper-ofx-add',
+	] as const) {
+		assert.equal(item(items, input)?.disabled, true);
+	}
 });
 
 test('with the tier switched off the user can still reach the pane that turns it on', () => {
@@ -218,10 +222,14 @@ test('a disabled command never invokes its action', () => {
 test('a read-only or blocked project disables authoring but not inspection', () => {
 	for (const overrides of [{ readOnly: true }, { editingBlocked: true }]) {
 		const items = menu(overrides);
-		assert.equal(item(items, 'framescaper-import-image-sequence')?.disabled, true);
-		assert.equal(item(items, 'framescaper-proxy-generate')?.disabled, true);
-		assert.equal(item(items, 'framescaper-background-jobs')?.disabled, false);
-		assert.equal(item(items, 'framescaper-native-media-preferences')?.disabled, false);
+		for (const [input, expected] of [
+			['framescaper-import-image-sequence', true],
+			['framescaper-proxy-generate', true],
+			['framescaper-background-jobs', false],
+			['framescaper-native-media-preferences', false],
+		] as const) {
+			assert.equal(item(items, input)?.disabled, expected);
+		}
 	}
 });
 
@@ -238,11 +246,15 @@ test('a capability the user has not opted into leaves its command disabled', () 
 		}),
 	});
 
-	assert.equal(item(items, 'framescaper-background-jobs')?.disabled, false);
-	assert.equal(item(items, 'framescaper-watch-folders')?.disabled, true);
-	assert.equal(item(items, 'framescaper-proxy-generate')?.disabled, true);
-	assert.equal(item(items, 'framescaper-ofx-add')?.disabled, true);
-	assert.equal(item(items, 'framescaper-proxy-detach')?.disabled, true);
+	for (const [input, expected] of [
+		['framescaper-background-jobs', false],
+		['framescaper-watch-folders', true],
+		['framescaper-proxy-generate', true],
+		['framescaper-ofx-add', true],
+		['framescaper-proxy-detach', true],
+	] as const) {
+		assert.equal(item(items, input)?.disabled, expected);
+	}
 });
 
 test('incomplete project capabilities keep authoring commands fail-closed', () => {
@@ -255,13 +267,17 @@ test('incomplete project capabilities keep authoring commands fail-closed', () =
 		},
 	});
 
-	assert.equal(item(items, 'framescaper-add-to-render-queue')?.disabled, true);
-	assert.equal(item(items, 'framescaper-watch-folders')?.disabled, false);
-	assert.equal(item(items, 'framescaper-import-image-sequence')?.disabled, true);
-	assert.equal(item(items, 'framescaper-proxy-generate')?.disabled, true);
-	assert.equal(item(items, 'framescaper-ofx-add')?.disabled, true);
-	assert.equal(item(items, 'framescaper-native-media-preferences')?.disabled, false);
-	assert.equal(item(items, 'framescaper-ofx-manage')?.disabled, false);
+	for (const [input, expected] of [
+		['framescaper-add-to-render-queue', true],
+		['framescaper-watch-folders', false],
+		['framescaper-import-image-sequence', true],
+		['framescaper-proxy-generate', true],
+		['framescaper-ofx-add', true],
+		['framescaper-native-media-preferences', false],
+		['framescaper-ofx-manage', false],
+	] as const) {
+		assert.equal(item(items, input)?.disabled, expected);
+	}
 });
 
 test('a valid proxy codec row cannot enable an unwired project mutation', () => {

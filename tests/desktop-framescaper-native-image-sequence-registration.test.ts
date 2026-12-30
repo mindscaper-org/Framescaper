@@ -56,15 +56,15 @@ test('a failed decode IPC mount rolls the import IPC mount back', async (t) => {
 		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.control,
 		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_DECODE_CHANNEL,
 	]);
-	assert.deepEqual(harness.listenerMounts, [
-		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.port,
-	]);
-	assert.deepEqual(harness.handlerRemovals, [
-		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.control,
-	]);
-	assert.deepEqual(harness.listenerRemovals, [
-		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.port,
-	]);
+	for (const [property, expected] of [
+		['listenerMounts', 'port'],
+		['handlerRemovals', 'control'],
+		['listenerRemovals', 'port'],
+	] as const) {
+		assert.deepEqual(harness[property], [
+			FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS[expected],
+		]);
+	}
 	assert.equal(harness.handlers.size, 0);
 	assert.equal(harness.listeners.size, 0);
 

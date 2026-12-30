@@ -51,9 +51,9 @@ test('materialization projects every reachable occurrence onto the primary seque
 
 	assert.equal(playback.schemaVersion, 17);
 	assert.equal(Object.isFrozen(playback), true);
-	assert.equal(Object.hasOwn(playback, 'schemaFamily'), false);
-	assert.equal(Object.hasOwn(playback, 'subsequences'), false);
-	assert.equal(Object.hasOwn(playback, 'multicameraGroups'), false);
+	for (const input of ['schemaFamily', 'subsequences', 'multicameraGroups'] as const) {
+		assert.equal(Object.hasOwn(playback, input), false);
+	}
 	assert.deepEqual(playback.trackFolders, []);
 	assert.deepEqual(playback.takeGroups, []);
 	assert.equal(playback.clips.length, 2);

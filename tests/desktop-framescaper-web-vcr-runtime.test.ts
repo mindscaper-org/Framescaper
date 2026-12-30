@@ -99,8 +99,9 @@ test('runtime maps canonical normalized input and locks browser mutation to host
 	}, 'control chords never inject a text char event');
 
 	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'recording' }), false);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'preparing', recordingToken: RECORDING_TOKEN }), true);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'preparing', recordingToken: RECORDING_TOKEN }), false);
+	for (const expected of [true, false] as const) {
+		assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'preparing', recordingToken: RECORDING_TOKEN }), expected);
+	}
 	await assert.rejects(() => harness.value.dispatch(OWNER, {
 		...reference, kind: 'pointer-input', action: 'move', x: 0.5, y: 0.5,
 		button: 'none', deltaX: 0, deltaY: 0, modifiers: [],
@@ -113,10 +114,14 @@ test('runtime maps canonical normalized input and locks browser mutation to host
 		kind: 'navigate', url: 'https://example.com/blocked-during-record',
 	}), /capture|locked/iu);
 	assert.equal(harness.windows[0]?.openWindow('https://login.example.com/').action, 'deny');
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'recording' }), true);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'ready' }), false);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'finalizing' }), true);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'ready' }), true);
+	for (const [input, expected] of [
+		['recording', true],
+		['ready', false],
+		['finalizing', true],
+		['ready', true],
+	] as const) {
+		assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: input }), expected);
+	}
 	assert.equal(harness.windows[0]?.openWindow('https://login.example.com/').action, 'allow');
 });
 
@@ -361,12 +366,10 @@ test('runtime prepares reusable preview grants and the sole display handler rece
 	const second = harness.value.prepareCapture(OWNER, reference);
 	assert.notEqual(second.grantId, first.grantId);
 	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'preparing', recordingToken: RECORDING_TOKEN }), true);
-	assert.throws(() => harness.value.prepareCapture(OWNER, reference), /idle|visible/iu);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'recording' }), true);
-	assert.throws(() => harness.value.prepareCapture(OWNER, reference), /idle|visible/iu);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'finalizing' }), true);
-	assert.throws(() => harness.value.prepareCapture(OWNER, reference), /idle|visible/iu);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'ready' }), true);
+	for (const input of ['recording', 'finalizing', 'ready'] as const) {
+		assert.throws(() => harness.value.prepareCapture(OWNER, reference), /idle|visible/iu);
+		assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: input }), true);
+	}
 	harness.value.prepareCapture(OWNER, reference);
 	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'preparing', recordingToken: RECORDING_TOKEN }), true);
 	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'recovery' }), true);
@@ -462,9 +465,9 @@ test('closing a hidden active guest defers destruction until finalization reache
 	await harness.value.dispatch(OWNER, { ...reference, kind: 'set-visibility', visible: false });
 	assert.equal(harness.windows[0]?.destroyed, false);
 	assert.throws(() => harness.value.prepareCapture(OWNER, reference), /idle|visible/iu);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'recording' }), true);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'finalizing' }), true);
-	assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: 'ready' }), true);
+	for (const input of ['recording', 'finalizing', 'ready'] as const) {
+		assert.equal(await harness.value.setCaptureState(OWNER, { ...reference, state: input }), true);
+	}
 	assert.equal(harness.windows[0]?.destroyed, true);
 	assert.equal(harness.snapshots.at(-1)?.phase, 'closed');
 	assert.equal(harness.snapshots.at(-1)?.generation, opened.generation);

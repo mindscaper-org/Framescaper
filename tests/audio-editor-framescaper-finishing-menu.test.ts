@@ -80,9 +80,13 @@ test('the product menu seam merges Framescaper finishing rows without Soundscape
 	assert.equal(items.tracks.some((item: { id?: string } | null) => (
 		item?.id === 'framescaper-caption-tracks'
 	)), true);
-	assert.equal(items.effect.some(({ id }: { id: string }) => id === 'framescaper-video-finishing'), true);
-	assert.equal(items.analyze.some(({ id }: { id: string }) => id === 'framescaper-motion-tracking'), true);
-	assert.equal(items.mixer.some(({ id }: { id: string }) => id === 'framescaper-mixer'), true);
+	for (const [property, input] of [
+		['effect', 'framescaper-video-finishing'],
+		['analyze', 'framescaper-motion-tracking'],
+		['mixer', 'framescaper-mixer'],
+	] as const) {
+		assert.equal(items[property].some(({ id }: { id: string }) => id === input), true);
+	}
 });
 
 test('Framescaper keeps its finishing branch when audio effects are unavailable', () => {
