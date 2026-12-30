@@ -100,7 +100,7 @@ test('transition preflight overlays an allocation without replacing V25 re-probe
 		trackId: 'video-track', outgoingClipId: 'outgoing-clip',
 		incomingClipId: 'incoming-clip', transitionId: 'generated-transition',
 	}]);
-	assert.equal(Object.hasOwn(move, 'videoTransitionAllocations'), false);
+	assert.ok(!Object.hasOwn(move, 'videoTransitionAllocations'));
 
 	const upgraded = runtime.executeCommand(
 		runtime.createHistory(project),

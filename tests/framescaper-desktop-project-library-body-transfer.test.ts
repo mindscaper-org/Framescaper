@@ -64,7 +64,7 @@ function preparedFixture(project = projectOf(), assets = retainedAssets()): Prom
 
 test('preflight describes the core inventory, then the still, cube LUT and transcript bodies', async () => {
 	const prepared = await preparedFixture();
-	assert.equal(Object.isFrozen(prepared), true);
+	assert.ok(Object.isFrozen(prepared));
 	assert.deepEqual(prepared.map(({ descriptor }) => descriptor.kind), ['video-original',
 		'video-timing', 'video-proxy', 'video-timing', 'framescaper-still', 'framescaper-cube-lut',
 		'assistance-transcript']);
@@ -75,7 +75,7 @@ test('preflight describes the core inventory, then the still, cube LUT and trans
 	assert.deepEqual(prepared.map(({ descriptor }) => descriptor.byteLength), BODY_LENGTHS);
 	assert.deepEqual(prepared.map(({ blob }) => blob?.size), BODY_LENGTHS);
 	assert.equal(prepared[4]?.metadataIdentity, identityOf(retainedAssets().get(STILL_KEY)!.metadata));
-	assert.equal(Object.isFrozen(prepared[4]), true);
+	assert.ok(Object.isFrozen(prepared[4]));
 	const descriptors = prepared.map(({ descriptor }) => descriptor);
 	const validated = validateBodies(projectOf(), PROJECT_SHA256, descriptors);
 	assert.deepEqual([validated, Object.isFrozen(validated)], [descriptors, true]);

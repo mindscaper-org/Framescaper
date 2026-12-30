@@ -116,7 +116,7 @@ test('exact picture execution reads audio PCM and changes consecutive visualizer
 		const fractionalFrame = createVideoExactPictureExportFrameSource({
 			sampleRate: 48_000, startFrame: 0, endFrame: 4_800, canvas: fractionalCanvas,
 		} as never).frame(1);
-		assert.equal(Number.isInteger(fractionalFrame.timelineSample), false);
+		assert.ok(!Number.isInteger(fractionalFrame.timelineSample));
 		const fractionalExport = await createFramescaperVideoExportExactExecutionFinishing({
 			profile: PROFILE, project, store,
 			request: {

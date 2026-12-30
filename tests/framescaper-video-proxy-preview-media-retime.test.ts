@@ -17,7 +17,7 @@ test('a verified attachment resolves to a frozen proxy body in forced proxy mode
 	assert.equal(media.mediaKind, 'proxy');
 	assert.equal(media.body.size, PROXY_BYTES.byteLength);
 	assert.equal(media.body.type, 'video/mp4');
-	assert.equal(Object.isFrozen(media), true);
+	assert.ok(Object.isFrozen(media));
 	assert.deepEqual(rig.state.loads, [PROXY_KEY, TIMING_KEY]);
 	assert.deepEqual(rig.state.loadSignals, [undefined, undefined]);
 	assert.deepEqual(rig.state.originalLoads, []);

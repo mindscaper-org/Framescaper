@@ -135,9 +135,9 @@ test('the export projection is a deeply frozen retime projection, not the delive
 	// Retime encodes its own playback projection; the delivery record is only authenticated.
 	assert.notEqual(exportProject, stated.project);
 	assert.ok(Object.hasOwn(exportProject, 'trackFolders'));
-	assert.equal(Object.isFrozen(exportProject), true);
-	assert.equal(Object.isFrozen(exportProject.sources), true);
-	assert.equal(Object.isFrozen((exportProject.sources as Data[])[0]), true);
+	assert.ok(Object.isFrozen(exportProject));
+	assert.ok(Object.isFrozen(exportProject.sources));
+	assert.ok(Object.isFrozen((exportProject.sources as Data[])[0]));
 	assert.throws(() => { exportProject.title = 'Renamed'; }, TypeError);
 });
 
@@ -335,10 +335,10 @@ test('the offline request forwards the projection, canvas and range and omits un
 	assert.deepEqual([request.startFrame, request.endFrame, request.format, request.quality],
 		[0, 48_000, 'mp4', 'balanced']);
 	assert.deepEqual(request.sources, [{ sourceId: 'video-source', blob: blobs.get('video-source') }]);
-	assert.equal(Object.isFrozen(request), true);
-	assert.equal(Object.isFrozen(request.sources), true);
+	assert.ok(Object.isFrozen(request));
+	assert.ok(Object.isFrozen(request.sources));
 	for (const key of ['webCodecs', 'audioMix', 'maximumOutputBytes', 'rgbaPostprocessor', 'rgbaCompositor']) {
-		assert.equal(Object.hasOwn(request, key), false, key);
+		assert.ok(!Object.hasOwn(request, key), key);
 	}
 });
 
@@ -383,7 +383,7 @@ test('an encode returns the encoder bytes and states a codec only when the encod
 		[result.byteLength, result.videoEncoder, result.extension, result.mimeType],
 		[4, 'ffmpeg', '.mp4', 'video/mp4'],
 	);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.equal(withCodec.codec, 'h264');
 });
 
@@ -448,7 +448,7 @@ test('a sink encode reports the chunk count and hands the encoder the stated sin
 	assert.deepEqual(Object.keys(result), [
 		'output', 'byteLength', 'chunkCount', 'videoEncoder', 'codec', 'extension', 'mimeType',
 	]);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 });
 
 test('a sink encode refuses an output chunk count that is not a whole non-negative count', async () => {

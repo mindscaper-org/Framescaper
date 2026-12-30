@@ -46,7 +46,7 @@ test('trusted preload exposes six frozen pathless operations with double validat
 	assert.deepEqual(Object.keys(bridge).sort(), [
 		'dispatch', 'dispose', 'handshake', 'open', 'prepareCapture', 'setCaptureState', 'subscribe',
 	]);
-	assert.equal(Object.isFrozen(bridge), true);
+	assert.ok(Object.isFrozen(bridge));
 	assert.deepEqual(await bridge.handshake(), handshake());
 	assert.equal((await bridge.open({ resolution: '1080p' })).sessionId, SESSION_ID);
 	assert.equal((await bridge.dispatch({

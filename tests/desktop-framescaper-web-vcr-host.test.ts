@@ -37,7 +37,7 @@ test('guest window options use the persistent isolated offscreen profile with no
 		width: 1920, height: 1080, offscreen: { deviceScaleFactor: 1 },
 	});
 	assert.ok(!('preload' in fullHd.webPreferences), 'remote guests receive no preload');
-	assert.equal(Object.isFrozen(fullHd.webPreferences), true);
+	assert.ok(Object.isFrozen(fullHd.webPreferences));
 	assert.deepEqual(createFramescaperWebVcrPopupWindowOptionsV1(), {
 		show: true, width: 520, height: 640, useContentSize: true,
 		webPreferences: {

@@ -117,7 +117,7 @@ test('keying snapshots hint controls before preparing frames and preserves defau
 	await pending;
 	assert.deepEqual(fixture.requests[0].settings, CORRIDORKEY_CHROMA_HINT_DEFAULTS);
 	const normal = harness(); await normal.workflow.run();
-	assert.equal(Object.hasOwn(normal.requests[0], 'settings'), false);
+	assert.ok(!Object.hasOwn(normal.requests[0], 'settings'));
 	const invalid = harness();
 	await assert.rejects(invalid.workflow.run({ hint: { ...hint, softness: -1 } }), /hint|softness/iu);
 	assert.deepEqual(invalid.events, []);

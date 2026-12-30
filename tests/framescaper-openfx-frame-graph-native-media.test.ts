@@ -126,7 +126,7 @@ test('the execute port receives a frozen request carrying the admitted plan and 
 	await apply(graph({ plan: bound, execute: port.execute }), { outputOrdinal: 2 });
 
 	const [call] = port.calls;
-	assert.equal(Object.isFrozen(call), true);
+	assert.ok(Object.isFrozen(call));
 	assert.equal(call.plan as unknown, bound);
 	assert.equal(call.instanceId, 'ofx-1');
 	assert.equal(call.context, 'filter');
@@ -431,7 +431,7 @@ test('the returned frame is a detached frozen copy of the pixels the port produc
 	const applied = await apply(graph({ execute: () => Promise.resolve(rendered(produced)) }));
 	produced.pixels.fill(2);
 
-	assert.equal(Object.isFrozen(applied.frame), true);
+	assert.ok(Object.isFrozen(applied.frame));
 	assert.notEqual(applied.frame.pixels, produced.pixels);
 	assert.equal(applied.frame.pixels[0], 6);
 });

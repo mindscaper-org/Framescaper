@@ -61,9 +61,9 @@ test('capture origin binding freezes exact project and timeline publication auth
 		deleteBlocked: true,
 		handoffBlocked: true,
 	});
-	assert.equal(Object.isFrozen(authority), true);
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.origin), true);
+	assert.ok(Object.isFrozen(authority));
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.origin));
 	assert.throws(() => guard.bind(ORIGIN_B), /already protects project-a/u);
 });
 

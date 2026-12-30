@@ -368,7 +368,7 @@ test('V15 delivery defaults its caption and companion authorities to null when n
 	assert.deepEqual(explicit, defaulted);
 	const v14 = finalizeFramescaperUnifiedRenderPlan(foundation, 14, nodes, PRORES);
 	assert.equal(v14.version, 14);
-	assert.equal(Object.hasOwn(v14, 'captionDelivery'), false);
+	assert.ok(!Object.hasOwn(v14, 'captionDelivery'));
 	assert.equal(v14.deliveryProfile, PRORES);
 });
 

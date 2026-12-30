@@ -129,7 +129,7 @@ test('encoded prefixes and session manifests reload from existing IndexedDB stor
 	assert.ok(persistedChunk);
 	assert.equal(persistedChunk.payloadEncoding, 'array-buffer-v1');
 	assert.ok(persistedChunk.payloadBytes instanceof ArrayBuffer);
-	assert.equal(Object.hasOwn(persistedChunk, 'payload'), false);
+	assert.ok(!Object.hasOwn(persistedChunk, 'payload'));
 	assert.deepEqual(new Uint8Array(persistedChunk.payloadBytes), Uint8Array.of(4, 5, 6));
 	assert.equal(persistedChunk.captureSpoolId, 'display-spool');
 	const session = manifest({

@@ -235,7 +235,7 @@ test('a claim pair committed by a durable revision is promoted out of staging', 
 	assert.deepEqual(await stagingKeys(database), ['state']);
 	assert.deepEqual(removed, [], 'a promoted body is never physically deleted');
 	const published = await read(database, 'mediaAssets', PROXY_BODY) as Data;
-	assert.equal(Object.hasOwn(published, 'pendingProjectUntil'), false);
+	assert.ok(!Object.hasOwn(published, 'pendingProjectUntil'));
 });
 
 test('a committed attachment without its exact verified claim pair is reported as a mismatch', async (context) => {

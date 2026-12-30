@@ -42,7 +42,7 @@ test('a built target exposes only the hash-verified media and isolation closure'
 	assert.equal(availability.descriptor.path, `/application/${SOURCE_PREFIX}/framescaper-media-host`);
 	assert.equal(availability.descriptor.sha256, digest(FILES['framescaper-media-host']));
 	assert.equal(availability.descriptor.isolation.runtimeLibraries.length, 1);
-	assert.equal(Object.hasOwn(availability.descriptor, 'm9ReleaseReview'), false);
+	assert.ok(!Object.hasOwn(availability.descriptor, 'm9ReleaseReview'));
 	assert.equal(reads.length, 7);
 });
 

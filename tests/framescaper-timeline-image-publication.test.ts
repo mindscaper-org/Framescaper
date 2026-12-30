@@ -95,7 +95,7 @@ test('a fresh image source, clip and placement publish the exact next revision i
 		key: NEXT_KEY, projectId: String(EXPECTED.id), revision: Number(TARGET.revision), project: TARGET,
 	});
 	const body = memory.mediaAssets.get(String(SOURCE.storageKey)) as Data;
-	assert.equal(Object.hasOwn(body, 'pendingProjectUntil'), false, 'rooting the body ends its staged pending window');
+	assert.ok(!Object.hasOwn(body, 'pendingProjectUntil'), 'rooting the body ends its staged pending window');
 	assert.equal(body.path, 'bodies/image-source', 'every other staged body field survives publication');
 });
 
@@ -104,7 +104,7 @@ test('a project that moved out from under the transition answers null and writes
 	assert.equal(await new Repository(PROFILE, port).publishIfCurrent(TRANSITION), null);
 	assert.deepEqual(memory.projects.get(String(EXPECTED.id)), TARGET);
 	assert.equal(memory.revisions.size, 1);
-	assert.equal(Object.hasOwn(memory.mediaAssets.get('image-source') as Data, 'pendingProjectUntil'), true);
+	assert.ok(Object.hasOwn(memory.mediaAssets.get('image-source') as Data, 'pendingProjectUntil'));
 });
 
 test('the exact base revision row must still hold the expected project', async () => {
@@ -157,7 +157,7 @@ test('an indexeddb-backed publication roots project, revision and body, or abort
 		assert.deepEqual(published, TARGET);
 		assert.deepEqual(await read(database, 'projects', String(EXPECTED.id)), TARGET);
 		assert.equal((await read(database, 'revisions', NEXT_KEY) as Data).revision, Number(TARGET.revision));
-		assert.equal(Object.hasOwn(await read(database, 'mediaAssets', 'image-source') as Data, 'pendingProjectUntil'), false);
+		assert.ok(!Object.hasOwn(await read(database, 'mediaAssets', 'image-source') as Data, 'pendingProjectUntil'));
 		assert.equal(memory.projects.size, 0, 'the indexeddb path never touches the degraded memory backend');
 	} finally { database.close(); }
 
@@ -418,7 +418,7 @@ test('a publisher streams the staged body in writer-sized chunks and then publis
 	assert.equal(harness.begun[0]?.sourceId, SOURCE.storageKey);
 	assert.deepEqual(harness.begun[0]?.metadata, { name: SOURCE.name, kind: BODY_KIND, encoding: BODY_ENCODING, mimeType: SOURCE.mimeType });
 	assert.deepEqual(harness.begun[0]?.options, { expectedBytes: SOURCE.assetByteLength, expectedSha256: SOURCE.contentSha256 });
-	assert.equal(Object.hasOwn(memory.mediaAssets.get('image-source') as Data, 'pendingProjectUntil'), false);
+	assert.ok(!Object.hasOwn(memory.mediaAssets.get('image-source') as Data, 'pendingProjectUntil'));
 });
 
 test('a compare-and-set that does not root the body deletes the body the publisher owned', async () => {

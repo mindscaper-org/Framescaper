@@ -12,8 +12,8 @@ import { deferred } from './helpers/async-test-control.ts';
 
 test('target observation validates a bounded closed candidate inventory', () => {
 	const observation = validateFramescaperWebVcrTargetObservationV1(observationPayload());
-	assert.equal(Object.isFrozen(observation), true);
-	assert.equal(Object.isFrozen(observation.candidates), true);
+	assert.ok(Object.isFrozen(observation));
+	assert.ok(Object.isFrozen(observation.candidates));
 	assert.equal(observation.candidates[0]?.slot, 7);
 });
 

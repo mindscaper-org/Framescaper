@@ -76,7 +76,7 @@ test('a target-native result authenticates its exact files, tests, sources, and 
 	assert.equal(verified.receipt.compliance.correspondingSource.repositoryUrl,
 		'https://github.com/mindscaper-org/Framescaper');
 	assert.equal(Object.keys(verified.receipt.sourceIdentity).length, 8);
-	assert.equal(Object.isFrozen(fixture.result.receipt), true);
+	assert.ok(Object.isFrozen(fixture.result.receipt));
 
 	await writeFile(join(fixture.result.buildResultRoot, 'payload/framescaper-media-host'), 'drift');
 	await assert.rejects(

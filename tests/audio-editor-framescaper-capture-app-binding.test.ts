@@ -151,7 +151,7 @@ test('publication context reloads the exact inactive origin base and freezes its
 		sequence: { id: 'sequence-a', rate: { num: 30, den: 1 } },
 		trackInsertionIndex: 2,
 	});
-	assert.equal(Object.isFrozen(context), true);
+	assert.ok(Object.isFrozen(context));
 });
 
 test('closed recovery origins open as inactive history owners before recovery is exposed', async () => {

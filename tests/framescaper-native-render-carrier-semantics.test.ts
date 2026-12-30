@@ -162,7 +162,7 @@ test('a planning rate above thirty frames a second is clamped to a frozen flat t
 		{ num: 120, den: 2 }, { num: 31, den: 1 }]) {
 		const clamped = planningRate(rate);
 		assert.deepEqual(clamped, { num: 30, den: 1 });
-		assert.equal(Object.isFrozen(clamped), true);
+		assert.ok(Object.isFrozen(clamped));
 		assert.notEqual(clamped, rate);
 	}
 });
@@ -174,8 +174,8 @@ test('an inherited picture canvas is narrowed to its exact size, cadence, fit an
 		width: 1_920, height: 1_080, frameRate: { num: 24, den: 1 },
 		fit: 'cover', backgroundColor: '#00FF00',
 	});
-	assert.equal(Object.isFrozen(canvas), true);
-	assert.equal(Object.isFrozen(canvas.frameRate), true);
+	assert.ok(Object.isFrozen(canvas));
+	assert.ok(Object.isFrozen(canvas.frameRate));
 });
 
 

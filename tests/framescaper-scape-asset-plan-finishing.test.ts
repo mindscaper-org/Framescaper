@@ -99,7 +99,7 @@ test('planning admits every collected reference and carries timing authority onl
 	]);
 	assert.equal(assets[0].expectedSha256, digest(STILL_BYTES));
 	assert.equal(assets[0].encoding, 'still-image-v1');
-	assert.equal(Object.hasOwn(assets[0], 'timingReference'), false);
+	assert.ok(!Object.hasOwn(assets[0], 'timingReference'));
 	assert.deepEqual(assets[2].timingReference, TIMING.reference);
 	assert.ok(Object.isFrozen(assets) && Object.isFrozen(assets[0]));
 });

@@ -110,7 +110,7 @@ test('legacy FFmpeg audit tooling stays pinned and outside production dependenci
 	const packageJson = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
 	const lock = JSON.parse(readFileSync(join(repositoryRoot, 'package-lock.json'), 'utf8'));
 	for (const input of ['@ffmpeg/core', '@ffmpeg/ffmpeg']) {
-		assert.equal(Object.hasOwn(packageJson.dependencies, input), false);
+		assert.ok(!Object.hasOwn(packageJson.dependencies, input));
 	}
 	assert.equal(packageJson.devDependencies['@ffmpeg/core'], '0.12.10');
 	assert.equal(packageJson.devDependencies['@ffmpeg/ffmpeg'], '0.12.15');

@@ -42,7 +42,7 @@ test('a built target exposes only the hash-verified OpenFX and isolation closure
 	assert.equal(availability.descriptor.scanner.sha256, digest(FILES['framescaper-ofx-scanner']));
 	assert.equal(availability.descriptor.runtimeHost.sha256, digest(FILES['framescaper-ofx-runtime-host']));
 	assert.deepEqual(availability.descriptor.supportedGpuBackends, ['opengl', 'opencl', 'cuda']);
-	assert.equal(Object.hasOwn(availability.descriptor, 'm9ReleaseReview'), false);
+	assert.ok(!Object.hasOwn(availability.descriptor, 'm9ReleaseReview'));
 	assert.equal(reads.length, 8);
 });
 

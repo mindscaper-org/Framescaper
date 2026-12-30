@@ -178,8 +178,8 @@ test('a still descriptor is returned frozen with exactly the closed baseline bod
 		sourceId: STILL_KEY, storageKey: STILL_KEY, mimeType: 'image/png',
 		byteLength: 1_024, sha256: STILL_SHA256,
 	});
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.hasOwn(result, 'bindingId'), false);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(!Object.hasOwn(result, 'bindingId'));
 	assert.equal(validateDescriptor(Object.assign(Object.create(null), stillBody())).sha256, STILL_SHA256);
 });
 
@@ -350,7 +350,7 @@ test('extension references are collected as finishing bodies, then professional 
 	assert.equal(references[0]?.archiveReference?.role, 'still');
 	assert.equal(references[0]?.professionalReference, null);
 	assert.equal(references[4]?.maximumBytes, ASSISTANCE_ASSET_REFERENCE_LIMITS_V1.maximumBodyBytes);
-	assert.equal(Object.isFrozen(references), true);
+	assert.ok(Object.isFrozen(references));
 });
 
 test('an image-sequence source contributes its inventory and source pack as professional roots', () => {
@@ -428,7 +428,7 @@ test('the complete finishing inventory validates in canonical project order', ()
 	const validated = validateBodies(project, PROJECT_SHA256, supplied);
 	assert.deepEqual(validated.map(({ kind }) => kind), supplied.map(({ kind }) => kind));
 	assert.deepEqual(validated.map(({ storageKey }) => storageKey), supplied.map(({ storageKey }) => storageKey));
-	assert.equal(Object.isFrozen(validated), true);
+	assert.ok(Object.isFrozen(validated));
 });
 
 test('core bodies precede the extension inventory in the canonical body order', () => {

@@ -248,7 +248,7 @@ test('publication revalidates authority on both sides of the project token befor
 		assert.equal(held.commands.length, 1);
 		const batch = held.commands[0];
 		assert.equal(batch.type, 'batch');
-		assert.equal(Object.isFrozen(batch), true);
+		assert.ok(Object.isFrozen(batch));
 		assert.deepEqual((batch.commands as DataRecord[]).map(({ type }) => type), [
 			'sequence/create', 'track/add', 'track/add', 'clip/add', 'clip/add',
 			'video-keyframes/set', 'track/add',

@@ -232,7 +232,7 @@ test('the admission request names the exact project revision, decode profile and
 	assert.deepEqual(pick(request as unknown as Data, Object.keys(expected)), expected);
 	assert.deepEqual(request.inventory, inventory);
 	assert.deepEqual(request.sourcePack, fixture.packs[0]);
-	assert.equal(Object.isFrozen(request), true, 'the admitted request cannot be edited after the fact');
+	assert.ok(Object.isFrozen(request), 'the admitted request cannot be edited after the fact');
 	assert.deepEqual(fixture.completions, [request], 'settlement names the request that was admitted');
 });
 

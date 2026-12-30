@@ -71,7 +71,7 @@ test('the native audio carrier streams an exact mapped float32 WAV and authentic
 	assert.equal(calls.render, 1);
 	assert.equal(calls.assertCurrent, SOURCE_CHUNKS.length + 1);
 	assert.equal(expectedByteLength, 76);
-	assert.equal(Object.isFrozen(trailer), true);
+	assert.ok(Object.isFrozen(trailer));
 	assert.deepEqual(trailer, {
 		byteLength: expectedByteLength,
 		sha256: createHash('sha256').update(bytes).digest('hex'),

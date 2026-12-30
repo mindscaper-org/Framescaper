@@ -179,7 +179,7 @@ function acquire(setup: Awaited<ReturnType<typeof acquisitionSetup>>): Promise<v
 
 test('preflight describes the original, its timing asset, the proxy and the proxy timing in project order', async () => {
 	const prepared = await preparedFixture();
-	assert.equal(Object.isFrozen(prepared), true);
+	assert.ok(Object.isFrozen(prepared));
 	assert.deepEqual(prepared.map(({ descriptor }) => (
 		[descriptor.kind, descriptor.encoding, descriptor.storageKey, descriptor.byteLength]
 	)), [
@@ -193,7 +193,7 @@ test('preflight describes the original, its timing asset, the proxy and the prox
 	assert.equal(prepared[0]?.blob?.size, ORIGINAL_BYTES.byteLength);
 	assert.equal(prepared[0]?.metadataIdentity,
 		identityOf(ORIGINAL_KEY, 'video/mp4', ORIGINAL_BYTES.byteLength, ORIGINAL_SHA256));
-	assert.equal(Object.isFrozen(prepared[0]), true);
+	assert.ok(Object.isFrozen(prepared[0]));
 });
 
 test('a preflighted inventory is exactly what validation admits back', async () => {
@@ -201,7 +201,7 @@ test('a preflighted inventory is exactly what validation admits back', async () 
 	const descriptors = prepared.map((body) => body.descriptor);
 	const validated = validateBodies(projectOf(videoSource()), PROJECT_SHA256, descriptors);
 	assert.deepEqual(validated, descriptors);
-	assert.equal(Object.isFrozen(validated), true);
+	assert.ok(Object.isFrozen(validated));
 });
 
 test('preflight skips an unretained original but refuses an unretained proxy', async () => {

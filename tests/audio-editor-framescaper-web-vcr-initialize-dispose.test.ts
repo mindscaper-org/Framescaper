@@ -61,6 +61,5 @@ test('concurrent Web VCR initialization awaits the same guest capability handsha
 });
 
 function deferred<Value>() {
-	const { promise, resolve } = deferredResolution<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }

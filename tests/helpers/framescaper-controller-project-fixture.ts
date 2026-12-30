@@ -18,6 +18,6 @@ export function framescaperPublishedProject(project: unknown): FramescaperProjec
 	const identity = project as Readonly<Record<string, unknown>>;
 	assert.equal(identity.schemaFamily, FRAMESCAPER_PROJECT_SCHEMA_FAMILY);
 	assert.equal(identity.schemaVersion, PROJECT_SCHEMA_VERSION);
-	assert.equal(Object.isFrozen(project), true, 'the controller must publish an immutable project view');
+	assert.ok(Object.isFrozen(project), 'the controller must publish an immutable project view');
 	return project as FramescaperProject;
 }

@@ -215,7 +215,7 @@ test('an omitted now option stamps the current wall clock', () => {
 	});
 
 	const stamped = new Date(String(updated.updatedAt)).getTime();
-	assert.equal(Number.isNaN(stamped), false);
+	assert.ok(!Number.isNaN(stamped));
 	assert.ok(stamped >= before, `${String(updated.updatedAt)} is not at or after the call`);
 });
 
@@ -228,7 +228,7 @@ test('the professional state reader returns the frozen detached facts of one vid
 	const project = professionalProject();
 	const state = framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, 'video-source');
 
-	assert.equal(Object.isFrozen(state), true);
+	assert.ok(Object.isFrozen(state));
 	assert.deepEqual(state.characteristics, videoSource(project).characteristics);
 	assert.equal((state.imageSequence as unknown as Data).id, 'video-source');
 	assert.equal(state.proxyAttachment, null);
@@ -256,7 +256,7 @@ test('snapshotting a professional state command deep-clones and freezes it away 
 	characteristics.bitDepth = 32;
 
 	assert.equal(command.type, 'video-source/professional-state-set');
-	assert.equal(Object.isFrozen(command), true);
+	assert.ok(Object.isFrozen(command));
 	const state =
 		(command as FramescaperProfessionalSourceStateSetCommandProfessionalMedia).state;
 	assert.equal(state.characteristics.bitDepth, 10);
@@ -300,7 +300,7 @@ test('snapshotting routes collection commands through the professional source au
 	});
 
 	assert.equal(added.type, 'video-source/professional-add');
-	assert.equal(Object.isFrozen(added), true);
+	assert.ok(Object.isFrozen(added));
 	assert.throws(() => snapshotFramescaperProjectCommandProfessionalMedia({
 		type: 'video-source/professional-remove', sourceId: 'other-source', expectedSource: extraVideoSource(),
 	}), /cannot change source identity/u);
@@ -343,8 +343,8 @@ test('a clipboard paste becomes a frozen batch of admissions under the caller-al
 		});
 
 	assert.equal(command.type, 'batch');
-	assert.equal(Object.isFrozen(command), true);
-	assert.equal(Object.isFrozen(command.commands), true);
+	assert.ok(Object.isFrozen(command));
+	assert.ok(Object.isFrozen(command.commands));
 	assert.deepEqual(command.commands.map((child) => child.type), ['video-source/professional-add']);
 
 	const pasted = applyFramescaperProjectCommandProfessionalMedia(PROFILE, project, command, { now: NOW });

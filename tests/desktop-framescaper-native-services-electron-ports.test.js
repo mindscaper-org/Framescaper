@@ -103,7 +103,7 @@ test('the external-display sink maps controller bounds into BrowserWindow placem
 		},
 	});
 	const constructed = electron.windowCalls.at(-1);
-	assert.equal(Object.hasOwn(constructed, 'bounds'), false);
+	assert.ok(!Object.hasOwn(constructed, 'bounds'));
 	assert.deepEqual(
 		[constructed.x, constructed.y, constructed.width, constructed.height],
 		[1_920, -120, 3_840, 2_160],

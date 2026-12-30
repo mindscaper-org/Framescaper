@@ -163,9 +163,9 @@ test('a v13 copy carries the image source as normalized image authority, not as 
 
 	const source = (clipboard.sources as Data[])[0];
 	assert.deepEqual(source, imageSource('image-source', IMAGE_SHA));
-	assert.equal(Object.isFrozen(source), true);
-	assert.equal(Object.isFrozen((clipboard.images as Data).clips), true);
-	assert.equal(Object.isFrozen(((clipboard.images as Data).clips as Data[])[0]), true);
+	assert.ok(Object.isFrozen(source));
+	assert.ok(Object.isFrozen((clipboard.images as Data).clips));
+	assert.ok(Object.isFrozen(((clipboard.images as Data).clips as Data[])[0]));
 });
 
 test('a v13 copy leaves the image fragment empty when the selection names no image clip', () => {
@@ -348,7 +348,7 @@ test('the v12 foundation of a v13 clipboard drops its image keys, clips and sour
 	const foundation = framescaperSessionClipboardV12FoundationV13(clipboard) as unknown as Data;
 
 	assert.equal(foundation.schemaVersion, 12);
-	assert.equal(Object.hasOwn(foundation, 'images'), false);
+	assert.ok(!Object.hasOwn(foundation, 'images'));
 	assert.deepEqual(keysOf(foundation.descriptor), [VIDEO_KEY]);
 	assert.deepEqual(ids(foundation.sources), ['video-source']);
 	assert.deepEqual(foundation.clipBindings, [{ clipId: 'video-clip', descriptorKey: VIDEO_KEY }]);
@@ -386,7 +386,7 @@ test('image storage key collection returns the sorted keys of the selected image
 	const keys = collectFramescaperSessionClipboardImageStorageKeysV13(clipboard);
 
 	assert.deepEqual([...keys], ['alt-image-source', 'image-source']);
-	assert.equal(Object.isFrozen(keys), true);
+	assert.ok(Object.isFrozen(keys));
 });
 
 test('image storage key collection returns nothing for a clipboard that selected no image', () => {

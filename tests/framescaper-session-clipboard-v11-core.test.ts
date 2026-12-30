@@ -342,10 +342,10 @@ test('a pasted caption track keeps its cues under a fresh identity and mapped se
 test('a prepared paste is frozen through every collection it returns', () => {
 	const pasted = paste();
 
-	assert.equal(Object.isFrozen(pasted), true);
-	assert.equal(Object.isFrozen(pasted.processorStacks), true);
-	assert.equal(Object.isFrozen(rows(pasted, 'processorStacks')[0]), true);
-	assert.equal(Object.isFrozen(rows(pasted, 'captionTracks')[0].cues), true);
+	assert.ok(Object.isFrozen(pasted));
+	assert.ok(Object.isFrozen(pasted.processorStacks));
+	assert.ok(Object.isFrozen(rows(pasted, 'processorStacks')[0]));
+	assert.ok(Object.isFrozen(rows(pasted, 'captionTracks')[0].cues));
 });
 
 test('a finishing paste refuses an allocation argument that is not a bounded map', () => {

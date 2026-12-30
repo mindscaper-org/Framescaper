@@ -251,7 +251,7 @@ test('the native V12 seam reparses and correlates the exact invocation, graph, n
 			outputHeight: 2,
 			outputRowBytes: 12,
 		});
-		assert.equal(Object.hasOwn(result, 'outputRgbaHex'), false);
+		assert.ok(!Object.hasOwn(result, 'outputRgbaHex'));
 		assert.deepEqual(readFileSync(wire.outputPath), wire.outputBytes);
 		assert.equal(result.sourceTimeVerified, false); assert.equal(result.outputOrdinal, 4);
 		assert.equal(result.hydratedParameterCount, 1);

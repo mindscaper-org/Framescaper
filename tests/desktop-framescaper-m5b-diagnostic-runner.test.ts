@@ -72,9 +72,9 @@ test('M5B diagnostic runner emits only exact raw profile observations', async ()
 	assert.deepEqual(Object.keys(result), ['observedRuntimeProfile', 'observations']);
 	assert.deepEqual(Object.keys(result.observations), PERSISTENT_METRICS);
 	assert.deepEqual(result.observations[PERSISTENT_METRICS[3]], [3]);
-	assert.equal(Object.hasOwn(result, 'metrics'), false);
-	assert.equal(Object.hasOwn(result, 'sampleCounts'), false);
-	assert.equal(Object.isFrozen(result.observedRuntimeProfile), true);
+	assert.ok(!Object.hasOwn(result, 'metrics'));
+	assert.ok(!Object.hasOwn(result, 'sampleCounts'));
+	assert.ok(Object.isFrozen(result.observedRuntimeProfile));
 });
 
 test('M5B OpenFX diagnostics report unsupported target counts directly', async () => {

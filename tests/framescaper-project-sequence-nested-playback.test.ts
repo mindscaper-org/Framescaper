@@ -50,9 +50,9 @@ test('materialization projects every reachable occurrence onto the primary seque
 	const playback = materialize(project);
 
 	assert.equal(playback.schemaVersion, 17);
-	assert.equal(Object.isFrozen(playback), true);
+	assert.ok(Object.isFrozen(playback));
 	for (const input of ['schemaFamily', 'subsequences', 'multicameraGroups'] as const) {
-		assert.equal(Object.hasOwn(playback, input), false);
+		assert.ok(!Object.hasOwn(playback, input));
 	}
 	assert.deepEqual(playback.trackFolders, []);
 	assert.deepEqual(playback.takeGroups, []);
@@ -121,8 +121,8 @@ test('materialization drops persisted proxy attachments and every transient sele
 	const selection = playback.selection as Data;
 	const view = playback.view as Data;
 
-	assert.equal(Object.hasOwn(project.sources[0], 'proxyAttachment'), true);
-	assert.equal(Object.hasOwn(playback.sources[0], 'proxyAttachment'), false);
+	assert.ok(Object.hasOwn(project.sources[0], 'proxyAttachment'));
+	assert.ok(!Object.hasOwn(playback.sources[0], 'proxyAttachment'));
 	assert.deepEqual(selection.trackIds, []);
 	assert.deepEqual(selection.clipIds, []);
 	assert.equal(selection.endFrame, 4_800);
@@ -245,7 +245,7 @@ test('mixer routes follow the audio tracks that survive materialization', () => 
 	assert.deepEqual(Object.keys(routes), [routedTrackId]);
 	assert.deepEqual(routes[routedTrackId], { groupId: 'group-a', sends: { 'send-a': 0.5 } });
 	assert.equal((mixer.groups as readonly Data[])[0]?.id, 'group-a');
-	assert.equal(Object.isFrozen(mixer), true);
+	assert.ok(Object.isFrozen(mixer));
 });
 
 test('a trimmed occurrence remaps untimed video source material onto the visible range', () => {

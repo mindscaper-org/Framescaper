@@ -268,7 +268,7 @@ test('the execution options carry the authenticated profile, the resolved bridge
 	const options = firstOptions(deferred.options);
 	assert.equal(options.profile, PROFILE);
 	assert.equal(options.bridge, services, 'the generator receives the very bridge the scope exposed');
-	assert.equal(Object.isFrozen(options), true);
+	assert.ok(Object.isFrozen(options));
 });
 
 test('a supplied poll interval is forwarded to the deferred generator unchanged', async () => {

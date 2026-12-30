@@ -45,7 +45,7 @@ test('recording admits an immediate first packet and shares one start time acros
 	assert.equal(harness.appendPhases[0], 'recording');
 	assert.equal(harness.startTimes.length, 2);
 	assert.equal(harness.startTimes[0], harness.startTimes[1]);
-	assert.equal(Number.isSafeInteger(harness.startTimes[0]), true);
+	assert.ok(Number.isSafeInteger(harness.startTimes[0]));
 	assert.ok((harness.startTimes[0] ?? -1) >= 0);
 
 	await harness.service.actions.pause();

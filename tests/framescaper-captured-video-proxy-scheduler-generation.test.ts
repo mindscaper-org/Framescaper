@@ -298,8 +298,8 @@ for (const [name, mainCommits] of [
 			const timingRow = await mediaRow(database, TIMING_KEY);
 			assert.ok(proxyRow);
 			assert.ok(timingRow);
-			assert.equal(Object.hasOwn(proxyRow, 'pendingProjectUntil'), false);
-			assert.equal(Object.hasOwn(timingRow, 'pendingProjectUntil'), false);
+			assert.ok(!Object.hasOwn(proxyRow, 'pendingProjectUntil'));
+			assert.ok(!Object.hasOwn(timingRow, 'pendingProjectUntil'));
 		} else {
 			assert.deepEqual(cleanupResult.promotedClaimKeys, []);
 			assert.deepEqual([...cleanupResult.cleanedBodyKeys].sort(), [PROXY_KEY, TIMING_KEY].sort());

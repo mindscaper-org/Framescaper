@@ -320,7 +320,7 @@ test('a carrier with no finishing content returns the sanitized foundation comma
 	const prepared = prepare(destination(), carrier, pasteCommand(carrier));
 
 	assert.equal(prepared.type, 'clipboard/paste');
-	assert.equal(Array.isArray(prepared.commands), false);
+	assert.ok(!Array.isArray(prepared.commands));
 });
 
 test('a paste strips carried visual source admissions and clip keys from the foundation command', () => {

@@ -161,11 +161,11 @@ test('a still source command snapshots a frozen normalized copy of its payload',
 		expectedSource: null, source: payload,
 	}) as FramescaperVideoVisualSourceSetCommandVisual;
 
-	assert.equal(Object.isFrozen(command), true);
+	assert.ok(Object.isFrozen(command));
 	assert.equal(command.expectedSource, null);
 	assert.deepEqual(command.source, payload);
 	assert.notEqual(command.source as unknown, payload);
-	assert.equal(Object.isFrozen(command.source), true);
+	assert.ok(Object.isFrozen(command.source));
 });
 
 test('a generator clip command snapshots the clip together with its timeline placement', () => {
@@ -176,7 +176,7 @@ test('a generator clip command snapshots the clip together with its timeline pla
 
 	assert.deepEqual(command.clip, generatorClip());
 	assert.deepEqual(command.placement, { scope: 'timeline', trackId: 'video-track' });
-	assert.equal(Object.isFrozen(command.placement), true);
+	assert.ok(Object.isFrozen(command.placement));
 	assert.equal(command.expectedPlacement, null);
 });
 

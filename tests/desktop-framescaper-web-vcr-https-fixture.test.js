@@ -34,7 +34,7 @@ test('Web VCR HTTPS fixture pins its exact loopback certificate and lifecycle', 
 	assert.equal(fixture.certificateFingerprint256, certificate.fingerprint256);
 	assert.equal(fixture.certificateSha256, FRAMESCAPER_WEB_VCR_FIXTURE_CERTIFICATE_SHA256);
 	assert.equal(fixture.spkiSha256, FRAMESCAPER_WEB_VCR_FIXTURE_SPKI_SHA256);
-	assert.equal(Object.isFrozen(fixture.urls), true);
+	assert.ok(Object.isFrozen(fixture.urls));
 
 	const health = await fetchFixture(fixture, '/healthz');
 	assert.equal(health.status, 200);

@@ -245,7 +245,7 @@ test('a matching candidate, timing publication and source yield the frozen proxy
 	assert.equal(attachment.originalSha256, ORIGINAL_SHA256);
 	assert.deepEqual(attachment.timingAsset, material.timingPublication.reference);
 	assert.equal(attachment.timingAsset.byteLength, TIMING_BYTES);
-	assert.equal(Object.isFrozen(attachment), true);
+	assert.ok(Object.isFrozen(attachment));
 });
 
 test('an already cancelled attachment request throws its own abort reason', async () => {
@@ -366,7 +366,7 @@ test('a timing row predating the encoding column is reused while other row misma
 	const error = await stagingFailure(() => resized.stage());
 	assert.match(error.message, /conflicts with its immutable descriptor/u);
 	assert.ok(error.cause instanceof Error);
-	assert.equal(Object.isFrozen(error.staged), true);
+	assert.ok(Object.isFrozen(error.staged));
 	assert.deepEqual(error.staged.map((body) => [body.bodyKind, body.created]), [['proxy', true]]);
 	const absent = await scene();
 	absent.store.rows.set(absent.proxyKey, 0);

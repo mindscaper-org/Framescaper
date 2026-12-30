@@ -68,12 +68,12 @@ test('subsequent Split, left trim restoration and session clipboard retain the e
 	const integer = history.present.clips.find(clip => clip.id === 'integer-image');
 	assert.ok(integer?.kind === 'image');
 	assert.equal(integer.sourceStartTicks, '1000000');
-	assert.equal(Object.hasOwn(integer, 'sourceStartFraction'), false);
+	assert.ok(!Object.hasOwn(integer, 'sourceStartFraction'));
 	const restored = runtime.executeCommand(history, { type: 'clip/trim', clipId: right.id, timelineStartFrame: 0 })
 		.present.clips.find(clip => clip.id === right.id);
 	assert.ok(restored?.kind === 'image');
 	assert.equal(restored.sourceStartTicks, '0');
-	assert.equal(Object.hasOwn(restored, 'sourceStartFraction'), false);
+	assert.ok(!Object.hasOwn(restored, 'sourceStartFraction'));
 });
 
 test('native archive roundtrip preserves phase and declares the required image precision capability', async context => {

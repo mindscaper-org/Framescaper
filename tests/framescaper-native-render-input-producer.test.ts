@@ -173,7 +173,7 @@ test('complete carrier dependencies resolve to a frozen record that fills in bot
 
 	const resolved = resolveDependencies(ports);
 
-	assert.equal(Object.isFrozen(resolved), true);
+	assert.ok(Object.isFrozen(resolved));
 	assert.equal(typeof resolved.produceCarrier, 'function');
 	assert.equal(typeof resolved.produceAudio, 'function');
 	assert.equal(resolved.acquireTiming, ports.acquireTiming);
@@ -224,11 +224,11 @@ test('a produced render input pairs the frozen evaluated carrier with the staged
 
 	const inputs = await produce(request);
 
-	assert.equal(Object.isFrozen(inputs), true);
+	assert.ok(Object.isFrozen(inputs));
 	assert.deepEqual(inputs.map(({ role }) => role), ['evaluated-rgba-frame-pack', 'staged-audio-mix']);
 	assert.equal(inputs[0]?.sha256, CARRIER_SHA);
 	assert.equal(inputs[0]?.byteLength, 4);
-	assert.equal(Object.isFrozen(inputs[0]), true);
+	assert.ok(Object.isFrozen(inputs[0]));
 	assert.equal(inputs[1]?.sha256, AUDIO_SHA);
 	assert.equal(seen.plan?.version, 14);
 	assert.equal(seen.project?.id, project.id);

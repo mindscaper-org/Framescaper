@@ -24,7 +24,7 @@ test('packaged Framescaper capture smoke grants no-device authority and retires 
 		'teardown:1',
 		'teardown:1',
 	]);
-	assert.equal(Object.hasOwn(result.grant, 'grantId'), false,
+	assert.ok(!Object.hasOwn(result.grant, 'grantId'),
 		'packaged evidence must not disclose the ephemeral grant identifier');
 	assert.doesNotThrow(() => validateFramescaperCaptureArtifactEvidence(
 		JSON.parse(JSON.stringify(result)),

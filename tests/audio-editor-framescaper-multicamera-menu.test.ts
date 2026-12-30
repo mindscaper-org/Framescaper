@@ -78,7 +78,7 @@ test('the Tracks menu creates one bounded zero-offset group from explicit select
 			],
 		},
 	}]);
-	assert.equal(Object.isFrozen(commands[0]), true);
+	assert.ok(Object.isFrozen(commands[0]));
 });
 
 test('multicamera member assignment uses code-unit source ID order', () => {
@@ -128,7 +128,7 @@ test('the Tracks menu switches, frame-nudges, and removes only the selected grou
 			expected,
 		);
 	}
-	assert.equal(Object.isFrozen((commands[1] as { group: object }).group), true);
+	assert.ok(Object.isFrozen((commands[1] as { group: object }).group));
 });
 
 test('the Tracks menu offers no nudge where no whole sample count spans one source frame', () => {

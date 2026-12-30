@@ -29,14 +29,14 @@ test('Framescaper CI pins the official Boost 1.92.0 archive identity', () => {
 		},
 		archiveRoot: 'boost_1_92_0',
 	});
-	assert.equal(Object.isFrozen(FRAMESCAPER_BOOST_CI_ADMISSION), true);
-	assert.equal(Object.isFrozen(FRAMESCAPER_BOOST_CI_ADMISSION.archive), true);
+	assert.ok(Object.isFrozen(FRAMESCAPER_BOOST_CI_ADMISSION));
+	assert.ok(Object.isFrozen(FRAMESCAPER_BOOST_CI_ADMISSION.archive));
 	assert.deepEqual(FRAMESCAPER_BOOST_VERSION_HEADER_ADMISSION, {
 		path: 'boost/version.hpp',
 		byteLength: 1_117,
 		sha256: 'cf992d9d2c4f2294b69d8819e334927644a48b978bfea3c525e3f9c6dbc7cb9f',
 	});
-	assert.equal(Object.isFrozen(FRAMESCAPER_BOOST_VERSION_HEADER_ADMISSION), true);
+	assert.ok(Object.isFrozen(FRAMESCAPER_BOOST_VERSION_HEADER_ADMISSION));
 });
 
 test('the pinned Boost version header is materialized beside the verified closure', async (context) => {

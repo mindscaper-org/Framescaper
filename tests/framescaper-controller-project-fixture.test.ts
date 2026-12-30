@@ -37,11 +37,11 @@ test('a persisted controller fixture starts directly and publishes stable frozen
 	const before = framescaperPublishedProject(published);
 	assert.equal(before, published);
 	assert.equal(framescaperPublishedProject(controller.project), before);
-	assert.equal(Object.isFrozen(before), true);
-	assert.equal(Object.isFrozen(before.tracks), true);
-	assert.equal(Object.isFrozen(before.tracks[0]), true);
-	assert.equal(Object.isFrozen(before.clips), true);
-	assert.equal(Object.isFrozen(before.sources), true);
+	assert.ok(Object.isFrozen(before));
+	assert.ok(Object.isFrozen(before.tracks));
+	assert.ok(Object.isFrozen(before.tracks[0]));
+	assert.ok(Object.isFrozen(before.clips));
+	assert.ok(Object.isFrozen(before.sources));
 	const beforeTracks = structuredClone(before.tracks);
 	assert.equal(Reflect.set(before.tracks[0], 'name', 'mutated'), false);
 	controller.actions.track.muteAll();

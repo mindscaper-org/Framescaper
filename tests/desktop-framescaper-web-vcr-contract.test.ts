@@ -18,13 +18,13 @@ test('desktop contract reuses and strengthens frozen common Web VCR DTOs', () =>
 		capability: { status: 'available', resolutions: ['720p', '1080p'] },
 		captureGrantTtlMs: 10_000,
 	});
-	assert.equal(Object.isFrozen(handshake), true);
-	assert.equal(Object.isFrozen(handshake.capability), true);
+	assert.ok(Object.isFrozen(handshake));
+	assert.ok(Object.isFrozen(handshake.capability));
 
 	const snapshot = validateWebVcrSnapshotV1(readySnapshot());
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.crop), true);
-	assert.equal(Object.isFrozen(snapshot.navigation), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.crop));
+	assert.ok(Object.isFrozen(snapshot.navigation));
 	assert.deepEqual(snapshot.captureSurface, { width: 1920, height: 1080 });
 	assert.doesNotMatch(JSON.stringify(snapshot), /title|cookie|file|path/iu);
 });

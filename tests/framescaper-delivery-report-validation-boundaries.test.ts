@@ -49,8 +49,8 @@ test('report snapshots own detached, deeply frozen item data', () => {
 	const snapshot = snapshotDeliveryReport(value);
 	value.items[0].data.nested.frames[0] = 99;
 	assert.deepEqual(snapshot.items[0].data, { nested: { frames: [1, 2] } });
-	assert.equal(Object.isFrozen(snapshot.items[0].data), true);
-	assert.equal(Object.isFrozen((snapshot.items[0]!.data.nested).frames), true);
+	assert.ok(Object.isFrozen(snapshot.items[0].data));
+	assert.ok(Object.isFrozen((snapshot.items[0]!.data.nested).frames));
 });
 
 test('delivery report counts must equal the disposition inventory', () => {

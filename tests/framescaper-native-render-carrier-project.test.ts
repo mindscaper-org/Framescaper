@@ -58,7 +58,7 @@ test('the inherited keyed carrier alone projects a native sequence to a canonica
 	assert.equal(canonicalSource?.mimeType, 'image/png');
 	assert.ok(canonicalSource?.imageSequence);
 	assert.equal(carrierSource?.mimeType, FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_CARRIER_MIME);
-	assert.equal(Object.hasOwn(carrierSource ?? {}, 'imageSequence'), false);
+	assert.ok(!Object.hasOwn(carrierSource ?? {}, 'imageSequence'));
 	assert.deepEqual(project, canonicalSnapshot);
 	assert.doesNotThrow(() => assertFramescaperNativeCarrierFamiliesNativeMedia(plan, project));
 

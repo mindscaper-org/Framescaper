@@ -255,7 +255,7 @@ test('capture snapshots accept browser settings and capabilities without index s
 		assert.deepEqual(lease.sources[0]?.settings, settings);
 		assert.deepEqual(lease.sources[0]?.capabilities, capabilities);
 		assert.notEqual(lease.sources[0]?.settings, settings);
-		assert.equal(Object.isFrozen(lease.sources[0]?.settings), true);
+		assert.ok(Object.isFrozen(lease.sources[0]?.settings));
 	} finally { await lease.dispose(); }
 	assert.equal(stops, 1);
 });

@@ -27,8 +27,8 @@ test('capture domain closes runtime availability and selected source roles', () 
 		status: 'available',
 		sourceRoles: ['camera', 'microphone', 'display', 'system-audio'],
 	});
-	assert.equal(Object.isFrozen(AVAILABLE), true);
-	assert.equal(Object.isFrozen(AVAILABLE.sourceRoles), true);
+	assert.ok(Object.isFrozen(AVAILABLE));
+	assert.ok(Object.isFrozen(AVAILABLE.sourceRoles));
 	assert.throws(
 		() => createCaptureRuntimeAvailability({
 			status: 'available', sourceRoles: ['camera', 'camera'],
@@ -50,8 +50,8 @@ test('capture domain closes runtime availability and selected source roles', () 
 		{ sourceId: 'display-1', role: 'display' },
 		{ sourceId: 'system-1', role: 'system-audio' },
 	]);
-	assert.equal(Object.isFrozen(sources), true);
-	assert.equal(Object.isFrozen(sources[0]), true);
+	assert.ok(Object.isFrozen(sources));
+	assert.ok(Object.isFrozen(sources[0]));
 	assert.throws(
 		() => normalizeCaptureSelectedSources([
 			{ sourceId: 'system-1', role: 'system-audio' },

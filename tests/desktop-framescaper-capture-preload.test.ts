@@ -37,16 +37,16 @@ test('preload exposes four bounded pathless operations and revalidates every res
 	});
 
 	assert.deepEqual(Object.keys(bridge).sort(), ['grant', 'listSources', 'status', 'teardown']);
-	assert.equal(Object.isFrozen(bridge), true);
+	assert.ok(Object.isFrozen(bridge));
 	assert.deepEqual(await bridge.status(), status());
 	const listed = await bridge.listSources(7);
-	assert.equal(Object.isFrozen(listed), true);
-	assert.equal(Object.isFrozen(listed.sources), true);
-	assert.equal(Object.isFrozen(listed.sources[0]), true);
+	assert.ok(Object.isFrozen(listed));
+	assert.ok(Object.isFrozen(listed.sources));
+	assert.ok(Object.isFrozen(listed.sources[0]));
 	const grant = await bridge.grant({
 		generation: 7, roles: ['display', 'system-audio'], sourceToken: 'a'.repeat(32),
 	});
-	assert.equal(Object.isFrozen(grant), true);
+	assert.ok(Object.isFrozen(grant));
 	assert.equal(await bridge.teardown(7), true);
 	assert.deepEqual(calls, [
 		{ channel: FRAMESCAPER_CAPTURE_DESKTOP_CHANNELS.status, value: undefined },

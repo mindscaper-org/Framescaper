@@ -17,7 +17,7 @@ test('native execution policy is independent of human licensing review state', (
 		proxyCodecExecutionEnabled: true,
 		imageSequencesExecutionEnabled: true,
 	});
-	assert.equal(Object.isFrozen(policy), true);
+	assert.ok(Object.isFrozen(policy));
 	for (const taskKind of [
 		'encoded-export', 'proxy-generation', 'image-sequence-export',
 	]) {

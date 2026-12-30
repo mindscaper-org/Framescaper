@@ -16,7 +16,7 @@ import { deferredSignal } from './helpers/async-test-control.ts';
 async function rejectsWithIdentity(promise: Promise<unknown>, expected: unknown): Promise<void> {
 	const result = await promise.then(() => ({ rejected: false as const }), (error: unknown) => ({ rejected: true as const, error }));
 	assert.equal(result.rejected, true);
-	if (result.rejected) assert.equal(Object.is(result.error, expected), true);
+	if (result.rejected) assert.ok(Object.is(result.error, expected));
 }
 
 function deferred() {

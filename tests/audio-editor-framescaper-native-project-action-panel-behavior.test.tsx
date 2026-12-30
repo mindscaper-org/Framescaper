@@ -227,8 +227,7 @@ function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 } {
-	const { promise, resolve } = deferredResolution<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }
 
 async function change(node: TestElement, value: string) {

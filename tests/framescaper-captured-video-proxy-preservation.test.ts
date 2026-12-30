@@ -68,7 +68,7 @@ test('publishing an exact next revision commits the project, its revision row, a
 	// Publication strips the staging lease from each body row and drops both claims.
 	for (const bodyKey of [PROXY_BODY_KEY, TIMING_BODY_KEY]) {
 		const row = await read(scenario.database, 'mediaAssets', bodyKey) as Data;
-		assert.equal(Object.hasOwn(row, 'pendingProjectUntil'), false);
+		assert.ok(!Object.hasOwn(row, 'pendingProjectUntil'));
 		assert.equal(row.sourceId, bodyKey);
 	}
 	assert.deepEqual(await stagedClaims(scenario), [undefined, undefined]);

@@ -76,7 +76,7 @@ test('binding publishes the runtime for its owner and the lookup answers null fo
 	assert.equal(framescaperCubeLutActionsFinishingFor({}), null);
 	assert.equal(framescaperCubeLutActionsFinishingFor(null), null);
 	assert.equal(framescaperCubeLutActionsFinishingFor('controller'), null);
-	assert.equal(Object.isFrozen(runtime), true);
+	assert.ok(Object.isFrozen(runtime));
 	// The lookup admits callable owners, but only a plain object may be bound to one.
 	assert.equal(framescaperCubeLutActionsFinishingFor(callable), null);
 	for (const rejected of [null, callable]) {

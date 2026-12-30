@@ -162,10 +162,10 @@ test('a validated snapshot sorts groups and members by ID and freezes every leve
 
 	assert.deepEqual(groups.map((group) => group.id), ['group-a', 'group-b']);
 	assert.deepEqual(groups[0]?.members.map((value) => value.id), ['camera-a', 'camera-b']);
-	assert.equal(Object.isFrozen(groups), true);
-	assert.equal(Object.isFrozen(groups[0]), true);
-	assert.equal(Object.isFrozen(groups[0]?.members), true);
-	assert.equal(Object.isFrozen(groups[0]?.members[0]), true);
+	assert.ok(Object.isFrozen(groups));
+	assert.ok(Object.isFrozen(groups[0]));
+	assert.ok(Object.isFrozen(groups[0]?.members));
+	assert.ok(Object.isFrozen(groups[0]?.members[0]));
 });
 
 test('a member collection is bounded to between two and sixty-four entries', () => {
@@ -360,7 +360,7 @@ test('creating a group appends it and revalidates the whole resulting collection
 
 	assert.deepEqual(created.before.map((group) => group.id), ['group-b']);
 	assert.deepEqual(created.after.map((group) => group.id), ['group-a', 'group-b']);
-	assert.equal(Object.isFrozen(created), true);
+	assert.ok(Object.isFrozen(created));
 	refusesCommand([groupA()], {
 		type: 'multicamera/create', group: groupB({ outputClipId: 'video-clip' }),
 	}, /can belong to only one multicamera group/u);
@@ -481,8 +481,8 @@ test('a runtime projection resolves the active member to exact canonical sample 
 		sourceStartSample: { numerator: 4_800n, denominator: 1n },
 		sourceEndSample: { numerator: 28_800n, denominator: 1n },
 	});
-	assert.equal(Object.isFrozen(selection), true);
-	assert.equal(Object.isFrozen(selection.sourceStartSample), true);
+	assert.ok(Object.isFrozen(selection));
+	assert.ok(Object.isFrozen(selection.sourceStartSample));
 });
 
 test('validating multicamera groups enumerates video and sequence ownership once', context => {

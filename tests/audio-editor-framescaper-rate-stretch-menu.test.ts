@@ -79,8 +79,8 @@ test('Framescaper rate-stretch leaves defer live playhead reads and planning unt
 		{ id: IDS[0], label: COPY.rateStretchLeftToPlayhead, disabled: false, lazy: true },
 		{ id: IDS[1], label: COPY.rateStretchRightToPlayhead, disabled: false, lazy: true },
 	]);
-	assert.equal(Object.isFrozen(model), true);
-	assert.equal(Object.isFrozen(items), true);
+	assert.ok(Object.isFrozen(model));
+	assert.ok(Object.isFrozen(items));
 	assert.ok(items.every((item) => Object.isFrozen(item)));
 
 	assert.deepEqual(items[0]?.resolve(), { disabled: true });

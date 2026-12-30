@@ -89,7 +89,7 @@ test('both recipes own exactly five CI-generated targets and FFmpeg starts from 
 	assert.match(configuration.configureFlags.join('\n'), /libx264.*libx265.*libvpx.*libopus.*zlib/isu);
 	assert.match(configuration.configureFlags.join('\n'), /h264.*hevc.*vp9.*av1.*png.*tiff.*exr/isu);
 	assert.equal(configuration.policy.payloadPublicationRequiresVerifiedBuildResult, true);
-	assert.equal(Object.hasOwn(configuration.policy, 'humanReviewMilestone'), false);
+	assert.ok(!Object.hasOwn(configuration.policy, 'humanReviewMilestone'));
 	const external = validateFramescaperMediaHostExternalSourceManifest(json(join(
 		repositoryRoot, 'native/framescaper-media-host/build/ffmpeg-9.0.1-external-sources.json',
 	)));
