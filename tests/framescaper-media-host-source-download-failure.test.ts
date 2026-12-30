@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { downloadPinnedFramescaperMediaHostSource } from '../scripts/lib/framescaper-media-host-external-source-ci.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const bytes = Buffer.from('source archive');
 const source = {
@@ -16,7 +16,7 @@ const source = {
 const prefix = 'fixture download could not reach its pinned URL.';
 
 test('curl transport refusal reports bounded status, signal and sanitized stderr without publishing an archive', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-curl-failure-'));
+	const directory = await allocateTestTempDirectory('framescaper-curl-failure-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const destination = join(directory, 'source.archive');
 	let calls = 0;
@@ -52,7 +52,7 @@ test('curl transport refusal reports bounded status, signal and sanitized stderr
 });
 
 test('curl signal and spawn failure keep the original cause and leave no destination', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-curl-signal-'));
+	const directory = await allocateTestTempDirectory('framescaper-curl-signal-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const destination = join(directory, 'source.archive');
 	const failure = Object.assign(new Error('curl could not start'), { code: 'ENOENT' });
@@ -73,7 +73,7 @@ test('curl signal and spawn failure keep the original cause and leave no destina
 });
 
 test('the curl path still authenticates exact bytes and removes a digest-mismatched archive', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-curl-authentication-'));
+	const directory = await allocateTestTempDirectory('framescaper-curl-authentication-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const destination = join(directory, 'source.archive');
 	const runCurl = () => ({ status: 0, signal: null, stdout: bytes, stderr: Buffer.alloc(0) });

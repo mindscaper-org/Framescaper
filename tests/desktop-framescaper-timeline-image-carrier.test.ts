@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { createFramescaperDesktopProjectLibraryPaths } from '../desktop/framescaper-project-library-contract.ts';
@@ -15,9 +13,10 @@ import { applyFramescaperProjectCommand } from '../src/framescaper/editor-projec
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { startFramescaperDesktopProjectSession as startDesktop } from './helpers/framescaper-desktop-project-session.ts';
 import { framescaperPortableTimelineImage, openFramescaperImageFixtureLibrary, saveFramescaperImageFixtureArchive } from './helpers/framescaper-portable-timeline-image.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('a desktop Scape import keeps its timeline image after restarting with an empty renderer store', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-desktop-archive-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-desktop-archive-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const fixture = await framescaperPortableTimelineImage(directory);
 	const { project, source, bytes, original, pixels } = fixture;
@@ -64,7 +63,7 @@ test('a desktop Scape import keeps its timeline image after restarting with an e
 });
 
 test('desktop image publication requires exact bodies and journals identical bytes under both image identities', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-desktop-alias-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-desktop-alias-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const { project, source, bytes } = await framescaperPortableTimelineImage(directory);
 	const second = { ...source, id: 'second-poster', storageKey: 'second-poster' };
@@ -101,7 +100,7 @@ test('desktop image publication requires exact bodies and journals identical byt
 });
 
 test('desktop reads a legacy image project whose catalog omitted every timeline image body', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-desktop-legacy-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-desktop-legacy-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const fixture = await framescaperPortableTimelineImage(directory);
 	const sender = await openFramescaperImageFixtureLibrary();

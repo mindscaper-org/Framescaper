@@ -34,7 +34,7 @@ for (const identifiers of [['STYLE introduction', 'REGION A'], ['REGION\tA', 'ST
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.labels.importFile(new File([text], 'Dialogue.vtt', { type: 'text/vtt' }));
 		const track = controller.project?.tracks.find(track => track.type === 'label'); assert.ok(track);
 		assert.deepEqual(track.labels?.map(label => [label.title, label.startFrame, label.endFrame]), [

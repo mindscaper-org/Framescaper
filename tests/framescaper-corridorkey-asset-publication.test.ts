@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { reviewCorridorKeyAssetPublication, assertCorridorKeyAssetFile, retryCorridorKeyAssetOperation } from '../scripts/models/publish-corridorkey-model-assets.mjs';
 import { CORRIDORKEY_GRAPH_ARTIFACTS_V1 } from '../desktop/assistance-corridorkey-model.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixtures() {
 	const read = async (path: string) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
@@ -24,7 +24,7 @@ test('asset publication preserves the five engine pins and notices without claim
 	}
 });
 test('asset file authentication rejects changed bytes before publication', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'corridorkey-publication-'));
+	const directory = await allocateTestTempDirectory('corridorkey-publication-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const bytes = Buffer.from('exact reviewed model bytes');
 	const artifact = { fileName: 'fixture.onnx', byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };

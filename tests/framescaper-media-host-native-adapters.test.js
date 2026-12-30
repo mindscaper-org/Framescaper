@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -16,6 +15,7 @@ import {
 	mediaHostUnifiedPlanGeneration,
 } from './helpers/framescaper-media-host-unified-plan-fixture.js';
 import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fixture.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const hostRoot = join(repositoryRoot, 'native/framescaper-media-host');
@@ -396,7 +396,7 @@ function buildContractHost(context) {
 		return null;
 	}
 	if (!requireExactRetimeClosure(context)) return null;
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-media-adapters-'));
+	const directory = allocateTestTempDirectorySync('framescaper-media-adapters-');
 	try {
 		return {
 			directory, executable: contractHost.copyTo(join(directory, 'framescaper-media-host')),

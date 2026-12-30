@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shell = process.platform === 'win32' ? join(process.env.ProgramFiles ?? 'C:/Program Files', 'Git/bin/bash.exe') : '/bin/bash';
 const hasTools = existsSync(shell) && spawnSync('make', ['--version']).status === 0;
 
 test('Windows libvpx keeps its upstream source list outside the process command and preserves vendor paths and options', { skip: !hasTools }, context => {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-vpx-response-'));
+	const root = allocateTestTempDirectorySync('framescaper-vpx-response-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const source = join(root, 'vendor with spaces');
 	mkdirSync(join(source, 'build/make'), { recursive: true });

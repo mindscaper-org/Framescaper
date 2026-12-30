@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -11,11 +10,12 @@ import {
 	downloadPinnedFramescaperMediaHostSource,
 	runFramescaperMediaHostExternalSourceCiProvisioning,
 } from '../scripts/lib/framescaper-media-host-external-source-ci.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
 test('the external-source downloader admits only exact bytes', async (context) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-media-source-download-'));
+	const temporary = await allocateTestTempDirectory('framescaper-media-source-download-');
 	context.after(() => rm(temporary, { recursive: true, force: true }));
 	const bytes = Buffer.from('source archive');
 	const source = {
@@ -39,7 +39,7 @@ test('the external-source downloader admits only exact bytes', async (context) =
 });
 
 test('CI exports six individually authenticated media source trees', async (context) => {
-	const runnerTemp = await mkdtemp(join(tmpdir(), 'framescaper-media-source-ci-'));
+	const runnerTemp = await allocateTestTempDirectory('framescaper-media-source-ci-');
 	context.after(() => rm(runnerTemp, { recursive: true, force: true }));
 	const githubEnvironmentPath = join(runnerTemp, 'github-env');
 	await writeFile(githubEnvironmentPath, 'EXISTING=1\n');

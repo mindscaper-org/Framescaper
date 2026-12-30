@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { FramescaperNativeImageSequenceSelectionBroker } from '../desktop/native-image-sequence-selection.ts';
 import { resolveNativeMediaImageSequence, nativeMediaImageSequencePattern } from '../src/common/editor/native-media-image-sequence.ts';
 import { createNativeMediaImageSequenceInventoryV25 } from '../src/common/editor/native-media-image-sequence-v25.ts';
 import { createPngFixture } from './helpers/png-fixture.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('native File Import accepts the normal printf %02d decade overflow without renumbering', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-sequence-padding-'));
+	const directory = await allocateTestTempDirectory('framescaper-sequence-padding-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const bytes = createPngFixture(1);
 	const numbers = Array.from({ length: 94 }, (_, index) => index + 8);

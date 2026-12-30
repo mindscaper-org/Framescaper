@@ -41,7 +41,7 @@ for (const { rate, primaryRate } of [{ rate: 25, primaryRate: 30 }, { rate: 60, 
 	const archive = createFramescaperScapeNativeRuntime(PROFILE);
 	const exported = await archive.exportScapeProject(persisted, environment.store); assert.ok(exported.blob);
 	const recipient = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await archive.importScapeProject(exported.blob, recipient); assert.equal(imported.readOnly, false);
 	const reopened = cloneFramescaperProject(PROFILE, imported.project);
 	assert.deepEqual(reopened.projectBin, current.projectBin);

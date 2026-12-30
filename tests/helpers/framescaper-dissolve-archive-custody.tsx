@@ -84,7 +84,7 @@ export async function assertDissolvePictureArchive(context: TestContext, f: Edit
 	const project = await assertDissolvePicturePersisted(f);
 	const archive = await createFramescaperScapeNativeRuntime(PROFILE).exportScapeProject(project, f.environment.store); assert.ok(archive.blob);
 	const recipient = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await createFramescaperScapeNativeRuntime(PROFILE).importScapeProject(archive.blob, recipient);
 	assert.equal(imported.readOnly, false);
 	const reopened = await f.verifyMedia(imported.project, recipient);

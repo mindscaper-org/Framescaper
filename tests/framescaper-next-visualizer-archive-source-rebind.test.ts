@@ -18,7 +18,7 @@ for (const destination of ['fresh', 'occupied-media', 'copy'] as const) test(`na
 	const store = () => {
 		const value = createProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory,
 			preferOpfs: false, databaseName: crypto.randomUUID() });
-		context.after(async () => { await value.close(); });
+		context.after(async () => value.close());
 		return value;
 	};
 	const audio = createAudioSource({ id: 'audio', name: 'Narration.wav', frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });

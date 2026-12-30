@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function commands(root: string, source: string, shell: string, target = 'win-x64', hostRoot = root) {
 	const executables = Object.fromEntries(['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell']
@@ -50,7 +50,7 @@ test('Windows FFmpeg uses native Make source paths and the attested Git shell', 
 const capturedDependencyFilter = String.raw`/including/ { sub(/^.*file: */, ""); gsub(/\/, "/"); if (!match($$0, / /)) print "$@:", $$0 }`;
 const hostRoot = resolve(import.meta.dirname, '../native/framescaper-media-host');
 for (const role of ['CC', 'CXX'] as const) test(`Windows FFmpeg ${role} dependencies survive captured quoting failure and preserve compiler failures atomically`, { skip: !hasTools }, context => {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-ffmpeg-dependencies-'));
+	const root = allocateTestTempDirectorySync('framescaper-ffmpeg-dependencies-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const source = join(root, 'source'), compiler = join(root, 'compiler with  multiple spaces.sh'), capturedArguments = join(root, 'dependency-arguments');
 	mkdirSync(source); writeFileSync(join(source, 'input with spaces.c'), '/* native compiler input */\n');
@@ -109,7 +109,7 @@ if [[ -v FFMPEG_DEP_FIXTURE_FAILURE ]]; then exit 23; fi
 });
 
 test('FFmpeg build and install bypass the POSIX generated Makefile and override its source aliases', { skip: !hasTools }, context => {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-ffmpeg-make-'));
+	const root = allocateTestTempDirectorySync('framescaper-ffmpeg-make-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const source = join(root, 'source');
 	const plan = commands(root, source, shell);

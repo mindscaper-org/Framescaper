@@ -35,7 +35,7 @@ export async function framescaperInterchangeCustody(context: TestContext, option
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 	});
 	const sender = makeStore();
-	context.after(async () => { await sender.close(); });
+	context.after(async () => sender.close());
 	await sender.writeMediaAsset(source.storageKey, new Blob([bytes], { type: 'video/webm' }), { name: 'Camera.webm', mimeType: 'video/webm' });
 	const original = await archive.exportScapeProject(project, sender); assert.ok(original.blob);
 	const store = makeStore();
@@ -45,7 +45,7 @@ export async function framescaperInterchangeCustody(context: TestContext, option
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: () => { throw new Error('Interchange envelope custody must not invoke a substitute renderer.'); } });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.openScapeFile(new File([original.blob], 'Interchange.fscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

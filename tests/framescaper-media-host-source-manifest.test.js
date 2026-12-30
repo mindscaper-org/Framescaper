@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -17,6 +16,7 @@ import {
 	readFramescaperMediaHostSourceManifest,
 	verifyFramescaperMediaHostPayloadManifest,
 } from '../scripts/lib/framescaper-media-host-build.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const hostRoot = join(repositoryRoot, 'native/framescaper-media-host');
@@ -128,7 +128,7 @@ test('the C++20 contract fixture self-tests and rejects raw FFmpeg arguments', (
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-media-host-'));
+	const directory = allocateTestTempDirectorySync('framescaper-media-host-');
 	try {
 		const executable = contractHost.copyTo(join(directory, 'framescaper-media-host'));
 		const selfTest = spawnSync(executable, ['--self-test'], { encoding: 'utf8' });

@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { NATIVE_LEGACY_VIDEO_FORMATS } from '../src/common/editor/native-legacy-video-formats.ts';
@@ -16,12 +15,13 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../src/framescaper/editor-project-unified-render-plan-native-media.ts';
 import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/native-render-frame-pack-v1.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const executable = process.env.FRAMESCAPER_MEDIA_HOST_TEST_BINARY;
 
 for (const row of NATIVE_LEGACY_VIDEO_FORMATS) {
 	test(`the linked host encodes and re-imports ${row.id}`, { skip: !executable }, async (context) => {
-		const root = await realpath(await mkdtemp(join(tmpdir(), 'framescaper-legacy-roundtrip-')));
+		const root = await realpath(await allocateTestTempDirectory('framescaper-legacy-roundtrip-'));
 		context.after(() => rm(root, { recursive: true, force: true }));
 		const options = framescaperV20Options();
 		const [picture, audio] = options.clips as [Record<string, unknown>, Record<string, unknown>];
@@ -97,7 +97,7 @@ for (const row of NATIVE_LEGACY_VIDEO_FORMATS) {
 }
 
 test('interlaced H.262 fields become one progressive picture per source frame', { skip: !executable }, async (context) => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'framescaper-interlaced-')));
+	const root = await realpath(await allocateTestTempDirectory('framescaper-interlaced-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const source = join(root, 'interlaced.m2v');
 	const output = join(root, 'progressive.webm');

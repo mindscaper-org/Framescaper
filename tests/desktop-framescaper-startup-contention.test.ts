@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
 import { FramescaperDesktopProjectLibraryMain } from '../desktop/framescaper-project-library-main.ts';
 import { createFramescaperDesktopProjectLibraryHandshake,
 	createFramescaperDesktopProjectLibraryPaths } from '../desktop/framescaper-project-library-contract.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const lock of ['exclusive', 'reader'] as const) test(`Framescaper startup survives a temporary SQLite ${lock} lock`, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-startup-contention-'));
+	const root = await allocateTestTempDirectory('framescaper-startup-contention-');
 	let locker: DatabaseSync | null = null;
 	const release: { timer?: ReturnType<typeof setTimeout> } = {};
 	context.after(async () => {
@@ -43,7 +42,7 @@ for (const lock of ['exclusive', 'reader'] as const) test(`Framescaper startup s
 });
 
 test('Framescaper startup reports a live writer after transient SQLite contention', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-writer-'));
+	const root = await allocateTestTempDirectory('framescaper-live-writer-');
 	let holder: FramescaperDesktopProjectLibraryMain | null = null;
 	let locker: DatabaseSync | null = null;
 	const release: { timer?: ReturnType<typeof setTimeout> } = {};

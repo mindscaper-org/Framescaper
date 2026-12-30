@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { compileNativeTestFixture } from '../scripts/lib/node-native-test-fixtures.ts';
@@ -17,6 +16,7 @@ import {
 import {
 	mediaHostUnifiedPlanGeneration,
 } from './helpers/framescaper-media-host-unified-plan-fixture.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const SOURCE_SHA256 = 'ab'.repeat(32);
@@ -272,7 +272,7 @@ function buildFixture(context) {
 		return null;
 	}
 	if (!requireExactRetimeClosure(context)) return null;
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-unified-vfr-validator-'));
+	const directory = allocateTestTempDirectorySync('framescaper-unified-vfr-validator-');
 	const executable = join(directory, 'unified-plan-admission');
 	compileNativeTestFixture({ repositoryRoot, kind: 'media-validator', outputPath: executable });
 	compiledFixture = {
@@ -292,7 +292,7 @@ function buildProductionHost(context) {
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return null;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-production-vfr-host-'));
+	const directory = allocateTestTempDirectorySync('framescaper-production-vfr-host-');
 	const executable = join(directory, 'framescaper-media-host');
 	compileNativeTestFixture({ repositoryRoot, kind: mediaContractFixtureKind(), outputPath: executable });
 	const source = join(directory, 'source.mov');

@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const host = join(root, 'native/framescaper-openfx-host/src');
@@ -15,7 +15,7 @@ test('one OFX parameter wire ABI preserves authored versus persisted admission a
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return;
 	}
-	const scratch = await mkdtemp(join(tmpdir(), 'framescaper-openfx-parameter-wire-'));
+	const scratch = await allocateTestTempDirectory('framescaper-openfx-parameter-wire-');
 	context.after(() => rm(scratch, { recursive: true, force: true }));
 	const executable = join(scratch, 'hydrate');
 	const built = spawnSync('c++', [

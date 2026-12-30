@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -18,6 +17,7 @@ import {
 	readFramescaperOpenFxSourceManifest,
 } from '../scripts/lib/framescaper-openfx-host-build.mjs';
 import { lineEndingPolicyFindings } from '../scripts/lib/line-ending-policy.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
@@ -54,7 +54,7 @@ test('every digest-pinned Framescaper native input checks out with LF', (context
 });
 
 test('the line-ending policy reports each pattern that does not pin LF', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-line-ending-policy-'));
+	const directory = allocateTestTempDirectorySync('framescaper-line-ending-policy-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	writeFileSync(join(directory, '.gitattributes'), [
 		'/native/framescaper-media-host/** text eol=lf\r',

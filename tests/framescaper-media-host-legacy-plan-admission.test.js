@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -11,6 +10,7 @@ import test from 'node:test';
 import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { createVideoKeyframeExportPlanV7 } from '../src/common/editor/video-keyframe-export-plan-v7.ts';
 import { createMediaContractHostFixture } from './helpers/framescaper-media-contract-host-fixture.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const contractHost = createMediaContractHostFixture(repositoryRoot, { closure: false });
@@ -161,7 +161,7 @@ function buildContractHost(context) {
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return null;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-legacy-plans-'));
+	const directory = allocateTestTempDirectorySync('framescaper-legacy-plans-');
 	try {
 		return {
 			directory, executable: contractHost.copyTo(join(directory, 'framescaper-media-host')),

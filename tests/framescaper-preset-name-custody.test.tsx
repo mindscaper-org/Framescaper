@@ -91,7 +91,7 @@ for (const firstName of ['Café', 'Cafe\u0301']) test(`preset ${JSON.stringify(f
 	const archive = createFramescaperScapeNativeRuntime(PROFILE);
 	const exported = await archive.exportScapeProject(redone, store); assert.ok(exported.blob);
 	const recipient = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const result = await archive.importScapeProject(exported.blob, recipient); assert.equal(result.readOnly, false);
 	const reopened = cloneFramescaperProject(PROFILE, result.project);
 	assert.deepEqual(reopened, redone, 'preset names, hashes, generator model sources and Bin donors survive actual native Scape');

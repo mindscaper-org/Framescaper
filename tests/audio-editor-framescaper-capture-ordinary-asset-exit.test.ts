@@ -134,7 +134,7 @@ test('capture-published assets traverse ordinary relink, edit, Scape, and delive
 		indexedDB: null,
 		preferOpfs: false,
 	});
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await runtime.importScapeProject(exported.blob, recipient, { collision: 'copy' });
 	assert.equal(imported.readOnly, false);
 	assert.equal(validateFramescaperProject(PROFILE, imported.project), true);
@@ -222,7 +222,7 @@ async function publishCapture(context: TestContext): Promise<CaptureExitFixture>
 		preferOpfs: false,
 		linkedVideoOriginalPort,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const encodedSpools = store.encodedCaptureSpoolRepository;
 	const rawPcmSpools = store.rawPcmSpoolRepository;
 	const manifests = store.framescaperCaptureManifestRepository;

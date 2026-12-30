@@ -3,9 +3,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
-	lstat, mkdir, mkdtemp, readFile, rm, writeFile,
+	lstat, mkdir, readFile, rm, writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { MessageChannel, MessagePort } from 'node:worker_threads';
@@ -34,6 +33,7 @@ import {
 import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
 import { createNativeMediaCapabilitySnapshotV1 } from
 	'../src/common/editor/native-media-capability-snapshot.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PROJECT_ID = 'sequence-project';
 const SOURCE_ID = 'sequence-source';
@@ -213,7 +213,7 @@ async function stageOwnedResources(
 }
 
 async function registrationFixture(t: TestContext, separateCacheDirectory = false) {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-sequence-registration-'));
+	const directory = await allocateTestTempDirectory('framescaper-sequence-registration-');
 	const userDataPath = join(directory, 'user-data');
 	const cacheDataPath = separateCacheDirectory ? join(directory, 'cache') : undefined;
 	const cacheScratchRoot = join(cacheDataPath ?? userDataPath, 'framescaper-native-image-sequence-decode-helper');

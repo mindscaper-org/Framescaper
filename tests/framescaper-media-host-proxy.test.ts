@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { nativeMediaHostArguments } from '../desktop/native-media-host-process.ts';
@@ -13,6 +12,7 @@ import { demuxVideoTiming } from '../src/common/editor/video-timing-demux.ts';
 import { readContainerVideoSourceCharacteristics } from '../src/common/editor/video-container-characteristics.ts';
 import { videoSourceGeometryMedia } from './browser/fixtures/video-source-geometry-media.js';
 import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const host = process.env.FRAMESCAPER_MEDIA_HOST_TEST_BINARY;
 const sourceFixture = new URL('../native/framescaper-media-host/tests/fixtures/prores-proxy-64x36-24fps-4frames.mov.b64', import.meta.url);
@@ -46,7 +46,7 @@ test('native ProRes Proxy preserves rotated anamorphic picture geometry', hostTe
 });
 
 async function generateProxy(context: TestContext, original: Buffer, geometry: { width: number; height: number }, mimeType: string): Promise<Blob> {
-	const scratch = await mkdtemp(join(tmpdir(), 'framescaper-native-proxy-'));
+	const scratch = await allocateTestTempDirectory('framescaper-native-proxy-');
 	context.after(() => rm(scratch, { recursive: true, force: true }));
 	const sourcePath = join(scratch, 'original.media');
 	await writeFile(sourcePath, original);

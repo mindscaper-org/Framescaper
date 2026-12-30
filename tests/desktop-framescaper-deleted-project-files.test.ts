@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import fileSystem, { chmod, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import fileSystem, { chmod, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
@@ -14,6 +13,7 @@ import { deferred } from './helpers/async-test-control.ts';
 import { startFramescaperDesktopProjectSession } from './helpers/framescaper-desktop-project-session.ts';
 import { framescaperPortableTimelineImage, openFramescaperImageFixtureLibrary, saveFramescaperImageFixtureArchive } from './helpers/framescaper-portable-timeline-image.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop Delete project removes its document and last managed image reference while preserving the saved archive', async context => {
 	const { directory, fixture, input } = await authoredArchive(context);
@@ -177,7 +177,7 @@ test('Framescaper Save defers retirement while an admitted native document read 
 });
 
 async function authoredArchive(context: TestContext) {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-deleted-project-files-'));
+	const directory = await allocateTestTempDirectory('framescaper-deleted-project-files-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const fixture = await framescaperPortableTimelineImage(directory);
 	const source = await openFramescaperImageFixtureLibrary();

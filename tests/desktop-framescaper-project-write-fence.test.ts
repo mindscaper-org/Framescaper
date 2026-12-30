@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 
 import { createFramescaperDesktopProjectLibraryHandshake } from
@@ -13,6 +11,7 @@ import { FramescaperDesktopProjectLibraryMain } from
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 	'../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Framescaper main refuses stale claims and exact-document mismatches at admission', async (context) => {
 	const { main, session } = await setup(context);
@@ -68,7 +67,7 @@ type Bundle = Readonly<{
 }>;
 
 async function setup(context: TestContext, checkpoint: ((phase: string) => void) | null = null) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-write-fence-'));
+	const root = await allocateTestTempDirectory('framescaper-write-fence-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

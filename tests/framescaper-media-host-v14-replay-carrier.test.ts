@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -16,13 +15,14 @@ import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../sr
 import { requireExactRetimeClosure } from './helpers/framescaper-boost-closure.js';
 import { createMediaContractHostFixture } from './helpers/framescaper-media-contract-host-fixture.js';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const host = createMediaContractHostFixture(resolve(import.meta.dirname, '..'));
 test.after(() => host.cleanup());
 
 test('V14 admits authenticated replay files and the exact live pair, with no mixed carriers', async (context) => {
 	if (!requireExactRetimeClosure(context)) return;
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-v14-replay-host-'));
+	const directory = await allocateTestTempDirectory('framescaper-v14-replay-host-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const executable = host.copyTo(join(directory, 'framescaper-media-host'));
 	const project = createFramescaperProjectNativeMedia(profile, framescaperV20Options());

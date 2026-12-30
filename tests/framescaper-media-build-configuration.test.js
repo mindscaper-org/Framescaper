@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -15,9 +14,10 @@ import {
 import {
 	collectExtractedSourceTree,
 } from '../native/framescaper-media-host/build/source-authentication.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('the generated FFmpeg configuration must contain every required component', (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-ffmpeg-config-'));
+	const root = allocateTestTempDirectorySync('framescaper-ffmpeg-config-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'ffbuild'));
 	const path = join(root, 'ffbuild/config.mak');
@@ -74,7 +74,7 @@ test('the Windows x265 build explicitly selects the static MSVC runtime', () => 
 });
 
 test('source-tree authentication admits genuine names and rejects nonportable entries', (context) => {
-	const accepted = mkdtempSync(join(tmpdir(), 'framescaper-portable-source-'));
+	const accepted = allocateTestTempDirectorySync('framescaper-portable-source-');
 	context.after(() => rmSync(accepted, { recursive: true, force: true }));
 	mkdirSync(join(accepted, 'docs'));
 	for (const path of [
@@ -84,19 +84,19 @@ test('source-tree authentication admits genuine names and rejects nonportable en
 		'Icon-29@3x.png', 'docs/CMake API.md', 'hash#percent%.txt', 'juce_(generated)+source~1.cpp',
 	]);
 	for (const name of ['bad:name', 'bad\\name', 'trailing.', 'trailing ', 'CON', 'lpt1.txt', 'line\nbreak']) {
-		const rejected = mkdtempSync(join(tmpdir(), 'framescaper-nonportable-source-'));
+		const rejected = allocateTestTempDirectorySync('framescaper-nonportable-source-');
 		context.after(() => rmSync(rejected, { recursive: true, force: true }));
 		writeFileSync(join(rejected, name), 'bytes');
 		assert.throws(() => collectExtractedSourceTree(rejected), /portable canonical path segment/u);
 	}
-	const collision = mkdtempSync(join(tmpdir(), 'framescaper-case-source-'));
+	const collision = allocateTestTempDirectorySync('framescaper-case-source-');
 	context.after(() => rmSync(collision, { recursive: true, force: true }));
 	writeFileSync(join(collision, 'Case.h'), 'upper');
 	writeFileSync(join(collision, 'case.h'), 'lower');
 	if (readdirSync(collision).length === 2) {
 		assert.throws(() => collectExtractedSourceTree(collision), /not portable across target filesystems/u);
 	}
-	const linked = mkdtempSync(join(tmpdir(), 'framescaper-linked-source-'));
+	const linked = allocateTestTempDirectorySync('framescaper-linked-source-');
 	context.after(() => rmSync(linked, { recursive: true, force: true }));
 	writeFileSync(join(linked, 'actual.h'), 'bytes');
 	symlinkSync(join(linked, 'actual.h'), join(linked, 'alias.h'));

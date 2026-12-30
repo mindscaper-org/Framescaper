@@ -80,7 +80,7 @@ test('MI26: Export Labels podcast JSON offers JSON in the native save panel', as
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), fileService: fixture.fileService,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'podcast-json-native-save' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	controller.actions.labels.add(null, { title: 'First chapter', startFrame: 0, endFrame: 48_000 });
 	await controller.actions.labels.export({ format: 'json' });
 	assertOffered(fixture.panels[0], 'json');

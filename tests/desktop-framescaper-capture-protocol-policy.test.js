@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createProtocolHandler } from '../desktop/protocol.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FRAMESCAPER_POLICY =
 	'microphone=(self), speaker-selection=(self), display-capture=(self), camera=(self), geolocation=()';
@@ -16,7 +16,7 @@ const DENIED_POLICY =
 	'microphone=(), speaker-selection=(), display-capture=(), camera=(), geolocation=()';
 
 test('packaged document capture policy is product- and route-specific', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-capture-policy-'));
+	const root = await allocateTestTempDirectory('soundscaper-capture-policy-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(join(root, 'embed', 'en'), { recursive: true });
 	await writeFile(join(root, 'index.html'), '<main>Editor</main>');

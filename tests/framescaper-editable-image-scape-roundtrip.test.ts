@@ -37,7 +37,7 @@ test('every disabled editable recipe LUT is retained by the actual project clean
 	const f = editableImageFixture({ cube: false }), project = f.project();
 	assert.deepEqual(collectCubeLutProfileProjectReferencesV1(project), [LUT]);
 	const indexedDB = createInstrumentedIndexedDB(); let store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false });
-	t.after(async () => { await store.close(); });
+	t.after(async () => store.close());
 	await importFixture(f, store);
 	await store.close(); store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false });
 	assert.deepEqual((await store.loadProject(project.id))!.sources, project.sources);
@@ -53,7 +53,7 @@ test('every disabled editable recipe LUT is retained by the actual project clean
 
 test('selected Frame Scape creation refuses missing or tampered staged packs and disabled LUTs before publishing any project', async t => {
 	const f = editableImageFixture({ cube: false }), project = f.project(), indexedDB = createInstrumentedIndexedDB();
-	const store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false }); t.after(async () => { await store.close(); });
+	const store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false }); t.after(async () => store.close());
 	await assert.rejects(store.createScapeProjectIfAbsent(project), /Scape image body.*missing/iu);
 	const bytes = f.pack.bytes.slice(); bytes[bytes.length - 1] ^= 1;
 	await writePack(store, f, bytes);
@@ -77,7 +77,7 @@ for (const mutation of ['replace', 'remove'] as const) test(`selected Frame Scap
 				return blob;
 			}; return repositories;
 		},
-	}); t.after(async () => { await store.close(); });
+	}); t.after(async () => store.close());
 	await writePack(store, f, f.pack.bytes);
 	let settled = false;
 	const creating = store.createScapeProjectIfAbsent(f.project());
@@ -103,7 +103,7 @@ for (const mutation of ['replace', 'remove'] as const) test(`selected Frame Scap
 
 for (const failingStore of ['projects', 'revisions', 'mediaAssets']) test(`selected image Scape ${failingStore} write refusal rolls back all project and pending body publication`, async t => {
 	const f = editableImageFixture({ cube: false }), indexedDB = createInstrumentedIndexedDB();
-	const store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false }); t.after(async () => { await store.close(); });
+	const store = createFramescaperProjectStore(PROFILE, { indexedDB: indexedDB as unknown as IDBFactory, preferOpfs: false }); t.after(async () => store.close());
 	await writePack(store, f, f.pack.bytes); await store.writeMediaAsset(LUT.storageKey, new Blob([LUT_BODY]));
 	const before = indexedDB.records(store.databaseName, 'mediaAssets'), failure = new Error(`Atomic ${failingStore} refusal`);
 	indexedDB.failNextPutForStore(failingStore, failure);
@@ -129,7 +129,7 @@ test('current Scape rolls back provisional bodies when the disabled recipe LUT i
 
 function durableStore(t: TestContext) {
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false, databaseName: `editable-corrupt-${crypto.randomUUID()}` });
-	t.after(async () => { await store.close(); }); return store;
+	t.after(async () => store.close()); return store;
 }
 async function corruptBody(archive: Blob, entryName: string) {
 	const reader = new ZipReader(new BlobReader(archive), { useWebWorkers: false }), entries: { filename: string; body: Blob }[] = [];

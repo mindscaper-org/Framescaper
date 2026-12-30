@@ -197,7 +197,7 @@ function durableStore(context: TestContext, label: string): Store {
 		preferOpfs: false,
 		databaseName: `${label}-${String(Date.now())}-${String(Math.random())}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	return store;
 }
 

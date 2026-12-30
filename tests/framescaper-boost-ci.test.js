@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 
@@ -15,6 +14,7 @@ import {
 	materializeVerifiedFramescaperBoostClosure,
 	runFramescaperBoostCiProvisioning,
 } from '../scripts/lib/framescaper-boost-ci.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -40,7 +40,7 @@ test('Framescaper CI pins the official Boost 1.92.0 archive identity', () => {
 });
 
 test('the pinned Boost version header is materialized beside the verified closure', async (context) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'soundscaper-boost-version-'));
+	const temporary = await allocateTestTempDirectory('soundscaper-boost-version-');
 	context.after(() => rm(temporary, { recursive: true, force: true }));
 	const extracted = join(temporary, 'extracted');
 	const closureRoot = join(temporary, 'closure');
@@ -63,7 +63,7 @@ test('the pinned Boost version header is materialized beside the verified closur
 });
 
 test('the Boost downloader publishes only exact URL, length, and digest bytes', async (context) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'soundscaper-boost-download-'));
+	const temporary = await allocateTestTempDirectory('soundscaper-boost-download-');
 	context.after(() => rm(temporary, { recursive: true, force: true }));
 	const bytes = Buffer.from('closure');
 	const admission = Object.freeze({
@@ -120,7 +120,7 @@ test('the Boost downloader publishes only exact URL, length, and digest bytes', 
 });
 
 test('the exported include root contains only verified closure files', async (context) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'soundscaper-boost-closure-'));
+	const temporary = await allocateTestTempDirectory('soundscaper-boost-closure-');
 	context.after(() => rm(temporary, { recursive: true, force: true }));
 	const extracted = join(temporary, 'extracted');
 	const closureRoot = join(temporary, 'closure');
@@ -159,7 +159,7 @@ test('the exported include root contains only verified closure files', async (co
 });
 
 test('CI verifies the extracted closure before exporting its source root', async (context) => {
-	const runnerTemp = await mkdtemp(join(tmpdir(), 'soundscaper-boost-ci-'));
+	const runnerTemp = await allocateTestTempDirectory('soundscaper-boost-ci-');
 	context.after(() => rm(runnerTemp, { recursive: true, force: true }));
 	const githubEnvironmentPath = join(runnerTemp, 'github-env');
 	await writeFile(githubEnvironmentPath, 'EXISTING=value\n');
@@ -219,8 +219,8 @@ test('CI verifies the extracted closure before exporting its source root', async
 });
 
 test('CI refuses to publish an environment file outside RUNNER_TEMP', async (context) => {
-	const runnerTemp = await mkdtemp(join(tmpdir(), 'soundscaper-boost-contained-'));
-	const outside = await mkdtemp(join(tmpdir(), 'soundscaper-boost-outside-'));
+	const runnerTemp = await allocateTestTempDirectory('soundscaper-boost-contained-');
+	const outside = await allocateTestTempDirectory('soundscaper-boost-outside-');
 	context.after(() => Promise.all([
 		rm(runnerTemp, { recursive: true, force: true }),
 		rm(outside, { recursive: true, force: true }),

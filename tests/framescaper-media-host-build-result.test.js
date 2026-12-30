@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -20,6 +19,7 @@ import {
 import {
 	deriveFramescaperMediaHostPayloadManifest,
 } from '../scripts/lib/framescaper-media-host-build.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TARGET = 'linux-x64';
 const SOURCE_IDENTITY = FRAMESCAPER_MEDIA_HOST_SOURCE_IDENTITY;
@@ -152,7 +152,7 @@ async function buildFixture(context, overrides = {}) {
 }
 
 async function installFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-media-result-'));
+	const root = await allocateTestTempDirectory('framescaper-media-result-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const hostInstallRoot = join(root, 'host-install');
 	const isolationInstallRoot = join(root, 'isolation-install');
@@ -205,7 +205,7 @@ async function createResult(fixture, overrides = {}) {
 }
 
 async function repositoryFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-media-checkout-'));
+	const root = await allocateTestTempDirectory('framescaper-media-checkout-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(join(root, 'native/framescaper-media-host'), { recursive: true });
 	await mkdir(join(root, 'config'), { recursive: true });

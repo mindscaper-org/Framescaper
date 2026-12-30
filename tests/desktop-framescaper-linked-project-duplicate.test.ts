@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -27,12 +26,13 @@ import { startFramescaperDesktopProjectSession } from './helpers/framescaper-des
 import { openFramescaperImageFixtureLibrary } from './helpers/framescaper-portable-timeline-image.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Framescaper desktop Duplicate keeps a project-local linked WAV after deleting the original project', async context => {
 	const previousAudioContext = globalThis.AudioContext;
 	globalThis.AudioContext = MockAudioContext as unknown as typeof AudioContext;
 	context.after(() => { globalThis.AudioContext = previousAudioContext; });
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-linked-project-duplicate-'));
+	const directory = await allocateTestTempDirectory('framescaper-linked-project-duplicate-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const archive = await writeProjectArchive(directory);
 	const name = 'field-recording.wav';
@@ -138,7 +138,7 @@ test('Framescaper Link WAV reopens the exact native path when its display name i
 	const previousAudioContext = globalThis.AudioContext;
 	globalThis.AudioContext = MockAudioContext as unknown as typeof AudioContext;
 	context.after(() => { globalThis.AudioContext = previousAudioContext; });
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-linked-audio-display-name-'));
+	const directory = await allocateTestTempDirectory('framescaper-linked-audio-display-name-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const archive = await writeProjectArchive(directory);
 	const selected = join(directory, '  recording.wav');
@@ -205,7 +205,7 @@ test('Framescaper Link WAV reopens the exact native path when its display name i
 });
 
 test('the desktop linked-video chooser reads a selected WebM behind a trimmed display name', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-linked-video-display-name-'));
+	const directory = await allocateTestTempDirectory('framescaper-linked-video-display-name-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const path = join(directory, '  interview.webm');
 	const bytes = await readFile(new URL('./electron/local-assistance-models/fixtures/editor-workflows.webm', import.meta.url));
@@ -224,7 +224,7 @@ test('Framescaper desktop Clear preserves a saved portable project and its linke
 	const previousAudioContext = globalThis.AudioContext;
 	globalThis.AudioContext = MockAudioContext as unknown as typeof AudioContext;
 	context.after(() => { globalThis.AudioContext = previousAudioContext; });
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-clear-linked-original-'));
+	const directory = await allocateTestTempDirectory('framescaper-clear-linked-original-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const archive = await writeProjectArchive(directory);
 	const samples = Float32Array.from({ length: 4096 }, (_, index) => (index % 97 - 48) / 256);

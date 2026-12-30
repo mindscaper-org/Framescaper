@@ -27,7 +27,7 @@ export async function framescaperCaptionCustody(context: TestContext, file: File
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: () => { throw new Error('Caption custody must not invoke a substitute renderer.'); } });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const initial = cloneFramescaperProject(PROFILE, controller.project);
 	const opened = await openFramescaperCaptionSidecarFile({ file });
@@ -49,7 +49,7 @@ export async function framescaperCaptionCustody(context: TestContext, file: File
 	const exported = await archive.exportScapeProject(persisted, store);
 	assert.ok(exported.blob);
 	const recipient = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const delivered = await archive.importScapeProject(exported.blob, recipient);
 	assert.equal(delivered.readOnly, false);
 	const project = cloneFramescaperProject(PROFILE, delivered.project);

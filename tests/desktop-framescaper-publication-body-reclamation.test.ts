@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -20,11 +19,12 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 	'../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PUBLICATION_ID = 'bc'.repeat(24);
 
 test('a failed publication reclaims newly materialized unreferenced body files', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-body-reclamation-'));
+	const root = await allocateTestTempDirectory('framescaper-body-reclamation-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	let advanceMetadataAtMaterialization = false;
 	let raceDatabase: DatabaseSync | null = null;
@@ -91,7 +91,7 @@ test('a failed publication reclaims newly materialized unreferenced body files',
 });
 
 test('startup recovery reclaims body files recorded by an interrupted publication', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-body-recovery-'));
+	const root = await allocateTestTempDirectory('framescaper-body-recovery-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const initialized = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -19,6 +18,7 @@ import { createAssistanceVisualFramePackV2, reviewAssistanceVisualFramePackV2 } 
 
 const MIME = 'application/vnd.soundscaper.frame-pack';
 import { CORRIDORKEY_CHROMA_HINT_DEFAULTS } from '../src/common/editor/assistance/corridorkey-hint-settings.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const JOB_ID = '1'.repeat(40);
 const IDENTITY = { dev: '1', ino: '2' };
@@ -34,7 +34,7 @@ function pack(ordinals: readonly number[], overrides: Readonly<Record<string, un
 }
 
 async function fixture(context: test.TestContext, bodies = [pack([0, 1]), pack([2])]) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-keying-worker-'));
+	const root = await allocateTestTempDirectory('framescaper-keying-worker-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const inputs = await Promise.all(bodies.map(async (body, index) => {
 		const path = join(root, `input-${index}`);

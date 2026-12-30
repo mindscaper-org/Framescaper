@@ -3,9 +3,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
-	existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+	existsSync, mkdirSync, readFileSync, rmSync, writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -18,6 +17,7 @@ import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fix
 import {
 	baseInput, bindCfrTiming, videoClip,
 } from './helpers/video-retime-export-fixtures.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const encodedFixture = join(
@@ -50,7 +50,7 @@ test('a provisioned FFmpeg 9.0.1 host publishes decode, proxy, render, and encod
 		evaluatedRgbaInputBound: true, staticGeometryAdapterBound: false,
 		captionDeliveryAdapterBound: false, stagedAudioInputBound: true, ready: false,
 	});
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-media-linked-'));
+	const directory = allocateTestTempDirectorySync('framescaper-media-linked-');
 	try {
 		const source = join(directory, 'source.mov');
 		writeFileSync(source, Buffer.from(readFileSync(encodedFixture, 'utf8'), 'base64'));

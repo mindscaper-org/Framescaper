@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 	downloadPinnedFramescaperFfmpeg,
 	runFramescaperFfmpegCiProvisioning,
 } from '../scripts/lib/framescaper-ffmpeg-ci.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 
@@ -31,7 +31,7 @@ test('FFmpeg CI source admission is the exact source-manifest archive and tree',
 });
 
 test('FFmpeg download publishes only its exact URL, length, and digest', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-ffmpeg-download-'));
+	const root = await allocateTestTempDirectory('framescaper-ffmpeg-download-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const bytes = Buffer.from('ffmpeg');
 	const admission = {
@@ -59,7 +59,7 @@ test('FFmpeg download publishes only its exact URL, length, and digest', async (
 });
 
 test('CI writes the authenticated source receipt before publishing its handoff', async (context) => {
-	const runnerTemp = await mkdtemp(join(tmpdir(), 'framescaper-ffmpeg-ci-'));
+	const runnerTemp = await allocateTestTempDirectory('framescaper-ffmpeg-ci-');
 	context.after(() => rm(runnerTemp, { recursive: true, force: true }));
 	const environment = join(runnerTemp, 'github-env');
 	await writeFile(environment, 'EXISTING=value\n');
@@ -94,7 +94,7 @@ test('CI writes the authenticated source receipt before publishing its handoff',
 });
 
 test('FFmpeg source downloads retry transient connection failures before exact authentication', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-ffmpeg-retry-'));
+	const root = await allocateTestTempDirectory('framescaper-ffmpeg-retry-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const bytes = Buffer.from('authenticated archive');
 	const admission = { url: 'https://example.test/source.tar.xz', archive: { byteLength: bytes.length, sha256: digest(bytes) } };

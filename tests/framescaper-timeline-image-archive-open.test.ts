@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { openFramescaperImageFramePackV1 } from '../src/common/editor/timeline-image-frame-pack-v1.ts';
 import { createFramescaperAudioEditorController } from '../src/framescaper/editor-controller.ts';
 import { framescaperPortableTimelineImage, openFramescaperImageFixtureLibrary, saveFramescaperImageFixtureArchive } from './helpers/framescaper-portable-timeline-image.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('File Open restores an archived Framescaper timeline image in a fresh library', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-archive-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-archive-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const fixture = await framescaperPortableTimelineImage(directory);
 	const { project, source, original, pixels } = fixture;
@@ -44,7 +43,7 @@ test('File Open restores an archived Framescaper timeline image in a fresh libra
 });
 
 test('Scape image publication rejects an absent or mismatched staged body', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-archive-guard-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-archive-guard-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const { project, source, bytes } = await framescaperPortableTimelineImage(directory);
 	const recipient = await openFramescaperImageFixtureLibrary();

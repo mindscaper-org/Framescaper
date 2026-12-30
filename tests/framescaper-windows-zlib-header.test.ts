@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const hostRoot = resolve(import.meta.dirname, '../native/framescaper-media-host');
 const compiler = process.env.CC ?? 'cc';
@@ -36,7 +36,7 @@ const HEADER = '/* zconf.h -- configuration of the zlib compression library */\n
 
 interface Command { readonly phase: string; readonly executable: string; readonly args: readonly string[]; readonly cwd: string; readonly environment: NodeJS.ProcessEnv }
 function fixture(context: TestContext, text = HEADER) {
- const root = mkdtempSync(join(tmpdir(), 'framescaper-zlib-header-'));
+ const root = allocateTestTempDirectorySync('framescaper-zlib-header-');
  context.after(() => rmSync(root, { recursive: true, force: true }));
  const file = join(root, 'zconf.h'); writeFileSync(file, text); return { root, file };
 }

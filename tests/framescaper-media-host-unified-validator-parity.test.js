@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -17,6 +16,7 @@ import {
 import { createPrivateNativeFixtureArtifact } from './helpers/native-fixture-compiler.ts';
 import { compileNativeTestFixture } from '../scripts/lib/node-native-test-fixtures.ts';
 import { assertNativeNtscCarrierParity } from './helpers/framescaper-ntsc-native-carrier-parity.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const SOURCE_SHA256 = 'ab'.repeat(32);
@@ -512,7 +512,7 @@ function buildFixture(context) {
 		return null;
 	}
 	if (!requireExactRetimeClosure(context)) return null;
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-unified-validator-'));
+	const directory = allocateTestTempDirectorySync('framescaper-unified-validator-');
 	try {
 		return {
 			directory, executable: validator.copyTo(join(directory, 'unified-plan-admission')),

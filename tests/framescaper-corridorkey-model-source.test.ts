@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	verifyCorridorKeyModelSourceCandidate,
 	verifyCorridorKeySourceFiles,
 } from '../scripts/models/verify-corridorkey-model-source.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const candidateUrl = new URL('../config/framescaper-corridorkey-model-source-candidate.json', import.meta.url);
 
@@ -31,7 +31,7 @@ test('CorridorKey pins its checkpoint, statistics and all three foundation model
 });
 
 test('offline source verification reads every pinned byte and rejects corruption and parent symlinks', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-corridorkey-source-'));
+	const root = await allocateTestTempDirectory('framescaper-corridorkey-source-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const draft = await candidate() as Record<string, unknown>;
 	const source = draft.source as Record<string, unknown>;

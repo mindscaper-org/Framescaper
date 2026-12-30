@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { link, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { IPC } from '../desktop/constants.js';
@@ -21,9 +20,10 @@ import { createFramescaperScapeNativeRuntime } from '../src/framescaper/editor-s
 import { startFramescaperDesktopProjectSession } from './helpers/framescaper-desktop-project-session.ts';
 import { openFramescaperImageFixtureLibrary } from './helpers/framescaper-portable-timeline-image.ts';
 import { rewriteScapeProjectDocument } from './helpers/scape-archive-rewrite.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop Save Project Copy protects its original after atomic replacement and allows an independent destination', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-read-only-copy-'));
+	const directory = await allocateTestTempDirectory('framescaper-read-only-copy-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const original = join(directory, 'Session.fscape');
 	const replacement = join(directory, 'replacement.fscape');

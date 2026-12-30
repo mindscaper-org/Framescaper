@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('native plan decimal parsing preserves finite values without depending on the application locale', async context => {
 	if (process.platform === 'win32') { context.skip('The target-native MSVC build compiles the same parser.'); return; }
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-decimal-'));
+	const directory = await allocateTestTempDirectory('framescaper-decimal-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const source = join(directory, 'fixture.cpp'), executable = join(directory, 'fixture');
 	await writeFile(source, `#include "portable_decimal.hpp"

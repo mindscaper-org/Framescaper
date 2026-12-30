@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { MEDIA_ASSET_CHUNK_STORE_NAME } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import { editorProjectStorageProfileNames } from '../src/common/editor/storage/project-storage-profile.ts';
@@ -13,9 +11,10 @@ import { FRAMESCAPER_PROJECT_STORAGE_PROFILE } from '../src/framescaper/editor-p
 import { createFramescaperFixtureController } from './helpers/framescaper-controller-project-fixture.ts';
 import { framescaperPortableTimelineImage, openFramescaperImageFixtureLibrary, saveFramescaperImageFixtureArchive } from './helpers/framescaper-portable-timeline-image.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('File Open offers an intact Scape copy when the working timeline image is damaged', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-archive-recovery-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-archive-recovery-');
 	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const db = createInstrumentedIndexedDB();
 	const library = await openFramescaperImageFixtureLibrary(db);

@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const shell = '/bin/bash';
 const hasTools = process.platform !== 'win32' && existsSync(shell) && spawnSync('make', ['--version'], { stdio: 'ignore', timeout: 5_000 }).status === 0;
@@ -155,7 +155,7 @@ function plan(root: string, source: string, shellPath: string, target: string) {
 	}) as readonly Command[];
 }
 function fixture(context: TestContext, target: string) {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-ffmpeg-install-'));
+	const root = allocateTestTempDirectorySync('framescaper-ffmpeg-install-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const source = join(root, 'source'), boundary = join(root, 'native-shell.sh'), scripts = join(root, 'shell-scripts'); mkdirSync(source);
 	writeFileSync(boundary, '#!/bin/bash\nset -eu\nscript=${!#}\nprintf "%s\\0" "$script" >> "$INSTALL_FIXTURE_SCRIPTS"\nexec /bin/bash -e -c "${script:0:8191}"\n', { mode: 0o755 });

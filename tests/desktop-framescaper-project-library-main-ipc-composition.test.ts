@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 
 import { createFramescaperDesktopProjectLibraryHandshake } from
@@ -17,12 +15,13 @@ import { registerFramescaperDesktopProjectLibraryExactGenerationMainIpc } from
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 	'../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Handler = (event: unknown, value?: unknown) => Promise<unknown> | unknown;
 type RendererEvent = Readonly<{ sender: object }>;
 
 test('exact-generation IPC isolates renderer sessions across revocation and disposal', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-library-ipc-'));
+	const root = await allocateTestTempDirectory('framescaper-library-ipc-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

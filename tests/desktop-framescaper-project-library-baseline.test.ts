@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -24,6 +23,7 @@ import { registerFramescaperDesktopProjectLibraryMainIpc } from
 import { FramescaperDesktopProjectLibraryMain } from
 	'../desktop/framescaper-project-library-main.ts';
 import { withProjectLibraryRelocation } from '../desktop/project-library-directory-lock.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Framescaper desktop baseline handshake is the exact family-qualified tuple', () => {
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
@@ -55,7 +55,7 @@ test('Framescaper desktop baseline handshake is the exact family-qualified tuple
 });
 
 test('Framescaper desktop baseline leaves every pre-release library root untouched', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-baseline-'));
+	const root = await allocateTestTempDirectory('framescaper-baseline-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const retired = [
 		['v10', 12], ['v12', 14], ['v13', 15], ['v14', 16], ['v15', 17],
@@ -98,7 +98,7 @@ test('Framescaper desktop baseline leaves every pre-release library root untouch
 });
 
 test('Framescaper refuses a library open during a move and a move while its host is open', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-library-relocation-'));
+	const root = await allocateTestTempDirectory('framescaper-library-relocation-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const source = join(root, 'source'), destination = join(root, 'destination');
 	const begin = () => FramescaperDesktopProjectLibraryMain.start({
@@ -157,7 +157,7 @@ test('Framescaper baseline IPC namespace is unique and complete', () => {
 
 
 test('Framescaper baseline registers its exact static channels and refuses foreign renderer handshakes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-baseline-ipc-'));
+	const root = await allocateTestTempDirectory('framescaper-baseline-ipc-');
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,
 		owner: { product: 'framescaper', processId: 933, instanceId: 'baseline-owner' },

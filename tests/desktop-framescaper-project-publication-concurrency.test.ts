@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 
 import { createFramescaperDesktopProjectLibraryHandshake } from '../desktop/framescaper-project-library-contract.ts';
 import { FramescaperDesktopProjectLibraryMain } from '../desktop/framescaper-project-library-main.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FIRST_ID = 'ab'.repeat(24);
 const SECOND_ID = 'cd'.repeat(24);
@@ -50,7 +49,7 @@ test('closing a project-library session rejects publication admission that has y
 });
 
 async function openSession(context: TestContext) {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-publication-concurrent-'));
+	const directory = await allocateTestTempDirectory('framescaper-publication-concurrent-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: directory, handshake,

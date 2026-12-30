@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { access, readdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -16,6 +15,7 @@ import {
 	verifyFramescaperNativeHostPayloads,
 	verifyStagedFramescaperNativeHostPayloads,
 } from '../scripts/lib/framescaper-native-host-payload-staging.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const TARGET = 'linux-x64';
@@ -177,7 +177,7 @@ function fixture(context, built) {
 }
 
 function temporaryRoot(context, prefix) {
-	const root = mkdtempSync(join(tmpdir(), prefix));
+	const root = allocateTestTempDirectorySync(prefix);
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }

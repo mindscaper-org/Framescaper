@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import test from 'node:test';
 
 import {
@@ -26,11 +25,12 @@ import { createFramescaperProjectStore } from '../src/framescaper/editor-project
 import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PUBLICATION_ID = 'ab'.repeat(24);
 
 test('main admits an unchanged verified body without receiving its bytes again', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-retained-body-'));
+	const root = await allocateTestTempDirectory('framescaper-retained-body-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,
@@ -85,7 +85,7 @@ test('main admits an unchanged verified body without receiving its bytes again',
 });
 
 test('main stages a managed body from exact sequential chunks and reopens its bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-streamed-body-'));
+	const root = await allocateTestTempDirectory('framescaper-streamed-body-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root, handshake,
@@ -126,7 +126,7 @@ test('main stages a managed body from exact sequential chunks and reopens its by
 });
 
 test('renderer neither reloads nor uploads a body retained by main', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-retained-renderer-body-'));
+	const root = await allocateTestTempDirectory('framescaper-retained-renderer-body-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

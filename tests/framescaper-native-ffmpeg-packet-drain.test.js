@@ -2,17 +2,17 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const MEDIA_SOURCE = join(ROOT, 'native/framescaper-media-host/src');
 
 test('packet drain owns packet cleanup, cancellation, EAGAIN/EOF, timing and mux routing', (context) => {
 	if (process.platform === 'win32') return context.skip('The native C++ fixture is exercised by the Windows CMake target.');
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-packet-drain-'));
+	const directory = allocateTestTempDirectorySync('framescaper-packet-drain-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const binary = join(directory, 'packet-drain');
 	const compile = spawnSync('c++', [

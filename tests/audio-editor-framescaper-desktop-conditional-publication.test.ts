@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 
 import { createFramescaperDesktopProjectLibraryHandshake } from
@@ -25,11 +23,12 @@ import {
 } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PROJECT_ID = 'framescaper-desktop-conditional-publication';
 
 test('Framescaper desktop conditional saves publish and compare against main authority', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-conditional-publication-'));
+	const root = await allocateTestTempDirectory('framescaper-conditional-publication-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

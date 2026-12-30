@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
@@ -17,6 +15,7 @@ import { FramescaperDesktopProjectLibraryMain } from
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 	'../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE_ID = 'duplicate-cleanup-source';
 const SOURCE_PUBLICATION_ID = 'ab'.repeat(24);
@@ -28,7 +27,7 @@ interface SourceBundle {
 
 test('a duplicate metadata race aborts its lifecycle publication before the next duplicate',
 	async (context) => {
-		const root = await mkdtemp(join(tmpdir(), 'framescaper-duplicate-cleanup-'));
+		const root = await allocateTestTempDirectory('framescaper-duplicate-cleanup-');
 		const handshake = createFramescaperDesktopProjectLibraryHandshake();
 		let advanceMetadataAtMaterialization = false;
 		let failAtCommittedCheckpoint = false;

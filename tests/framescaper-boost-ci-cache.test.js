@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { runFramescaperBoostCiProvisioning } from '../scripts/lib/framescaper-boost-ci.mjs';
 import { boostClosureCacheIdentity } from '../scripts/lib/framescaper-boost-ci-cache.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -19,7 +19,7 @@ const versionHeaderAdmission = { path: 'boost/version.hpp', byteLength: version.
 const closure = { fileCount: 1, files: [{ path: headerPath, byteLength: header.length, sha256: hash(header) }] };
 
 async function fixture(context) {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-boost-cache-'));
+	const temporary = await allocateTestTempDirectory('framescaper-boost-cache-');
 	context.after(() => rm(temporary, { recursive: true, force: true }));
 	const runnerTemp = join(temporary, 'runner');
 	const cacheRoot = join(temporary, 'cache');

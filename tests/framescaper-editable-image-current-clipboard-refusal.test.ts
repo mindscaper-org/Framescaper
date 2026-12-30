@@ -54,7 +54,7 @@ test('current rich V1 Copy/Paste and Duplicate command owners retain an already-
 test('real selected controller Copy → New → Paste refuses editable transfer', async t => {
 	const f = editableImageFixture({ sourceId: `controller-image-${crypto.randomUUID()}` }), selected = createEditorProjectRuntimeSelection(PROFILE), session = selected.createSessionController();
 	const store = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	t.after(async () => { await store.close(); });
+	t.after(async () => store.close());
 	const project = await openEditableImageFixture(f, store);
 	await store.saveSetting('framescaper:last-project-id', project.id);
 	const controller = createAudioEditorController(null, { headless: true, productId: 'framescaper', locale: 'en', copy: COPY,

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -20,6 +19,7 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 import { createAssistanceOperationService, type AssistanceOperationServiceOptions } from '../desktop/assistance-operation-service.ts';
 
 import { CORRIDORKEY_CHROMA_HINT_DEFAULTS } from '../src/common/editor/assistance/corridorkey-hint-settings.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const JOB_ID = '1'.repeat(40);
 const MIME = 'application/vnd.soundscaper.frame-pack';
@@ -85,7 +85,7 @@ test('CorridorKey execution pins exactly five measured standalone graph artifact
 });
 
 test('the operation service resolves five exact graph roles and authenticates every paired output', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'corridorkey-operation-'));
+	const root = await allocateTestTempDirectory('corridorkey-operation-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const registry = new AssistanceStagingRegistry({ root: join(root, 'staging') });
 	const artifacts = CORRIDORKEY_GRAPH_ARTIFACTS_V1;

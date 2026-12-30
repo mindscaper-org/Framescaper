@@ -3,10 +3,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
-	chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
+	chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -20,6 +19,7 @@ import {
 	stageFramescaperOpenFxHostBuildResult,
 	verifyFramescaperOpenFxHostBuildResult,
 } from '../scripts/lib/framescaper-openfx-host-build-result.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const REVISION = '12'.repeat(20);
@@ -293,7 +293,7 @@ async function inventory(root) {
 }
 
 function temporary(context, prefix) {
-	const root = mkdtempSync(join(tmpdir(), prefix));
+	const root = allocateTestTempDirectorySync(prefix);
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }
