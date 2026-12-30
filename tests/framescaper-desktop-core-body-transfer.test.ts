@@ -97,8 +97,9 @@ test('each durable kind is bound to its own encoding', () => {
 });
 
 test('a body descriptor must carry a positive byte length', () => {
-	assert.throws(() => validate([body({ byteLength: 0 })]), /body length is invalid/u);
-	assert.throws(() => validate([body({ byteLength: -1 })]), /body length is invalid/u);
+	for (const input of [0, -1] as const) {
+		assert.throws(() => validate([body({ byteLength: input })]), /body length is invalid/u);
+	}
 });
 
 test('a body the project never referenced is refused as unbound', () => {

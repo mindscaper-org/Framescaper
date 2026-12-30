@@ -80,8 +80,9 @@ test('chain options are closed and require an identity and sample rate', () => {
 });
 
 test('a chain sample rate is bounded to the supported audio range', () => {
-	assert.throws(() => createChain({ id: 'chain-1', sampleRate: 0 }), RangeError);
-	assert.throws(() => createChain({ id: 'chain-1', sampleRate: 384_001 }), RangeError);
+	for (const input of [0, 384_001] as const) {
+		assert.throws(() => createChain({ id: 'chain-1', sampleRate: input }), RangeError);
+	}
 	assert.doesNotThrow(() => createChain({ id: 'chain-1', sampleRate: 8_000 }));
 });
 

@@ -70,8 +70,9 @@ test('a second recorder start failure seals recovery and releases the whole grap
 	assert.deepEqual(harness.events.filter((event) => event.startsWith('recorder:dispose:')), [
 		'recorder:dispose:camera', 'recorder:dispose:microphone',
 	]);
-	assert.equal(harness.events.filter((event) => event === 'lease:dispose').length, 1);
-	assert.equal(harness.events.filter((event) => event === 'durable:seal').length, 1);
+	for (const input of ['lease:dispose', 'durable:seal'] as const) {
+		assert.equal(harness.events.filter((event) => event === input).length, 1);
+	}
 });
 
 for (const cameraTail of [false, true]) test(cameraTail
@@ -98,8 +99,9 @@ for (const cameraTail of [false, true]) test(cameraTail
 	]);
 	assert.equal(harness.service.snapshot.phase, 'recovery');
 	assert.equal(harness.events.includes('durable:discard'), false);
-	assert.equal(harness.events.filter((event) => event === 'durable:append').length, 1);
-	assert.equal(harness.events.filter((event) => event === 'durable:seal').length, 1);
+	for (const input of ['durable:append', 'durable:seal'] as const) {
+		assert.equal(harness.events.filter((event) => event === input).length, 1);
+	}
 	assert.ok(harness.events.indexOf('durable:append') < harness.events.indexOf('durable:seal'));
 	assert.equal(harness.events.includes('finalize:live'), false);
 });

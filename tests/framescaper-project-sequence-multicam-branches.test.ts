@@ -202,8 +202,9 @@ test('member identity is unique across the document and bound to its own group a
 
 test('a group refuses a missing sequence, a missing output clip and a non-video output clip', () => {
 	refuses([groupA({ sequenceId: 'absent-sequence' })], /group group-a references a missing sequence/u);
-	refuses([groupA({ outputClipId: 'absent-clip' })], /group group-a references a missing video output clip/u);
-	refuses([groupA({ outputClipId: 'audio-clip' })], /group group-a references a missing video output clip/u);
+	for (const input of ['absent-clip', 'audio-clip'] as const) {
+		refuses([groupA({ outputClipId: input })], /group group-a references a missing video output clip/u);
+	}
 });
 
 test('an output clip must be un-retimed, one-to-one and inside the group sequence', () => {
@@ -232,14 +233,12 @@ test('an output clip requires exactly one video track owner held by exactly one 
 
 test('a group requires a present active member backed by canonical video sources', () => {
 	refuses([groupA({ activeMemberId: 'camera-z' })], /group group-a has a missing active member/u);
-	refuses(
-		[groupA(pair(member('camera-a', 'video-source'), member('camera-b', 'audio-source')))],
-		/member camera-b references a missing canonical video source/u,
-	);
-	refuses(
-		[groupA(pair(member('camera-a', 'video-source'), member('camera-b', 'absent-source')))],
-		/member camera-b references a missing canonical video source/u,
-	);
+	for (const input of ['audio-source', 'absent-source'] as const) {
+		refuses(
+			[groupA(pair(member('camera-a', 'video-source'), member('camera-b', input)))],
+			/member camera-b references a missing canonical video source/u,
+		);
+	}
 	refuses(
 		[groupA({
 			...pair(member('camera-a', 'video-source-b'), member('camera-b', 'video-source-c')),
@@ -250,14 +249,12 @@ test('a group requires a present active member backed by canonical video sources
 });
 
 test('a member offset outside the canonical source bounds is refused at either end', () => {
-	refuses(
-		[groupA(pair(member('camera-a', 'video-source'), member('camera-b', 'video-source-b', -4_800)))],
-		/member camera-b lies outside canonical source bounds/u,
-	);
-	refuses(
-		[groupA(pair(member('camera-a', 'video-source'), member('camera-b', 'video-source-b', 28_800)))],
-		/member camera-b lies outside canonical source bounds/u,
-	);
+	for (const input of [-4_800, 28_800] as const) {
+		refuses(
+			[groupA(pair(member('camera-a', 'video-source'), member('camera-b', 'video-source-b', input)))],
+			/member camera-b lies outside canonical source bounds/u,
+		);
+	}
 });
 
 test('a group whose frame range leaves the safe-integer sample space is refused by range', () => {

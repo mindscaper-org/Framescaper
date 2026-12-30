@@ -65,12 +65,11 @@ test('each product handbook receives exactly one capture and cache policy on its
 		assert.deepEqual(effectiveHeader(rules, asset, 'permissions-policy'), [EMBEDDED_FRAMESCAPER_POLICY]);
 		assert.deepEqual(effectiveHeader(rules, asset, 'cache-control'), ['public, max-age=31536000, immutable']);
 		// The handbook never weakens the isolation every response on the origin shares.
-		assert.deepEqual(effectiveHeader(rules, '/docs/', 'cross-origin-opener-policy'), [ISOLATION[
-			'cross-origin-opener-policy'
-		]]);
-		assert.deepEqual(effectiveHeader(rules, '/docs/', 'cross-origin-embedder-policy'), [ISOLATION[
-			'cross-origin-embedder-policy'
-		]]);
+		for (const input of ['cross-origin-opener-policy', 'cross-origin-embedder-policy']) {
+			assert.deepEqual(effectiveHeader(rules, '/docs/', input), [ISOLATION[
+				input
+			]]);
+		}
 	}
 });
 

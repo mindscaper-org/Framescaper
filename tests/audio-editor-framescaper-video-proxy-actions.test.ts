@@ -183,14 +183,15 @@ test('adaptive pressure refreshes Auto only when it crosses the proxy threshold'
 		),
 		createDetachCommand: () => ({ type: 'framescaper/video-proxy-detach' }),
 	});
-	await runtime.reportPreviewPressure('video-source', {
-		droppedFrameRatio: 0, decodeQueueDepth: 0, viewportScale: 1,
-	});
-	assert.equal(owner.refreshes, 0);
-	await runtime.reportPreviewPressure('video-source', {
-		droppedFrameRatio: 0.03, decodeQueueDepth: 0, viewportScale: 1,
-	});
-	assert.equal(owner.refreshes, 1);
+	for (const [value, expected] of [
+		[0, 0],
+		[0.03, 1],
+	] as const) {
+		await runtime.reportPreviewPressure('video-source', {
+			droppedFrameRatio: value, decodeQueueDepth: 0, viewportScale: 1,
+		});
+		assert.equal(owner.refreshes, expected);
+	}
 	assert.deepEqual(runtime.pressure('video-source'), {
 		droppedFrameRatio: 0.03, decodeQueueDepth: 0, viewportScale: 1,
 	});
@@ -208,12 +209,11 @@ test('adaptive pressure does not reload an original-only visual', async () => {
 		),
 		createDetachCommand: () => ({ type: 'framescaper/video-proxy-detach' }),
 	});
-	await runtime.reportPreviewPressure('video-source', {
-		droppedFrameRatio: 0, decodeQueueDepth: 0, viewportScale: 1,
-	});
-	await runtime.reportPreviewPressure('video-source', {
-		droppedFrameRatio: 0.03, decodeQueueDepth: 0, viewportScale: 1,
-	});
+	for (const value of [0, 0.03] as const) {
+		await runtime.reportPreviewPressure('video-source', {
+			droppedFrameRatio: value, decodeQueueDepth: 0, viewportScale: 1,
+		});
+	}
 	assert.equal(owner.refreshes, 0);
 	assert.deepEqual(runtime.pressure('video-source'), {
 		droppedFrameRatio: 0.03, decodeQueueDepth: 0, viewportScale: 1,

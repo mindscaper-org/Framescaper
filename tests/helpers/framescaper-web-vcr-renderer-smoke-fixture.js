@@ -145,9 +145,9 @@ export function activeRendererFixture(plan) {
 		},
 		prepareCapture: async (request) => {
 			const current = reference();
-			assert.equal(request.version, current.version);
-			assert.equal(request.sessionId, current.sessionId);
-			assert.equal(request.generation, current.generation);
+			for (const property of ['version', 'sessionId', 'generation']) {
+				assert.equal(request[property], current[property]);
+			}
 			return { ...reference(), grantId: 'b'.repeat(32), expiresAtMs: Date.now() + 10_000 };
 		},
 		setCaptureState: async (request) => {

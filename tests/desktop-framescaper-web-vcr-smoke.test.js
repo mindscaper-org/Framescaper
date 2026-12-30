@@ -48,14 +48,15 @@ test('Web VCR packaged smoke plan is closed, canonical, pinned, and packaged-onl
 			fingerprint: '33:8B:8E:45:5F:A6:80:FB:B2:81:82:3D:0D:33:4E:58:E6:32:F6:8E:CF:69:C6:28:B2:A5:58:36:64:40:2F:61',
 		},
 	});
-	assert.throws(
-		() => framescaperWebVcrSmokeTrust(argv, { packaged: false, productId: 'framescaper' }),
-		/packaged Framescaper/u,
-	);
-	assert.throws(
-		() => framescaperWebVcrSmokeTrust(argv, { packaged: true, productId: 'soundscaper' }),
-		/packaged Framescaper/u,
-	);
+	for (const [input, input2] of [
+		[false, 'framescaper'],
+		[true, 'soundscaper'],
+	]) {
+		assert.throws(
+			() => framescaperWebVcrSmokeTrust(argv, { packaged: input, productId: input2 }),
+			/packaged Framescaper/u,
+		);
+	}
 });
 
 test('Web VCR dormant packaged witness never produces main-process smoke trust', () => {

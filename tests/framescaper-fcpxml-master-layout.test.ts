@@ -38,8 +38,9 @@ for (const [channelCount, layout] of [[1, 'mono'], [2, 'stereo'], [6, 'surround'
 		assert.equal(imported.masterChannels, channelCount);
 		assert.equal(mixer.outputs.find(output => output.role === 'main')?.channelCount, channelCount);
 		const channelMap = Array.from({ length: channelCount }, (_, index) => index);
-		assert.deepEqual(mixer.edges.find(edge => edge.source.kind === 'track')?.channelMap, channelMap);
-		assert.deepEqual(mixer.edges.find(edge => edge.source.kind === 'master')?.channelMap, channelMap);
+		for (const input of ['track', 'master'] as const) {
+			assert.deepEqual(mixer.edges.find(edge => edge.source.kind === input)?.channelMap, channelMap);
+		}
 		assert.equal(imported.clips[0]?.durationFrames, sampleRate);
 	});
 }

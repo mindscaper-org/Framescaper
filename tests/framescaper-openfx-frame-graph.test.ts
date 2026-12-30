@@ -62,8 +62,9 @@ test('every application reasserts that the render is still current', async () =>
 	let asserted = 0;
 	const built = graph({ assertCurrent: () => { asserted += 1; } });
 
-	await apply(built, { targetId: 'target-with-no-openfx', outputOrdinal: 0 });
-	await apply(built, { targetId: 'target-with-no-openfx', outputOrdinal: 1 });
+	for (const value of [0, 1] as const) {
+		await apply(built, { targetId: 'target-with-no-openfx', outputOrdinal: value });
+	}
 
 	assert.equal(asserted, 2);
 });

@@ -66,8 +66,9 @@ test('a synchronous recorder disposal failure does not skip the other capture tr
 	await harness.service.actions.start();
 	await harness.service.actions.stop();
 	assert.equal(harness.service.snapshot.phase, 'inactive');
-	assert.equal(harness.events.filter((event) => event === 'recorder:dispose:camera').length, 1);
-	assert.equal(harness.events.filter((event) => event === 'recorder:dispose:microphone').length, 1);
+	for (const input of ['recorder:dispose:camera', 'recorder:dispose:microphone'] as const) {
+		assert.equal(harness.events.filter((event) => event === input).length, 1);
+	}
 });
 
 for (const cameraTail of [false, true]) {

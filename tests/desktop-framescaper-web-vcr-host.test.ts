@@ -46,8 +46,9 @@ test('guest window options use the persistent isolated offscreen profile with no
 			allowRunningInsecureContent: false,
 		},
 	});
-	assert.equal('offscreen' in createFramescaperWebVcrPopupWindowOptionsV1().webPreferences, false);
-	assert.equal('preload' in createFramescaperWebVcrPopupWindowOptionsV1().webPreferences, false);
+	for (const input of ['offscreen', 'preload'] as const) {
+		assert.equal(input in createFramescaperWebVcrPopupWindowOptionsV1().webPreferences, false);
+	}
 });
 
 test('host bounds HTTPS popups and keeps recording contents alive when the panel closes', () => {

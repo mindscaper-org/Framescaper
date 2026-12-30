@@ -11,12 +11,11 @@ test('capture metrics distinguish unavailable evidence from measured zero', () =
 		{ streamId: 'camera-stream', role: 'camera' },
 		{ streamId: 'microphone-stream', role: 'microphone' },
 	]);
-	assert.deepEqual(metrics.snapshot[0]?.droppedRatio, {
-		value: null, confidence: 'unavailable',
-	});
-	assert.deepEqual(metrics.snapshot[0]?.currentDriftUs, {
-		value: null, confidence: 'unavailable',
-	});
+	for (const property of ['droppedRatio', 'currentDriftUs'] as const) {
+		assert.deepEqual(metrics.snapshot[0]?.[property], {
+			value: null, confidence: 'unavailable',
+		});
+	}
 	assert.deepEqual(metrics.snapshot[1]?.droppedUnits, {
 		value: 0, confidence: 'exact',
 	});

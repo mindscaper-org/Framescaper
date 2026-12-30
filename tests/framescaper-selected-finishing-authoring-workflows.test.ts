@@ -96,14 +96,15 @@ test('each generator surface carries its own kind and default styling', async ()
 	assert.deepEqual([...generators.keys()], [
 		'Title', 'Text', 'Shape', 'Solid', 'Test Image', 'Noise', 'Sound Visualizer',
 	]);
-	assert.deepEqual(generators.get('Title'), {
-		kind: 'title', text: 'Title', fontFamily: 'soundscaper-sans', fontSize: 96,
-		color: '#ffffffff', horizontalAlign: 'center', verticalAlign: 'middle',
-	});
-	assert.deepEqual(generators.get('Text'), {
-		kind: 'text', text: 'Text', fontFamily: 'soundscaper-sans', fontSize: 64,
-		color: '#ffffffff', horizontalAlign: 'start', verticalAlign: 'middle',
-	});
+	for (const [input, expected, expected2, expected3] of [
+		['Title', 'title', 96, 'center'],
+		['Text', 'text', 64, 'start'],
+	] as const) {
+		assert.deepEqual(generators.get(input), {
+			kind: expected, text: input, fontFamily: 'soundscaper-sans', fontSize: expected2,
+			color: '#ffffffff', horizontalAlign: expected3, verticalAlign: 'middle',
+		});
+	}
 	assert.deepEqual(generators.get('Shape'), {
 		kind: 'shape', shape: 'rectangle', fillColor: '#ffffffff',
 		strokeColor: null, strokeWidth: 0,

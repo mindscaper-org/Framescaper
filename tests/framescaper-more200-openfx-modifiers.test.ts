@@ -24,10 +24,10 @@ for (const modifier of names) for (const mode of ['preheld', 'focused'] as const
 		});
 		if (mode === 'focused') events.push({ kind: 'keyboard', phase: 'up', sequence: events.length,
 			key, code, modifiers: [] });
-		events.push({ kind: 'keyboard', phase: 'down', sequence: events.length,
-			key: 'Enter', code: 'Enter', modifiers: [] });
-		events.push({ kind: 'keyboard', phase: 'up', sequence: events.length,
-			key: 'Enter', code: 'Enter', modifiers: [] });
+		for (const input of ['down', 'up'] as const) {
+			events.push({ kind: 'keyboard', phase: input, sequence: events.length,
+				key: 'Enter', code: 'Enter', modifiers: [] });
+		}
 		events.push({ kind: 'focus', sequence: events.length, focused: false });
 		const result = runOpenFxModifierFixture(build, events);
 		assert.equal(result.status, 0, result.stderr);

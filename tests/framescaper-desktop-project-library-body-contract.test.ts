@@ -250,12 +250,16 @@ test('a proxy body carries a bound proxy binding identity the other kinds do not
 });
 
 test('a body digest and byte length are bounded before any body read', () => {
-	assert.throws(() => validateDescriptor(stillBody({ sha256: 'AB'.repeat(32) })),
-		/baseline desktop body digest is invalid/u);
-	assert.throws(() => validateDescriptor(stillBody({ sha256: 'ab'.repeat(31) })),
-		/baseline desktop body digest is invalid/u);
-	assert.throws(() => validateDescriptor(stillBody({ byteLength: 0 })), RangeError);
-	assert.throws(() => validateDescriptor(stillBody({ byteLength: 1.5 })), RangeError);
+	for (const [input, input2] of [
+		['AB', 32],
+		['ab', 31],
+	] as const) {
+		assert.throws(() => validateDescriptor(stillBody({ sha256: input.repeat(input2) })),
+			/baseline desktop body digest is invalid/u);
+	}
+	for (const input of [0, 1.5] as const) {
+		assert.throws(() => validateDescriptor(stillBody({ byteLength: input })), RangeError);
+	}
 	assert.throws(() => validateDescriptor(stillBody({ byteLength: Number.MAX_SAFE_INTEGER + 1 })),
 		/baseline desktop body length is invalid/u);
 });

@@ -198,20 +198,18 @@ test('a desktop global that is not an enumerable frozen record refuses the runti
 	await withBrowser({}, async (log) => {
 		const desktop = { v1: { projectLibrary: {} } };
 		try {
-			Object.defineProperty(globalThis, 'framescaperDesktop', {
-				configurable: true, enumerable: false, writable: true, value: desktop,
-			});
-			await assert.rejects(createFramescaperWebEditorRuntime({ locale: 'en', copy: {} }), {
-				name: 'TypeError',
-				message: 'The Framescaper desktop global must be an own data property.',
-			});
-			Object.defineProperty(globalThis, 'framescaperDesktop', {
-				configurable: true, enumerable: true, writable: true, value: desktop,
-			});
-			await assert.rejects(createFramescaperWebEditorRuntime({ locale: 'en', copy: {} }), {
-				name: 'TypeError',
-				message: 'The Framescaper desktop bridge must be frozen.',
-			});
+			for (const [value2, expected] of [
+				[false, 'The Framescaper desktop global must be an own data property.'],
+				[true, 'The Framescaper desktop bridge must be frozen.'],
+			] as const) {
+				Object.defineProperty(globalThis, 'framescaperDesktop', {
+					configurable: true, enumerable: value2, writable: true, value: desktop,
+				});
+				await assert.rejects(createFramescaperWebEditorRuntime({ locale: 'en', copy: {} }), {
+					name: 'TypeError',
+					message: expected,
+				});
+			}
 		} finally {
 			Reflect.deleteProperty(globalThis, 'framescaperDesktop');
 		}

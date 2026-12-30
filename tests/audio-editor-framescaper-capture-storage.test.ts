@@ -181,14 +181,15 @@ test('IndexedDB commits inventoried and fenced analysis rows in their owning tra
 		'creation-journal', creating, 'creation-admission', undefined, inventory,
 	), true);
 	await values.put('tail-owner', { chunkCount: 2 });
-	assert.equal(await values.replaceIfCurrentAndPutIfAbsent(
-		'tail-owner', { chunkCount: 2 }, { chunkCount: 1 },
-		'tail-intent', { version: 1, firstIndex: 1 },
-	), true);
-	assert.equal(await values.replaceIfCurrentAndPutIfAbsent(
-		'tail-owner', { chunkCount: 1 }, { chunkCount: 0 },
-		'tail-intent', { version: 1, firstIndex: 0 },
-	), false);
+	for (const [input, input2, expected] of [
+		[2, 1, true],
+		[1, 0, false],
+	] as const) {
+		assert.equal(await values.replaceIfCurrentAndPutIfAbsent(
+			'tail-owner', { chunkCount: input }, { chunkCount: input2 },
+			'tail-intent', { version: 1, firstIndex: input2 },
+		), expected);
+	}
 
 	assert.deepEqual(await values.get('spool-metadata'), { version: 1 });
 	assert.equal(await values.get('late-spool'), undefined);

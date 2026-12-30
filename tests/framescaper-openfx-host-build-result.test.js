@@ -216,10 +216,13 @@ function checkoutFixture(context) {
 	const root = temporary(context, 'framescaper-openfx-checkout-');
 	mkdirSync(join(root, 'native/framescaper-openfx-host'), { recursive: true });
 	mkdirSync(join(root, 'config'), { recursive: true });
-	cpSync(join(REPOSITORY_ROOT, 'native/framescaper-openfx-host/source-manifest.json'),
-		join(root, 'native/framescaper-openfx-host/source-manifest.json'));
-	cpSync(join(REPOSITORY_ROOT, 'config/framescaper-openfx-host-payload-manifest.json'),
-		join(root, 'config/framescaper-openfx-host-payload-manifest.json'));
+	for (const input of [
+		'native/framescaper-openfx-host/source-manifest.json',
+		'config/framescaper-openfx-host-payload-manifest.json',
+	]) {
+		cpSync(join(REPOSITORY_ROOT, input),
+			join(root, input));
+	}
 	return root;
 }
 
@@ -257,10 +260,14 @@ function arm64EcImage() {
 	bytes.writeUInt32LE(16, optional + 108);
 	bytes.writeUInt32LE(0x1000, optional + 112 + 10 * 8);
 	bytes.writeUInt32LE(208, optional + 112 + 10 * 8 + 4);
-	bytes.writeUInt32LE(0x400, section + 8);
-	bytes.writeUInt32LE(0x1000, section + 12);
-	bytes.writeUInt32LE(0x400, section + 16);
-	bytes.writeUInt32LE(0x400, section + 20);
+	for (const [input, value] of [
+		[0x400, 8],
+		[0x1000, 12],
+		[0x400, 16],
+		[0x400, 20],
+	]) {
+		bytes.writeUInt32LE(input, section + value);
+	}
 	bytes.writeUInt32LE(208, 0x400);
 	bytes.writeBigUInt64LE(imageBase + 0x1100n, 0x400 + 200);
 	bytes.writeUInt32LE(1, 0x500);

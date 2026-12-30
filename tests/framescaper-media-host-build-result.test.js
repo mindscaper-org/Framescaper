@@ -157,8 +157,9 @@ async function installFixture(context) {
 	const hostInstallRoot = join(root, 'host-install');
 	const isolationInstallRoot = join(root, 'isolation-install');
 	await mkdir(join(hostInstallRoot, 'bin'), { recursive: true });
-	await mkdir(join(isolationInstallRoot, 'bin'), { recursive: true });
-	await mkdir(join(isolationInstallRoot, 'profiles'), { recursive: true });
+	for (const input of ['bin', 'profiles']) {
+		await mkdir(join(isolationInstallRoot, input), { recursive: true });
+	}
 	await Promise.all([
 		writeFile(join(hostInstallRoot, 'bin/framescaper-media-host'), 'synthetic host'),
 		writeFile(join(isolationInstallRoot, 'bin/milestone5-native-isolation-launcher'),

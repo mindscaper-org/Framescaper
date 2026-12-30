@@ -17,8 +17,9 @@ for (const space of ['srgb', 'rec709'] as const) for (const keyed of [false, tru
 		const built = harness(space, keyed);
 		const previousEncoder = Object.getOwnPropertyDescriptor(globalThis, 'VideoEncoder');
 		const previousFrame = Object.getOwnPropertyDescriptor(globalThis, 'VideoFrame');
-		Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: class {} });
-		Object.defineProperty(globalThis, 'VideoFrame', { configurable: true, value: class {} });
+		for (const value2 of ['VideoEncoder', 'VideoFrame'] as const) {
+			Object.defineProperty(globalThis, value2, { configurable: true, value: class {} });
+		}
 		try {
 			if (sink) await built.strategy.encodeToSink(built.request, {} as never);
 			else await built.strategy.encode(built.request);
@@ -144,8 +145,9 @@ for (const sink of [false, true]) {
 async function withEncoderGlobals(consume: () => Promise<void>) {
 	const encoder = Object.getOwnPropertyDescriptor(globalThis, 'VideoEncoder');
 	const frame = Object.getOwnPropertyDescriptor(globalThis, 'VideoFrame');
-	Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: class {} });
-	Object.defineProperty(globalThis, 'VideoFrame', { configurable: true, value: class {} });
+	for (const value2 of ['VideoEncoder', 'VideoFrame'] as const) {
+		Object.defineProperty(globalThis, value2, { configurable: true, value: class {} });
+	}
 	try { await consume(); } finally {
 		if (encoder) Object.defineProperty(globalThis, 'VideoEncoder', encoder); else Reflect.deleteProperty(globalThis, 'VideoEncoder');
 		if (frame) Object.defineProperty(globalThis, 'VideoFrame', frame); else Reflect.deleteProperty(globalThis, 'VideoFrame');

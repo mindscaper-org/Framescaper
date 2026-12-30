@@ -498,14 +498,12 @@ test('a finishing fragment refuses an unstable origin identity or a negative ori
 		() => normalizeFramescaperFinishingClipboardV11(finishing({ originProjectId: '-leading-dash' })),
 		{ name: 'TypeError', message: /originProjectId must be a stable project identity/u },
 	);
-	assert.throws(
-		() => normalizeFramescaperFinishingClipboardV11(finishing({ originRevision: -1 })),
-		{ name: 'RangeError', message: /originRevision must be non-negative/u },
-	);
-	assert.throws(
-		() => normalizeFramescaperFinishingClipboardV11(finishing({ originRevision: 1.5 })),
-		{ name: 'RangeError', message: /originRevision must be non-negative/u },
-	);
+	for (const input of [-1, 1.5] as const) {
+		assert.throws(
+			() => normalizeFramescaperFinishingClipboardV11(finishing({ originRevision: input })),
+			{ name: 'RangeError', message: /originRevision must be non-negative/u },
+		);
+	}
 });
 
 test('a finishing fragment refuses a collection that is not a bounded array', () => {

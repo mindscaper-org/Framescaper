@@ -68,29 +68,22 @@ test('OpenCL construction releases a created context and failed queue handle', (
 	}, { caught: 1, contexts: [1, 1], queues: [1, 1] });
 });
 
-test('OpenCL construction releases prior buffers and the failing buffer handle', (context) => {
-	const fixture = buildOpenFxGpuDriverFixture(context);
-	if (fixture === null) return;
-	const observed = fixture.run('opencl', 'opencl-buffer-2');
-	assert.deepEqual({
-		caught: observed.caught,
-		contexts: [observed.contextsCreated, observed.contextsReleased],
-		queues: [observed.queuesCreated, observed.queuesReleased],
-		buffers: [observed.buffersCreated, observed.buffersReleased],
-	}, { caught: 1, contexts: [1, 1], queues: [1, 1], buffers: [2, 2] });
-});
-
-test('CUDA construction records and frees an allocation before a failed host copy', (context) => {
-	const fixture = buildOpenFxGpuDriverFixture(context);
-	if (fixture === null) return;
-	const observed = fixture.run('cuda', 'cuda-copy');
-	assert.deepEqual({
-		caught: observed.caught,
-		contexts: [observed.contextsCreated, observed.contextsReleased],
-		queues: [observed.queuesCreated, observed.queuesReleased],
-		buffers: [observed.buffersCreated, observed.buffersReleased],
-	}, { caught: 1, contexts: [1, 1], queues: [1, 1], buffers: [1, 1] });
-});
+for (const [name, input, input2, expected] of [
+	['OpenCL construction releases prior buffers and the failing buffer handle', 'opencl', 'opencl-buffer-2', 2],
+	['CUDA construction records and frees an allocation before a failed host copy', 'cuda', 'cuda-copy', 1],
+]) {
+	test(name, (context) => {
+		const fixture = buildOpenFxGpuDriverFixture(context);
+		if (fixture === null) return;
+		const observed = fixture.run(input, input2);
+		assert.deepEqual({
+			caught: observed.caught,
+			contexts: [observed.contextsCreated, observed.contextsReleased],
+			queues: [observed.queuesCreated, observed.queuesReleased],
+			buffers: [observed.buffersCreated, observed.buffersReleased],
+		}, { caught: 1, contexts: [1, 1], queues: [1, 1], buffers: [expected, expected] });
+	});
+}
 
 test('EGL construction destroys its context and surface after make-current fails', (context) => {
 	const fixture = buildOpenFxGpuDriverFixture(context);
@@ -104,27 +97,21 @@ test('EGL construction destroys its context and surface after make-current fails
 	}, { caught: 1, contexts: [1, 1], surfaces: [1, 1], displaysTerminated: 1 });
 });
 
-test('a failed OpenCL kernel build releases the unadopted program', (context) => {
-	const fixture = buildOpenFxGpuDriverFixture(context);
-	if (fixture === null) return;
-	const observed = fixture.run('opencl', 'opencl-program-build', 'compile');
-	assert.deepEqual({
-		caught: observed.caught,
-		compileStatus: observed.compileStatus,
-		programs: [observed.programsCreated, observed.programsReleased],
-	}, { caught: 0, compileStatus: 1002, programs: [1, 1] });
-});
-
-test('an OpenCL program returned with a creation error is still released', (context) => {
-	const fixture = buildOpenFxGpuDriverFixture(context);
-	if (fixture === null) return;
-	const observed = fixture.run('opencl', 'opencl-program-create', 'compile');
-	assert.deepEqual({
-		caught: observed.caught,
-		compileStatus: observed.compileStatus,
-		programs: [observed.programsCreated, observed.programsReleased],
-	}, { caught: 0, compileStatus: 1002, programs: [1, 1] });
-});
+for (const [name, input] of [
+	['a failed OpenCL kernel build releases the unadopted program', 'opencl-program-build'],
+	['an OpenCL program returned with a creation error is still released', 'opencl-program-create'],
+]) {
+	test(name, (context) => {
+		const fixture = buildOpenFxGpuDriverFixture(context);
+		if (fixture === null) return;
+		const observed = fixture.run('opencl', input, 'compile');
+		assert.deepEqual({
+			caught: observed.caught,
+			compileStatus: observed.compileStatus,
+			programs: [observed.programsCreated, observed.programsReleased],
+		}, { caught: 0, compileStatus: 1002, programs: [1, 1] });
+	});
+}
 
 test('the Apple-only Metal backend initializes only after the session is owned', () => {
 	const runtime = readFileSync(join(nativeRoot, 'src/gpu_runtime.cpp'), 'utf8');

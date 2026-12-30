@@ -15,8 +15,9 @@ test('Framescaper mac packages declare capture usage and Electron helper entitle
 		NSMicrophoneUsageDescription: 'Framescaper records microphone audio only when you choose a microphone capture source.',
 		NSAudioCaptureUsageDescription: 'Framescaper records system audio only when you explicitly include it with a screen capture.',
 	});
-	assert.equal(config.mac.entitlements, 'desktop/framescaper-entitlements.mac.plist');
-	assert.equal(config.mac.entitlementsInherit, 'desktop/framescaper-entitlements.mac.plist');
+	for (const property of ['entitlements', 'entitlementsInherit']) {
+		assert.equal(config.mac[property], 'desktop/framescaper-entitlements.mac.plist');
+	}
 	const entitlements = await readFile(new URL('../desktop/framescaper-entitlements.mac.plist', import.meta.url), 'utf8');
 	assert.match(entitlements, /com\.apple\.security\.cs\.allow-jit/u);
 	assert.match(entitlements, /com\.apple\.security\.cs\.allow-unsigned-executable-memory/u);
@@ -29,8 +30,9 @@ test('Soundscaper retains its microphone-only package policy without a camera en
 	assert.deepEqual(config.mac.extendInfo, {
 		NSMicrophoneUsageDescription: 'Soundscaper records audio only when you start recording.',
 	});
-	assert.equal(config.mac.entitlements, 'desktop/soundscaper-entitlements.mac.plist');
-	assert.equal(config.mac.entitlementsInherit, 'desktop/soundscaper-entitlements.mac.plist');
+	for (const property of ['entitlements', 'entitlementsInherit']) {
+		assert.equal(config.mac[property], 'desktop/soundscaper-entitlements.mac.plist');
+	}
 	const entitlements = await readFile(new URL('../desktop/soundscaper-entitlements.mac.plist', import.meta.url), 'utf8');
 	assert.match(entitlements, /com\.apple\.security\.device\.audio-input/u);
 	assert.doesNotMatch(entitlements, /com\.apple\.security\.device\.camera/u);

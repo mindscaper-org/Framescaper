@@ -72,15 +72,19 @@ test('five target recipes are CI-generated while runtime packaging contains no u
 
 test('the target-native recipe closes the full professional codec and image-sequence set', () => {
 	const recipe = JSON.parse(readFileSync(join(hostRoot, 'build/ffmpeg-9.0.1-configure.json'), 'utf8'));
-	assert.ok(recipe.configureFlags.includes('--disable-network'));
-	assert.ok(recipe.configureFlags.includes('--disable-autodetect'));
-	assert.ok(recipe.configureFlags.includes('--disable-x86asm'));
+	for (const input of ['--disable-network', '--disable-autodetect', '--disable-x86asm']) {
+		assert.ok(recipe.configureFlags.includes(input));
+	}
 	assert.deepEqual(recipe.policy, FRAMESCAPER_FFMPEG_POLICY);
-	assert.ok(recipe.configureFlags.includes('--enable-libx265'));
-	assert.ok(recipe.configureFlags.includes('--enable-encoder=libvpx_vp9'));
-	assert.ok(recipe.configureFlags.includes('--enable-encoder=libvpx_vp8'));
-	assert.ok(recipe.configureFlags.includes('--enable-libsvtav1'));
-	assert.ok(recipe.configureFlags.includes('--enable-encoder=libsvtav1'));
+	for (const input of [
+		'--enable-libx265',
+		'--enable-encoder=libvpx_vp9',
+		'--enable-encoder=libvpx_vp8',
+		'--enable-libsvtav1',
+		'--enable-encoder=libsvtav1',
+	]) {
+		assert.ok(recipe.configureFlags.includes(input));
+	}
 	const targets = JSON.parse(readFileSync(join(hostRoot, 'build/targets.json'), 'utf8'));
 	assert.deepEqual(targets.targets.map(({ cmakePreset }) => cmakePreset), [
 		'linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64',
@@ -105,8 +109,9 @@ test('the build input audit binds its Boost requirement to the independently pin
 test('legacy FFmpeg audit tooling stays pinned and outside production dependencies', () => {
 	const packageJson = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
 	const lock = JSON.parse(readFileSync(join(repositoryRoot, 'package-lock.json'), 'utf8'));
-	assert.equal(Object.hasOwn(packageJson.dependencies, '@ffmpeg/core'), false);
-	assert.equal(Object.hasOwn(packageJson.dependencies, '@ffmpeg/ffmpeg'), false);
+	for (const input of ['@ffmpeg/core', '@ffmpeg/ffmpeg']) {
+		assert.equal(Object.hasOwn(packageJson.dependencies, input), false);
+	}
 	assert.equal(packageJson.devDependencies['@ffmpeg/core'], '0.12.10');
 	assert.equal(packageJson.devDependencies['@ffmpeg/ffmpeg'], '0.12.15');
 	assert.equal(lock.packages['node_modules/@ffmpeg/core'].version, '0.12.10');

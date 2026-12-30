@@ -29,12 +29,14 @@ test('only exact ended from the frozen take token admits automatic stop', () => 
 	assert.equal(evaluateFramescaperWebVcrTakeObservation(frozen, snapshot({
 		phase: 'recording', targetEndedRecordingToken: null,
 	}), 'recording'), 'unchanged');
-	assert.equal(evaluateFramescaperWebVcrTakeObservation(frozen, snapshot({
-		phase: 'recording', targetEndedRecordingToken: TOKEN,
-	}), 'countdown'), 'unchanged');
-	assert.equal(evaluateFramescaperWebVcrTakeObservation(frozen, snapshot({
-		phase: 'recording', targetEndedRecordingToken: TOKEN,
-	}), 'recording'), 'exact-ended');
+	for (const [input, expected] of [
+		['countdown', 'unchanged'],
+		['recording', 'exact-ended'],
+	] as const) {
+		assert.equal(evaluateFramescaperWebVcrTakeObservation(frozen, snapshot({
+			phase: 'recording', targetEndedRecordingToken: TOKEN,
+		}), input), expected);
+	}
 });
 
 test('session, navigation, or target replacement seals the frozen take', () => {

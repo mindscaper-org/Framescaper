@@ -271,8 +271,9 @@ test('a v13 image fragment requires bounded, stable, unique and sorted source ID
 	refuse(withSourceIds('image-source'), /V13 image source IDs must be a bounded array\./u);
 	refuse(withSourceIds(new Array(100_001)), /V13 image source IDs must be a bounded array\./u);
 	refuse(withSourceIds([' image-source']), /V13 image sourceIds\[0\] must be a stable ID\./u);
-	refuse(withSourceIds(['image-source', 'image-source']), /V13 image source IDs must be unique and sorted\./u);
-	refuse(withSourceIds(['image-source', 'alt-image-source']), /V13 image source IDs must be unique and sorted\./u);
+	for (const input of ['image-source', 'alt-image-source'] as const) {
+		refuse(withSourceIds(['image-source', input]), /V13 image source IDs must be unique and sorted\./u);
+	}
 });
 
 test('a v13 image fragment requires a bounded clip array with unique clip IDs', () => {

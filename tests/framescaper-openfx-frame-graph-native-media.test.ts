@@ -448,10 +448,12 @@ test('the requested backend is forwarded and defaults to the supported preferenc
 });
 
 test('an output ordinal outside the plan and a pathful target identity are refused', async () => {
-	await assert.rejects(() => apply(graph(), { outputOrdinal: 4 }), /frame checkpoint is invalid/u);
-	await assert.rejects(() => apply(graph(), { outputOrdinal: 1.5 }), /frame checkpoint is invalid/u);
-	await assert.rejects(() => apply(graph(), { targetId: 'clips/out' }), /frame checkpoint is invalid/u);
-	await assert.rejects(() => apply(graph(), { targetId: '' }), /frame checkpoint is invalid/u);
+	for (const input of [4, 1.5] as const) {
+		await assert.rejects(() => apply(graph(), { outputOrdinal: input }), /frame checkpoint is invalid/u);
+	}
+	for (const input of ['clips/out', ''] as const) {
+		await assert.rejects(() => apply(graph(), { targetId: input }), /frame checkpoint is invalid/u);
+	}
 });
 
 test('overlapping applications are refused so one graph renders one frame at a time', async () => {

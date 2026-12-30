@@ -40,10 +40,14 @@ test('the packaged artifact smoke expects the shipped desktop library baseline',
 test('the packaged artifact smoke expects the handshake the desktop contract mints', () => {
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const identity = FRAMESCAPER_BASELINE_ARTIFACT_LIBRARY_IDENTITY;
-	assert.equal(handshake.schemaFamily, identity.schemaFamily);
-	assert.equal(handshake.schemaVersion, identity.schemaVersion);
-	assert.equal(handshake.storageDatabaseName, identity.storageDatabaseName);
-	assert.equal(handshake.desktopLibrarySchemaVersion, identity.desktopLibrarySchemaVersion);
-	assert.equal(handshake.desktopDatabaseUserVersion, identity.desktopDatabaseUserVersion);
+	for (const property of [
+		'schemaFamily',
+		'schemaVersion',
+		'storageDatabaseName',
+		'desktopLibrarySchemaVersion',
+		'desktopDatabaseUserVersion',
+	]) {
+		assert.equal(handshake[property], identity[property]);
+	}
 	assert.deepEqual([...handshake.desktopLibraryScope], [...identity.desktopLibraryScope]);
 });

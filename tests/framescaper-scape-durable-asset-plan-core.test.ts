@@ -214,12 +214,11 @@ test('planning requires stored metadata to be a record whose size is a positive 
 	await assert.rejects(plan(still, store({ 'still-body': null })), {
 		name: 'TypeError', message: 'finishing still archive metadata is missing.',
 	});
-	await assert.rejects(plan(still, store({ 'still-body': stored('still-body', { size: 0 }) })), {
-		name: 'RangeError', message: 'finishing still archive size must be positive.',
-	});
-	await assert.rejects(plan(still, store({ 'still-body': stored('still-body', { size: 12.5 }) })), {
-		name: 'RangeError', message: 'finishing still archive size must be positive.',
-	});
+	for (const input of [0, 12.5] as const) {
+		await assert.rejects(plan(still, store({ 'still-body': stored('still-body', { size: input }) })), {
+			name: 'RangeError', message: 'finishing still archive size must be positive.',
+		});
+	}
 });
 
 test('planning refuses a stored media type that contradicts the reference but accepts an absent one', async () => {

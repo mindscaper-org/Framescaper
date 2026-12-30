@@ -58,8 +58,9 @@ test('built targets stage only their closed payload and isolation inventories', 
 	const outputRoot = temporaryRoot(context, 'framescaper-built-stage-');
 	const release = await verifyFramescaperNativeHostPayloads({ repositoryRoot, target: TARGET });
 	const summary = await stageVerifiedFramescaperNativeHostPayloads({ release, outputRoot });
-	assert.deepEqual(Object.keys(summary.mediaHost).sort(), ['blockedBy', 'payloadManifest', 'payloads', 'status']);
-	assert.deepEqual(Object.keys(summary.openFxHost).sort(), ['blockedBy', 'payloadManifest', 'payloads', 'status']);
+	for (const property of ['mediaHost', 'openFxHost']) {
+		assert.deepEqual(Object.keys(summary[property]).sort(), ['blockedBy', 'payloadManifest', 'payloads', 'status']);
+	}
 	assert.deepEqual((await readdir(join(outputRoot, 'native/framescaper-media-host', TARGET))).sort(), [
 		'framescaper-media-host', 'framescaper-media-host-build-result.json', 'libframescaper-media.so',
 		'milestone5-native-isolation-broker.json', 'milestone5-native-isolation-launcher',

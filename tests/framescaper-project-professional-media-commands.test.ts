@@ -80,18 +80,14 @@ test('a professional state set refuses an expected state that no longer matches 
 test('a professional state set names a video source that has to exist', () => {
 	const project = plainProject();
 
-	assert.throws(() => applyFramescaperProjectCommandProfessionalMedia(PROFILE, project, {
-		type: 'video-source/professional-state-set',
-		sourceId: 'missing-source',
-		expectedState: currentState(project),
-		state: currentState(project),
-	}), ReferenceError);
-	assert.throws(() => applyFramescaperProjectCommandProfessionalMedia(PROFILE, project, {
-		type: 'video-source/professional-state-set',
-		sourceId: 'audio-source',
-		expectedState: currentState(project),
-		state: currentState(project),
-	}), ReferenceError);
+	for (const input of ['missing-source', 'audio-source'] as const) {
+		assert.throws(() => applyFramescaperProjectCommandProfessionalMedia(PROFILE, project, {
+			type: 'video-source/professional-state-set',
+			sourceId: input,
+			expectedState: currentState(project),
+			state: currentState(project),
+		}), ReferenceError);
+	}
 });
 
 test('a professional state set refuses an image sequence that contradicts the new characteristics', () => {
@@ -242,8 +238,9 @@ test('the professional state reader returns the frozen detached facts of one vid
 test('the professional state reader refuses a missing source and a malformed source ID', () => {
 	const project = plainProject();
 
-	assert.throws(() => framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, 'missing-source'), ReferenceError);
-	assert.throws(() => framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, 'audio-source'), ReferenceError);
+	for (const input of ['missing-source', 'audio-source'] as const) {
+		assert.throws(() => framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, input), ReferenceError);
+	}
 	assert.throws(() => framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, '-leading-dash'), TypeError);
 	assert.throws(() => framescaperProfessionalSourceStateProfessionalMedia(PROFILE, project, 7), TypeError);
 });

@@ -118,16 +118,16 @@ test('the Tracks menu switches, frame-nudges, and removes only the selected grou
 		'multicamera/switch', 'multicamera/update', 'multicamera/update', 'multicamera/remove',
 	]);
 	assert.equal((commands[0] as { memberId: string }).memberId, 'camera-b');
-	assert.equal(
-		(commands[1] as unknown as { group: ReturnType<typeof multicameraGroup> }).group.members[0]
-			?.syncOffsetSamples,
-		-1_920,
-	);
-	assert.equal(
-		(commands[2] as unknown as { group: ReturnType<typeof multicameraGroup> }).group.members[0]
-			?.syncOffsetSamples,
-		1_920,
-	);
+	for (const [input, expected] of [
+		[1, -1_920],
+		[2, 1_920],
+	] as const) {
+		assert.equal(
+			(commands[input] as unknown as { group: ReturnType<typeof multicameraGroup> }).group.members[0]
+				?.syncOffsetSamples,
+			expected,
+		);
+	}
 	assert.equal(Object.isFrozen((commands[1] as { group: object }).group), true);
 });
 

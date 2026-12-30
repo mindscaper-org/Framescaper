@@ -402,9 +402,9 @@ test('a LUT body without a safe .cube file name refuses before it is read', asyn
 	};
 
 	await rejected(new Blob([LUT_BYTES], { type: 'text/plain' }));
-	await rejected(cubeFile(LUT_TEXT, '.cube'));
-	await rejected(cubeFile(LUT_TEXT, 'fixture.cub'));
-	await rejected(cubeFile(LUT_TEXT, 'fix\u0000ture.cube'));
+	for (const input of ['.cube', 'fixture.cub', 'fix\u0000ture.cube'] as const) {
+		await rejected(cubeFile(LUT_TEXT, input));
+	}
 	await rejected(cubeFile(LUT_TEXT, `${'a'.repeat(512)}.cube`));
 	assert.deepEqual(runner.writes, []);
 });

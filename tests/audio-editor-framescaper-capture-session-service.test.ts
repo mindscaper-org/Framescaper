@@ -123,8 +123,9 @@ test('live capture preregisters durability, measures before storage delay, and p
 	harness.service.actions.arm({ destination: 'both', countdownMs: 3_000 });
 	await harness.service.actions.start();
 	assert.equal(harness.service.snapshot.phase, 'recording');
-	assert.ok(harness.events.indexOf('durable:prepare') < harness.events.indexOf('recorder:start:camera'));
-	assert.ok(harness.events.indexOf('durable:prepare') < harness.events.indexOf('recorder:start:microphone'));
+	for (const input of ['recorder:start:camera', 'recorder:start:microphone'] as const) {
+		assert.ok(harness.events.indexOf('durable:prepare') < harness.events.indexOf(input));
+	}
 	assert.equal(harness.origin.snapshot('project-a').editBlocked, true);
 
 	await harness.emit('microphone', pcmPacket());
@@ -140,8 +141,9 @@ test('live capture preregisters durability, measures before storage delay, and p
 	assert.equal(harness.service.snapshot.phase, 'inactive');
 	assert.equal(harness.origin.snapshot('project-a').active, false);
 	assert.ok(harness.events.indexOf('lease:dispose') < harness.events.indexOf('finalize:live'));
-	assert.equal(harness.events.filter((event) => event.startsWith('recorder:pause:')).length, 2);
-	assert.equal(harness.events.filter((event) => event.startsWith('recorder:resume:')).length, 2);
+	for (const input of ['recorder:pause:', 'recorder:resume:'] as const) {
+		assert.equal(harness.events.filter((event) => event.startsWith(input)).length, 2);
+	}
 	assert.ok(harness.events.includes('durable:pause'));
 	assert.ok(harness.events.includes('durable:seal'));
 	assert.equal(harness.service.snapshot.metrics?.length, 0, 'settled metrics leave the inactive snapshot');
