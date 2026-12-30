@@ -22,6 +22,7 @@ import {
 } from './editor-project-finishing-validation.ts';
 import { restoreFramescaperProjectFinishingEnvelopes } from './editor-project-feature-requirements-finishing.ts';
 import { createNestedFinishingVisualPlayback, projectNestedFinishingAdjustments, projectNestedFinishingPresentations, projectNestedFinishingTracks, type NestedFinishingVisualPlayback } from './nested-finishing-ownership.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -216,8 +217,7 @@ function ids(value: unknown) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function records(value: unknown, name: string) {

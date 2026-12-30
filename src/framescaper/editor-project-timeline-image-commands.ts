@@ -34,6 +34,7 @@ import {
 	validateFramescaperProjectTimelineImage,
 	type FramescaperProjectTimelineImage,
 } from './editor-project-timeline-image.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export interface FramescaperProjectCommandBatchTimelineImage {
 	readonly type: 'batch';
@@ -328,14 +329,4 @@ function commandType(value: unknown) {
 	const type = readClosedDomainField(command, 'type', 'Framescaper timelineImage command');
 	if (typeof type !== 'string') throw new TypeError('Framescaper timelineImage command.type must be a string.');
 	return type;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

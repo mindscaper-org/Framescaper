@@ -16,6 +16,7 @@ import { assertFramescaperProjectTimelineImageProfile } from './editor-domain-ru
 import { validateFramescaperProjectNativeMedia } from './editor-project-native-media.ts';
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectNativeMediaFoundationShapeTimelineImage } from './editor-project-timeline-image-foundation.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_TIMELINE_IMAGE_SCHEMA_VERSION = 1 as const;
 
@@ -157,14 +158,4 @@ function exactProject(value: unknown) {
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${field} must be data.`);
 	}
 	return project;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

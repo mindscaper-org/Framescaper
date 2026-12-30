@@ -11,6 +11,7 @@ import {
 } from '../common/editor/timeline-image-model.ts';
 
 import { normalizeFramescaperImageSourceCurrentV1, type FramescaperImageSourceCurrentV1 } from '../common/editor/timeline-image-model-current-v1.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export type FramescaperImageClipPlacementTimelineImage = FramescaperClipCommandPlacement;
 
@@ -201,13 +202,3 @@ function assertUnlocked(track: Record<string, unknown> | undefined, name: string
 }
 
 function same(left: unknown, right: unknown) { return JSON.stringify(left) === JSON.stringify(right); }
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
-}

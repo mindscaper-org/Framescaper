@@ -19,6 +19,7 @@ import {
 	validateFramescaperProjectFinishing,
 	type FramescaperProjectFinishing,
 } from './editor-project-finishing-validation.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export {
 	FRAMESCAPER_PROJECT_FINISHING_SCHEMA_VERSION,
@@ -122,14 +123,4 @@ function defaultSourceInterpretations(
 function id(value: Record<string, unknown>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

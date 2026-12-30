@@ -20,6 +20,7 @@ import { framescaperProjectTimelineImageFoundationShapeAssistance } from './edit
 import {
 	assertFramescaperProjectAssistanceProfile,
 } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 const LABEL = 'Framescaper assistance project';
 const MAXIMUM_INHERITED_CANONICALIZATION_PASSES = 8;
@@ -109,14 +110,6 @@ const ASSISTANCE_ACCESSORS = Object.freeze({
 	records: (value: Record<string, unknown>, key: string) => records(value[key], key),
 });
 
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

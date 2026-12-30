@@ -2,6 +2,7 @@
 
 import { deriveVideoSourceColorInterpretationV1 } from '../common/editor/video-source-color-interpretation-v27.ts';
 import { reconcileFramescaperAudioFinishingFinishing } from './editor-audio-finishing-reconciliation-finishing.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 /** Reconcile references affected by inherited source/clip/track/sequence commands. */
 export function reconcileInheritedFramescaperProjectStateFinishing(project: Record<string, unknown>) {
@@ -100,14 +101,4 @@ function stableId(value: Record<string, unknown>): string {
 function ids(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('finishing inherited IDs must be an array.');
 	return value.map(String);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

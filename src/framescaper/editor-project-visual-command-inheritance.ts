@@ -16,6 +16,7 @@ import {
 } from './editor-project-visual-validation.ts';
 import { adjustmentLayersAfterSplit } from './editor-adjustment-effect-membership.ts';
 import { conformRestoredSequenceVisualClips } from './editor-sequence-visual-rate-conformance.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 /** Apply inherited authority to its exact transitions projection, then restore visual-owned state. */
 export function applyInheritedFramescaperProjectCommandVisual(
@@ -208,14 +209,4 @@ function ownedIds(value: unknown, owns: (value: Record<string, unknown>) => bool
 
 function isVisual(value: Record<string, unknown>) {
 	return value.kind === 'still' || value.kind === 'generator';
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

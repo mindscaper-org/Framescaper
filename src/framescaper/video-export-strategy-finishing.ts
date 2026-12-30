@@ -63,6 +63,7 @@ import {
 	framescaperPictureBrowserResultFinishing,
 	framescaperPictureSinkResultFinishing,
 } from './video-export-picture-results-finishing.ts';
+import { requireRecordValue, requireArray as array } from '../common/foundation/required-value.ts';
 
 type PictureSinkEncoderFinishing = <Output>(
 	editorFfmpeg: unknown,
@@ -460,17 +461,9 @@ function stableId(value: unknown, name: string) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function records(value: unknown, name: string) {
 	return array(value, name).map((item, index) => dataRecord(item, `${name}[${String(index)}]`));
-}
-
-function array(value: unknown, name: string): unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
 }

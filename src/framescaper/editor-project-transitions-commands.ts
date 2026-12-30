@@ -39,6 +39,7 @@ import {
 	framescaperProjectRetimeFoundationTransitions,
 	validateFramescaperProjectTransitions,
 } from './editor-project-transitions-validation.ts';
+import { requireRecordValue as recordValue } from '../common/foundation/required-value.ts';
 
 export interface FramescaperVideoTransitionSetCommandTransitions {
 	readonly type: 'video-transition/set';
@@ -367,9 +368,4 @@ function stableId(value: unknown, name: string) {
 function tracks(project: Record<string, unknown>) {
 	if (!Array.isArray(project.tracks)) throw new TypeError('Framescaper transitions tracks must be an array.');
 	return project.tracks as Record<string, unknown>[];
-}
-
-function recordValue(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }

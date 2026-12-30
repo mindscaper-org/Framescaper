@@ -13,6 +13,7 @@ import {
 import { FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { validateFramescaperProjectSequence } from './editor-project-sequence-validation.ts';
 import { assertFramescaperProjectCompositionProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_COMPOSITION_SCHEMA_VERSION = 1 as const;
 
@@ -202,13 +203,6 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function dataRecords(value: unknown, name: string) {

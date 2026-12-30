@@ -12,6 +12,7 @@ import { normalizeAudioEditorClipboardDescriptorV7 } from '../common/editor/comm
 import {
 	AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
 } from '../common/editor/project-validation-budget.ts';
+import { requireRecordValue, requireNonEmptyString as stableId } from '../common/foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -119,10 +120,7 @@ function commandType(value: unknown) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
@@ -131,11 +129,4 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function stableId(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new TypeError(`${name} must be a non-empty string.`);
-	}
-	return value;
 }

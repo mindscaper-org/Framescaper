@@ -14,6 +14,7 @@ import type {
 	UnifiedExactRenderFinishingNode,
 } from '../common/editor/unified-exact-render-plan.ts';
 import type { FramescaperVideoExportFinishingAssetStoreFinishing } from './video-export-finishing-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export interface FramescaperVideoExportVisualAssetStoreFinishing extends FramescaperVideoExportFinishingAssetStoreFinishing {
 	decodeStillAsset?(request: {
@@ -175,8 +176,7 @@ function unique<Value>(values: readonly Value[], key: (value: Value) => string):
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function stableId(value: unknown, name: string) {

@@ -8,6 +8,7 @@ import {
 	type MixerGraphV21,
 } from '../common/editor/mixer-graph-v21.ts';
 import type { FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -327,8 +328,7 @@ function records(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function id(value: DataRecord, name: string) {

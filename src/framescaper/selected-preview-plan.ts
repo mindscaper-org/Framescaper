@@ -9,6 +9,7 @@ import type { FramescaperProjectFinishing } from './editor-project-finishing.ts'
 import { createFramescaperProjectUnifiedExactRenderPlanFinishing } from './editor-project-unified-render-plan-finishing.ts';
 import { createFramescaperProjectUnifiedExactRenderPlanV16 } from './editor-project-unified-render-plan-v16.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from './video-export-visual-freshness-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 type Data = Readonly<Record<string, unknown>>;
 
 export function createSelectedPreviewPlan(
@@ -98,8 +99,7 @@ function nonNegativeInteger(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

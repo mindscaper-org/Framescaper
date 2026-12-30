@@ -33,6 +33,7 @@ import {
 	type FramescaperUnifiedExactVisualRenderAuthority,
 } from './editor-project-unified-render-authority.ts';
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from './editor-project-unified-render-plan-native-media.ts';
+import { requireArray as array, requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export interface FramescaperSelectedRenderSessionOptionsNativeMedia {
 	readonly profile: unknown;
@@ -185,16 +186,4 @@ function exactOptions(value: unknown) {
 		}
 	}
 	return options as unknown as FramescaperSelectedRenderSessionOptionsNativeMedia;
-}
-
-function array(value: unknown, name: string): unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

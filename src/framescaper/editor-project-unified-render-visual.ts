@@ -31,6 +31,7 @@ import {
 	generatedNodeId,
 	type FramescaperUnifiedRenderFoundation,
 } from './editor-project-unified-render-core.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export interface FramescaperUnifiedVisualRenderNodes {
 	readonly nodes: readonly UnifiedExactRenderVisualNode[];
@@ -267,11 +268,6 @@ function array(value: Readonly<Record<string, unknown>>, key: string): unknown[]
 
 function records(value: unknown[], name: string) {
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function id(value: Record<string, unknown>, name: string) {

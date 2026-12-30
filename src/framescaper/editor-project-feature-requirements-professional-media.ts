@@ -23,6 +23,7 @@ import { FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_FEATURE_CAPABILITY_PROFILE } fro
 import { framescaperProjectVisualFoundationShapeProfessionalMedia } from './editor-project-professional-media-foundation.ts';
 import { FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectProfessionalMediaCandidateProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 const SOURCE_CHARACTERISTICS_REQUIREMENT: ProjectFeatureRequirement = Object.freeze({
 	id: PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.sourceCharacteristics,
@@ -167,12 +168,6 @@ function data(value: Record<string, unknown>, key: string, optional = false): un
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string): Record<string, unknown>[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

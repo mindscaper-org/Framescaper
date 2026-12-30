@@ -26,6 +26,7 @@ import {
 	type FramescaperProjectRetimeProfile,
 } from './editor-domain-runtime-profile.ts';
 import { admitFramescaperProjectRetimeStructure } from './editor-project-retime-structural-admission.ts';
+import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_VIDEO_KEYFRAMES_REQUIREMENT_RETIME = Object.freeze({
 	id: 'framescaper.video-keyframes',
@@ -236,11 +237,4 @@ function optionalDataProperty(value: Record<string, unknown>, key: string, name:
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

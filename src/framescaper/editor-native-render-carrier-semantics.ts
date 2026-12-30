@@ -16,6 +16,7 @@ import type { FramescaperProjectNativeMedia } from './editor-project-native-medi
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import type { FramescaperVideoExportPictureDispositionFinishing } from './video-export-visual-execution-finishing.ts';
 import { isFramescaperVideoVisualPlanFinishing } from './video-export-visual-plan-finishing.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export function assertFramescaperNativeCarrierFamiliesNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
@@ -219,11 +220,4 @@ export function framescaperNativeCarrierPictureCanvasNativeMedia(plan: ProductVi
 		frameRate: Object.freeze({ num: Number(frameRate.num), den: Number(frameRate.den) }),
 		fit: canvas.fit as 'contain' | 'cover' | 'stretch', backgroundColor: canvas.backgroundColor,
 	});
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

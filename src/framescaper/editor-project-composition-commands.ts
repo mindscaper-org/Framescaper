@@ -37,6 +37,7 @@ import {
 	type FramescaperProjectComposition,
 } from './editor-project-composition-validation.ts';
 import { framescaperProjectSequenceFoundationComposition } from './editor-project-composition-validation.ts';
+import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
 
 export interface FramescaperVideoCompositionSetCommandComposition {
 	readonly type: 'video-composition/set';
@@ -236,13 +237,6 @@ function findClip(project: FramescaperProjectComposition | Record<string, unknow
 function dataArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {

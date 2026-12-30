@@ -4,6 +4,7 @@ import { fingerprintNativeMediaPlan } from '../common/editor/native-media-plan-c
 import { sequenceFrameBoundarySample } from '../common/editor/sequence-frame-navigation.ts';
 import type { VideoFreezeFreshnessInputV1 } from '../common/editor/video-freeze-v24.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 /** Derive exact freshness for every V13 visual node intersecting one export range. */
 export function createFramescaperVideoExportVisualFreshnessFinishing(
@@ -108,8 +109,7 @@ function records(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function digest(value: unknown, name: string) {

@@ -48,6 +48,7 @@ import {
 	type FramescaperOpenFxAuthoringRequestNativeMedia,
 } from './editor-native-openfx-authoring-model.ts';
 import { cloneFramescaperProjectNativeMedia, type FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export {
 	framescaperNativeOpenFxActionBridgeAvailableNativeMedia,
@@ -489,13 +490,6 @@ function assertOptions(options: BindFramescaperNativeOpenFxActionNativeMediaOpti
 function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${label} is invalid.`);
 	return value;
-}
-
-function record(value: unknown, label: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${label} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function records(value: unknown, label: string) {

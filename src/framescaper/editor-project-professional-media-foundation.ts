@@ -7,6 +7,7 @@ import {
 import {
 	normalizeVideoSourceCharacteristicsV25,
 } from '../common/editor/video-source-professional-characteristics-v25.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 /** Build the exact transient visual source shape without weakening its validator. */
 export function framescaperProjectVisualFoundationShapeProfessionalMedia(
@@ -65,14 +66,4 @@ function sourceRate(source: Readonly<Record<string, unknown>>) {
 	if (!Number.isSafeInteger(rate.num) || Number(rate.num) <= 0
 		|| !Number.isSafeInteger(rate.den) || Number(rate.den) <= 0) return undefined;
 	return Object.freeze({ num: Number(rate.num), den: Number(rate.den) });
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

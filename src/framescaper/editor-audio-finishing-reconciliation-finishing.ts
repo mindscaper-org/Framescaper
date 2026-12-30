@@ -16,6 +16,7 @@ import {
 	normalizeFramescaperAudioFinishingFinishing,
 	type FramescaperAudioFinishingFinishing,
 } from './editor-audio-finishing-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 /**
  * Reconcile only references invalidated by an inherited structural edit. The
@@ -143,10 +144,7 @@ function id(value: Readonly<Record<string, unknown>>, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function records(value: unknown, name: string) {

@@ -17,6 +17,7 @@ import {
 import { FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_CAPABILITY_PROFILE } from './editor-project-feature-capability-profile-visual.ts';
 import { FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectVisualCandidateProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_VISUAL_VISUAL_REQUIREMENTS = Object.freeze({
 	stills: requirement('framescaper.video-stills', PROJECT_FEATURE_CAPABILITY_IDS.videoStills, 'Video stills'),
@@ -191,12 +192,6 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return candidate;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string): Record<string, unknown>[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

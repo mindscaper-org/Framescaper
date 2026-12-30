@@ -12,6 +12,7 @@ import type { FramescaperProjectRetime } from './editor-project-retime-validatio
 import { visitFramescaperRetimeClipCollections } from './editor-project-retime-clip-collections.ts';
 import { conformFramescaperVideoRetimeReplacementSnapshots } from './editor-project-retime-retime-replacement.ts';
 import { materializeFramescaperNestedVideoRetimeSequence } from './editor-project-sequence-nested-retime.ts';
+import { requireRecordValue, requireNonEmptyString as identifier } from '../common/foundation/required-value.ts';
 
 export type FramescaperVideoRetimeClipScopeRetime = 'timeline' | 'project-bin';
 
@@ -337,10 +338,7 @@ function visitClipCollections(
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
@@ -349,9 +347,4 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function identifier(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
 }

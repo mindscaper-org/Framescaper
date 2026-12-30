@@ -27,6 +27,7 @@ import {
 	normalizeFramescaperDialogueChainAddCommandFinishing,
 	type FramescaperDialogueChainAddCommandFinishing,
 } from './editor-audio-dialogue-chain-finishing.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export type FramescaperOwnedFinishingCommand = FramescaperOwnedFinishingCommandFinishing;
 export const snapshotFramescaperOwnedFinishingCommand = snapshotFramescaperOwnedFinishingCommandFinishing;
@@ -353,16 +354,4 @@ function stableId(value: unknown, name: string) {
 
 function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

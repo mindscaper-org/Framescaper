@@ -11,6 +11,7 @@ import {
 import { FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectOpenFxCandidateProfile } from './editor-domain-runtime-profile.ts';
 import { validateFramescaperProjectProfessionalMedia, type FramescaperProjectProfessionalMedia } from './editor-project-professional-media.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_OPENFX_SCHEMA_VERSION = 1 as const;
 export const FRAMESCAPER_PROJECT_OPENFX_MAXIMUM_OPENFX_EFFECTS = 100_000;
@@ -163,14 +164,4 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	const result = data(value, key);
 	if (!Array.isArray(result)) throw new TypeError(`${key} must be an array.`);
 	return result;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

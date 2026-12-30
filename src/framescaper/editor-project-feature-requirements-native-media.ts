@@ -14,6 +14,7 @@ import { FRAMESCAPER_OPENFX_OPENFX_REQUIREMENT } from './editor-project-feature-
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_FEATURE_CAPABILITY_PROFILE } from './editor-project-feature-capability-profile-native-media.ts';
 import { assertFramescaperProjectNativeMediaProfile } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectFinishingFoundationShapeNativeMedia } from './editor-project-native-media-foundation.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_NATIVE_MEDIA_SOURCE_CHARACTERISTICS_REQUIREMENT: ProjectFeatureRequirement = Object.freeze({
 	id: PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.sourceCharacteristics,
@@ -119,11 +120,6 @@ function array(value: Record<string, unknown>, key: string) {
 	if (!Array.isArray(value[key])) throw new TypeError(`${key} must be an array.`);
 	return value[key] as unknown[];
 }
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
 function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

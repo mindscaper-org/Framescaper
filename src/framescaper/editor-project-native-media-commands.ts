@@ -38,6 +38,7 @@ import {
 	validateFramescaperProjectNativeMedia,
 } from './editor-project-native-media-validation.ts';
 import type { FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export interface FramescaperProjectCommandBatchNativeMedia {
 	readonly type: 'batch';
@@ -421,6 +422,5 @@ function records(value: unknown, name: string) {
 	});
 }
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
+	return requireRecordValue(value, name);
 }

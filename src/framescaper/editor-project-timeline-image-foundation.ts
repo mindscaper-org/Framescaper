@@ -7,6 +7,7 @@ import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor-domai
 import { framescaperProjectFinishingFoundationShapeNativeMedia } from './editor-project-native-media-foundation.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
 import type { FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 /** Detach timelineImage and nativeMedia authority before asking an immutable finishing consumer. */
 export function framescaperProjectFinishingFoundationShapeTimelineImage(project: unknown): FramescaperProjectFinishing {
@@ -47,14 +48,4 @@ export function framescaperProjectNativeMediaFoundationShapeTimelineImage(projec
 		foundation,
 	);
 	return foundation as unknown as FramescaperProjectNativeMedia;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

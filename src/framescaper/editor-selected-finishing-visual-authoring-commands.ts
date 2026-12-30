@@ -40,6 +40,7 @@ import {
 } from './editor-selected-finishing-visual-authoring-model.ts';
 import { assertFramescaperProjectIdentity } from './editor-project-identity.ts';
 import { requireSelectedAdjustmentEffectId } from './editor-adjustment-effect-membership.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export type FramescaperSelectedFreezeCaptureRequest = FramescaperSelectedFreezeCaptureRequestFinishing;
 
@@ -514,8 +515,7 @@ function requireById(values: readonly Data[], id: string, name: string): Data {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

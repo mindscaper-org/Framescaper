@@ -2,6 +2,7 @@
 
 import { nativeMediaImageSequenceArchiveRootsV25 } from '../common/editor/native-media-image-sequence-v25.ts';
 import { planScapeVideoProxyArchiveAssets } from '../common/editor/scape-video-proxy-archive-plan.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 export type FramescaperProfessionalMediaArchiveAsset = {
 	readonly sourceId: string;
 	readonly kind: 'image-sequence-inventory' | 'image-sequence-source-pack' | 'video-proxy' | 'video-timing';
@@ -78,14 +79,4 @@ function addAsset(
 	if (assets.length >= 4_094) throw new RangeError('Professional archive roots exceed the archive ceiling.');
 	byId.set(asset.sourceId, asset);
 	assets.push(asset);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

@@ -65,6 +65,7 @@ import type { FramescaperCompositionFrameSource } from './editor-composition-lin
 
 import { materializeDrawables, decodeStill, disposeDrawables, type DrawableVideo } from './selected-finishing-preview-drawables.ts';
 import type { CreateFramescaperSupplementalPictureExecution } from './selected-finishing-supplemental-picture-execution.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -446,8 +447,7 @@ function nonNegativeInteger(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

@@ -21,6 +21,8 @@ import {
 } from './editor-project-sequence-nested-sequence.ts';
 import { materializeFramescaperNestedVideoClipSequence, projectNestedVideoEffectIdentities } from './editor-project-sequence-nested-retime.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../common/foundation/safe-integer-range.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const ID_PREFIX = 'framescaper-flat';
@@ -475,8 +477,7 @@ function freezeRecords<Value extends Readonly<Record<string, unknown>>>(values: 
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function recordArray(value: unknown, name: string): readonly Readonly<Record<string, unknown>>[] {
@@ -488,11 +489,6 @@ function assertEmptyCollection(value: unknown, name: string) {
 	if (!Array.isArray(value) || value.length !== 0) {
 		throw new RangeError(`${name} must be empty for exact nested playback materialization.`);
 	}
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string) {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { assertOfxEffectStateV26, type OfxEffectStateV26 } from '../common/editor/native-ofx-state-v26.ts';
+import { requireArray as array, requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_NATIVE_MEDIA_MAXIMUM_OPENFX_EFFECTS = 100_000;
 
@@ -85,14 +86,6 @@ function projectObjects(project: Record<string, unknown>) {
 	return new Map(values.map((value) => [String(value.id), value]));
 }
 
-function array(value: unknown, name: string): unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
-}
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
 function recordOrNull(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 }

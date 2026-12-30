@@ -15,6 +15,7 @@ import type { FramescaperOpenFxFrameDispositionNativeMedia } from './editor-open
 import type { UnifiedExactRenderPlanV16 } from '../common/editor/unified-exact-render-plan-v16.ts';
 import { bindFramescaperUnifiedRenderTimingSidecarsFinishing } from './editor-project-unified-render-timing-finishing.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from './video-export-visual-freshness-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export type { FramescaperVideoExportVisualAssetStoreFinishing } from './video-export-visual-assets-finishing.ts';
 
@@ -166,8 +167,7 @@ function requiredFinishing(plan: UnifiedExactRenderPlanV13 | UnifiedExactRenderP
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function stableId(value: unknown, name: string) {

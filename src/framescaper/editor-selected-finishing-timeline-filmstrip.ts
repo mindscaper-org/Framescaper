@@ -23,6 +23,7 @@ import type { CreateFramescaperOpenFxExactExecutionV16 } from './video-export-ex
 import { settleSelectedPreviewBorrower } from './selected-preview-borrower-settlement.ts';
 import type { FramescaperCompositionFrameSource } from './editor-composition-link-frame-source.ts';
 import type { FramescaperSelectedVisualPreviewOptionsFinishing } from './editor-selected-finishing-visual-preview.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 const CHECK = AbortSignal.prototype.throwIfAborted, FILL = Uint8Array.prototype.fill;
@@ -343,8 +344,7 @@ function text(value: unknown, name: string, maximum: number) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

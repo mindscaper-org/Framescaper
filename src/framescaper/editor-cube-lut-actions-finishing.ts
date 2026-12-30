@@ -15,6 +15,7 @@ import {
 } from '../common/editor/video-visual-presentation-v27.ts';
 import { snapshotFramescaperOwnedFinishingCommandFinishing } from './editor-project-finishing-finishing-command.ts';
 import { assertFramescaperProjectIdentity } from './editor-project-identity.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export type FramescaperCubeLutTarget = FramescaperCubeLutTargetFinishing;
 export const framescaperCubeLutActionsFor = framescaperCubeLutActionsFinishingFor;
@@ -328,8 +329,7 @@ function records(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function stableId(value: unknown, name: string) {

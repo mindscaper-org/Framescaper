@@ -6,6 +6,8 @@ import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime
 import type { FramescaperMulticameraCommandSequence } from './editor-project-sequence-multicam.ts';
 import type { FramescaperSequenceCommandSequence } from './editor-project-sequence-sequence.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
+import { requireRecordValue as dataRecord, requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../common/foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_NESTING_DEPTH = 32;
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_SUBSEQUENCES = 4_096;
@@ -315,26 +317,6 @@ function dataProperty(value: object, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function safeSum(left: number, right: number, name: string) {

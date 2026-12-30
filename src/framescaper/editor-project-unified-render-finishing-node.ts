@@ -4,6 +4,7 @@ import { compareCodeUnits } from '../common/editor/code-unit-order.ts';
 import type { UnifiedExactRenderFinishingNode, UnifiedExactRenderVisualNode } from '../common/editor/unified-exact-render-plan.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
 import { generatedNodeId, type FramescaperUnifiedRenderFoundation } from './editor-project-unified-render-core.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export function createFramescaperUnifiedFinishingNode(
 	project: FramescaperProjectFinishing,
@@ -69,16 +70,6 @@ function effectIds(value: unknown) {
 		}
 		return String((effect as Readonly<Record<string, unknown>>).id);
 	}).sort(compareCodeUnits);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
 function positiveInteger(value: unknown, name: string) {

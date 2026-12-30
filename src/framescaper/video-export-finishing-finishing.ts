@@ -29,6 +29,7 @@ import type { FramescaperProjectFinishing } from './editor-project-finishing.ts'
 import { createFramescaperProjectUnifiedExactRenderPlanFinishing } from './editor-project-unified-render-plan-finishing.ts';
 import { bindFramescaperUnifiedRenderTimingSidecarsFinishing } from './editor-project-unified-render-timing-finishing.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from './video-export-visual-freshness-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export interface FramescaperVideoExportFinishingAssetStoreFinishing {
 	loadMediaAsset(
@@ -387,6 +388,5 @@ function nonNegativeInteger(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }

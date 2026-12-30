@@ -26,6 +26,7 @@ import { FRAMESCAPER_COMPOSITION_PROJECT_FEATURE_CAPABILITY_PROFILE } from
 	'./editor-project-feature-capability-profile-composition.ts';
 import { FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectCompositionProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_VIDEO_COMPOSITION_REQUIREMENT_COMPOSITION = Object.freeze({
 	id: 'framescaper.video-geometry',
@@ -230,11 +231,4 @@ function optionalDataProperty(value: Record<string, unknown>, key: string, name:
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

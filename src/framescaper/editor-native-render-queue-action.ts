@@ -53,6 +53,7 @@ import {
 import type { FramescaperNativeRgbaFramePackV1Sink } from './native-render-frame-pack-v1.ts';
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from './editor-project-unified-render-plan-native-media.ts';
 import { cloneFramescaperProjectNativeMedia, type FramescaperProjectNativeMedia } from './editor-project-native-media.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 const SURFACES = Object.freeze(['render-queue-enqueue'] as const);
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -481,14 +482,6 @@ function serialize<Request, Result>(action: (request: Request) => Promise<Result
 		tail = next.then(() => undefined, () => undefined);
 		return next;
 	};
-}
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
-}
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError(`${name} is invalid.`);

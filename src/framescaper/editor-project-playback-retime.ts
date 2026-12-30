@@ -31,6 +31,7 @@ import {
 	framescaperPlaybackDeliveryProjection,
 	opaqueFramescaperPlaybackProjection,
 } from './editor-project-playback-projection.ts';
+import { requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
 
 export interface FramescaperPlaybackProjectServiceRetimeOptions {
 	readonly timingStore?: Pick<VideoTimingMediaStore, 'loadMediaAsset'>;
@@ -201,11 +202,4 @@ function dataRecord(value: unknown, name: string) {
 		throw new TypeError(`${name} must be a record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new TypeError(`${name} must be a non-empty string.`);
-	}
-	return value;
 }

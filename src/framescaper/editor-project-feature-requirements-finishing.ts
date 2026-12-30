@@ -20,6 +20,7 @@ import {
 import { withoutFramescaperDialogueChainsFinishing } from './editor-audio-dialogue-chain-finishing.ts';
 import { FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectFinishingProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_FINISHING_OWNED_REQUIREMENTS = Object.freeze({
 	colorManagement: requirement('framescaper.video-color-management', FRAMESCAPER_FINISHING_FEATURE_IDS.videoColorManagement, 'Managed video color'),
@@ -235,12 +236,6 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return candidate;
 }
 
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

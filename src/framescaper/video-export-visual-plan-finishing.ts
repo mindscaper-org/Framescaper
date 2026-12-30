@@ -21,6 +21,7 @@ import { getVideoExportFormat } from '../common/editor/video-export.js';
 import { createVisibleVideoTrackPredicate } from '../common/editor/video-track-visibility.js';
 import { compareRationals, normalizeRational, type Rational } from '../common/editor/timeline-time.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export interface FramescaperVideoVisualPlanFinishing extends ProductVideoExportPlan {
 	readonly version: 13;
@@ -343,8 +344,7 @@ function strings(value: unknown, name: string): readonly string[] {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function records(value: unknown, name: string) {

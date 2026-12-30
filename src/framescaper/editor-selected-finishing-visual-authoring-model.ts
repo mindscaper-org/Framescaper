@@ -119,6 +119,7 @@ export interface FramescaperSelectedVisualAuthoringModelFinishing {
 
 import { SELECTED_VISUAL_AUTHORING_SURFACE_COPY } from '../common/i18n/editor-selected-visual-authoring-copy.ts';
 import { resolveEditorCopyScope } from '../common/i18n/editor-copy-scope.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 export function createFramescaperSelectedVisualAuthoringModelFinishing(input: {
 	readonly copy?: Readonly<Record<string, string>>;
@@ -407,8 +408,7 @@ function data(value: unknown): Data {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

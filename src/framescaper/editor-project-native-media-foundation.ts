@@ -7,6 +7,7 @@ import { framescaperVideoSourceCharacteristicsVisualProjectionProfessionalMedia 
 import { FRAMESCAPER_OPENFX_OPENFX_REQUIREMENT } from './editor-project-feature-requirements-openfx.ts';
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import type { FramescaperProjectFinishing } from './editor-project-finishing.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 /** Detach nativeMedia-only authority before asking the immutable selected finishing validator. */
 export function framescaperProjectFinishingFoundationShapeNativeMedia(project: unknown): FramescaperProjectFinishing {
@@ -32,14 +33,4 @@ export function framescaperProjectFinishingFoundationShapeNativeMedia(project: u
 		foundation,
 	);
 	return foundation as FramescaperProjectFinishing;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

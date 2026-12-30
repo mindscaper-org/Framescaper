@@ -17,6 +17,8 @@ import {
 } from '../common/editor/mixer-graph-v21.ts';
 import { canonicalParameterAddressKey, type ParameterDescriptor } from '../common/editor/parameter-address.ts';
 import { resolveTerminalChannelWidths } from '../common/editor/terminal-channel-widths.ts';
+import { requirePositiveSafeInteger as positiveInteger } from '../common/foundation/safe-integer-range.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export interface FramescaperAudioFinishingFinishing {
 	readonly automationLanes: readonly AutomationLaneV21[];
@@ -111,21 +113,6 @@ function validateLane(lane: AutomationLaneV21, descriptor: ParameterDescriptor) 
 function id(value: Readonly<Record<string, unknown>>, name: string) {
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError(`${name}.id must be non-empty.`);
 	return value.id;
-}
-
-function positiveInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
 function recordArray(value: unknown, name: string): readonly Readonly<Record<string, unknown>>[] {

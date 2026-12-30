@@ -3,6 +3,7 @@
 import { createAddTrackCommand } from '../common/editor/commands/factories.ts';
 import { assertFramescaperProjectIdentity } from './editor-project-identity.ts';
 import type { FramescaperProjectTimelineImage } from './editor-project-timeline-image.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -110,8 +111,7 @@ function rangeIsClear(
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

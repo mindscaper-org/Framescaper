@@ -17,6 +17,7 @@ import {
 	validateFramescaperProjectRetime,
 	type FramescaperProjectRetime,
 } from './editor-project-retime-validation.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_TRANSITIONS_SCHEMA_VERSION = 1 as const;
 
@@ -251,16 +252,6 @@ function data(value: Record<string, unknown>, key: string): unknown {
 		throw new TypeError(`${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
 function compareText(left: string, right: string): number {

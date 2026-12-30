@@ -21,6 +21,7 @@ import {
 	soundVisualizerSpectrumWindowStarts,
 } from '../common/editor/sound-visualizer-spectrum-windows.ts';
 import { normalizeVideoGeneratorSourceV1 } from '../common/editor/video-visual-model-v24.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -456,10 +457,7 @@ function chunkSample(
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): readonly Data[] {

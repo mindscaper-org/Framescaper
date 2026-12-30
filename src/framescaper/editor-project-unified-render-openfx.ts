@@ -6,6 +6,7 @@ import {
 	generatedNodeId,
 	type FramescaperUnifiedRenderFoundation,
 } from './editor-project-unified-render-core.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 /** Select active attachment owners and retain every byte of their openFx state. */
 export function createFramescaperUnifiedOpenFxRenderNodes(
@@ -36,11 +37,6 @@ export function createFramescaperUnifiedOpenFxRenderNodes(
 		nodeId: generatedNodeId('openfx', state.instanceId, foundation.projectIdentities),
 		state,
 	})));
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function compareText(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }

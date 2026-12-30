@@ -25,6 +25,7 @@ import {
 import { FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectProfessionalMediaCandidateProfile } from './editor-domain-runtime-profile.ts';
 import { validateFramescaperProjectVisual, type FramescaperProjectVisual } from './editor-project-visual.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_PROJECT_PROFESSIONAL_MEDIA_SCHEMA_VERSION = 1 as const;
 
@@ -175,14 +176,4 @@ function data(value: Record<string, unknown>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${key} must be data.`);
 	return descriptor.value;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

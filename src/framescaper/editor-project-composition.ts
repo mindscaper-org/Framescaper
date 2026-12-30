@@ -21,6 +21,7 @@ import {
 	validateFramescaperProjectComposition,
 	type FramescaperProjectComposition,
 } from './editor-project-composition-validation.ts';
+import { requireRecordValue as dataRecord } from '../common/foundation/required-value.ts';
 
 export {
 	FRAMESCAPER_PROJECT_COMPOSITION_SCHEMA_VERSION,
@@ -97,11 +98,4 @@ function normalizeClipArray(value: unknown, name: string) {
 			delete clip.videoComposition;
 		}
 	}
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

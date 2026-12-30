@@ -21,6 +21,8 @@ import {
 } from '../common/editor/video-source-timing-view.ts';
 import type { FramescaperUnifiedExactRenderAuthority } from './editor-project-unified-render-authority.ts';
 import { generatedNodeId } from './editor-render-node-identity.ts';
+import { requireRecordValue as record, requireRecordArray as records } from '../common/foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger, requirePositiveSafeInteger as positiveInteger } from '../common/foundation/safe-integer-range.ts';
 export { generatedNodeId } from './editor-render-node-identity.ts';
 
 export interface FramescaperActiveVisualPlacement {
@@ -482,21 +484,11 @@ function data(value: Readonly<Record<string, unknown>>, key: string, name: strin
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function assertEmptyRecord(value: unknown, name: string) {
 	const candidate = record(value, name);
 	if (Reflect.ownKeys(candidate).length !== 0) {
 		throw new RangeError(`${name} contains render state that is not represented by unified plans V9-V13.`);
 	}
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
 
 function strings(value: unknown, name: string) {
@@ -524,16 +516,6 @@ function rational(value: unknown, name: string): { readonly num: number; readonl
 	const den = positiveInteger(data(candidate, 'den', name), `${name}.den`);
 	if (gcd(num, den) !== 1) throw new RangeError(`${name} must be reduced.`);
 	return Object.freeze({ num, den });
-}
-
-function nonNegativeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string) {

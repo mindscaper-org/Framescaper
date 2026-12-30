@@ -40,6 +40,7 @@ import { evaluateVideoMaskMatteRgbaV13 } from '../common/editor/video-mask-matte
 import type { VideoVisualPresentationV1 } from '../common/editor/video-visual-presentation-v27.ts';
 import { videoDeliveryColorChannels } from '../common/editor/video-delivery-color.ts';
 import { identityVisualPlacement, multiplyVisualMaskPlanes } from './visual-finishing-kernel.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 /** Reapply the single picture clip's presentation to a decoded linear backdrop. */
 export function applyVideoPresentationLinear(
@@ -310,8 +311,7 @@ export function sourceState(entry: UnifiedExactRenderVisualFrameEntryV13): Reado
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function throwIfAborted(signal: AbortSignal) {

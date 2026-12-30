@@ -4,6 +4,7 @@ import type {
 	FramescaperNativeRenderInputProducerAuthorityNativeMedia,
 	FramescaperNativeRenderInputRequestNativeMedia,
 } from './editor-native-render-input-producer.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAXIMUM_PLAN_BYTES = 65_536;
@@ -36,11 +37,4 @@ export function admitFramescaperNativeRenderInputRequestNativeMedia(
 		planPayload: row.planPayload, planFingerprint: row.planFingerprint,
 		projectId: row.projectId, projectRevision: Number(row.projectRevision),
 	});
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

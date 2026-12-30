@@ -3,6 +3,7 @@
 import { createAddTrackCommand } from '../common/editor/commands/factories.ts';
 import { createStableId } from '../common/editor/stable-id.js';
 import { assertFramescaperProjectIdentity } from './editor-project-identity.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Record<string, unknown>;
 type ReadonlyData = Readonly<Record<string, unknown>>;
@@ -150,10 +151,7 @@ function recordsOrEmpty(value: unknown) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function positiveInteger(value: unknown, name: string) {

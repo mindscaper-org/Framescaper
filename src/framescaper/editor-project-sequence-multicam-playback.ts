@@ -20,6 +20,8 @@ import {
 	validateFramescaperProjectSequence,
 	type FramescaperProjectSequence,
 } from './editor-project-sequence-validation.ts';
+import { requireRecordValue, requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../common/foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -182,23 +184,7 @@ function recordArray(value: unknown, name: string) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function safeAdd(left: number, right: number, name: string) {

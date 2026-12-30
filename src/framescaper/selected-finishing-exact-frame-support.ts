@@ -27,6 +27,7 @@ import { gradeUnifiedExactLinearSourceFrame, type UnifiedExactLinearSourceFrame 
 import { evaluateVideoMaskMatteRgbaV13 } from '../common/editor/video-mask-matte-rgba-v13.ts';
 import { videoDeliveryColorChannels } from '../common/editor/video-delivery-color.ts';
 import { identityVisualPlacement, multiplyVisualMaskPlanes } from './visual-finishing-kernel.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 const CHECK = AbortSignal.prototype.throwIfAborted;
@@ -288,8 +289,7 @@ export function requiredInterpretation(
 }
 
 export function record(value: unknown, name: string): Data {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 export function dimension(value: unknown, name: string) {

@@ -4,6 +4,7 @@ import type { FramescaperImageSourceCurrentV1 } from '../../common/editor/timeli
 import { serializeScapeProjectDocument } from '../../common/editor/scape-project-document.ts';
 import type { FramescaperProjectTimelineImage } from '../editor-project-timeline-image.ts';
 import type { FramescaperTimelineImageProjectCodecTimelineImage } from '../editor-timeline-image-publication-timeline-image.ts';
+import { requireRecordValue, requireRecordArray as records } from '../../common/foundation/required-value.ts';
 
 const TRANSITION_FIELDS = ['expected', 'project'] as const;
 export interface PreparedPublication {
@@ -191,11 +192,5 @@ export function closedRecord<const Fields extends readonly string[]>(
 }
 
 export function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
-function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordValue(value, name);
 }

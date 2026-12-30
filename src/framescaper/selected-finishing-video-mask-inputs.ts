@@ -4,6 +4,7 @@ import type { UnifiedExactRenderClipNode, UnifiedExactRenderFinishingNode } from
 import type { UnifiedExactRenderRgbaFrameV13 } from '../common/editor/unified-exact-render-finishing-consumers-v13.ts';
 import type { VideoMaskMatteGraphV1 } from '../common/editor/video-mask-matte-v24.ts';
 import { checkedFrame, mediaPresentation } from './selected-finishing-exact-frame-support.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 interface MediaIndex {
@@ -98,8 +99,7 @@ function requiredMaskSources(graph: VideoMaskMatteGraphV1) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 function frame(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);

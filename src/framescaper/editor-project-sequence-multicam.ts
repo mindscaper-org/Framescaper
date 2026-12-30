@@ -5,6 +5,8 @@ import { videoSourceTimingView, type VideoSourceTimingView } from '../common/edi
 import { resolveVideoSourceTimingViews } from '../common/editor/video-source-timing-views.ts';
 import { assertFramescaperProjectSequenceProfile } from './editor-domain-runtime-profile.ts';
 import type { FramescaperProjectSequence } from './editor-project-sequence-validation.ts';
+import { requireRecordValue as dataRecord, requireNonEmptyString as nonEmptyString } from '../common/foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../common/foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_MULTICAMERA_GROUPS = 1_024;
 export const FRAMESCAPER_SEQUENCE_MAXIMUM_MULTICAMERA_MEMBERS = 64;
@@ -500,27 +502,12 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-function dataRecord(value: unknown, name: string) {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function dataProperty(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function signedSafeInteger(value: unknown, name: string) {

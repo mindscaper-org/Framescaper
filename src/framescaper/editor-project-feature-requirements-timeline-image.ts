@@ -12,6 +12,7 @@ import { normalizeFramescaperProjectFeatureManifest } from './editor-project-fea
 import { FRAMESCAPER_TIMELINE_IMAGE_PROJECT_FEATURE_CAPABILITY_PROFILE } from './editor-project-feature-capability-profile-timeline-image.ts';
 import { assertFramescaperProjectTimelineImageProfile } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectNativeMediaFoundationShapeTimelineImage } from './editor-project-timeline-image-foundation.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_TIMELINE_IMAGE_TIMELINE_IMAGES_REQUIREMENT: ProjectFeatureRequirement = Object.freeze({
 	id: PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.timelineImages,
@@ -130,12 +131,6 @@ function normalizeManifest(project: Record<string, unknown>) {
 	});
 }
 
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string) {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

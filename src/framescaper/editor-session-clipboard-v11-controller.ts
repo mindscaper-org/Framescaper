@@ -14,6 +14,7 @@ import {
 } from './editor-session-clipboard-v11.ts';
 import { validateFramescaperProjectFinishing, type FramescaperProjectFinishing } from './editor-project-finishing.ts';
 import { prepareVisualClipboardCollisions } from './editor-session-clipboard-visual-collisions.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix?: string) => string;
@@ -492,8 +493,7 @@ function positiveInteger(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function records(value: unknown, name: string) {

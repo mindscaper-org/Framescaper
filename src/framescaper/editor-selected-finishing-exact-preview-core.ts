@@ -32,6 +32,7 @@ import type { FramescaperCompositionFrameSource } from './editor-composition-lin
 import { framescaperCompositionCapture, framescaperCompositionFrameAddress } from './editor-composition-link-finishing-port.ts';
 import { videoPreviewSrgbBytes } from '../common/editor/video-preview-output-encoding.ts';
 import type { CreateFramescaperSupplementalPictureExecution } from './selected-finishing-supplemental-picture-execution.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -476,8 +477,7 @@ function required<Value>(values: ReadonlyMap<string, Value>, id: string, name: s
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function records(value: unknown, name: string): Data[] {

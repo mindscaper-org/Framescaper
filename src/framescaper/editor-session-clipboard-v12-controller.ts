@@ -12,6 +12,7 @@ import {
 	framescaperSessionClipboardV11FoundationV12,
 	normalizeFramescaperSessionClipboardV12,
 } from './editor-session-clipboard-v12.ts';
+import { requireRecordValue } from '../common/foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix?: string) => string;
@@ -141,8 +142,7 @@ function stableId(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function deepFreeze<T>(value: T) {

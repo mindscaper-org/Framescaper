@@ -19,6 +19,7 @@ import {
 } from './editor-project-feature-requirements-retime.ts';
 import { FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_CAPABILITY_PROFILE } from './editor-project-feature-capability-profile-transitions.ts';
 import { assertFramescaperProjectTransitionsCandidateProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 const TRANSITION_REQUIREMENT_PREFIX = 'framescaper.video-transition';
 const TRANSITION_FEATURE_PREFIX = 'org.soundscaper.capability.video-transition';
@@ -171,14 +172,6 @@ function data(value: Record<string, unknown>, key: string, optional = false): un
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string): Record<string, unknown>[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

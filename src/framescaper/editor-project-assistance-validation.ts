@@ -22,6 +22,7 @@ import {
 } from './editor-project-timeline-image-validation.ts';
 import { FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { framescaperProjectTimelineImageFoundationShapeAssistance } from './editor-project-assistance-foundation.ts';
+import { requireRecordValue as record } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_ASSISTANCE_PROJECT_FIELDS = Object.freeze([
 	...FRAMESCAPER_TIMELINE_IMAGE_PROJECT_FIELDS,
@@ -85,11 +86,4 @@ function exactProject(value: unknown) {
 		}
 	}
 	return project;
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }

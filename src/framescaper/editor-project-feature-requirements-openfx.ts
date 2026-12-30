@@ -17,6 +17,7 @@ import {
 import { FRAMESCAPER_OPENFX_PROJECT_CANDIDATE_CAPABILITY_PROFILE } from './editor-project-feature-capability-profile-openfx.ts';
 import { FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE } from './editor-domain-runtime-profile.ts';
 import { assertFramescaperProjectOpenFxCandidateProfile } from './editor-domain-runtime-profile.ts';
+import { requireRecordValue as record, requireRecordArray } from '../common/foundation/required-value.ts';
 
 export const FRAMESCAPER_OPENFX_OPENFX_REQUIREMENT: ProjectFeatureRequirement = Object.freeze({
 	id: 'framescaper.openfx-effects',
@@ -159,14 +160,6 @@ function array(value: Record<string, unknown>, key: string): unknown[] {
 	return result;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
 function records(value: unknown, name: string): Record<string, unknown>[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return requireRecordArray(value, name);
 }

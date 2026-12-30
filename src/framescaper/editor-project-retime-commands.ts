@@ -72,6 +72,7 @@ import {
 	type FramescaperProjectRetime,
 } from './editor-project-retime-validation.ts';
 import { framescaperProjectSequenceFoundationComposition } from './editor-project-composition-validation.ts';
+import { requireRecordValue, requireNonEmptyString as stableId } from '../common/foundation/required-value.ts';
 
 export type FramescaperProjectCommandRetime =
 	| FramescaperProjectCommandComposition
@@ -529,10 +530,7 @@ function commandType(value: unknown) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
@@ -548,11 +546,6 @@ function clipDuration(clip: DataRecord, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError(`${name}.sequenceFrameCount must be a positive safe integer.`);
 	}
-	return value;
-}
-
-function stableId(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
