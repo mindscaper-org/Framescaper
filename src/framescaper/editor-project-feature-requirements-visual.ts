@@ -118,7 +118,7 @@ function foundationForTransitionsRequirements(
 	project: Record<string, unknown>,
 	manifest: ProjectFeatureRequirementsManifest,
 ): Record<string, unknown> {
-	const result = structuredClone(project) as Record<string, unknown>;
+	const result = structuredClone(project);
 	stripVisualState(result);
 	result.featureRequirements = withoutVisualRequirements(manifest);
 	return result;

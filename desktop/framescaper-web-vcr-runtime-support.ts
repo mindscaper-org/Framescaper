@@ -88,7 +88,7 @@ export function createFramescaperWebVcrRuntimeSessionStateV1(
 	};
 }
 
-const TRANSITIONS: Readonly<Record<WebVcrHostCaptureState, readonly WebVcrHostCaptureState[]>> = Object.freeze({
+const TRANSITIONS = Object.freeze({
 	ready: Object.freeze<WebVcrHostCaptureState[]>(['preparing']),
 	preparing: Object.freeze<WebVcrHostCaptureState[]>(['recording', 'finalizing', 'recovery']),
 	recording: Object.freeze<WebVcrHostCaptureState[]>(['finalizing', 'recovery']),

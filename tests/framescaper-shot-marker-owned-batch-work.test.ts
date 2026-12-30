@@ -73,7 +73,7 @@ test('current Frame append runs preserve interleaved and nested edits and refuse
 	const { project } = fixture(8);
 	const original = structuredClone(project);
 	const marker = (id: string, positionFrame: number) => ({ type: 'timeline-annotation/add' as const, annotation: {
-		id, sequenceId: String((project.sequences as readonly { id: string }[])[0]!.id), name: '', color: 'auto' as const,
+		id, sequenceId: String((project.sequences as readonly { id: string }[])[0].id), name: '', color: 'auto' as const,
 		batchId: null, opaqueExtensions: {}, kind: 'marker' as const, anchor: 'sample' as const, positionFrame,
 	} });
 	const command: FramescaperProjectCommandNativeMedia = { type: 'batch', commands: [

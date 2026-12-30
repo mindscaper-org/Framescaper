@@ -148,7 +148,7 @@ test('the runtime router selects authenticated GPU providers for all five graphs
 				if (role === 'moge') return { features: f([1, 768, h / 14, w / 14]) };
 				if (role === 'rvm') {
 					const state = Number(feeds.state.data[0]) + 1;
-					return { features: f([1, 1, 384, h / 16, w / 16], state), state_out: f(feeds.state!.dims, state) };
+					return { features: f([1, 1, 384, h / 16, w / 16], state), state_out: f(feeds.state.dims, state) };
 				}
 				if (role === 'stage1') return { baton: f([1, 1, 512, h / 16, w / 16], Number(feeds.rvm!.data[0])),
 					aux: f([1, 1, 4, h / 2, w / 2]) };

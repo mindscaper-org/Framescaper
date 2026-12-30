@@ -81,7 +81,7 @@ test('a filmstrip owns its copy of an injected output buffer that is reused acro
 		}),
 	});
 	assert.deepEqual(results?.map(({ pixels }) => Array.from(pixels)), [expected, expected]);
-	assert.notEqual(results![0]!.pixels.buffer, results![1]!.pixels.buffer);
+	assert.notEqual(results![0].pixels.buffer, results![1].pixels.buffer);
 	assert.ok(shared.every(value => value === 0));
 });
 
@@ -108,7 +108,7 @@ test('filmstrip rejects a distinct exact output cleanup failure and wipes its un
 		async decodeSource() { return { width: 2, height: 2, drawable: {}, dispose() {} }; } });
 	const { error } = await work.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
 	assert.equal(error, cleanup); assert.equal(dom.writes.length, 1); assert.ok(dom.clears > 0);
-	assert.equal(dom.readbacks.length, 1); assert.ok(dom.readbacks[0]!.every(value => value === 0));
+	assert.equal(dom.readbacks.length, 1); assert.ok(dom.readbacks[0].every(value => value === 0));
 	assert.deepEqual(Array.from(dom.outputs[0]!), expected);
 });
 

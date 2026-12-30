@@ -75,7 +75,7 @@ function applyAssistanceCommand(
 	const assistanceAssets = applyAssistanceAssetUpsertCommandV1(project.assistanceAssets, command);
 	if (command.commands.length > 0) {
 		const childCommand = command.commands.length === 1
-			? command.commands[0]!
+			? command.commands[0]
 			: { type: 'batch' as const, commands: command.commands };
 		const applied = applyFramescaperProjectCommandTimelineImage(
 			FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,

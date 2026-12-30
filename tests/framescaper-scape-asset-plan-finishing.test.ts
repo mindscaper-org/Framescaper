@@ -60,7 +60,7 @@ test('a still whose render backs a freeze fallback is collected under the freeze
 
 	assert.equal(references.length, 1);
 	assert.equal(references[0].role, 'freeze-render');
-	assert.equal(references[0]!.kind, 'framescaper-freeze-render');
+	assert.equal(references[0].kind, 'framescaper-freeze-render');
 	assert.equal(references[0].encoding, 'freeze-render-v1');
 	assert.equal(references[0].archiveId, 'framescaper:freeze-render:still-1');
 	assert.equal(references[0].entry, 'framescaper/finishing/freeze/still-1/body');

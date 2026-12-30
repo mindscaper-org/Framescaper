@@ -346,7 +346,7 @@ test('Framescaper selected entry modules have a closed versioned-boundary invent
 	for (const file of FRAMESCAPER_BASELINE_ENTRY_MODULES) {
 		const source = await readFile(new URL(`../src/framescaper/${file}`, import.meta.url), 'utf8');
 		for (const match of source.matchAll(/(?:from\s+|import\()['"](\.\/[^'"]*-v\d+[^'"]*)['"]/gu)) {
-			assert.equal(allowed.has(match[1]!), true, `${file} imports unregistered ${match[1]}`);
+			assert.equal(allowed.has(match[1]), true, `${file} imports unregistered ${match[1]}`);
 		}
 	}
 });

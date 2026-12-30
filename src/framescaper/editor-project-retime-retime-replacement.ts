@@ -47,7 +47,7 @@ export function conformFramescaperVideoRetimeReplacementSnapshots(
 			if (delta.num === 0n) return { mode: 'freeze' };
 			const original = snapshot.retimeMap.segments[left.index];
 			if (right.index === left.index + 1 && (original.mode === 'ramp-forward' || original.mode === 'ramp-reverse')) {
-				const oldDelta = subtract(fraction(snapshot.retimeMap.points[right.index]!.sourceFrame), fraction(snapshot.retimeMap.points[left.index]!.sourceFrame));
+				const oldDelta = subtract(fraction(snapshot.retimeMap.points[right.index].sourceFrame), fraction(snapshot.retimeMap.points[left.index].sourceFrame));
 				const oldSpan = snapshot.retimeMap.points[right.index].outerFrame - snapshot.retimeMap.points[left.index].outerFrame;
 				const scale = divide(multiply(delta, { num: BigInt(oldSpan), den: BigInt(right.outerFrame - left.outerFrame) }), oldDelta);
 				return { mode: original.mode,

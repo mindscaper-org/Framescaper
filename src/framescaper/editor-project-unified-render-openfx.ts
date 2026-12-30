@@ -32,7 +32,7 @@ export function createFramescaperUnifiedOpenFxRenderNodes(
 		}
 	}
 	return Object.freeze(active.map((state): UnifiedExactRenderOpenFxNode => Object.freeze({
-		kind: 'openfx' as const,
+		kind: 'openfx',
 		nodeId: generatedNodeId('openfx', state.instanceId, foundation.projectIdentities),
 		state,
 	})));

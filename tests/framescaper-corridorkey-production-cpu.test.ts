@@ -125,7 +125,7 @@ test('measured source reference records two recurrent frames with soft alpha and
 		assert.equal(frame.transparent + frame.partial + frame.opaque, 256 * 256);
 	}
 	for (const property of ['inputRgbaSha256', 'referenceRgbaSha256'] as const) {
-		assert.notEqual(measured.frames[0]![property], measured.frames[1]![property]);
+		assert.notEqual(measured.frames[0][property], measured.frames[1][property]);
 	}
 	assert.equal(measured.invocation.slice(0, 4).join(' '), 'node --import tsx scripts/models/validate-corridorkey-production-cpu-candidate.ts');
 	for (const flag of ['--runtime-root', '--model-root', '--source-root', '--python', '--output']) assert.ok(measured.invocation.includes(flag));
@@ -142,7 +142,7 @@ test('production CPU evidence also measures normal-keyer hint inference against 
 		assert.ok(frame.maximumRgbaError >= 0 && frame.maximumRgbaError <= 1);
 		assert.ok(frame.transparent > 0 && frame.partial > 0 && frame.opaque > 0);
 		assert.equal(frame.transparent + frame.partial + frame.opaque, 256 * 256);
-		assert.notEqual(frame.nativeRgbaSha256, measured.frames[frame.ordinal]!.nativeRgbaSha256);
+		assert.notEqual(frame.nativeRgbaSha256, measured.frames[frame.ordinal].nativeRgbaSha256);
 	}
 	for (const path of ['desktop/assistance-corridorkey-hint.ts', 'src/common/editor/video-chroma-key.ts',
 		'src/common/editor/assistance/corridorkey-hint-settings.ts']) {

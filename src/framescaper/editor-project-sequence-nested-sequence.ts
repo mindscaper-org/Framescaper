@@ -110,7 +110,7 @@ export function mapFramescaperNestedSequenceFrameSequence(
 	const rates = sequenceRates(project);
 	let frame = integer(request.sourceFrame);
 	for (let index = path.length - 1; index >= 0; index -= 1) {
-		const subsequence = path[index]!;
+		const subsequence = path[index];
 		const sourceStart = integer(subsequence.sourceInFrame);
 		const sourceEnd = integer(subsequence.sourceInFrame + subsequence.sourceFrameCount);
 		if (compare(frame, sourceStart) < 0 || compare(frame, sourceEnd) > 0) {
@@ -255,9 +255,9 @@ function clipBindings(
 	sequences: ReadonlyMap<string, SequenceBinding>,
 	visuals?: FramescaperNestedVisualPlaybackSequence['clipsByTrackId'],
 ): ReadonlyMap<string, readonly ClipBinding[]> {
-	const tracks = new Map((project.tracks as readonly Readonly<Record<string, unknown>>[])
+	const tracks = new Map((project.tracks)
 		.map((track) => [String(track.id), track]));
-	const clips = new Map((project.clips as readonly Readonly<Record<string, unknown>>[])
+	const clips = new Map((project.clips)
 		.map((clip) => [String(clip.id), clip]));
 	const result = new Map<string, ClipBinding[]>();
 	for (const sequence of sequences.values()) for (const trackId of sequence.trackIds) {
@@ -394,7 +394,7 @@ function compareFlattened(left: FramescaperFlattenedSequenceClipSequence, right:
 
 function compareStringArrays(left: readonly string[], right: readonly string[]): number {
 	for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
-		const result = compareStrings(left[index]!, right[index]!);
+		const result = compareStrings(left[index], right[index]);
 		if (result !== 0) return result;
 	}
 	return left.length - right.length;

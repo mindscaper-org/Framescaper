@@ -102,7 +102,7 @@ test('permission inventory, device changes, source settings and preview resource
 		createPreviewSurface(source) {
 			events.push(`surface:create:${source.sourceId}`);
 			return {
-				url: `blob:preview-${String((source.stream as { id: string }).id)}`,
+				url: `blob:preview-${String((source.stream).id)}`,
 				stream: source.stream,
 				async dispose() { events.push(`surface:dispose:${source.sourceId}`); },
 			};

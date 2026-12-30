@@ -146,7 +146,7 @@ export async function openFramescaperCompositionLinkOwnerRepository(options: Rea
 		}); preparations.add(prepared); return prepared;
 	}
 	function single(prepared: PreparedFramescaperCompositionLinkOwnerTransitions): PreparedFramescaperCompositionLinkOwner {
-		return Object.freeze({ state: prepared.states[0]!.state, commit: prepared.commit, rollback: prepared.rollback });
+		return Object.freeze({ state: prepared.states[0].state, commit: prepared.commit, rollback: prepared.rollback });
 	}
 	function prepareTransitions(ownerProjectId: string, transitions: readonly Readonly<{ sourceId: string; transition: FramescaperCompositionLinkOwnerTransition }>[]): Promise<PreparedFramescaperCompositionLinkOwnerTransitions> {
 		return start(async () => {

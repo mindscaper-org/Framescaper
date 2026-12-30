@@ -219,7 +219,7 @@ function parameterState(
 	if (parameters.length !== plugin.parameters.length) throw new Error('OpenFX parameter state must be complete.');
 	for (let index = 0; index < plugin.parameters.length; index += 1) {
 		const descriptor = plugin.parameters[index];
-		const state = parameters[index]!;
+		const state = parameters[index];
 		if (state.name !== descriptor.name || state.type !== descriptor.type
 			|| (!descriptor.animates && state.keyframes.length !== 0)) {
 			throw new Error('OpenFX parameter state does not match its complete descriptor order.');

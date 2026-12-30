@@ -198,7 +198,7 @@ function options(overrides: Data = {}): Data {
 	};
 }
 
-function paste(board: Data = finishing(), opts: Data = options()) {
+function paste(board = finishing(), opts = options()) {
 	return prepareFramescaperFinishingClipboardPasteV11(board, opts as never) as unknown as Data;
 }
 

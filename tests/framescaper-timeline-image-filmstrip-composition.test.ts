@@ -220,7 +220,7 @@ test('image filmstrip reuses one clip timing mapper for a batch of cells', async
 test('a filmstrip refuses a wrong-sample inherited result and erases its pixels', async () => {
 	const pixels = solidPixels(17, 34, 51);
 	await assert.rejects(() => render([frame('video-cell', 'video-clip', 'video-source', 24_000)],
-		scene(), async (request) => [inheritedFrame({ ...request.frames[0]!, timelineSample: 0 }, pixels)]),
+		scene(), async (request) => [inheritedFrame({ ...request.frames[0], timelineSample: 0 }, pixels)]),
 	/inherited .*filmstrip.*requested cell/u);
 	assertZeroized([pixels], 'a wrong-sample result cannot be published');
 });
@@ -259,7 +259,7 @@ test('an image-route failure zeroizes earlier image copies and every inherited o
 			imageClip('available-clip', available.source.id),
 			imageClip('unavailable-clip', unavailable.source.id),
 		],
-	}), async (request) => [inheritedFrame(request.frames[0]!, inheritedPixels)]), {
+	}), async (request) => [inheritedFrame(request.frames[0], inheritedPixels)]), {
 		message: /image frame pack unavailable-source is unavailable/u,
 	});
 
@@ -294,7 +294,7 @@ test('a filmstrip cancelled while waiting for rendered video erases its unpublis
 	], { ...scene(), signal: controller.signal }, async (request) => {
 		await Promise.resolve();
 		controller.abort(reason);
-		return [inheritedFrame(request.frames[0]!, pixels)];
+		return [inheritedFrame(request.frames[0], pixels)];
 	}), (error: unknown) => error === reason);
 	assertZeroized([pixels], 'retired inherited frames are released');
 });

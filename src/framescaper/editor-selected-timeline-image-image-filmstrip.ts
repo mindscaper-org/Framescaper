@@ -135,7 +135,7 @@ export async function createFramescaperSelectedTimelineFilmstripTimelineImage(
 			if (!frame || frame.key !== request.key || frame.timelineSample !== request.timelineSample) {
 				throw new Error('The inherited timelineImage filmstrip changed a requested cell.');
 			}
-			output[inheritedIndexes[index]!] = frame;
+			output[inheritedIndexes[index]] = frame;
 		}
 		return Object.freeze(output);
 	}, async () => {

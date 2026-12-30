@@ -42,7 +42,7 @@ export function createCaptionTimeline<Cue extends CaptionInterval>(cues: readonl
 			else active.add(index);
 		}
 		if (cursor !== previous) visible = active.size === 0 ? empty
-			: [...active].sort((left, right) => left - right).map(index => cues[index]!);
+			: [...active].sort((left, right) => left - right).map(index => cues[index]);
 		return visible;
 	}
 }

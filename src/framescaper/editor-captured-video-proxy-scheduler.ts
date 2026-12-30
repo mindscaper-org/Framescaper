@@ -190,7 +190,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 				);
 				assertMatchingExistingAttachment(target, request.expectedContentSha256);
 				const reconciliation = pending ?? Object.freeze({
-					outcome: 'committed' as const, base, target: base, cleanupOperation: null,
+					outcome: 'committed', base, target: base, cleanupOperation: null,
 				});
 				if (projectFingerprint(dependencies, reconciliation.target)
 					!== projectFingerprint(dependencies, base)) {
@@ -357,7 +357,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 						if (error instanceof CapturedVideoProxyDesktopCommittedReconciliationError) {
 							committed = true;
 							landed.set(reconciliationKey, Object.freeze({
-								outcome: 'committed' as const, base: latest,
+								outcome: 'committed', base: latest,
 								target: error.target,
 								cleanupOperation,
 							}));
@@ -369,7 +369,7 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 						if (error instanceof CapturedVideoProxyDesktopIndeterminateReconciliationError) {
 							committed = true;
 							landed.set(reconciliationKey, Object.freeze({
-								outcome: 'indeterminate' as const,
+								outcome: 'indeterminate',
 								base: error.base,
 								target: error.target,
 								cleanupOperation,

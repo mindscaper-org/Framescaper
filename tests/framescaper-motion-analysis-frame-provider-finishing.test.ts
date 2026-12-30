@@ -314,7 +314,7 @@ test('a frame beyond the timing asset extent is refused rather than extrapolated
 
 test('a timing asset that is missing, corrupt, or bound to another source refuses the run', async () => {
 	const published = timingAsset();
-	const media = new Map<string, BlobLike>([['video-source', new Blob([BODY as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })]]);
+	const media = new Map<string, BlobLike>([['video-source', new Blob([BODY], { type: 'video/mp4' })]]);
 	const rejects = async (assets: ReadonlyMap<string, BlobLike>, reference: unknown, pattern: RegExp) => {
 		const provider = providerFor({ store: storeHarness({ assets }).store });
 		await assert.rejects(provider(request({ source: videoSource({ timingAsset: reference }) })), pattern);
@@ -416,7 +416,7 @@ function storeHarness(
 	const loads: { key: string; signal: AbortSignal | undefined }[] = [];
 	const linkedCalls: { projectId: string; source: Data }[] = [];
 	const assets = options.assets
-		?? new Map<string, BlobLike>([['video-source', new Blob([BODY as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })]]);
+		?? new Map<string, BlobLike>([['video-source', new Blob([BODY], { type: 'video/mp4' })]]);
 	const store: FakeStore = {
 		loadMediaAsset: async (key, loadOptions) => {
 			loads.push({ key, signal: loadOptions?.signal });
@@ -466,7 +466,7 @@ function timingAsset(): Readonly<{ reference: Data & { storageKey: string }; byt
 
 function timingAssets(published: ReturnType<typeof timingAsset>): ReadonlyMap<string, BlobLike> {
 	return new Map<string, BlobLike>([
-		['video-source', new Blob([BODY as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })],
+		['video-source', new Blob([BODY], { type: 'video/mp4' })],
 		[published.reference.storageKey, new Blob([published.bytes as Uint8Array<ArrayBuffer>])],
 	]);
 }

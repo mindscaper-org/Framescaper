@@ -95,7 +95,7 @@ test('complete resource identity/order and full native project freshness are req
 	const value = fixture(), held = deferred<void>(), entered = deferred<void>();
 	const execute = async (request: Parameters<ReturnType<typeof createFramescaperOpenFxExecutionForResourceFoundationV16>['execute']>[0]) => {
 		entered.resolve(); await held.promise;
-		return { mode: 'render' as const, rgba: request.inputs[0]!.rgba, backend: 'cpu' as const, retriedOnCpu: false, reportsDegradation: false };
+		return { mode: 'render' as const, rgba: request.inputs[0].rgba, backend: 'cpu' as const, retriedOnCpu: false, reportsDegradation: false };
 	};
 	const options = { profile: NATIVE, project: value.project, foundationPlan: value.plan, timingViews: value.timingViews, execute };
 	const changedPlan = createUnifiedExactRenderPlanV16({ ...value.plan, nodes: value.plan.nodes.map(node => node.kind === 'clip'

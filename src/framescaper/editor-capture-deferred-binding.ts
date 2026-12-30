@@ -216,7 +216,7 @@ export function createDeferredFramescaperCaptureAppBinding(
 		sealForShutdown: deferAsync('sealForShutdown'),
 	});
 
-	const webVcrActions: Readonly<FramescaperWebVcrActions> = Object.freeze({
+	const webVcrActions = Object.freeze({
 		activate: deferWebVcr('activate'),
 		close: deferWebVcr('close'),
 		navigate: deferWebVcr('navigate'),

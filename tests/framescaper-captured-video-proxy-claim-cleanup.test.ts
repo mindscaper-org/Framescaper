@@ -35,7 +35,7 @@ function cleanup(
 ): CapturedVideoProxyClaimCleanup {
 	return {
 		cleanupOperation: async (_operation, scope) => {
-			observed?.(scope as Scope);
+			observed?.(scope);
 			return implementation();
 		},
 	};

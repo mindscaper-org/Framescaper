@@ -103,8 +103,8 @@ interface Harness {
 }
 
 function harness(
-	options: Data = generatorOptions(),
-	dependencies: Data = keyedEncoders(),
+	options = generatorOptions(),
+	dependencies = keyedEncoders(),
 	createSupplemental?: unknown,
 ): Harness {
 	const project = projectOf(options);

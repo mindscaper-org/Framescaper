@@ -74,8 +74,8 @@ export function createFramescaperVideoVisualPlanFinishing(
 		kind: 'staged-audio-mix', channelLayout: audioLayout,
 	}));
 	return Object.freeze({
-		version: 13 as const,
-		strategy: 'framescaper-visual-rgba' as const,
+		version: 13,
+		strategy: 'framescaper-visual-rgba',
 		format: format.id,
 		extension: format.extension,
 		mimeType: format.mimeType,
@@ -287,7 +287,7 @@ function primarySequence(project: FramescaperProjectFinishing) {
 	const sequence = records(project.sequences, 'finishing visual sequences')
 		.find(({ id }) => id === project.primarySequenceId);
 	if (!sequence) throw new ReferenceError('finishing visual export primary sequence is unavailable.');
-	return sequence as Readonly<Record<string, unknown>>;
+	return sequence;
 }
 
 function positiveRate(value: unknown, name: string) {

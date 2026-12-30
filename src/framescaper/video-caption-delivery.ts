@@ -157,7 +157,7 @@ export function createFramescaperCaptionDeliveryAdapter(
 	});
 	const fontSubsetIds = Object.freeze([...videoBurnInFontSubsetIds(burnInStage)].sort());
 	const delivery = Object.freeze({
-		stage: 'post-finishing-delivery' as const,
+		stage: 'post-finishing-delivery',
 		trackId: track.id,
 		cueSetSha256,
 		mux: muxDocument === null ? null : Object.freeze({

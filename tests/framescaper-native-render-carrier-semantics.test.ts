@@ -340,7 +340,7 @@ test('verified professional-media and OpenFX nodes project away from the V13 car
 		...plan.nodes,
 		{
 			kind: 'professional-media', nodeId: 'pm-node',
-			sourceNodeId: plan.sources[0]!.nodeId, exportAuthority: 'original',
+			sourceNodeId: plan.sources[0].nodeId, exportAuthority: 'original',
 		},
 		openFxNode('ofx-node', 'instance-a', true),
 	];

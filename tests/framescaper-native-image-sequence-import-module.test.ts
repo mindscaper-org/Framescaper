@@ -107,7 +107,7 @@ function harness(names: readonly string[] = ['shot.0001.png', 'shot.0002.png', '
 
 	const state = {
 		project: project(),
-		files: names.map((name, index) => selectedFile(name, FRAME_BYTES[index % FRAME_BYTES.length]!)),
+		files: names.map((name, index) => selectedFile(name, FRAME_BYTES[index % FRAME_BYTES.length])),
 		usable: (_call: number) => true,
 		admit: (request: Request): unknown => admissionResponse(request),
 		writer: (value: Data) => value,
@@ -262,9 +262,9 @@ test('the published inventory carries the per-frame digests its storage key is b
 test('the packed payload follows numeric frame order rather than the selected order', async () => {
 	const fixture = harness();
 	fixture.state.files = [
-		selectedFile('shot.0003.png', FRAME_BYTES[2]!),
-		selectedFile('shot.0001.png', FRAME_BYTES[0]!),
-		selectedFile('shot.0002.png', FRAME_BYTES[1]!),
+		selectedFile('shot.0003.png', FRAME_BYTES[2]),
+		selectedFile('shot.0001.png', FRAME_BYTES[0]),
+		selectedFile('shot.0002.png', FRAME_BYTES[1]),
 	];
 
 	await fixture.run();
@@ -438,8 +438,8 @@ test('a project replaced during a selected frame read releases the input before 
 	const retired = new DOMException('Image sequence owner changed', 'AbortError');
 	let secondReads = 0;
 	fixture.state.files = [
-		{ ...first!, async *chunks() { reading.resolve(); await resumed.promise; yield* first!.chunks(); } },
-		{ ...second!, chunks() { secondReads++; return second!.chunks(); } },
+		{ ...first, async *chunks() { reading.resolve(); await resumed.promise; yield* first.chunks(); } },
+		{ ...second, chunks() { secondReads++; return second.chunks(); } },
 		...fixture.state.files.slice(2),
 	];
 	const importing = assert.rejects(fixture.run({ assertCurrent() {

@@ -31,7 +31,7 @@ function project(overrides: Data = {}): Data {
 	};
 }
 
-function fence(source: Data = project()) {
+function fence(source = project()) {
 	return createFramescaperFence(source);
 }
 
@@ -45,7 +45,7 @@ function store(): never {
 	return { loadSource: async () => null } as unknown as never;
 }
 
-function author(surface: string, request: unknown, source: Data = project()): Promise<unknown> {
+function author(surface: string, request: unknown, source = project()): Promise<unknown> {
 	return prepare({ surface: surface as never, project: source, store: store(), request } as never);
 }
 

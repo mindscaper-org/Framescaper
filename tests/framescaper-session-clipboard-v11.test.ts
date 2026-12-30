@@ -52,7 +52,7 @@ function descriptor(source: Data): Data {
 	};
 }
 
-function clipboard(source: Data = project()) {
+function clipboard(source = project()) {
 	return createFramescaperSessionClipboardV11(
 		PROFILE,
 		source,

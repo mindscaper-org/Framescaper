@@ -34,7 +34,7 @@ function request(overrides: Data = {}): Data {
 	};
 }
 
-function place(value: Data, requestValue: Data = request()) {
+function place(value: Data, requestValue = request()) {
 	return createFramescaperImageBatchPlacementTimelineImage(
 		value,
 		requestValue as never,

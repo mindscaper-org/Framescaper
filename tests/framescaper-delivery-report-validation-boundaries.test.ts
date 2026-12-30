@@ -25,7 +25,7 @@ function report() {
 test('nested report scope accessors are refused before cloning can invoke them', () => {
 	const value = report();
 	let called = false;
-	value.items[0]!.scope = Object.defineProperty({}, 'kind', {
+	value.items[0].scope = Object.defineProperty({}, 'kind', {
 		enumerable: true,
 		get() { called = true; return 'delivery'; },
 	}) as { kind: string };
@@ -36,7 +36,7 @@ test('nested report scope accessors are refused before cloning can invoke them',
 test('nested report data accessors are refused before cloning can invoke them', () => {
 	const value = report();
 	let called = false;
-	value.items[0]!.data = Object.defineProperty({}, 'nested', {
+	value.items[0].data = Object.defineProperty({}, 'nested', {
 		enumerable: true,
 		get() { called = true; return { frames: [1, 2] }; },
 	}) as { nested: { frames: number[] } };
@@ -47,10 +47,10 @@ test('nested report data accessors are refused before cloning can invoke them', 
 test('report snapshots own detached, deeply frozen item data', () => {
 	const value = report();
 	const snapshot = snapshotDeliveryReport(value);
-	value.items[0]!.data.nested.frames[0] = 99;
-	assert.deepEqual(snapshot.items[0]!.data, { nested: { frames: [1, 2] } });
-	assert.equal(Object.isFrozen(snapshot.items[0]!.data), true);
-	assert.equal(Object.isFrozen((snapshot.items[0]!.data.nested as { frames: number[] }).frames), true);
+	value.items[0].data.nested.frames[0] = 99;
+	assert.deepEqual(snapshot.items[0].data, { nested: { frames: [1, 2] } });
+	assert.equal(Object.isFrozen(snapshot.items[0].data), true);
+	assert.equal(Object.isFrozen((snapshot.items[0]!.data.nested).frames), true);
 });
 
 test('delivery report counts must equal the disposition inventory', () => {

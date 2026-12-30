@@ -58,7 +58,7 @@ test('the maintained nativeMedia selected export pairs current16 cube rendering 
 		async loadMediaAsset(key) { loads.push(key); assert.equal(key, ref.storageKey); assert.deepEqual(captures, ['video-clip']); return new Blob([body]); },
 	}, async request => {
 		pluginCalls++; assert.equal(request.plan.version, 14); assert.equal(request.instanceId, 'ofx-instance');
-		assert.deepEqual(Array.from(request.inputs[0]!.rgba.pixels), cube);
+		assert.deepEqual(Array.from(request.inputs[0].rgba.pixels), cube);
 		const rgba = request.inputs[0].rgba, pixels = new Uint8Array(rgba.pixels.length);
 		for (let index = 0; index < pixels.length; index += 4) pixels.set([rgba.pixels[index+1], rgba.pixels[index+2], rgba.pixels[index], rgba.pixels[index+3]], index);
 		return { mode: 'render', rgba: { width: 2, height: 2, pixels }, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false };

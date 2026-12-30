@@ -103,7 +103,7 @@ function foundationForRetimeRequirements(
 	project: Record<string, unknown>,
 	manifest: ProjectFeatureRequirementsManifest,
 ): Record<string, unknown> {
-	const result = structuredClone(project) as Record<string, unknown>;
+	const result = structuredClone(project);
 	result.schemaVersion =  1;
 	result.featureRequirements = withoutTransitionRequirements(manifest);
 	for (const track of records(result.tracks, 'tracks')) delete track.videoTransitions;

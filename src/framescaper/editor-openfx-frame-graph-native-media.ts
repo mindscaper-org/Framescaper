@@ -356,7 +356,7 @@ function frame(value: unknown, plan: UnifiedExactRenderPlanV14, name: string) {
 }
 
 function cloneFrame(value: FramescaperOpenFxFrameNativeMedia): FramescaperOpenFxFrameNativeMedia {
-	return Object.freeze({ width: value.width, height: value.height, pixels: value.pixels.slice() as Uint8Array<ArrayBuffer> });
+	return Object.freeze({ width: value.width, height: value.height, pixels: value.pixels.slice() });
 }
 
 function transparent(plan: UnifiedExactRenderPlanV14): FramescaperOpenFxFrameNativeMedia {

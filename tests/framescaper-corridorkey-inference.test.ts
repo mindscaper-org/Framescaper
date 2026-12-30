@@ -83,7 +83,7 @@ function prediction(role: Role, feeds: Tensors): Tensors {
 	if (role === 'rvm') {
 		const prior = feeds.state.data as Float32Array;
 		return { features: float([1, 1, 384, h / 16, w / 16], 3),
-			state_out: new Tensor('float32', Float32Array.from(prior, value => value + 1), feeds.state!.dims) };
+			state_out: new Tensor('float32', Float32Array.from(prior, value => value + 1), feeds.state.dims) };
 	}
 	if (role === 'stage1') return { baton: float([1, 1, 512, h / 16, w / 16], 4),
 		aux: float([1, 1, 4, h / 2, w / 2], 5) };

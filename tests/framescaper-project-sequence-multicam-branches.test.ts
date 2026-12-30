@@ -128,7 +128,7 @@ test('the group document must be an exact Framescaper 1.0 envelope with the inde
 });
 
 test('a groups collection must be a dense array of exactly the known group fields', () => {
-	const withoutId: Data = groupA();
+	const withoutId = groupA();
 	delete withoutId.id;
 	const accessorId = Object.defineProperties({}, {
 		...Object.getOwnPropertyDescriptors(groupA()),

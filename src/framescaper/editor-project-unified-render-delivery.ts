@@ -295,7 +295,7 @@ function createCompanionAudioBundle(
 		fileName,
 		planFingerprint: planFingerprint.sha256,
 		authorityFingerprint: authorityFingerprint.sha256,
-		recoveryClass: 'atomic-restart' as const,
+		recoveryClass: 'atomic-restart',
 	});
 	return Object.freeze({
 		authority, choice, authorityPayload: authorityFingerprint.canonical,

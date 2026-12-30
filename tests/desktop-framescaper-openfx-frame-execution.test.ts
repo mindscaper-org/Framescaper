@@ -68,7 +68,7 @@ test('main refuses renderer-authored handles, changed fingerprints, input identi
 		execute: async () => bypass('missing'),
 	});
 	await assert.rejects(() => service.execute({ ...fixture.request,
-		inputs: [{ ...fixture.request.inputs[0]!, sourceRef: 'forged-source' }],
+		inputs: [{ ...fixture.request.inputs[0], sourceRef: 'forged-source' }],
 	}), /named planes|identity/iu);
 	inventory = [{ ...plugin(), binarySha256: 'b8'.repeat(32) }] as never;
 	assert.deepEqual(await service.execute(fixture.request), {

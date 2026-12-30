@@ -125,13 +125,13 @@ export function createFramescaperWebVcrGuestWindowOptionsV1(
 	const offscreen = Object.freeze({ deviceScaleFactor: profile.scale });
 	const webPreferences = Object.freeze({
 		partition: FRAMESCAPER_WEB_VCR_PARTITION,
-		sandbox: true as const,
-		contextIsolation: true as const,
-		nodeIntegration: false as const,
-		nodeIntegrationInSubFrames: false as const,
-		webSecurity: true as const,
-		allowRunningInsecureContent: false as const,
-		backgroundThrottling: false as const,
+		sandbox: true,
+		contextIsolation: true,
+		nodeIntegration: false,
+		nodeIntegrationInSubFrames: false,
+		webSecurity: true,
+		allowRunningInsecureContent: false,
+		backgroundThrottling: false,
 		offscreen,
 	});
 	return Object.freeze({

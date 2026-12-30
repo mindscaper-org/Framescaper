@@ -63,7 +63,7 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 		sampleRate: number; windowStartFrame: number; timelineFrame: number }>()];
 	let readCount = 0;
 	const reader = {
-		window: () => reads[readCount++]!.promise,
+		window: () => reads[readCount++].promise,
 		dispose() {},
 	};
 	const preview = createSelectedFinishingSoundVisualizerPreview({
@@ -77,12 +77,12 @@ test('live visualizer preview paints idle immediately and discards an old seek r
 	preview.update(entry, 1_024, 1);
 	assert.equal(readCount, 1, 'playback coalesces overlapping PCM reads');
 	const idleAfterSeek = painted.at(-1)!;
-	reads[0]!.resolve({ channels: [new Float32Array(1_024)], sampleRate: 1_024,
+	reads[0].resolve({ channels: [new Float32Array(1_024)], sampleRate: 1_024,
 		windowStartFrame: 0, timelineFrame: 0 });
 	await Promise.resolve();
 	assert.deepEqual(painted.at(-1), idleAfterSeek, 'a result from before the seek cannot repaint the new frame');
 	assert.equal(readCount, 2, 'the latest sample is requested after the stale read settles');
-	reads[1]!.resolve({
+	reads[1].resolve({
 		channels: [Float32Array.from({ length: 1_024 }, (_, frame) => frame % 2 ? 0.8 : -0.8)],
 		sampleRate: 1_024, windowStartFrame: 1_024, timelineFrame: 1,
 	});

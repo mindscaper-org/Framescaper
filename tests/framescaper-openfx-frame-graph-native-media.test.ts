@@ -60,7 +60,7 @@ function plan(nodes: readonly Data[] = [node()], output: Data = {}): Data {
 	};
 }
 
-function rendered(frame: Rgba = rgba(1), overrides: Data = {}): Data {
+function rendered(frame = rgba(1), overrides: Data = {}): Data {
 	return { mode: 'render', rgba: frame, backend: 'cpu', retriedOnCpu: false, reportsDegradation: false, ...overrides };
 }
 

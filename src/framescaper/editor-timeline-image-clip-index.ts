@@ -14,7 +14,7 @@ export function createFramescaperImageClipIndex<Context extends ImageInterval>(c
 	return (frame: number): readonly Context[] => {
 		const active: number[] = [];
 		if (byStart.length > 0) visit(1, 0, byStart.length - 1);
-		return active.sort((left, right) => left - right).map((ordinal) => contexts[ordinal]!);
+		return active.sort((left, right) => left - right).map((ordinal) => contexts[ordinal]);
 
 		function visit(node: number, first: number, last: number) {
 			if (maximumEnds[node] <= frame || byStart[first].start > frame) return;
@@ -26,7 +26,7 @@ export function createFramescaperImageClipIndex<Context extends ImageInterval>(c
 	};
 
 	function build(node: number, first: number, last: number): number {
-		if (first === last) return maximumEnds[node] = byStart[first]!.end;
+		if (first === last) return maximumEnds[node] = byStart[first].end;
 		const middle = (first + last) >>> 1;
 		return maximumEnds[node] = Math.max(build(node * 2, first, middle), build(node * 2 + 1, middle + 1, last));
 	}

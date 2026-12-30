@@ -283,7 +283,7 @@ test('preflight refuses managed bodies that exceed their aggregate byte budget',
 	const bare = { timingAsset: null, proxyAttachment: null };
 	const sources = ['body-a', 'body-b'].map((key) => videoSource({ id: key, storageKey: key, ...bare }));
 	await assert.rejects(prepareBodies(projectOf(...sources), PROJECT_SHA256, {
-		getMediaAssetMetadata: (key: string) => ({ sourceId: key, mimeType: 'video/mp4',
+		getMediaAssetMetadata: (key) => ({ sourceId: key, mimeType: 'video/mp4',
 			size: Number.MAX_SAFE_INTEGER, sha256: ORIGINAL_SHA256 }),
 		loadMediaAsset: () => { throw new Error('an unselected body must not be loaded'); },
 		beginMediaAssetWrite: () => { throw new Error('preflight never writes'); },

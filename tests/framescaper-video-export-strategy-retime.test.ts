@@ -74,8 +74,8 @@ interface Harness {
 }
 
 function harness(
-	project: Data = keyedProject(),
-	dependencies: Data = encoders(),
+	project = keyedProject(),
+	dependencies = encoders(),
 	options: Data = {},
 ): Harness {
 	const strategy = createFramescaperVideoExportStrategyRetime(

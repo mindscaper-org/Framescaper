@@ -142,7 +142,7 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 				assertCurrentProxyBinding(options, request, attachment);
 				if (available && prefersOriginal()) return null;
 			}
-			return Object.freeze({ body, mediaKind: 'proxy' as const });
+			return Object.freeze({ body, mediaKind: 'proxy' });
 		} catch (error) {
 			assertCurrentProxyBinding(options, request, attachment);
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
@@ -235,7 +235,7 @@ function originalTiming(request: Readonly<ProjectVideoPreviewMediaRequest>) {
 			throw new Error(`Video source ${source.id} has no verified original timing index.`);
 		}
 		views = new Map([[source.id, Object.freeze({
-			kind: 'vfr' as const,
+			kind: 'vfr',
 			reference: source.timingAsset as never,
 			index: request.sourceTimingIndex,
 		})]]);
@@ -258,7 +258,7 @@ function proxyTiming(
 		timingDecision: Object.freeze({ mode: 'exact', rate: source.frameRate }),
 	});
 	return bindVideoSourceTimingView(new Map([[sourceId, Object.freeze({
-		kind: 'vfr' as const, reference: attachment.timingAsset, index,
+		kind: 'vfr', reference: attachment.timingAsset, index,
 	})]]), proxySource);
 }
 

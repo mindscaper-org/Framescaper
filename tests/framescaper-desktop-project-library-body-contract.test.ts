@@ -462,7 +462,7 @@ test('a finishing body the project requires but the inventory omits is refused a
 test('a duplicated finishing body is refused before the inventory is bound to the project', () => {
 	const project = finishingProject();
 	const supplied = inventoryOf(project);
-	assert.throws(() => validateBodies(project, PROJECT_SHA256, [supplied[0]!, ...supplied]),
+	assert.throws(() => validateBodies(project, PROJECT_SHA256, [supplied[0], ...supplied]),
 		new RegExp(`baseline desktop body ${STILL_KEY} is duplicated`, 'u'));
 });
 

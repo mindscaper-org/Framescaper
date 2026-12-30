@@ -138,7 +138,7 @@ function carrierBytes() {
 
 function audioInput(): FramescaperNativeRenderInputV1 {
 	return Object.freeze({
-		role: 'staged-audio-mix' as const, byteLength: 2, sha256: AUDIO_SHA,
+		role: 'staged-audio-mix', byteLength: 2, sha256: AUDIO_SHA,
 		bytes: new Blob([Uint8Array.of(1, 2)]),
 	});
 }
@@ -165,7 +165,7 @@ function leasedTiming(release: (lease: VideoExportTimingIndexLease) => void): De
 	return (async (...args: Parameters<typeof acquireVideoExportTimingIndexes>) => {
 		const lease = await acquireVideoExportTimingIndexes(...args);
 		return Object.freeze({ ...lease, release: () => release(lease) }) as VideoExportTimingIndexLease;
-	}) as Dependencies['acquireTiming'];
+	});
 }
 
 test('complete carrier dependencies resolve to a frozen record that fills in both producers', () => {

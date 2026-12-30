@@ -29,7 +29,7 @@ export function prepareFramescaperVideoTransitionAllocationsAssistance(
 		);
 		if (compound.commands.length === 0) return compound;
 		const childCommand = compound.commands.length === 1
-			? compound.commands[0]!
+			? compound.commands[0]
 			: { type: 'batch' as const, commands: compound.commands };
 		const prepared = prepareFramescaperVideoTransitionAllocationsTimelineImage(
 			FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,

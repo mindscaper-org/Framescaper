@@ -139,7 +139,7 @@ const COLLECTION_SPECS = Object.freeze({
 	'automation-lane/set': spec('automationLanes', 'laneId',
 		'expected', 'lane', 'id', true, 'automation lane',
 		normalizeAutomationLaneV21),
-} as const);
+});
 
 type CollectionCommandType = keyof typeof COLLECTION_SPECS;
 const DIALOGUE_CHAIN_ADD = 'framescaper/audio-dialogue-chain-add';

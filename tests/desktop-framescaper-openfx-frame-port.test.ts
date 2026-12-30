@@ -79,7 +79,7 @@ test('the pathless OpenFX frame port carries only digest-bound RGBA with one-in-
 			assert.equal(from?.rgba.buffer, to?.rgba.buffer, 'the broker should reuse its received frame buffer');
 			assert.equal(to?.rgba.byteOffset, from?.rgba.byteLength);
 			assert.deepEqual(to?.rgba, frame(2).pixels);
-			const output = Uint8Array.from(request.inputs[0]!.rgba, (byte) => 255 - byte);
+			const output = Uint8Array.from(request.inputs[0].rgba, (byte) => 255 - byte);
 			return { mode: 'render', rgba: { width: 2, height: 2, pixels: output },
 				backend: 'cpu', retriedOnCpu: true, reportsDegradation: true };
 		} },
@@ -138,7 +138,7 @@ test('the broker refuses path fields, descriptor gaps, oversize and concurrent o
 	const request = control();
 	assert.throws(() => broker.open(owner, sender, { ...request, path: '/tmp/plugin.ofx' } as never), /closed/iu);
 	assert.throws(() => broker.open(owner, sender, { ...request,
-		inputs: [{ ...request.inputs[0]!, offset: 1 }],
+		inputs: [{ ...request.inputs[0], offset: 1 }],
 	} as never), /descriptor/iu);
 	broker.open(owner, sender, request as never);
 	assert.throws(() => broker.open(owner, sender, request as never), /one active|backpressure/iu);
@@ -340,7 +340,7 @@ test('disposing the shared frame client rejects queued work and cancels the curr
 	client.dispose();
 	for (const result of await settled) {
 		assert.equal(result.status, 'rejected');
-		assert.match(String((result as PromiseRejectedResult).reason), /disposed/u);
+		assert.match(String((result).reason), /disposed/u);
 	}
 	assert.deepEqual(calls, [0]);
 });

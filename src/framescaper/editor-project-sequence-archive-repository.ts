@@ -185,11 +185,9 @@ function normalizePublication(
 		if (expected !== null || projectId === originId || projectRevisionValue !== 0) {
 			throw new Error('Archive copy requires a fresh project identity at revision 0.');
 		}
-	} else {
-		if (!expected || projectId !== projectIdentifier(expected) || originId !== projectIdentifier(expected)
-			|| !isStrictlyHigherProjectRevision(projectRevisionValue, projectRevision(expected))) {
-			throw new Error('Archive replacement must compare and swap a strictly higher revision.');
-		}
+	} else if (!expected || projectId !== projectIdentifier(expected) || originId !== projectIdentifier(expected)
+		|| !isStrictlyHigherProjectRevision(projectRevisionValue, projectRevision(expected))) {
+		throw new Error('Archive replacement must compare and swap a strictly higher revision.');
 	}
 	assertSamePreservedAttachments(origin, project);
 	const attachments = attachedSources(project);

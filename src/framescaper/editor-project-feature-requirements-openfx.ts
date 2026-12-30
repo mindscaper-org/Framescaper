@@ -106,7 +106,7 @@ function foundationForProfessionalMedia(
 	project: Record<string, unknown>,
 	manifest: ProjectFeatureRequirementsManifest,
 ): Record<string, unknown> {
-	const foundation = structuredClone(project) as Record<string, unknown>;
+	const foundation = structuredClone(project);
 	foundation.schemaVersion =  1;
 	delete foundation.ofxEffects;
 	foundation.featureRequirements = withoutOpenFx(manifest);

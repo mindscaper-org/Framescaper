@@ -120,7 +120,7 @@ test('a fence records the project revision, selection and playhead it was taken 
 });
 
 test('a fence taken with no selected clip records an empty selection', () => {
-	assert.deepEqual((fence({ selectedClipId: null }) as Data).selectedClipIds, []);
+	assert.deepEqual((fence({ selectedClipId: null })).selectedClipIds, []);
 });
 
 test('a fence admits the exact project revision it was taken from', () => {

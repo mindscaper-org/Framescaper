@@ -194,7 +194,7 @@ test('native render input preparation is installed as a sealed non-enumerable me
 		{ writable: false, enumerable: false, configurable: false },
 	);
 	assert.throws(() => {
-		(controller as Data).prepareNativeRenderInputStream = () => undefined;
+		(controller).prepareNativeRenderInputStream = () => undefined;
 	}, TypeError);
 });
 

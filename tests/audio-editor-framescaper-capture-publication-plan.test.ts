@@ -8,7 +8,7 @@ import {
 } from '../src/common/editor/controller/capture/internal/framescaper-capture-publication-plan.ts';
 import { videoFrameRangeToSampleRange } from '../src/common/editor/timeline-time.ts';
 
-const EXACT_RANGE = '0:1000000' as const;
+const EXACT_RANGE = '0:1000000';
 const METRICS = Object.freeze({
 	confidence: 'exact',
 	droppedUnits: 0,
