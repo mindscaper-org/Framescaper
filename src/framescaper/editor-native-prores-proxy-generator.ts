@@ -104,18 +104,18 @@ export function createFramescaperNativeProResProxyGenerator(
 	});
 }
 
-async function generate(context: Readonly<{
+async function generate(context: {
 	readonly profile: unknown;
 	readonly getProject: () => unknown;
 	readonly bridge: FramescaperNativeServicesBridge;
-	readonly identity: Readonly<{
+	readonly identity: {
 		readonly projectId: string; readonly sourceId: string; readonly sha256: string;
-	}>;
+	};
 	readonly recipe: VideoProxyCandidateRecipe;
 	readonly signal?: AbortSignal; readonly confirmFileSizeWarning?: FileSizeWarningOptions['confirmFileSizeWarning'];
 	readonly assertCurrent: () => void;
 	readonly waitForPoll: (signal?: AbortSignal) => Promise<void>;
-}>): Promise<Blob> {
+}): Promise<Blob> {
 	assertRecipe(context.recipe);
 	assertCurrent(context);
 	const snapshot = proxySnapshot(context.profile, context.getProject(), context.identity);
@@ -219,7 +219,7 @@ async function readCompletedProxy(
 function proxySnapshot(
 	profile: unknown,
 	projectValue: unknown,
-	identity: Readonly<{ readonly projectId: string; readonly sourceId: string; readonly sha256: string }>,
+	identity: { readonly projectId: string; readonly sourceId: string; readonly sha256: string },
 ) {
 	const project = cloneFramescaperProjectNativeMedia(profile, projectValue);
 	if (String(project.id) !== identity.projectId || !SHA256.test(identity.sha256)) {
@@ -270,7 +270,7 @@ function assertProxyRuntime(snapshot: Awaited<ReturnType<ReturnType<
 	}
 }
 
-function assertCurrent(context: Readonly<{ readonly signal?: AbortSignal; readonly assertCurrent: () => void }>) {
+function assertCurrent(context: { readonly signal?: AbortSignal; readonly assertCurrent: () => void }) {
 	throwIfAborted(context.signal);
 	context.assertCurrent();
 }

@@ -331,7 +331,7 @@ test('the OpenFX binding refuses an unauthenticated bridge, a bare owner and a s
 
 interface ControllerStub {
 	readonly project: unknown;
-	readonly actions: Readonly<{ readonly edit: Readonly<{ commit(command: unknown): Promise<unknown> }> }>;
+	readonly actions: { readonly edit: Readonly<{ commit(command: unknown): Promise<unknown> }> };
 	getSnapshot(): Data;
 	getTelemetrySnapshot(): Data;
 }

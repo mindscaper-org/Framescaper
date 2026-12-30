@@ -33,7 +33,7 @@ import { createFramescaperVideoExportVisualFreshnessFinishing } from './video-ex
 export interface FramescaperVideoExportFinishingAssetStoreFinishing {
 	loadMediaAsset(
 		storageKey: string,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<BlobLike | null>;
 }
 

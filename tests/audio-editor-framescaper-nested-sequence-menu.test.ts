@@ -308,7 +308,7 @@ interface MenuItem {
 	readonly id?: unknown;
 	readonly items?: readonly MenuItem[];
 	readonly onClick?: () => unknown;
-	readonly resolve?: () => Readonly<{ readonly disabled: boolean }>;
+	readonly resolve?: () => { readonly disabled: boolean };
 }
 
 function workspaceInput(productId: string, controller: object, overrides: Record<string, unknown> = {}) {

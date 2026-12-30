@@ -21,7 +21,7 @@ import { restoreTestProperty } from './helpers/test-property-override.ts';
 type Data = Record<string, unknown>;
 type Request = FramescaperMotionAnalysisFrameRequestFinishing;
 type Progress = FramescaperMotionAnalysisProgressFinishing;
-type Signalled = Readonly<{ readonly signal?: AbortSignal }>;
+type Signalled = { readonly signal?: AbortSignal };
 
 interface CaptureOptions {
 	readonly maximumWidth?: number; readonly maximumHeight?: number;
@@ -29,7 +29,7 @@ interface CaptureOptions {
 }
 
 interface Extractor {
-	capture(timestampSeconds: number, options?: CaptureOptions): Promise<Readonly<{ readonly blob: Blob }>>;
+	capture(timestampSeconds: number, options?: CaptureOptions): Promise<{ readonly blob: Blob }>;
 	dispose(): unknown;
 }
 
@@ -39,7 +39,7 @@ interface FakeStore {
 	loadMediaAsset(storageKey: string, options?: Signalled): Promise<BlobLike | null>;
 	resolveLinkedVideoOriginal?(
 		projectId: string, source: Readonly<Record<string, unknown>>, options?: Signalled,
-	): Promise<Readonly<{ readonly blob: BlobLike }> | null>;
+	): Promise<{ readonly blob: BlobLike } | null>;
 }
 
 interface StoreHarness {
@@ -386,10 +386,10 @@ test('the default gray decoder converts captured pixels to Rec. 709 luma', async
 	assert.equal(bitmap.closes.length, 1);
 });
 
-function providerFor(options: Readonly<{
+function providerFor(options: {
 	readonly store?: FakeStore; readonly createExtractor?: ExtractorFactory;
 	readonly decodeGray?: (body: Blob, frameNumber: number) => GrayVideoFrameV1;
-}> = {}) {
+} = {}) {
 	return createProvider({
 		store: options.store ?? storeHarness().store,
 		createExtractor: options.createExtractor ?? extractorHarness().createExtractor,
@@ -412,7 +412,7 @@ function videoSource(overrides: Data = {}): Data {
 }
 
 function storeHarness(
-	options: Readonly<{ readonly assets?: ReadonlyMap<string, BlobLike>; readonly linked?: BlobLike | null }> = {},
+	options: { readonly assets?: ReadonlyMap<string, BlobLike>; readonly linked?: BlobLike | null } = {},
 ): StoreHarness {
 	const loads: { key: string; signal: AbortSignal | undefined }[] = [];
 	const linkedCalls: { projectId: string; source: Data }[] = [];
@@ -434,9 +434,9 @@ function storeHarness(
 	return { store, loads, linkedCalls };
 }
 
-function extractorHarness(options: Readonly<{
-	readonly capture?: (timestamp: number) => Readonly<{ readonly blob: Blob }>; readonly failDispose?: Error;
-}> = {}): ExtractorHarness {
+function extractorHarness(options: {
+	readonly capture?: (timestamp: number) => { readonly blob: Blob }; readonly failDispose?: Error;
+} = {}): ExtractorHarness {
 	const captures: { timestamp: number; options: CaptureOptions | undefined }[] = [];
 	const bodies: Blob[] = [];
 	const log: string[] = [];
@@ -486,11 +486,11 @@ function fakeBitmap(width: number, height: number): { width: number; height: num
 }
 
 /** Runs one body against the browser image-decoding globals the default gray decoder reaches for. */
-async function withBrowserImageGlobals<T>(fixture: Readonly<{
+async function withBrowserImageGlobals<T>(fixture: {
 	readonly bitmap: Readonly<{ readonly width: number; readonly height: number; close(): void }>;
 	readonly rgba?: Uint8ClampedArray; readonly context?: null; readonly decoded?: Blob[];
 	readonly canvases?: { width: number; height: number }[]; readonly contextOptions?: unknown[];
-}>, body: () => Promise<T>) {
+}, body: () => Promise<T>) {
 	const names = ['document', 'createImageBitmap'];
 	const originals = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
 	const document = { createElement(name: string): unknown {

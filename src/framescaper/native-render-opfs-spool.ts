@@ -23,12 +23,12 @@ export interface FramescaperNativeOpfsCollectorOptions {
 export interface FramescaperNativeOpfsByteSpool {
 	readonly byteLength: number;
 	write(bytes: Uint8Array): Promise<void>;
-	complete(type: string): Promise<Readonly<{
+	complete(type: string): Promise<{
 		readonly bytes: Blob;
 		readonly byteLength: number;
 		readonly sha256: string;
 		readonly chunkCount: number;
-	}>>;
+	}>;
 	abort(): Promise<void>;
 }
 

@@ -249,12 +249,12 @@ class BoundedFakeSpool implements FramescaperNativeOpfsByteSpool {
 		this.peakByteLength = Math.max(this.peakByteLength, this.#byteLength);
 	}
 
-	async complete(type: string): Promise<Readonly<{
+	async complete(type: string): Promise<{
 		readonly bytes: Blob;
 		readonly byteLength: number;
 		readonly sha256: string;
 		readonly chunkCount: number;
-	}>> {
+	}> {
 		if (this.#closed || this.#byteLength !== this.#expectedByteLength) {
 			throw new Error('the bounded fake spool cannot complete an inexact carrier');
 		}

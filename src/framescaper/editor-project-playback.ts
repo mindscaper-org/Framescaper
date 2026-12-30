@@ -50,7 +50,7 @@ export function createFramescaperPlaybackProjectService(
 
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
-		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+		prepareOptions: { readonly signal?: AbortSignal } = {},
 	): Promise<PreparedPlaybackActivation | void> {
 		if (!isCurrent(project)) return;
 		return selected.prepareProjectForActivation?.(

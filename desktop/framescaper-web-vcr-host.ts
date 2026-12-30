@@ -30,7 +30,7 @@ export interface FramescaperWebVcrGuestWindowOptionsV1 {
 	readonly width: number;
 	readonly height: number;
 	readonly useContentSize: true;
-	readonly webPreferences: Readonly<{
+	readonly webPreferences: {
 		readonly partition: typeof FRAMESCAPER_WEB_VCR_PARTITION;
 		readonly sandbox: true;
 		readonly contextIsolation: true;
@@ -39,8 +39,8 @@ export interface FramescaperWebVcrGuestWindowOptionsV1 {
 		readonly webSecurity: true;
 		readonly allowRunningInsecureContent: false;
 		readonly backgroundThrottling: false;
-		readonly offscreen: Readonly<{ readonly deviceScaleFactor: 1 | 2 }>;
-	}>;
+		readonly offscreen: { readonly deviceScaleFactor: 1 | 2 };
+	};
 }
 
 export interface FramescaperWebVcrPopupWindowOptionsV1 {
@@ -48,7 +48,7 @@ export interface FramescaperWebVcrPopupWindowOptionsV1 {
 	readonly width: 520;
 	readonly height: 640;
 	readonly useContentSize: true;
-	readonly webPreferences: Readonly<{
+	readonly webPreferences: {
 		readonly partition: typeof FRAMESCAPER_WEB_VCR_PARTITION;
 		readonly sandbox: true;
 		readonly contextIsolation: true;
@@ -56,7 +56,7 @@ export interface FramescaperWebVcrPopupWindowOptionsV1 {
 		readonly nodeIntegrationInSubFrames: false;
 		readonly webSecurity: true;
 		readonly allowRunningInsecureContent: false;
-	}>;
+	};
 }
 
 export interface FramescaperWebVcrGuestContent {

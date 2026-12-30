@@ -9,11 +9,11 @@ import {
 	cleanupCapturedVideoProxyClaims,
 } from '../src/framescaper/editor-captured-video-proxy-claim-cleanup.ts';
 
-type Scope = Readonly<{
+type Scope = {
 	readonly sessionProjects: readonly unknown[];
 	readonly histories: readonly unknown[];
 	readonly pendingSaveSnapshots: readonly unknown[];
-}>;
+};
 
 const OPERATION: CapturedVideoProxyCleanupOperation = Object.freeze({
 	operationId: 'cleanup-1',

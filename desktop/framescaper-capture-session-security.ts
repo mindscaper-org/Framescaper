@@ -30,11 +30,11 @@ interface DisplayMediaRequest {
 	readonly audioRequested?: boolean;
 }
 
-type DisplayMediaResult = Readonly<{
+type DisplayMediaResult = {
 	readonly video?: object;
 	readonly audio?: 'loopback' | object;
 	readonly enableLocalEcho?: boolean;
-}>;
+};
 
 type DisplayMediaRequestHandler = (
 	request: Readonly<DisplayMediaRequest>,
@@ -48,33 +48,33 @@ export interface FramescaperCaptureSessionSecuritySession {
 	setPermissionRequestHandler(value: PermissionRequestHandler | null): void;
 	setDisplayMediaRequestHandler(
 		value: DisplayMediaRequestHandler | null,
-		options?: Readonly<{ readonly useSystemPicker: boolean }>,
+		options?: { readonly useSystemPicker: boolean },
 	): void;
 	on(name: 'will-download', listener: DownloadListener): void;
 	removeListener(name: 'will-download', listener: DownloadListener): void;
 }
 
 interface CaptureAuthority {
-	status(): Readonly<{ readonly selectionMode: string }>;
+	status(): { readonly selectionMode: string };
 	allowsMedia(owner: object, mediaTypes: readonly string[]): boolean;
 	consumeMediaGrant(owner: object, mediaTypes: readonly string[]): boolean;
 	allowsDisplayPermission(owner: object): boolean;
 	consumeSystemPickerGrant(owner: object): boolean;
-	consumeDisplayGrant(owner: object, request: Readonly<{
+	consumeDisplayGrant(owner: object, request: {
 		readonly userGesture: boolean;
 		readonly videoRequested: boolean;
 		readonly audioRequested: boolean;
-	}>): DisplayMediaResult | null;
+	}): DisplayMediaResult | null;
 	dispose(): void;
 }
 
 interface WebVcrCaptureAuthority {
 	hasPending(owner: object): boolean;
-	consumeCurrent(owner: object, request: Readonly<{
+	consumeCurrent(owner: object, request: {
 		readonly userGesture: boolean;
 		readonly videoRequested: boolean;
 		readonly audioRequested: boolean;
-	}>): DisplayMediaResult | null | undefined;
+	}): DisplayMediaResult | null | undefined;
 	dispose(): void;
 }
 
@@ -372,7 +372,7 @@ function validateOptions(
 
 function emitDisplayWitness(
 	seams: FramescaperCaptureSessionSecurityOptions,
-	value: Readonly<{
+	value: {
 		readonly windowLive: boolean;
 		readonly focused: boolean;
 		readonly frameMatches: boolean;
@@ -386,7 +386,7 @@ function emitDisplayWitness(
 		readonly systemPicker: boolean;
 		readonly outcome: Extract<FramescaperWebVcrDisplaySecurityWitnessV1,
 			{ readonly stage: 'display-request' }>['outcome'];
-	}>,
+	},
 ): void {
 	emitWitness(seams, Object.freeze({
 		version: 1,

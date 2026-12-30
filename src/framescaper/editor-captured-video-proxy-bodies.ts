@@ -196,10 +196,10 @@ async function stageBody(
 	spec: BodySpec,
 	input: VideoProxyClaimStagingInput,
 	signal?: AbortSignal,
-): Promise<Readonly<{
+): Promise<{
 	readonly created: boolean;
 	readonly claim: Readonly<VideoProxyClaimRecord> | null;
-}>> {
+}> {
 	throwIfAborted(signal);
 	const existing = await store.getMediaAssetMetadata(spec.key);
 	if (existing !== null && existing !== undefined) {

@@ -14,8 +14,8 @@ import type { FramescaperOpenFxFrameDispositionNativeMedia } from './editor-open
 import type { FramescaperVideoFrameAddressFinishing } from './video-frame-address-finishing.ts';
 type Data = Readonly<Record<string, unknown>>;
 export interface FramescaperSelectedExactFrameExecutionFinishing {
-	render(request: Readonly<{
-		readonly sequencePosition: Readonly<{ readonly num: number; readonly den: number }>;
+	render(request: {
+		readonly sequencePosition: { readonly num: number; readonly den: number };
 		readonly timelineSample?: number;
 		readonly outputOrdinal?: number;
 		readonly layers: readonly unknown[];
@@ -24,16 +24,16 @@ export interface FramescaperSelectedExactFrameExecutionFinishing {
 		readonly height: number;
 		readonly target: Uint8Array<ArrayBuffer>;
 		readonly signal: AbortSignal;
-	}>): Promise<Readonly<{
+	}): Promise<{
 		readonly consumedNodeIds: readonly string[];
 		readonly openFxDispositions: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
 		readonly reportsOpenFxDegradation: boolean;
-	}>>;
-	acceleratorDisposition(): Readonly<{
+	}>;
+	acceleratorDisposition(): {
 		readonly attempted: boolean;
 		readonly active: boolean;
 		readonly fallbackReasons: readonly string[];
-	}>;
+	};
 	dispose(): Promise<void>;
 }
 
@@ -53,7 +53,7 @@ export type CaptureFrameFinishing = (entry: Data, signal: AbortSignal) => (
 );
 export type ApplyEffectsFinishing = (frame: UnifiedExactRenderRgbaFrameV13, effects: readonly unknown[],
 	signal: AbortSignal) => PromiseLike<UnifiedExactRenderRgbaFrameV13>;
-export type SelectedExactFrameExecutionOptions<Plan extends UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16> = Readonly<{
+export type SelectedExactFrameExecutionOptions<Plan extends UnifiedExactRenderPlanV13 | UnifiedExactRenderPlanV16> = {
 	readonly project: FramescaperProjectFinishing;
 	readonly plan: Plan;
 	readonly timingSidecars: UnifiedExactRenderTimingSidecars;
@@ -65,4 +65,4 @@ export type SelectedExactFrameExecutionOptions<Plan extends UnifiedExactRenderPl
 	readonly createAcceleratorCanvas?: () => unknown;
 	readonly signal: AbortSignal;
 	readonly assertCurrent: () => void; readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-}>;
+};

@@ -20,11 +20,11 @@ export type { FramescaperVideoExportVisualAssetStoreFinishing } from './video-ex
 
 export interface FramescaperVideoExportPictureDispositionCore<Version extends 13 | 16> {
 	readonly exactPlanVersion: Version;
-	readonly nodeDispositions: readonly Readonly<{
+	readonly nodeDispositions: readonly {
 		readonly nodeId: string;
 		readonly kind: string;
 		readonly disposition: 'executed' | 'verified-inventory' | 'inactive';
-	}>[];
+	}[];
 	readonly captionDisposition: 'sidecar-only' | 'burn-in';
 	readonly captionTrackIds: readonly string[];
 	readonly audioDisposition: 'shared-v21-delivery';

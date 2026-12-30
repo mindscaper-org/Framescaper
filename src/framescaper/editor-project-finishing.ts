@@ -38,9 +38,9 @@ export interface FramescaperFinishingInputFinishing {
 	readonly mixer?: unknown;
 }
 
-export type FramescaperProjectFinishingOptions = FramescaperProjectVisualOptions & Readonly<{
+export type FramescaperProjectFinishingOptions = FramescaperProjectVisualOptions & {
 	readonly finishing?: FramescaperFinishingInputFinishing;
-}>;
+};
 
 export function createFramescaperProjectFinishing(
 	profile: unknown,

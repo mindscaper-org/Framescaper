@@ -32,13 +32,13 @@ export type FramescaperSubsequenceChangesSequence = Readonly<Partial<
 >>;
 
 export type FramescaperSubsequenceCommandSequence =
-	| Readonly<{ readonly type: 'subsequence/add'; readonly subsequence: FramescaperSubsequenceSequence }>
-	| Readonly<{
+	| { readonly type: 'subsequence/add'; readonly subsequence: FramescaperSubsequenceSequence }
+	| {
 		readonly type: 'subsequence/update';
 		readonly subsequenceId: string;
 		readonly changes: FramescaperSubsequenceChangesSequence;
-	}>
-	| Readonly<{ readonly type: 'subsequence/remove'; readonly subsequenceId: string }>;
+	}
+	| { readonly type: 'subsequence/remove'; readonly subsequenceId: string };
 
 export type FramescaperProjectCommandSequence =
 	| CurrentAudioEditorMutationCommandV2

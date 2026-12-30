@@ -202,7 +202,7 @@ async function runDeferredProjectAction<Action>(
 }
 
 /** Install every controller-local selected-baseline runtime on the real assistance owner. */
-export function bindFramescaperInheritedProductRuntimesAssistance(options: Readonly<{
+export function bindFramescaperInheritedProductRuntimesAssistance(options: {
 	readonly controller: object;
 	readonly environment: Readonly<FramescaperEditorProjectEnvironment>;
 	readonly bridge: FramescaperNativeServicesBridge | null;
@@ -210,7 +210,7 @@ export function bindFramescaperInheritedProductRuntimesAssistance(options: Reado
 		request: FramescaperNativeRenderInputRequestNativeMedia,
 	) => Promise<FramescaperNativeRenderInputStreamNativeMedia>;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>) {
+}) {
 	const { controller, environment } = options;
 	const view = createFramescaperControllerFoundationViewAssistance(
 		controller,

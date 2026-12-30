@@ -35,30 +35,30 @@ export interface FramescaperSelectedOpenFxExecutionNativeMedia {
 export interface FramescaperSelectedOpenFxExactPlanesNativeMedia {
 	has(context: OfxContext, targetId: string): boolean;
 	inputs(context: OfxContext, targetId: string): readonly string[];
-	ordinal(position: Readonly<{ readonly num: number; readonly den: number }>): number;
+	ordinal(position: { readonly num: number; readonly den: number }): number;
 	transition(transitionId: string, ordinal: number): number;
-	apply(request: Readonly<{
+	apply(request: {
 		readonly context: OfxContext;
 		readonly targetId: string;
 		readonly outputOrdinal: number;
-		readonly primary: Readonly<{ readonly identity: string; readonly frame: FramescaperOpenFxFrameNativeMedia }> | null;
-		readonly named: readonly Readonly<{ readonly identity: string; readonly frame: FramescaperOpenFxFrameNativeMedia }>[];
+		readonly primary: { readonly identity: string; readonly frame: FramescaperOpenFxFrameNativeMedia } | null;
+		readonly named: readonly { readonly identity: string; readonly frame: FramescaperOpenFxFrameNativeMedia }[];
 		readonly transitionProgress?: number;
 		readonly signal: AbortSignal;
-	}>): Promise<Readonly<{
+	}): Promise<{
 		readonly frame: UnifiedExactLinearPremultipliedFrameV13;
 		readonly dispositions: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
 		readonly reportsDegradation: boolean;
-	}>>;
+	}>;
 }
 
-export function createFramescaperSelectedOpenFxExactPlanesNativeMedia(options: Readonly<{
+export function createFramescaperSelectedOpenFxExactPlanesNativeMedia(options: {
 	readonly foundationPlan: ExactConsumerPlanCore;
 	readonly openFx: FramescaperSelectedOpenFxExecutionNativeMedia;
 	readonly assertCurrent: () => void;
 	/** The selected source-frame owner supplies a fallback without copying the private execution identity. */
 	readonly fallbackFrozenFrame?: FramescaperSelectedOpenFxExecutionNativeMedia['resolveFrozenFrame'];
-}>): FramescaperSelectedOpenFxExactPlanesNativeMedia {
+}): FramescaperSelectedOpenFxExactPlanesNativeMedia {
 	if (options.foundationPlan.version === 16) assertFramescaperOpenFxResourcePairV16(options.openFx, options.foundationPlan);
 	const prepared = prepareFramescaperOwnedOpenFxGraphIndexNativeMedia(options.openFx.plan);
 	assertPlanParity(options.foundationPlan, prepared.plan);
@@ -73,7 +73,7 @@ export function createFramescaperSelectedOpenFxExactPlanesNativeMedia(options: R
 	return Object.freeze({
 		has: prepared.has,
 		inputs: prepared.inputs,
-		ordinal: (position: Readonly<{ readonly num: number; readonly den: number }>) => (
+		ordinal: (position: { readonly num: number; readonly den: number }) => (
 			framescaperOpenFxOutputOrdinalNativeMedia(prepared.plan, position)
 		),
 		transition: (transitionId: string, ordinal: number) => (

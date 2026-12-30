@@ -85,10 +85,10 @@ function projectAuthority(project: Readonly<Record<string, unknown>>): ExportAut
 }
 
 function currentAuthority(
-	request: Readonly<{
+	request: {
 		readonly canonicalProject: Readonly<Record<string, unknown>>;
 		readonly exportProject: Readonly<Record<string, unknown>>;
-	}>,
+	},
 	exports: WeakMap<object, ExportAuthorityAssistance>,
 ) {
 	const authority = exports.get(request.exportProject);

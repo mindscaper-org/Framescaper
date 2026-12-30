@@ -35,7 +35,7 @@ export interface FramescaperStoredImageFrameTimelineImage {
 export interface FramescaperStoredImageAssetStoreTimelineImage {
 	loadMediaAsset(
 		storageKey: string,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<BlobLike | null>;
 }
 
@@ -70,7 +70,7 @@ export async function readFramescaperStoredImageFrameAtSampleTimelineImage(
 	reader: FramescaperImageFramePackReaderV1,
 	clipValue: unknown,
 	timelineSample: number,
-	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
+	sequenceRate: { readonly num: number; readonly den: number },
 	sampleRate: number,
 	signal?: AbortSignal,
 ): Promise<FramescaperStoredImageFrameTimelineImage> {
@@ -88,9 +88,9 @@ export function mapFramescaperImageFrameAtSampleTimelineImage(
 	reader: FramescaperImageFramePackReaderV1,
 	clipValue: unknown,
 	timelineSample: number,
-	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
+	sequenceRate: { readonly num: number; readonly den: number },
 	sampleRate: number,
-): Readonly<{ readonly sourceTicks: bigint; readonly frameIndex: number }> {
+): { readonly sourceTicks: bigint; readonly frameIndex: number } {
 	const clip = normalizeFramescaperImageClipV1(clipValue);
 	const sequenceFrame = sequenceFrameAtSample(timelineSample, sequenceRate, sampleRate);
 	const sourceTicks = createFramescaperImageTimelineTickMapperV1(clip, sequenceRate)(sequenceFrame);
@@ -126,7 +126,7 @@ export function fitFramescaperImagePreviewSizeTimelineImage(
 	maximumWidthValue: number,
 	maximumHeightValue: number,
 	fit: VideoCanvasFit = 'contain',
-): Readonly<{ readonly width: number; readonly height: number }> {
+): { readonly width: number; readonly height: number } {
 	const canonical = framescaperImageDimensionsTimelineImage(normalizeFramescaperImageSourceCurrentV1(source));
 	const maximumWidth = dimension(maximumWidthValue, 'timelineImage image preview width');
 	const maximumHeight = dimension(maximumHeightValue, 'timelineImage image preview height');

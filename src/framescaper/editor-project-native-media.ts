@@ -22,9 +22,9 @@ export {
 	type FramescaperProjectNativeMedia,
 } from './editor-project-native-media-validation.ts';
 
-export type FramescaperProjectNativeMediaOptions = FramescaperProjectFinishingOptions & Readonly<{
+export type FramescaperProjectNativeMediaOptions = FramescaperProjectFinishingOptions & {
 	readonly ofxEffects?: readonly OfxEffectStateV26[];
-}>;
+};
 
 export function createFramescaperProjectNativeMedia(
 	profile: unknown,

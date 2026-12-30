@@ -54,17 +54,17 @@ function plan(nodes: readonly unknown[] = []) {
 	return { version: 13, nodes } as unknown as UnifiedExactRenderPlanV13;
 }
 
-function composition(options: Readonly<{
+function composition(options: {
 	readonly planes: FramescaperSelectedOpenFxExactPlanesNativeMedia;
 	readonly nodes?: readonly unknown[];
-	readonly transitionWeights?: readonly Readonly<{
+	readonly transitionWeights?: readonly {
 		readonly clipId: string;
 		readonly transitionId: string;
 		readonly weight: number;
-	}>[];
+	}[];
 	readonly initialPlanes?: ReadonlyMap<string, UnifiedExactRenderVisualRgbaV13>;
 	readonly maskGraphs?: ReadonlyMap<string, unknown>;
-}>) {
+}) {
 	return createFramescaperSelectedOpenFxCompositionNativeMedia({
 		planes: options.planes,
 		plan: plan(options.nodes),

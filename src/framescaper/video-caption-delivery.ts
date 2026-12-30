@@ -42,8 +42,8 @@ export interface FramescaperCaptionDeliveryRequest {
 export interface FramescaperCaptionDeliveryContext {
 	readonly profileId: NativeMediaV14EncodeProfileId;
 	readonly sampleRate: number;
-	readonly range: Readonly<{ readonly startFrame: number; readonly endFrame: number }>;
-	readonly canvas: Readonly<{ readonly width: number; readonly height: number }>;
+	readonly range: { readonly startFrame: number; readonly endFrame: number };
+	readonly canvas: { readonly width: number; readonly height: number };
 }
 
 export interface FramescaperCaptionDeliveryAvailability {
@@ -74,11 +74,11 @@ export interface FramescaperCaptionDeliveryAdapter {
 	readonly sidecarDocument: FramescaperCaptionDeliveryDocument | null;
 	readonly burnInStage: VideoBurnInStage | null;
 	readonly burnInPlan: FramescaperCaptionBurnPlan | null;
-	readonly interchangeOmissions: Readonly<{
+	readonly interchangeOmissions: {
 		readonly mux: readonly VideoCaptionInterchangeLossV1[];
 		readonly sidecar: readonly VideoCaptionInterchangeLossV1[];
 		readonly burnIn: readonly VideoCaptionInterchangeLossV1[];
-	}>;
+	};
 }
 
 /** Report native carrier capability without claiming that its licensing gate passed. */

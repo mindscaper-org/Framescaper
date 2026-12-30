@@ -103,7 +103,7 @@ function assertExactV13CarrierFoundation(
 function carrierRenderAuthority(
 	project: FramescaperProjectNativeMedia,
 	deliveryRequest: FramescaperNativeRenderDeliveryRequestNativeMedia,
-	outputRate: Readonly<{ readonly num: number; readonly den: number }>,
+	outputRate: { readonly num: number; readonly den: number },
 	sampleDuration: number,
 	pictureCadence?: SequencePictureCadenceVersion,
 ) {
@@ -122,7 +122,7 @@ function carrierRenderAuthority(
 }
 
 export function framescaperNativeCarrierPlanningRateNativeMedia(
-	value: Readonly<{ readonly num: number; readonly den: number }>,
+	value: { readonly num: number; readonly den: number },
 ) {
 	return BigInt(value.num) > 30n * BigInt(value.den)
 		? Object.freeze({ num: 30, den: 1 }) : value;
@@ -199,11 +199,11 @@ export function assertFramescaperNativeCarrierPlanParityNativeMedia(
 	}
 }
 
-export function framescaperNativeCarrierPictureCanvasNativeMedia(plan: ProductVideoExportPlan): Readonly<{
+export function framescaperNativeCarrierPictureCanvasNativeMedia(plan: ProductVideoExportPlan): {
 	readonly width: number; readonly height: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 	readonly fit: 'contain' | 'cover' | 'stretch'; readonly backgroundColor: string;
-}> {
+} {
 	const canvas = record(plan.canvas, 'selected nativeMedia inherited picture canvas');
 	const frameRate = record(canvas.frameRate, 'selected nativeMedia inherited picture cadence');
 	if (!Number.isSafeInteger(canvas.width) || Number(canvas.width) < 1

@@ -26,31 +26,31 @@ import type { FramescaperVideoRgbaOutput } from './video-export-frame-consumer.t
 import { createFramescaperVideoFrameAddressFinishing, type FramescaperVideoFrameAddressFinishing } from './video-frame-address-finishing.ts';
 import type { FramescaperSelectedOpenFxExecutionNativeMedia } from './selected-native-media-openfx-exact-planes.ts';
 
-export type CreateOpenFxExecutionCore<Plan extends PlanCore> = (options: Readonly<{
+export type CreateOpenFxExecutionCore<Plan extends PlanCore> = (options: {
 	readonly foundationPlan: Plan;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
-}>) => FramescaperSelectedOpenFxExecutionNativeMedia;
+}) => FramescaperSelectedOpenFxExecutionNativeMedia;
 
 export interface FramescaperVideoExportSupplementalPictureExecutionFinishing {
-	resolve(request: Readonly<{
+	resolve(request: {
 		readonly frame: VideoKeyframeExportFrame;
-		readonly sequencePosition: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly sequencePosition: { readonly num: number; readonly den: number };
 		readonly width: number;
 		readonly height: number;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<readonly FramescaperSelectedExactSupplementalPictureFinishing[]>
+	}): PromiseLike<readonly FramescaperSelectedExactSupplementalPictureFinishing[]>
 		| readonly FramescaperSelectedExactSupplementalPictureFinishing[];
 	dispose(): PromiseLike<void> | void;
 }
 
 export type CreateSupplementalExecutionCore<Plan extends PlanCore> = (
-	options: Readonly<{
+	options: {
 		readonly canonicalProject: Readonly<Record<string, unknown>>;
 		readonly foundationPlan: Plan;
 		readonly signal: AbortSignal;
 		readonly assertCurrent: () => void;
 		readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-	}>,
+	},
 ) => PromiseLike<FramescaperVideoExportSupplementalPictureExecutionFinishing | null>
 	| FramescaperVideoExportSupplementalPictureExecutionFinishing | null;
 
@@ -76,7 +76,7 @@ export interface ExactExecutionRequestCore<Plan extends PlanCore> {
 	readonly captureFrame?: CaptureFrameFinishing;
 	readonly createAcceleratorCanvas?: () => unknown;
 	readonly createSourceFrames?: CreateFramescaperVideoExportSourceFramesFinishing;
-	readonly outputFrameRate?: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly outputFrameRate?: { readonly num: number; readonly den: number };
 	readonly createOpenFxExecution?: CreateOpenFxExecutionCore<Plan>;
 	readonly createSupplementalPictureExecution?: CreateSupplementalExecutionCore<Plan>;
 }

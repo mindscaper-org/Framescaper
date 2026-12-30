@@ -365,15 +365,15 @@ function groupSampleRanges(
 	index: ProjectIndex,
 	group: FramescaperMulticameraGroupSequence,
 	member: FramescaperMulticameraMemberSequence,
-): Readonly<{
+): {
 	readonly timelineStart: FramescaperExactSampleSequence;
 	readonly timelineEnd: FramescaperExactSampleSequence;
 	readonly sourceStart: FramescaperExactSampleSequence;
 	readonly sourceEnd: FramescaperExactSampleSequence;
-}> {
+} {
 	const clip = index.clips.get(group.outputClipId)!;
 	const sequence = index.sequences.get(group.sequenceId)!;
-	const rate = sequence.rate as Readonly<{ readonly num: number; readonly den: number }>;
+	const rate = sequence.rate as { readonly num: number; readonly den: number };
 	const sampleRate = index.project.sampleRate;
 	const timeline = multicameraSampleRange(Number(clip.sequenceStartFrame), Number(clip.sequenceFrameCount),
 		sampleRate, rate, 'multicamera output range');

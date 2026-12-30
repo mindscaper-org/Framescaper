@@ -69,7 +69,7 @@ function fakeBinding(calls: string[], onInitialize?: () => void, disposeFailure?
 	} as unknown as FramescaperCaptureBinding;
 }
 
-function harness(options: Readonly<{
+function harness(options: {
 	readonly creations?: number;
 	readonly manifests?: Readonly<Record<string, number>>;
 	readonly repository?: boolean;
@@ -80,7 +80,7 @@ function harness(options: Readonly<{
 	readonly loadFailure?: Error;
 	readonly initializeFailure?: Error;
 	readonly disposeFailure?: Error;
-}> = {}): Harness {
+} = {}): Harness {
 	const calls: string[] = [];
 	const warnings: unknown[] = [];
 	let loads = 0;

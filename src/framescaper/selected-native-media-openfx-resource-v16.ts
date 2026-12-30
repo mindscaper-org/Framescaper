@@ -20,14 +20,14 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
  * paired numeric projection, never a claim that the host ABI admits resources.
  * Rebuilding the whole16 plan binds every source/placement/order/ref and fixed
  * output to this native project before any external plugin is invoked. */
-export function createFramescaperOpenFxExecutionForResourceFoundationV16(options: Readonly<{
+export function createFramescaperOpenFxExecutionForResourceFoundationV16(options: {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectNativeMedia;
 	readonly foundationPlan: UnifiedExactRenderPlanV16;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
 	readonly execute: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
 	readonly resolveFrozenFrame?: FramescaperSelectedOpenFxExecutionNativeMedia['resolveFrozenFrame'];
-}>): FramescaperSelectedOpenFxExecutionNativeMedia {
+}): FramescaperSelectedOpenFxExecutionNativeMedia {
 	const project = options.project, snapshot = cloneFramescaperProjectNativeMedia(options.profile, project);
 	const foundation = framescaperProjectFinishingFoundationShapeNativeMedia(snapshot);
 	const plan = options.foundationPlan, identity = canonicalizeUnifiedExactRenderPlanV16(plan);

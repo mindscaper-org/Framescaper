@@ -41,7 +41,7 @@ interface FramescaperCaptionDeliveryAdapter {
 	readonly sidecarDocument: FramescaperCaptionDeliveryDocument | null;
 	readonly burnInPlan: unknown | null;
 	readonly burnInStage: VideoBurnInStage | null;
-	readonly track: Readonly<{ readonly id: string }>;
+	readonly track: { readonly id: string };
 }
 
 interface FramescaperCompanionAudioPlanBundle {
@@ -89,12 +89,12 @@ export interface FramescaperNativeDeliveryClosureV1 {
 	readonly requiredReportItems: readonly DeliveryReportItem[];
 }
 
-export function deriveFramescaperNativeDeliveryClosureV1(input: Readonly<{
+export function deriveFramescaperNativeDeliveryClosureV1(input: {
 	readonly targetId: string;
 	readonly envelope: unknown;
 	readonly timingSidecars?: UnifiedExactRenderTimingSidecars;
 	readonly deliveryBundle?: unknown;
-}>): FramescaperNativeDeliveryClosureV1 {
+}): FramescaperNativeDeliveryClosureV1 {
 	const targetId = stableId(input.targetId, 'native delivery report target ID');
 	const envelopeVersion = ownDataValue(input.envelope, 'envelopeVersion', 'native delivery plan envelope');
 	let envelope: NativeMediaPlanEnvelopeV2 | NativeMediaPlanEnvelopeV3;

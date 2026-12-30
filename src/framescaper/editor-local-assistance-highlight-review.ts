@@ -11,8 +11,8 @@ export interface FramescaperAssistanceHighlightCropKeyframeV1 {
 	readonly sourceFrame: number;
 	readonly authority: 'subject' | 'saliency' | 'center';
 	readonly trackIds: readonly string[];
-	readonly crop: Readonly<{ readonly left: number; readonly top: number;
-		readonly right: number; readonly bottom: number }>;
+	readonly crop: { readonly left: number; readonly top: number;
+		readonly right: number; readonly bottom: number };
 }
 
 export interface FramescaperAssistanceHighlightProposalV1 {

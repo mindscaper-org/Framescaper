@@ -64,7 +64,7 @@ export function createFramescaperNativeCarrierSourceResolverNativeMedia(
 	return Object.freeze({
 		resolveSource: (
 			entry: Readonly<Record<string, unknown>>,
-			request: Readonly<{ readonly signal: AbortSignal }>,
+			request: { readonly signal: AbortSignal },
 		) => {
 			dependencies.assertCurrent();
 			const descriptor = Object.getOwnPropertyDescriptor(entry, 'sourceId');

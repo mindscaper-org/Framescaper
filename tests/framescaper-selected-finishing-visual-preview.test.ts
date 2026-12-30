@@ -40,9 +40,9 @@ interface PreviewFrame {
 interface PreviewSession {
 	resolve(timelineSample: number): PreviewFrame;
 	resolveTransitionWeight(clipId: string, timelineSample: number): number | null;
-	renderExact(request: Readonly<{
+	renderExact(request: {
 		readonly timelineSample: number; readonly mediaLayers: readonly unknown[];
-	}>): Promise<Readonly<{ layers: readonly Data[]; renderedEffectIds: readonly string[] }>>;
+	}): Promise<Readonly<{ layers: readonly Data[]; renderedEffectIds: readonly string[] }>>;
 	dispose(): void;
 }
 

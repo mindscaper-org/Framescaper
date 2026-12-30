@@ -5,29 +5,29 @@ import type {
 } from '../common/editor/controller/capture/framescaper-capture-proxy-quiescence.ts';
 
 export interface CapturedVideoProxySessionController {
-	getSnapshot(): Readonly<{
+	getSnapshot(): {
 		readonly activeProjectId: string | null;
-		readonly tabs: readonly Readonly<{
+		readonly tabs: readonly {
 			readonly projectId: string;
 			readonly readOnly: boolean;
 			readonly history: Readonly<Record<string, unknown>>;
-		}>[];
-	}>;
-	captureProjectHistory(projectId: string): Readonly<{ readonly token: object; readonly history: unknown }>;
+		}[];
+	};
+	captureProjectHistory(projectId: string): { readonly token: object; readonly history: unknown };
 	assertProjectHistoryToken(projectId: string, token: object): void;
-	beginProjectActivation(projectId: string, options: Readonly<{
+	beginProjectActivation(projectId: string, options: {
 		readonly expectedHistoryToken: object;
 		readonly exclusive: true;
-	}> | Readonly<{
+	} | {
 		readonly requireAbsent: true;
 		readonly exclusive: true;
-	}>): Readonly<{ readonly token: object; release(): boolean }>;
-	installCommittedProjectHistory(projectId: string, history: unknown, options: Readonly<{
+	}): Readonly<{ readonly token: object; release(): boolean }>;
+	installCommittedProjectHistory(projectId: string, history: unknown, options: {
 		readonly activationToken: object;
 		readonly expectedHistoryToken: object;
 		readonly readOnly: false;
 		readonly dirty: false;
-	}>): PromiseLike<unknown> | unknown;
+	}): PromiseLike<unknown> | unknown;
 }
 
 interface CapturedVideoProxyPresentControllerTicket {
@@ -103,7 +103,7 @@ export async function installOrReadLandedCapturedVideoProxyProject(
 			expectedHistoryToken: ticket.historyToken,
 			readOnly: false,
 			dirty: false,
-		}) as Readonly<{ readonly history: Readonly<Record<string, unknown>> }>;
+		}) as { readonly history: Readonly<Record<string, unknown>> };
 		installedHistory = installed.history;
 	}
 	const installedProject = installedHistory.present as Readonly<Record<string, unknown>>;

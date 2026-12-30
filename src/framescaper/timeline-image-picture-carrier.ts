@@ -82,7 +82,7 @@ export function createTimelineImagePictureCarrier(project: Readonly<Record<strin
 	return foundation as FramescaperProjectNativeMedia;
 }
 
-function rational(value: unknown, name: string): Readonly<{ readonly num: number; readonly den: number }> {
+function rational(value: unknown, name: string): { readonly num: number; readonly den: number } {
 	const record = mutableRecord(value, name);
 	if (!Number.isSafeInteger(record.num) || !Number.isSafeInteger(record.den)
 		|| Number(record.num) < 1 || Number(record.den) < 1) throw new RangeError(`${name} is invalid.`);

@@ -132,13 +132,13 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		}));
 	}
 
-	async restore(projectId: string, snapshot: Readonly<{
+	async restore(projectId: string, snapshot: {
 		readonly current: ProjectDocument | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: ProjectDocument;
-		}>[];
-	}>) {
+		}[];
+	}) {
 		if (typeof projectId !== 'string' || !projectId || !snapshot || typeof snapshot !== 'object'
 			|| !Array.isArray(snapshot.revisions)) {
 			throw new TypeError('An exact Framescaper project snapshot is required.');
@@ -166,10 +166,10 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 		}));
 	}
 
-	restoreIfCurrentAndFenced(projectId: string, expectedValue: ProjectDocument, snapshot: Readonly<{
+	restoreIfCurrentAndFenced(projectId: string, expectedValue: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>, writeFence: string): Promise<boolean> {
+	}, writeFence: string): Promise<boolean> {
 		const expected = this.#exact(expectedValue);
 		if (expected.id !== projectId) throw new Error('The Framescaper restore expected document changed project identity.');
 		const current = snapshot.current === null ? null : this.#custody(snapshot.current);

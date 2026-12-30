@@ -33,7 +33,7 @@ const HANDLER_CHANNELS = Object.freeze([
 
 interface IpcEvent {
 	readonly sender: object;
-	readonly senderFrame: Readonly<{ readonly url: string }> | null;
+	readonly senderFrame: { readonly url: string } | null;
 }
 
 interface TrustedWindow {
@@ -61,7 +61,7 @@ interface RegistrationOptions {
 	readonly productId: string;
 	readonly desktopRoot: string;
 	readonly trustedAppSession: Readonly<{
-		registerPreloadScript(value: Readonly<{ readonly type: 'frame'; readonly filePath: string }>): string;
+		registerPreloadScript(value: { readonly type: 'frame'; readonly filePath: string }): string;
 		unregisterPreloadScript(id: string): void;
 	}>;
 	readonly enabled: boolean;

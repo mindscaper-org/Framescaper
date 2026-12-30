@@ -11,7 +11,7 @@ import {
 /** Retain every nativeMedia render-session consumer over assistance's detached foundation. */
 export function bindFramescaperSelectedRenderSessionRuntimeAssistance(
 	profile: unknown,
-	controller: Readonly<{ readonly project: unknown }>,
+	controller: { readonly project: unknown },
 ) {
 	assertFramescaperProjectAssistanceProfile(profile);
 	if (!controller || typeof controller !== 'object') {

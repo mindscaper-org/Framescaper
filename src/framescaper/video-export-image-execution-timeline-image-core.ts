@@ -39,11 +39,11 @@ interface ImageContextTimelineImage {
 	readonly trackIndex: number;
 }
 
-type LinearImageFrameTimelineImage = Readonly<{
+type LinearImageFrameTimelineImage = {
 	readonly width: number;
 	readonly height: number;
 	readonly pixels: Float32Array<ArrayBuffer>;
-}>;
+};
 
 interface CachedImageFrameTimelineImage {
 	readonly sourceId: string;
@@ -57,7 +57,7 @@ interface ResolvedImageContextTimelineImage {
 }
 
 /** Resolve authenticated timelineImage frame packs directly into the exact linear compositor. */
-export async function createTimelineImageExecutionCore(options: Readonly<{
+export async function createTimelineImageExecutionCore(options: {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectTimelineImage;
 	readonly foundationPlan: ImagePlan;
@@ -65,7 +65,7 @@ export async function createTimelineImageExecutionCore(options: Readonly<{
 	readonly signal: AbortSignal;
 	readonly assertCurrent: () => void;
 	readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-}>, currentMode = false): Promise<FramescaperVideoExportSupplementalPictureExecutionFinishing | null> {
+}, currentMode = false): Promise<FramescaperVideoExportSupplementalPictureExecutionFinishing | null> {
 	const project = cloneFramescaperProjectTimelineImage(options?.profile, options?.project);
 	assertReady(options, currentMode);
 	const visible = visibleImageClips(project, activeSupplementalClipIds(options.foundationPlan));
@@ -322,11 +322,11 @@ function resolvedImageContexts(
 function visibleImageClips(
 	project: FramescaperProjectTimelineImage,
 	activeClipIds: ReadonlySet<string>,
-): readonly Readonly<{
+): readonly {
 	readonly clip: FramescaperImageClipV1;
 	readonly trackId: string;
 	readonly trackIndex: number;
-}>[] {
+}[] {
 	const sequence = project.sequences.find(({ id }) => id === project.primarySequenceId);
 	if (!sequence) throw new ReferenceError('The timelineImage image export primary sequence is unavailable.');
 	const sequenceTrackIds = new Set(sequence.trackIds);
@@ -362,7 +362,7 @@ function sequenceRate(project: FramescaperProjectTimelineImage, sequenceId: stri
 	return sequence.rate;
 }
 
-function floorRational(value: Readonly<{ readonly num: number; readonly den: number }>) {
+function floorRational(value: { readonly num: number; readonly den: number }) {
 	if (!Number.isSafeInteger(value?.num) || !Number.isSafeInteger(value?.den) || value.den < 1 || value.num < 0) {
 		throw new RangeError('The timelineImage image export sequence position is invalid.');
 	}
@@ -377,11 +377,11 @@ function assertCanvas(plan: ImagePlan, width: number, height: number) {
 	}
 }
 
-function assertReady(options: Readonly<{
+function assertReady(options: {
 	readonly signal: AbortSignal;
 	readonly assertCurrent: () => void;
 	readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-}>, currentMode: boolean) {
+}, currentMode: boolean) {
 	if (currentMode) {
 		Reflect.apply(CHECK, options.signal, []);
 		try { options.assertCurrent(); }

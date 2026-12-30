@@ -82,10 +82,10 @@ const DELIVERY_FIELDS = Object.freeze([
 	'deliveryProfile', 'captionRequest', 'companionAudio',
 ]);
 
-export type FramescaperNativeMediaPlanEnvelopeV15 = NativeMediaPlanEnvelopeV3 & Readonly<{
+export type FramescaperNativeMediaPlanEnvelopeV15 = NativeMediaPlanEnvelopeV3 & {
 	readonly planVersion: 15;
 	readonly plan: UnifiedExactRenderPlanV15;
-}>;
+};
 
 export interface FramescaperProjectUnifiedRenderDeliveryBundleV15 {
 	/** The one envelope admitted by a future executor; plan is the same frozen object. */
@@ -142,7 +142,7 @@ export function createFramescaperProjectNativeMediaPlanEnvelopeV15(
 	projectValue: unknown,
 	authorityValue: unknown,
 	deliveryValue: FramescaperProjectDeliveryAuthorityV15,
-): NativeMediaPlanEnvelopeV3 & Readonly<{ readonly planVersion: 15; readonly plan: UnifiedExactRenderPlanV15 }> {
+): NativeMediaPlanEnvelopeV3 & { readonly planVersion: 15; readonly plan: UnifiedExactRenderPlanV15 } {
 	return createFramescaperProjectUnifiedRenderDeliveryBundleV15(
 		profile, projectValue, authorityValue, deliveryValue,
 	).envelope;
@@ -153,12 +153,12 @@ function buildDelivery(
 	projectValue: unknown,
 	authorityValue: unknown,
 	deliveryValue: FramescaperProjectDeliveryAuthorityV15,
-): Readonly<{
+): {
 	readonly plan: UnifiedExactRenderPlanV15;
 	readonly timingSidecars: UnifiedExactRenderTimingSidecars;
 	readonly captionAdapter: FramescaperCaptionDeliveryAdapter | null;
 	readonly companionAudioBundle: FramescaperCompanionAudioPlanBundleV15 | null;
-}> {
+} {
 	validateFramescaperProjectNativeMedia(profile, projectValue);
 	const project = projectValue as FramescaperProjectNativeMedia;
 	const authority = snapshotFramescaperUnifiedExactVisualRenderAuthority(authorityValue);

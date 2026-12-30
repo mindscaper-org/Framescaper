@@ -36,7 +36,7 @@ export interface FramescaperSoundVisualizerPcmStore {
 	readSourceChunk?(
 		sourceId: string,
 		chunkIndex: number,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<unknown> | unknown;
 }
 
@@ -97,10 +97,10 @@ const MAXIMUM_VISUAL_CHANNELS = 2;
 const MAXIMUM_VISUAL_FRAMES = 1_048_576;
 
 /** Read a moving, project-rate PCM window for one placed visualizer clip. */
-export function createFramescaperSoundVisualizerWindowReader(options: Readonly<{
+export function createFramescaperSoundVisualizerWindowReader(options: {
 	readonly project: unknown;
 	readonly store?: unknown;
-}>): FramescaperSoundVisualizerWindowReader {
+}): FramescaperSoundVisualizerWindowReader {
 	const project = record(options?.project, 'sound visualizer project');
 	const store = options?.store as FramescaperSoundVisualizerPcmStore | null | undefined;
 	const sampleRate = positiveInteger(project.sampleRate, 'sound visualizer project sample rate');

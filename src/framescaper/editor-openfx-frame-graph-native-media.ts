@@ -27,10 +27,10 @@ export interface FramescaperOpenFxNamedPlaneNativeMedia {
 	readonly rgba: FramescaperOpenFxFrameNativeMedia;
 }
 
-export type FramescaperOpenFxStandardParametersNativeMedia = Readonly<{
+export type FramescaperOpenFxStandardParametersNativeMedia = {
 	readonly Transition?: number;
-	readonly SourceTime?: Readonly<{ readonly num: number; readonly den: number }>;
-}>;
+	readonly SourceTime?: { readonly num: number; readonly den: number };
+};
 
 export interface FramescaperOpenFxFrameExecutionRequestNativeMedia {
 	readonly plan: UnifiedExactRenderPlanV14;
@@ -38,11 +38,11 @@ export interface FramescaperOpenFxFrameExecutionRequestNativeMedia {
 	readonly context: OfxContext;
 	readonly outputOrdinal: number;
 	readonly requestedBackend: OfxRenderBackendV1 | 'supported-preferred';
-	readonly inputs: readonly Readonly<{
+	readonly inputs: readonly {
 		readonly name: string;
 		readonly sourceRef: string;
 		readonly rgba: FramescaperOpenFxFrameNativeMedia;
-	}>[];
+	}[];
 	readonly standardParameters: FramescaperOpenFxStandardParametersNativeMedia;
 	readonly signal: AbortSignal;
 }
@@ -81,24 +81,24 @@ export interface FramescaperOpenFxFrameDispositionNativeMedia {
 export interface FramescaperOpenFxFrameGraphNativeMedia {
 	/** Diagnostic size of the replay-protection inventory retained by this graph. */
 	retainedReplayKeyCount(): number;
-	apply(request: Readonly<{
+	apply(request: {
 		readonly context: OfxContext;
 		readonly targetId: string;
 		readonly outputOrdinal: number;
 		readonly primary: FramescaperOpenFxNamedPlaneNativeMedia | null;
 		readonly namedPlanes: readonly FramescaperOpenFxNamedPlaneNativeMedia[];
 		readonly transitionProgress?: number;
-		readonly retimerSourceTime?: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly retimerSourceTime?: { readonly num: number; readonly den: number };
 		readonly requestedBackend?: OfxRenderBackendV1 | 'supported-preferred';
 		readonly signal: AbortSignal;
-	}>): Promise<Readonly<{
+	}): Promise<{
 		readonly frame: FramescaperOpenFxFrameNativeMedia;
 		readonly dispositions: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
 		readonly reportsDegradation: boolean;
-	}>>;
+	}>;
 }
 
-export function createFramescaperOpenFxFrameGraphNativeMedia(options: Readonly<{
+export function createFramescaperOpenFxFrameGraphNativeMedia(options: {
 	readonly plan: UnifiedExactRenderPlanV14;
 	readonly assertCurrent: () => void;
 	readonly execute: (
@@ -111,7 +111,7 @@ export function createFramescaperOpenFxFrameGraphNativeMedia(options: Readonly<{
 		signal: AbortSignal,
 	) => PromiseLike<FramescaperOpenFxFrameNativeMedia | null>;
 	readonly allowRepeatedFrames?: boolean;
-}>): FramescaperOpenFxFrameGraphNativeMedia {
+}): FramescaperOpenFxFrameGraphNativeMedia {
 	const plan = admittedPlan(options.plan);
 	if (typeof options.assertCurrent !== 'function' || typeof options.execute !== 'function') {
 		throw new TypeError('Selected nativeMedia OpenFX frame execution requires exact authority ports.');
@@ -382,9 +382,9 @@ function unit(value: unknown, name: string) {
 	return value;
 }
 
-function rational(value: unknown, name: string): Readonly<{ readonly num: number; readonly den: number }> {
+function rational(value: unknown, name: string): { readonly num: number; readonly den: number } {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is missing.`);
-	const candidate = value as Readonly<{ readonly num?: unknown; readonly den?: unknown }>;
+	const candidate = value as { readonly num?: unknown; readonly den?: unknown };
 	if (!Number.isSafeInteger(candidate.num) || !Number.isSafeInteger(candidate.den)
 		|| Number(candidate.den) < 1) throw new RangeError(`${name} is not an exact rational.`);
 	return Object.freeze({ num: Number(candidate.num), den: Number(candidate.den) });

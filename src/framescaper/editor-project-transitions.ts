@@ -27,9 +27,9 @@ export {
 	type FramescaperProjectTransitions,
 } from './editor-project-transitions-validation.ts';
 
-export type FramescaperProjectTransitionsOptions = FramescaperProjectRetimeOptions & Readonly<{
+export type FramescaperProjectTransitionsOptions = FramescaperProjectRetimeOptions & {
 	readonly videoTransitionsByTrackId?: Readonly<Record<string, readonly unknown[]>>;
-}>;
+};
 
 export function createFramescaperProjectTransitions(
 	profile: unknown,

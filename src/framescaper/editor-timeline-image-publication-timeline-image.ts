@@ -48,11 +48,11 @@ export interface FramescaperTimelineImagePublicationStoreTimelineImage {
 	beginMediaAssetWrite(
 		sourceId: string,
 		metadata: Readonly<Record<string, unknown>>,
-		options: Readonly<{
+		options: {
 			readonly expectedBytes: number;
 			readonly expectedSha256: string;
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): Promise<MediaAssetWriter>;
 	getMediaAssetMetadata(sourceId: string): Promise<Record<string, unknown> | null>;
 	deleteMediaAsset(sourceId: string): Promise<void>;
@@ -71,7 +71,7 @@ export interface FramescaperTimelineImageProjectCodecTimelineImage {
 		profile: unknown,
 		project: unknown,
 		command: unknown,
-		options: Readonly<{ readonly now?: Date | string }>,
+		options: { readonly now?: Date | string },
 	) => FramescaperProjectTimelineImage;
 }
 

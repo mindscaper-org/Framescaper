@@ -16,11 +16,11 @@ import type {
 import type { FramescaperVideoExportFinishingAssetStoreFinishing } from './video-export-finishing-finishing.ts';
 
 export interface FramescaperVideoExportVisualAssetStoreFinishing extends FramescaperVideoExportFinishingAssetStoreFinishing {
-	decodeStillAsset?(request: Readonly<{
+	decodeStillAsset?(request: {
 		readonly source: Readonly<Record<string, unknown>>;
 		readonly blob: Blob;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<UnifiedExactRenderVisualRgbaV13>;
+	}): PromiseLike<UnifiedExactRenderVisualRgbaV13>;
 }
 
 export interface FramescaperVideoExportVisualAssetsFinishing {

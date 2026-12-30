@@ -25,10 +25,10 @@ export {
 	type FramescaperProjectSequence,
 } from './editor-project-sequence-validation.ts';
 
-export type FramescaperProjectSequenceOptions = AudioEditorProjectV17Options & Readonly<{
+export type FramescaperProjectSequenceOptions = AudioEditorProjectV17Options & {
 	readonly subsequences?: readonly FramescaperSubsequenceSequence[];
 	readonly multicameraGroups?: readonly FramescaperMulticameraGroupSequence[];
-}>;
+};
 
 /** Create a new exact sequence document; constructor input can never author an attachment. */
 export function createFramescaperProjectSequence(

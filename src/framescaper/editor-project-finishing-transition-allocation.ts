@@ -180,14 +180,14 @@ function appendAllocations(
 
 function transitionPairs(project: FramescaperProjectFinishing): ReadonlySet<string> {
 	const pairs = new Set<string>();
-	const tracks = project.tracks as readonly Readonly<{
+	const tracks = project.tracks as readonly {
 		readonly id: string;
 		readonly type: string;
-		readonly videoTransitions: readonly Readonly<{
+		readonly videoTransitions: readonly {
 			readonly outgoingClipId: string;
 			readonly incomingClipId: string;
-		}>[];
-	}>[];
+		}[];
+	}[];
 	for (const track of tracks) {
 		if (track.type !== 'video') continue;
 		for (const transition of track.videoTransitions) {
@@ -198,10 +198,10 @@ function transitionPairs(project: FramescaperProjectFinishing): ReadonlySet<stri
 }
 
 function selectedVisualClipIds(project: FramescaperProjectFinishing): ReadonlySet<string> {
-	const clips = project.clips as readonly Readonly<{
+	const clips = project.clips as readonly {
 		readonly id: string;
 		readonly kind: string;
-	}>[];
+	}[];
 	return new Set(clips.filter(({ kind }) => kind === 'still' || kind === 'generator')
 		.map(({ id }) => id));
 }

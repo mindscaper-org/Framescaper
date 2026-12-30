@@ -42,17 +42,17 @@ export interface FramescaperVideoKeyframeExportPlanRequestRetime {
 	readonly range?: FramescaperVideoExportRangeRequestRetime;
 	readonly includeAudio?: boolean;
 	readonly audioFileName?: string;
-	readonly canvas?: Readonly<{
-		readonly size?: Readonly<{ readonly width: number; readonly height: number }>;
+	readonly canvas?: {
+		readonly size?: { readonly width: number; readonly height: number };
 		readonly fit?: VideoCanvasFit;
 		readonly width?: number;
 		readonly height?: number;
-		readonly frameRate?: number | Readonly<{ readonly num: number; readonly den: number }>;
+		readonly frameRate?: number | { readonly num: number; readonly den: number };
 		readonly backgroundColor?: string;
 		readonly maximumWidth?: number;
 		readonly maximumHeight?: number;
-		readonly maximumFrameRate?: number | Readonly<{ readonly num: number; readonly den: number }>;
-	}>;
+		readonly maximumFrameRate?: number | { readonly num: number; readonly den: number };
+	};
 	readonly quality?: VideoDeliveryQuality;
 	readonly audioLayout?: VideoDeliveryAudioLayout;
 }
@@ -66,7 +66,7 @@ export interface FramescaperVideoKeyframeExportBuildOptionsRetime {
 interface ExactCanvas {
 	readonly width: number;
 	readonly height: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 	readonly fit: VideoCanvasFit;
 	readonly pixelFormat: 'yuv420p';
 	readonly backgroundColor: string;

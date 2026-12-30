@@ -42,11 +42,11 @@ export interface PreviewOutputFinishing {
 }
 
 export interface FramescaperSelectedExactPreviewFinishing {
-	render(request: Readonly<{
+	render(request: {
 		readonly timelineSample: number;
 		readonly mediaLayers: readonly unknown[];
 		readonly frame: ProductVideoVisualPreviewFrame;
-	}>): Promise<Readonly<{
+	}): Promise<{
 		readonly frame: ProductVideoVisualPreviewFrame;
 		readonly cpuFrame?: Readonly<{ width: number; height: number; pixels: Uint8Array<ArrayBuffer>; encoding: 'srgb'; alphaMode: 'straight' }>;
 		readonly includesOutputBackground: true;
@@ -54,7 +54,7 @@ export interface FramescaperSelectedExactPreviewFinishing {
 		readonly renderedEffectIds: readonly string[];
 		readonly openFxDispositions: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
 		readonly reportsOpenFxDegradation: boolean;
-	}>>;
+	}>;
 	dispose(): void;
 }
 
@@ -63,7 +63,7 @@ export interface FramescaperSelectedExactPreviewV16 extends Omit<FramescaperSele
 	render(request: Parameters<FramescaperSelectedExactPreviewFinishing['render']>[0] & Readonly<{ signal?: AbortSignal }>): ReturnType<FramescaperSelectedExactPreviewFinishing['render']>;
 	close(): Promise<void>;
 }
-export type SelectedExactPreviewOptions<SelectedPlan extends Plan> = Readonly<{
+export type SelectedExactPreviewOptions<SelectedPlan extends Plan> = {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectFinishing;
 	readonly plan: SelectedPlan;
@@ -77,7 +77,7 @@ export type SelectedExactPreviewOptions<SelectedPlan extends Plan> = Readonly<{
 	readonly createLegacySupplementalPictureExecution?: CreateFramescaperSupplementalPictureExecution;
 	readonly openFx?: FramescaperSelectedOpenFxExecutionNativeMedia;
 	readonly createOutput?: (width: number, height: number) => PreviewOutputFinishing;
-}>;
+};
 export function createSelectedExactPreviewLegacyCore(options: SelectedExactPreviewOptions<UnifiedExactRenderPlanV13>): Promise<FramescaperSelectedExactPreviewFinishing> {
 	return createPreview(options, false, false);
 }

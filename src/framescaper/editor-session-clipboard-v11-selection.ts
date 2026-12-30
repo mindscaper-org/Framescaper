@@ -38,14 +38,14 @@ export interface FramescaperClipboardClipBindingV11 {
 
 export interface FramescaperClipboardSelectionV11 {
 	readonly clipBindings: readonly FramescaperClipboardClipBindingV11[];
-	readonly visual: Readonly<{
+	readonly visual: {
 		readonly sources: readonly VisualSource[];
 		readonly clips: readonly VisualClip[];
 		readonly adjustmentLayers: readonly VideoAdjustmentLayerV1[];
 		readonly presets: readonly VideoVisualPresetV1[];
 		readonly maskMattes: readonly VideoMaskMatteGraphV1[];
 		readonly freezeFallbacks: readonly VideoFreezeFallbackV1[];
-	}>;
+	};
 	readonly colorContexts: readonly VideoColorContextV1[];
 	readonly sourceColorInterpretations: readonly VideoSourceColorInterpretationV1[];
 	readonly visualPresentations: readonly VideoVisualPresentationV1[];

@@ -15,13 +15,13 @@ import {
 const inheritedRuntimes = new WeakMap<ProductVideoVisualPreviewRuntime, ProductVideoVisualPreviewRuntime | null>();
 
 /** Bind lazy authenticated timelineImage image preview, Project Bin, and filmstrip routes. */
-export function bindFramescaperSelectedImagePreviewControllerTimelineImage(options: Readonly<{
+export function bindFramescaperSelectedImagePreviewControllerTimelineImage(options: {
 	readonly controller: object;
 	readonly profile: unknown;
 	readonly store: AudioEditorProjectStore;
 	readonly cloneProject?: (profile: unknown, project: unknown) => never;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>) {
+}) {
 	if (!options?.controller || typeof options.controller !== 'object') {
 		throw new TypeError('Selected timelineImage image preview requires a controller owner.');
 	}

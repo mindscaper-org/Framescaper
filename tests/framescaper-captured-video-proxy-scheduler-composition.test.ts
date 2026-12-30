@@ -113,10 +113,10 @@ async function storedProject(id: string): Promise<Data> {
 	return loaded;
 }
 
-function request(overrides: Partial<FramescaperCapturedVideoProxyRequest> & Readonly<{
+function request(overrides: Partial<FramescaperCapturedVideoProxyRequest> & {
 	readonly projectId: string;
 	readonly expectedProjectRevision: number;
-}>): FramescaperCapturedVideoProxyRequest {
+}): FramescaperCapturedVideoProxyRequest {
 	return { sessionId: 'capture-session', sourceId: SOURCE_ID, expectedContentSha256: DIGEST, ...overrides };
 }
 

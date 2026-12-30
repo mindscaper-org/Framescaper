@@ -60,7 +60,7 @@ export interface CapturedVideoProxySchedulerStore extends
 		projectId: string,
 		source: Readonly<Record<string, unknown>>,
 		options?: Readonly<{ signal?: AbortSignal }>,
-	) => Promise<Readonly<{ readonly blob: Blob; readonly binding: unknown }> | null>;
+	) => Promise<{ readonly blob: Blob; readonly binding: unknown } | null>;
 }
 
 export interface CapturedVideoProxySchedulerDependencies {

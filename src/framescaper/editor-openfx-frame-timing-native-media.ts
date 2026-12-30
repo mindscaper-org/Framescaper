@@ -9,7 +9,7 @@ import { resolveVideoTransitionV1 } from '../common/editor/video-transition-reso
 /** Map one exact sequence-frame rational to the selected V14 output ordinal. */
 export function framescaperOpenFxOutputOrdinalNativeMedia(
 	plan: UnifiedExactRenderPlanV14,
-	position: Readonly<{ readonly num: number; readonly den: number }>,
+	position: { readonly num: number; readonly den: number },
 ) {
 	if (!Number.isSafeInteger(position?.num) || !Number.isSafeInteger(position?.den)
 		|| position.den < 1 || position.num < 0) {

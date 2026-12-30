@@ -19,10 +19,10 @@ export interface FramescaperImageBatchPlacementTimelineImage {
 	readonly sequenceId: string;
 	readonly trackId: string;
 	readonly trackCommand: Readonly<Record<string, unknown>> | null;
-	readonly placements: readonly Readonly<{
+	readonly placements: readonly {
 		readonly sequenceStartFrame: number;
 		readonly sequenceFrameCount: number;
-	}>[];
+	}[];
 }
 
 /** Place the complete ordered batch without overwrite or ripple. */

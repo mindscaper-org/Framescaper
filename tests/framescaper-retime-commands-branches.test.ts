@@ -32,7 +32,7 @@ import { createFramescaperProjectRetime } from '../src/framescaper/editor-projec
 import { framescaperV20Options, opacityKeyframes } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
-type Rational = Readonly<{ readonly num: number; readonly den: number }>;
+type Rational = { readonly num: number; readonly den: number };
 
 const BINDING = Object.freeze({ sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 });
 const CLIP = 'video-clip';

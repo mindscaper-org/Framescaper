@@ -35,7 +35,7 @@ export interface FramescaperUnifiedRenderFoundation {
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly authority: FramescaperUnifiedExactRenderAuthority;
 	readonly sequence: Readonly<Record<string, unknown>>;
-	readonly sequenceRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly sequenceRate: { readonly num: number; readonly den: number };
 	readonly sourceById: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
 	readonly sourceNodeIdById: ReadonlyMap<string, string>;
 	readonly projectIdentities: ReadonlySet<string>;
@@ -208,11 +208,11 @@ export function finalizeFramescaperUnifiedRenderPlan<Version extends UnifiedExac
 	version: Version,
 	extraNodes: readonly UnifiedExactRenderNode[] | readonly Readonly<Record<string, unknown>>[],
 	deliveryProfile?: NativeMediaV14EncodeProfileId,
-	deliveryV15?: Readonly<{
+	deliveryV15?: {
 		readonly captionDelivery: unknown;
 		readonly companionAudio: unknown;
-	}>,
-): UnifiedExactRenderPlan & Readonly<{ readonly version: Version }> {
+	},
+): UnifiedExactRenderPlan & { readonly version: Version } {
 	const timingSidecars = FOUNDATION_TIMING_SIDECARS.get(foundation);
 	if (!timingSidecars) throw new TypeError('An authenticated unified render foundation is required.');
 	const plan = createUnifiedExactRenderPlanWithTimingSidecars({
@@ -227,7 +227,7 @@ export function finalizeFramescaperUnifiedRenderPlan<Version extends UnifiedExac
 		nodes: [...foundation.baseNodes, ...extraNodes],
 	}, new Map(timingSidecars));
 	if (plan.version !== version) throw new RangeError('Unified render plan generation changed during normalization.');
-	return plan as UnifiedExactRenderPlan & Readonly<{ readonly version: Version }>;
+	return plan as UnifiedExactRenderPlan & { readonly version: Version };
 }
 
 /** Retain the authenticated process-local SCTI tokens for immediate consumers. */
@@ -252,10 +252,10 @@ function requiredProfessionalDeliveryProfile(
 function activePlacements(
 	project: Readonly<Record<string, unknown>>,
 	sequence: Readonly<Record<string, unknown>>,
-	time: Readonly<{
+	time: {
 		readonly sampleStart: number; readonly sampleDuration: number; readonly sampleRate: number;
-		readonly sequenceRate: Readonly<{ readonly num: number; readonly den: number }>;
-	}>,
+		readonly sequenceRate: { readonly num: number; readonly den: number };
+	},
 	videoTracks: readonly UnifiedExactRenderTrackAuthorityV1[],
 ): FramescaperActiveVisualPlacement[] {
 	const tracksById = uniqueById(records(data(project, 'tracks', 'project'), 'project.tracks'), 'project track');
@@ -343,10 +343,10 @@ function assertRepresentableVideoTrack(track: Readonly<Record<string, unknown>>)
 function transitionNodesForRange(
 	project: Readonly<Record<string, unknown>>,
 	sequenceId: string,
-	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
+	sequenceRate: { readonly num: number; readonly den: number },
 	sourceById: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 	activeClipIds: ReadonlySet<string>,
-	time: Readonly<{ readonly sampleStart: number; readonly sampleDuration: number; readonly sampleRate: number }>,
+	time: { readonly sampleStart: number; readonly sampleDuration: number; readonly sampleRate: number },
 	projectIdentities: ReadonlySet<string>,
 ): Readonly<Record<string, unknown>>[] {
 	const clipById = uniqueById(records(data(project, 'clips', 'project'), 'project.clips'), 'project clip');
@@ -393,7 +393,7 @@ function transitionNodesForRange(
 function transitionEdge(
 	clip: Readonly<Record<string, unknown>>,
 	sourceById: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
-	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
+	sequenceRate: { readonly num: number; readonly den: number },
 ) {
 	const sourceId = String(data(clip, 'sourceId', 'transition clip'));
 	const source = sourceById.get(sourceId);
@@ -518,7 +518,7 @@ function boolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-function rational(value: unknown, name: string): Readonly<{ readonly num: number; readonly den: number }> {
+function rational(value: unknown, name: string): { readonly num: number; readonly den: number } {
 	const candidate = record(value, name);
 	const num = positiveInteger(data(candidate, 'num', name), `${name}.num`);
 	const den = positiveInteger(data(candidate, 'den', name), `${name}.den`);

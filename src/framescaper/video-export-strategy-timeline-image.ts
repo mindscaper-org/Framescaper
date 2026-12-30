@@ -71,13 +71,13 @@ export function createFramescaperVideoExportStrategyTimelineImage(
 	};
 	const createSupplementalPictureExecution = async ({
 		canonicalProject, foundationPlan, signal, assertCurrent, confirmFileSizeWarning,
-	}: Readonly<{
+	}: {
 		readonly canonicalProject: Readonly<Record<string, unknown>>;
 		readonly foundationPlan: Parameters<typeof createFramescaperVideoExportImageExecutionTimelineImage>[0]['foundationPlan'];
 		readonly signal: AbortSignal;
 		readonly assertCurrent: () => void;
 		readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;
-	}>) => {
+	}) => {
 		const authority = foundationAuthorities.get(canonicalProject);
 		if (!authority) throw new Error('Selected timelineImage image export lost its exact project authority.');
 		if (!authority.hasTimelineImages) return null;
@@ -171,10 +171,10 @@ function projectAuthority(
 
 function currentAuthority(
 	profile: unknown,
-	request: Readonly<{
+	request: {
 		readonly canonicalProject: Readonly<Record<string, unknown>>;
 		readonly exportProject: Readonly<Record<string, unknown>>;
-	}>,
+	},
 	exports: WeakMap<object, ExportAuthorityTimelineImage>,
 ) {
 	const authority = exports.get(request.exportProject);
@@ -204,7 +204,7 @@ function ownedPlanAuthority(
 function completeProjectRange(
 	profile: unknown,
 	project: FramescaperProjectTimelineImage,
-): Readonly<{ readonly startFrame: number; readonly endFrame: number }> {
+): { readonly startFrame: number; readonly endFrame: number } {
 	const runtime = framescaperProjectForRuntimeConsumersTimelineImage(profile, project);
 	const range = resolveVideoExportRange(framescaperVideoExportPrimarySequence(runtime), 'project');
 	if (!Number.isSafeInteger(range.startFrame) || !Number.isSafeInteger(range.endFrame)

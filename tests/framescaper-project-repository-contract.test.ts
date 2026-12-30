@@ -27,10 +27,10 @@ import { createFramescaperBaselineImageFixture } from
 	'./helpers/framescaper-baseline-image-fixture.ts';
 import { framescaperBaselineOptions } from './helpers/framescaper-baseline-model-fixture.ts';
 
-type ProjectSnapshot = Readonly<{
+type ProjectSnapshot = {
 	readonly current: ProjectDocument | null;
 	readonly revisions: readonly ProjectRevision[];
-}>;
+};
 
 const PROFILE = FRAMESCAPER_PROJECT_RUNTIME_PROFILE;
 const NOW = '2026-09-27T10:00:00.000Z';

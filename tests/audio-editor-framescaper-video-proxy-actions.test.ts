@@ -273,13 +273,13 @@ test('dialog trust is supplied by the resolver ledger for the exact attachment o
 test('original relink uses the maintained exact-content classification and confirms changed content', async () => {
 	const owner = ownerFixture(attachment());
 	let classification: 'exact-content' | 'changed-content' = 'exact-content';
-	const relinks: Readonly<{
+	const relinks: {
 		readonly allowChangedContent?: boolean;
 		readonly changedContentProxyInvalidation?: Readonly<{
 			commit(): void;
 			confirmBindingPublished(): void;
 		}>;
-	}>[] = [];
+	}[] = [];
 	const cleaned: string[] = [];
 	let detachCommands = 0;
 	owner.commit = () => { detachCommands += 1; owner.detach(); };

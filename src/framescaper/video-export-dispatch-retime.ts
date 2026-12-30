@@ -23,7 +23,7 @@ export type FramescaperVideoExportRangeRequestRetime =
 	| 'project'
 	| 'selection'
 	| 'loop'
-	| Readonly<{ readonly startFrame: number; readonly endFrame: number }>;
+	| { readonly startFrame: number; readonly endFrame: number };
 
 export type FramescaperVideoExportDispatchStrategyRetime = 'legacy-v6' | 'keyed-retime';
 

@@ -36,10 +36,10 @@ type PublicationDependencies = Omit<
 
 export interface FramescaperSelectedImageFileServiceTimelineImage {
 	readonly isDesktop?: boolean;
-	chooseFiles?(request: Readonly<{ readonly purpose: 'image'; readonly multiple: true }>): Promise<readonly unknown[]>;
+	chooseFiles?(request: { readonly purpose: 'image'; readonly multiple: true }): Promise<readonly unknown[]>;
 	withReadDescriptors?<Result>(
 		descriptors: readonly unknown[],
-		request: Readonly<{ readonly signal?: AbortSignal }>,
+		request: { readonly signal?: AbortSignal },
 		consume: (files: readonly FramescaperImageImportFileTimelineImage[]) => PromiseLike<Result> | Result,
 	): Promise<Result>;
 }
@@ -47,8 +47,8 @@ export interface FramescaperSelectedImageFileServiceTimelineImage {
 export interface FramescaperSelectedImageAuthoringControllerTimelineImage
 	extends FramescaperTimelineImagePublicationControllerTimelineImage {
 	readonly project: FramescaperProjectTimelineImage | null;
-	getSnapshot?(): Readonly<{ readonly selectedTrackId?: string | null }>;
-	getTelemetrySnapshot(): Readonly<{ readonly positionFrame?: unknown }>;
+	getSnapshot?(): { readonly selectedTrackId?: string | null };
+	getTelemetrySnapshot(): { readonly positionFrame?: unknown };
 	subscribe?(listener: () => void): () => void;
 }
 

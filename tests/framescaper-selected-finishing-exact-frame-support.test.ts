@@ -125,11 +125,11 @@ interface CanvasCalls {
 	contextOptions: unknown;
 }
 
-function canvasDocument(config: Readonly<{
+function canvasDocument(config: {
 	readonly context?: boolean;
 	readonly fill?: number;
 	readonly onDraw?: () => void;
-}> = {}) {
+} = {}) {
 	const calls: CanvasCalls = { cleared: [], drawn: [], sizes: [], readbacks: [], contextOptions: null };
 	const document = {
 		createElement(name: string) {

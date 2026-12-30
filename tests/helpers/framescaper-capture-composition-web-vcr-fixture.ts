@@ -25,7 +25,7 @@ export function webVcrBridge(events: string[]) {
 			events.push(`open:${resolution}`);
 			return snapshot;
 		},
-		async dispatch(command: Readonly<{ readonly kind?: string; readonly resolution?: string }>) {
+		async dispatch(command: { readonly kind?: string; readonly resolution?: string }) {
 			const next = command.kind === 'set-resolution' && command.resolution === '720p'
 				? { ...snapshot, resolution: '720p' as const,
 					captureSurface: { width: 1_280, height: 720 }, outputSize: { width: 1_280, height: 720 } }

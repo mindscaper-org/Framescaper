@@ -63,12 +63,12 @@ export interface FramescaperNativeRenderQueueProjectOwnerNativeMedia {
 	readonly project: unknown;
 	readonly projectForNativeRenderQueue?: () => unknown;
 	readonly captureProjectGeneration?: () => EditorProjectToken;
-	readonly prepareNativeRenderInputStreamNativeMedia?: (request: Readonly<{
+	readonly prepareNativeRenderInputStreamNativeMedia?: (request: {
 		readonly planPayload: string;
 		readonly planFingerprint: string;
 		readonly projectId: string;
 		readonly projectRevision: number;
-	}>) => Promise<FramescaperNativeRenderInputStreamNativeMedia>;
+	}) => Promise<FramescaperNativeRenderInputStreamNativeMedia>;
 }
 
 interface QueueSnapshotNativeMedia extends FramescaperQueueDelivery {
@@ -277,9 +277,9 @@ async function streamSelectedNativeMediaLiveRole(
 	stageId: string,
 	role: 'evaluated-rgba-frame-pack' | 'staged-audio-mix',
 	reservedByteLength: number,
-	produce: (sink: FramescaperNativeRgbaFramePackV1Sink) => Promise<Readonly<{
+	produce: (sink: FramescaperNativeRgbaFramePackV1Sink) => Promise<{
 		readonly byteLength: number; readonly sha256: string;
-	}>>,
+	}>,
 ) {
 	let sequence = 0; let offset = 0;
 	const trailer = await produce(Object.freeze({ write: async (bytes: Uint8Array) => {
@@ -387,7 +387,7 @@ function queueSnapshot(
 
 function sourceFingerprints(
 	project: FramescaperProjectNativeMedia,
-	inputs: readonly Readonly<{ readonly sourceId: string; readonly contentSha256: string | null }>[],
+	inputs: readonly { readonly sourceId: string; readonly contentSha256: string | null }[],
 ): readonly NativeQueueInputFingerprintV1[] {
 	const sources = new Map(records(project.sources, 'sources').map((source) => [String(source.id), source]));
 	return Object.freeze(inputs.map((input) => {

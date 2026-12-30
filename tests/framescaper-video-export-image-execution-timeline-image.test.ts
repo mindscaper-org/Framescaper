@@ -26,7 +26,7 @@ import {
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 type Data = Record<string, unknown>;
-type Rational = Readonly<{ readonly num: number; readonly den: number }>;
+type Rational = { readonly num: number; readonly den: number };
 
 const NOW = '2026-09-05T12:00:00.000Z';
 const ENCODER = new TextEncoder();
@@ -38,18 +38,18 @@ const RELEASED_FRAME = [0, 0, 0, 0, 0, 0, 0, 0];
 
 interface Picture {
 	readonly trackId: string; readonly clipId: string; readonly sourceId: string;
-	readonly frame: Readonly<{ readonly width: number; readonly height: number; readonly pixels: Uint8Array }>;
+	readonly frame: { readonly width: number; readonly height: number; readonly pixels: Uint8Array };
 	readonly displayWidth: number; readonly displayHeight: number; readonly opacity: number;
-	readonly renderDescription: Readonly<{
+	readonly renderDescription: {
 		readonly sourceDisplayToCanvas: readonly number[]; readonly opacityStart: number;
-	}>;
+	};
 }
 
 interface Execution {
-	resolve(frame: Readonly<{
+	resolve(frame: {
 		readonly sequencePosition: Rational; readonly width: number;
 		readonly height: number; readonly signal: AbortSignal;
-	}>): Promise<readonly Picture[]>;
+	}): Promise<readonly Picture[]>;
 	dispose(): void;
 }
 
@@ -172,9 +172,9 @@ function blobLike(bytes: Uint8Array): BlobLike {
 	};
 }
 
-function assetStore(packs: readonly PackedImage[], withheld: ReadonlySet<string> = new Set()): Readonly<{
+function assetStore(packs: readonly PackedImage[], withheld: ReadonlySet<string> = new Set()): {
 	readonly store: Data; readonly keys: string[];
-}> {
+} {
 	const keys: string[] = [];
 	const bodies = new Map(packs.map(({ source, bytes }) => [source.storageKey, bytes] as const));
 	return {
@@ -210,15 +210,15 @@ function request(overrides: Data = {}) {
 }
 
 /** One clip on one track, backed by one authentic frame pack the store may withhold. */
-function singleClip(options: Readonly<{
+function singleClip(options: {
 	readonly tracks?: readonly TrackSpec[];
 	readonly trackId?: string;
 	readonly withheld?: boolean;
-}> = {}): Readonly<{
+} = {}): {
 	readonly store: ReturnType<typeof assetStore>;
 	readonly project: FramescaperProjectTimelineImage;
 	readonly foundationPlan: Data;
-}> {
+} {
 	const pack = packImage('image-source-1');
 	return {
 		store: assetStore([pack], new Set(options.withheld === true ? ['image-source-1'] : [])),
@@ -229,10 +229,10 @@ function singleClip(options: Readonly<{
 	};
 }
 
-async function singleClipExecution(overrides: Data = {}): Promise<Readonly<{
+async function singleClipExecution(overrides: Data = {}): Promise<{
 	readonly execution: Execution;
 	readonly store: ReturnType<typeof assetStore>;
-}>> {
+}> {
 	const { store, ...base } = singleClip();
 	return { store, execution: await execution({ ...base, store: store.store, ...overrides }) };
 }

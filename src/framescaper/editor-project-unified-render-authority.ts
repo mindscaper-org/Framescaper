@@ -10,7 +10,7 @@ export interface FramescaperUnifiedExactRenderAuthority {
 	readonly sequenceId: string;
 	readonly sampleStart: number;
 	readonly sampleDuration: number;
-	readonly outputRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly outputRate: { readonly num: number; readonly den: number };
 	readonly format: UnifiedExactRenderPlan['format'];
 	readonly codecs: UnifiedExactRenderPlan['codecs'];
 	readonly canvas: UnifiedExactRenderPlan['output']['canvas'];

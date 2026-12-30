@@ -27,8 +27,8 @@ export interface FramescaperSequenceSequence extends Readonly<Record<string, unk
 }
 
 export type FramescaperSequenceCommandSequence =
-	| Readonly<{ readonly type: 'sequence/create'; readonly sequence: FramescaperSequenceSequence }>
-	| Readonly<{ readonly type: 'sequence/delete'; readonly sequenceId: string }>;
+	| { readonly type: 'sequence/create'; readonly sequence: FramescaperSequenceSequence }
+	| { readonly type: 'sequence/delete'; readonly sequenceId: string };
 
 const SEQUENCE_FIELDS = new Set([
 	'id', 'name', 'rate', 'dropFrame', 'startTimecode', 'trackIds', 'trackNodes',

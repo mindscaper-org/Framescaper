@@ -65,12 +65,12 @@ export interface FramescaperImagePreviewDrawableTimelineImage {
 	dispose(): void;
 }
 
-export type CreateFramescaperImagePreviewDrawableTimelineImage = (request: Readonly<{
+export type CreateFramescaperImagePreviewDrawableTimelineImage = (request: {
 	readonly clipId: string;
 	readonly sourceId: string;
 	readonly width: number;
 	readonly height: number;
-}>) => FramescaperImagePreviewDrawableTimelineImage;
+}) => FramescaperImagePreviewDrawableTimelineImage;
 
 export type CreateFramescaperInheritedVisualPreviewSessionTimelineImage = (
 	request: ProductVideoVisualPreviewCreateRequest,

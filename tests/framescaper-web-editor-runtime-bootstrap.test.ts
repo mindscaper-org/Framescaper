@@ -30,9 +30,9 @@ interface FileServiceProbe {
 }
 
 interface ControllerProbe {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly project: Readonly<{ rename: (title: string) => unknown }>;
-	}>;
+	};
 }
 
 /**

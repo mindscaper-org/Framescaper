@@ -22,9 +22,9 @@ export {
 	type FramescaperProjectOpenFx,
 } from './editor-project-openfx-validation.ts';
 
-export type FramescaperProjectOpenFxOptions = FramescaperProjectProfessionalMediaOptions & Readonly<{
+export type FramescaperProjectOpenFxOptions = FramescaperProjectProfessionalMediaOptions & {
 	readonly ofxEffects?: readonly OfxEffectStateV26[];
-}>;
+};
 
 export function createFramescaperProjectOpenFx(
 	profile: unknown,

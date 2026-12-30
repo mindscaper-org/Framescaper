@@ -33,26 +33,26 @@ export interface FramescaperWebVcrTargetObservationV1 {
 	readonly version: 1;
 	readonly sequence: number;
 	readonly candidates: readonly Readonly<TargetCandidateV1>[];
-	readonly ended: Readonly<{
+	readonly ended: {
 		readonly slot: number;
 		readonly generation: number;
 		readonly recordingToken: string | null;
-	}> | null;
+	} | null;
 }
 
 export interface FramescaperWebVcrResolvedTargetObservationV1 {
 	readonly navigationGeneration: number;
 	readonly selection: WebVcrTargetSelection;
-	readonly targets: readonly Readonly<{
+	readonly targets: readonly {
 		readonly targetId: string;
 		readonly generation: number;
 		readonly mediaState: WebVcrMediaState;
-	}>[];
-	readonly endedTarget: Readonly<{
+	}[];
+	readonly endedTarget: {
 		readonly targetId: string;
 		readonly generation: number;
 		readonly endedRecordingToken: string | null;
-	}> | null;
+	} | null;
 }
 
 export interface FramescaperWebVcrDebuggerPort {

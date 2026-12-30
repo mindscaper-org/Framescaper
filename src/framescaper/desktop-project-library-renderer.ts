@@ -411,10 +411,10 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 		return result;
 	}
 
-	async #deleteCurrentProject(projectId: string, current: Readonly<{
+	async #deleteCurrentProject(projectId: string, current: {
 		readonly project: FramescaperProject;
 		readonly bundle: Bundle;
-	}>) {
+	}) {
 		const result = exactRecord(await this.#bridge.deleteProject({
 			projectId,
 			expectedMetadataRevision: current.bundle.metadataRevision,

@@ -2,7 +2,7 @@
 
 import { nativeMediaImageSequenceArchiveRootsV25 } from '../common/editor/native-media-image-sequence-v25.ts';
 import { planScapeVideoProxyArchiveAssets } from '../common/editor/scape-video-proxy-archive-plan.ts';
-export type FramescaperProfessionalMediaArchiveAsset = Readonly<{
+export type FramescaperProfessionalMediaArchiveAsset = {
 	readonly sourceId: string;
 	readonly kind: 'image-sequence-inventory' | 'image-sequence-source-pack' | 'video-proxy' | 'video-timing';
 	readonly encoding: string;
@@ -10,15 +10,15 @@ export type FramescaperProfessionalMediaArchiveAsset = Readonly<{
 	readonly mimeType: string;
 	readonly size: number;
 	readonly sha256: string;
-}>;
+};
 
 /** Baseline custody metadata for sequence inventory/pack and inherited proxy roots. */
 export function createFramescaperProfessionalMediaArchivePlan(
 	project: unknown,
-): Readonly<{
+): {
 	readonly formatVersion: 1;
 	readonly assets: readonly FramescaperProfessionalMediaArchiveAsset[];
-}> {
+} {
 	const candidate = record(project, 'Framescaper project');
 	const assets: FramescaperProfessionalMediaArchiveAsset[] = [];
 	const byId = new Map<string, FramescaperProfessionalMediaArchiveAsset>();

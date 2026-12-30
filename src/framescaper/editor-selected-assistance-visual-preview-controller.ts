@@ -18,12 +18,12 @@ import type { CreateFramescaperOpenFxExactExecutionV16 } from './video-export-ex
 import type { CreateFramescaperOpenFxExactExecutionNativeMedia } from './video-export-exact-execution-finishing.ts';
 
 /** Bind the selected nativeMedia preview implementation to assistance's detached foundation. */
-export function bindFramescaperSelectedVisualPreviewControllerAssistance(options: Readonly<{
+export function bindFramescaperSelectedVisualPreviewControllerAssistance(options: {
 	readonly controller: object;
 	readonly profile: unknown;
 	readonly store: AudioEditorProjectStore;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>) {
+}) {
 	assertFramescaperProjectAssistanceProfile(options.profile);
 	if (!options.controller || typeof options.controller !== 'object') {
 		throw new TypeError('Selected assistance visual preview requires a controller owner.');
@@ -33,7 +33,7 @@ export function bindFramescaperSelectedVisualPreviewControllerAssistance(options
 	);
 	const openFxExecute = options.openFxExecute;
 	const store = options.store;
-	const inherited = <Request extends Readonly<{ readonly project: unknown }>>(request: Request) => {
+	const inherited = <Request extends { readonly project: unknown }>(request: Request) => {
 		const nativeProject = projectNativeMedia(request.project);
 		return { nativeProject, request: { ...request,
 			project: framescaperProjectFinishingFoundationShapeNativeMedia(nativeProject),

@@ -41,12 +41,12 @@ interface State {
 	failure: unknown;
 }
 
-export function createSelectedFinishingSoundVisualizerPreview(options: Readonly<{
+export function createSelectedFinishingSoundVisualizerPreview(options: {
 	readonly reader: WindowReader;
 	readonly drawables: ReadonlyMap<string, Drawable>;
 	readonly sampleRate: number;
 	readonly signal: AbortSignal;
-}>): Readonly<{
+}): Readonly<{
 	update(entry: UnifiedExactRenderVisualFrameEntryV13, timelineSample: number, outputOrdinal: number): void;
 	dispose(): void;
 }> {

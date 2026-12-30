@@ -17,13 +17,13 @@ type Data = Readonly<Record<string, unknown>>;
 
 export interface FramescaperProjectBinVisualOwner {
 	readonly project: unknown;
-	getSnapshot(): Readonly<{ readonly selectedClipId?: unknown; readonly selectedTrackId?: unknown; readonly readOnly?: boolean; readonly importing?: boolean }>;
-	getTelemetrySnapshot(): Readonly<{ readonly positionFrame?: unknown }>;
+	getSnapshot(): { readonly selectedClipId?: unknown; readonly selectedTrackId?: unknown; readonly readOnly?: boolean; readonly importing?: boolean };
+	getTelemetrySnapshot(): { readonly positionFrame?: unknown };
 	selectClips(ids: readonly string[]): void;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly projectBin: object;
 		readonly edit: Readonly<{ commit(command: unknown): unknown }>;
-	}>;
+	};
 }
 
 /** Keep image and generator bin transfers in their existing owned commands. */

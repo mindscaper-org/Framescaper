@@ -10,11 +10,11 @@ const WINDOW_SAMPLES = 1_000_000;
 const MAXIMUM_CACHED_WINDOWS = 2;
 
 /** Keep audio-rate preview ordinals bounded while retaining the export oracle's absolute sample phase. */
-export function createSelectedFinishingPreviewSamplePresentation(options: Readonly<{
+export function createSelectedFinishingPreviewSamplePresentation(options: {
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly runtimeProject: Readonly<Record<string, unknown>>;
 	readonly timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>;
-}>): Readonly<{ resolvePresentationDescriptor: VideoKeyframeExportPresentationResolver }> {
+}): Readonly<{ resolvePresentationDescriptor: VideoKeyframeExportPresentationResolver }> {
 	const sampleRate = options.runtimeProject.sampleRate;
 	if (!Number.isSafeInteger(sampleRate) || Number(sampleRate) < 1) {
 		throw new RangeError('Selected preview sample rate must be a positive safe integer.');

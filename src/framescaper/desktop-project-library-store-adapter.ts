@@ -52,10 +52,10 @@ export function createFramescaperDesktopProjectStoreAdapter<
 	Store extends FramescaperDesktopProjectStoreLocal,
 >(
 	profileValue: EditorProjectRuntimeProfile | unknown,
-	compositionValue: Readonly<{
+	compositionValue: {
 		readonly localStore: Store;
 		readonly desktopProjectLibrary: FramescaperDesktopProjectLibraryRenderer | null;
-	}>,
+	},
 ): Store | FramescaperDesktopProjectStoreAdapter<Store> {
 	assertFramescaperProjectRuntimeProfile(profileValue);
 	const composition = exactRecord(compositionValue, COMPOSITION_FIELDS, `${LABEL} store composition`);

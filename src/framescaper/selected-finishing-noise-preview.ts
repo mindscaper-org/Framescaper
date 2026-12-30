@@ -11,10 +11,10 @@ interface Drawable {
 }
 
 /** Repaint noise only when the selected output frame advances. */
-export function createSelectedFinishingNoisePreview(options: Readonly<{
+export function createSelectedFinishingNoisePreview(options: {
 	readonly drawables: ReadonlyMap<string, Drawable>;
 	readonly signal: AbortSignal;
-}>): Readonly<{
+}): Readonly<{
 	update(entry: UnifiedExactRenderVisualFrameEntryV13, outputOrdinal: number): void;
 	dispose(): void;
 }> {

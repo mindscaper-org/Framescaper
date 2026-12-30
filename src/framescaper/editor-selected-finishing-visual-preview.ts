@@ -221,11 +221,11 @@ export async function createFramescaperSelectedVisualPreviewSessionFinishing(
 			if (typeof clipId !== 'string' || !clipId) throw new TypeError('A transition clip ID is required.');
 			return resolve(timelineSample).transitionWeights.find((weight) => weight.clipId === clipId)?.weight ?? null;
 		},
-		async renderExact(request: Readonly<{
+		async renderExact(request: {
 			readonly timelineSample: number;
 			readonly mediaLayers: readonly unknown[];
 			readonly signal?: AbortSignal;
-		}>) {
+		}) {
 			if (request.signal) Reflect.apply(AbortSignal.prototype.throwIfAborted, request.signal, []);
 			const frame = publish(request.timelineSample);
 			return exact.render({ ...request, frame });

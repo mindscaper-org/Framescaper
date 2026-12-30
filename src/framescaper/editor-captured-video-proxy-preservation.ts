@@ -50,10 +50,10 @@ export class FramescaperCapturedVideoProxyPreservationRepository {
 	constructor(
 		schemaVersion: FramescaperCapturedVideoProxySchemaVersion,
 		profile: EditorProjectRuntimeProfile,
-		dependencies: Readonly<{
+		dependencies: {
 			readonly port: StorageRepositoryPort;
 			readonly claims: VideoProxyClaimRepository;
-		}>,
+		},
 	) {
 		if (schemaVersion !== 1) throw new TypeError('Captured proxy preservation requires Framescaper 1.0.');
 		if (!dependencies?.port || typeof dependencies.port.database !== 'function'

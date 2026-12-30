@@ -214,9 +214,9 @@ function projectInheritedImageSelection(
 	let selectedClipIds: ReadonlySet<string> | null = null;
 	const visit = (value: FramescaperProjectCommandNativeMedia): FramescaperProjectCommandNativeMedia => {
 		if (value.type === 'batch') {
-			const batch = value as unknown as Readonly<{
+			const batch = value as unknown as {
 				readonly commands: readonly FramescaperProjectCommandNativeMedia[];
-			}>;
+			};
 			return { type: 'batch', commands: batch.commands.map(visit) };
 		}
 		if (value.type !== 'selection/set') return value;

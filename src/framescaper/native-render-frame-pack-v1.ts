@@ -26,7 +26,7 @@ export interface FramescaperNativeRgbaFramePackV1Request {
 	readonly width: number;
 	readonly height: number;
 	readonly frameCount: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 	readonly maximumChunkBytes?: number;
 	readonly signal: AbortSignal;
 	readonly assertCurrent: () => void;

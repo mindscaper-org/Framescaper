@@ -24,7 +24,7 @@ import {
  */
 export function reconcileFramescaperAudioFinishingFinishing(
 	project: Readonly<Record<string, unknown>>,
-	value: Readonly<{ readonly automationLanes: unknown; readonly mixer: unknown }>,
+	value: { readonly automationLanes: unknown; readonly mixer: unknown },
 ): FramescaperAudioFinishingFinishing {
 	const mixer = normalizeMixerGraphV21(value.mixer);
 	const refs = projectReferences(project, mixer);

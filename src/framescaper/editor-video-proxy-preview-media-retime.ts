@@ -65,7 +65,7 @@ export class FramescaperVideoProxyPreviewUnavailableError extends Error {
 	readonly reason: 'attachment-unavailable' | 'attachment-stale' | 'verification-failed';
 	constructor(
 		reason: FramescaperVideoProxyPreviewUnavailableError['reason'],
-		options: Readonly<{ readonly cause?: unknown }> = {},
+		options: { readonly cause?: unknown } = {},
 	) {
 		super(reason === 'attachment-unavailable'
 			? 'Proxy preview is unavailable because no verified attachment exists.'
@@ -228,7 +228,7 @@ async function verifyProxy(
 
 function originalTiming(request: Readonly<ProjectVideoPreviewMediaRequest>) {
 	const source = request.source;
-	const decision = source.timingDecision as Readonly<{ readonly mode?: unknown }> | undefined;
+	const decision = source.timingDecision as { readonly mode?: unknown } | undefined;
 	let views: ReadonlyMap<string, VideoSourceTimingView>;
 	if (decision?.mode === 'exact') {
 		if (!request.sourceTimingIndex) {
@@ -246,7 +246,7 @@ function originalTiming(request: Readonly<ProjectVideoPreviewMediaRequest>) {
 }
 
 function proxyTiming(
-	source: Readonly<{ readonly frameRate?: unknown }>,
+	source: { readonly frameRate?: unknown },
 	attachment: Readonly<VideoProxyAttachmentV18>,
 	index: VideoTimingIndex,
 ) {

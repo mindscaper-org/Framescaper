@@ -29,14 +29,14 @@ export interface FramescaperVideoVisualPlanFinishing extends ProductVideoExportP
 	readonly sampleRate: number;
 	readonly quality: ReturnType<typeof normalizeVideoDeliveryQuality>;
 	readonly audioLayout: ReturnType<typeof normalizeVideoDeliveryAudioLayout>;
-	readonly canvas: Readonly<{
+	readonly canvas: {
 		readonly width: number;
 		readonly height: number;
 		readonly frameRate: Rational;
 		readonly fit: 'contain' | 'cover' | 'stretch';
 		readonly pixelFormat: ReturnType<typeof getVideoExportFormat>['pixelFormat'];
 		readonly backgroundColor: string;
-	}>;
+	};
 }
 
 /** Build a detached exact output clock for a timeline whose active picture is product-owned. */

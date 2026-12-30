@@ -347,7 +347,7 @@ function captureStore(store: AudioEditorProjectStore): FramescaperCaptureCanonic
 }
 
 function source(
-	project: Readonly<{ readonly sources: readonly Readonly<Record<string, unknown>>[] }>,
+	project: { readonly sources: readonly Readonly<Record<string, unknown>>[] },
 	id: string,
 ) {
 	const value = project.sources.find((candidate) => candidate.id === id);

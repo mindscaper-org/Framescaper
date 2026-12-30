@@ -33,10 +33,10 @@ export async function admitActiveImageAssets(sources: readonly FramescaperCurren
 }
 
 export async function admitImageExecutionResources(
-	planned: readonly Readonly<{
+	planned: readonly {
 		readonly clip: FramescaperImageClipV1;
 		readonly source: FramescaperCurrentImageSourceTimelineImage;
-	}>[],
+	}[],
 	options: FileSizeWarningOptions,
 ): Promise<ImageExecutionBaseResourcesTimelineImage> {
 	if (planned.length > MAXIMUM_ACTIVE_IMAGE_CONTEXTS) {

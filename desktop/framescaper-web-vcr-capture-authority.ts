@@ -41,7 +41,7 @@ export interface FramescaperWebVcrCaptureAuthorityOptions {
 	readonly createOpaqueId: () => string;
 	readonly onConsumed?: (
 		owner: object,
-		reference: Readonly<{ readonly version: 1; readonly sessionId: string; readonly generation: number }>,
+		reference: { readonly version: 1; readonly sessionId: string; readonly generation: number },
 	) => void;
 }
 
@@ -214,11 +214,11 @@ function validateOptions(value: FramescaperWebVcrCaptureAuthorityOptions) {
 	return value;
 }
 
-function displayRequest(value: unknown): Readonly<{
+function displayRequest(value: unknown): {
 	readonly userGesture: boolean;
 	readonly videoRequested: boolean;
 	readonly audioRequested: boolean;
-}> | null {
+} | null {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 	const fields = ['userGesture', 'videoRequested', 'audioRequested'];
 	const keys = Reflect.ownKeys(value);

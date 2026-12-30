@@ -397,11 +397,11 @@ function project() {
 	};
 }
 
-function deferred<Value>(): Readonly<{
+function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 	readonly reject: (reason: unknown) => void;
-}> {
+} {
 	let resolve!: (value: Value) => void;
 	let reject!: (reason: unknown) => void;
 	const promise = new Promise<Value>((accept, refuse) => { resolve = accept; reject = refuse; });

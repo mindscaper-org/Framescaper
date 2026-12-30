@@ -34,7 +34,7 @@ export interface FramescaperWebVcrElectronWindow extends FramescaperWebVcrGuestC
 		setAudioMuted(value: boolean): void;
 		sendInputEvent(value: Readonly<Record<string, unknown>>): void;
 		setWindowOpenHandler(
-			value: (details: Readonly<{ readonly url: string }>) => Readonly<Record<string, unknown>>,
+			value: (details: { readonly url: string }) => Readonly<Record<string, unknown>>,
 		): void;
 		on(name: string, listener: EventListener): void;
 		removeListener(name: string, listener: EventListener): void;

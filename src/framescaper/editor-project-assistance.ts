@@ -23,9 +23,9 @@ export {
 	type FramescaperProjectAssistance,
 } from './editor-project-assistance-validation.ts';
 
-export type FramescaperProjectAssistanceOptions = FramescaperProjectTimelineImageOptions & Readonly<{
+export type FramescaperProjectAssistanceOptions = FramescaperProjectTimelineImageOptions & {
 	readonly assistanceAssets?: readonly unknown[];
-}>;
+};
 
 export function createFramescaperProjectAssistance(
 	profile: unknown,

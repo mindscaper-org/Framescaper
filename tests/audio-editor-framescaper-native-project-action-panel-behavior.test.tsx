@@ -222,10 +222,10 @@ function openFxPlugin(
 	};
 }
 
-function deferred<Value>(): Readonly<{
+function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
-}> {
+} {
 	let resolve!: (value: Value) => void;
 	const promise = new Promise<Value>((accept) => { resolve = accept; });
 	return Object.freeze({ promise, resolve });

@@ -44,7 +44,7 @@ export interface FramescaperProjectTransitions extends Record<string, unknown> {
 	readonly sources: readonly Readonly<Record<string, unknown>>[];
 	readonly clips: readonly Readonly<Record<string, unknown>>[];
 	readonly tracks: readonly (FramescaperVideoTrackTransitions | FramescaperNonVideoTrackTransitions)[];
-	readonly projectBin: Readonly<{ readonly clips: readonly Readonly<Record<string, unknown>>[] }>;
+	readonly projectBin: { readonly clips: readonly Readonly<Record<string, unknown>>[] };
 	readonly sequences: readonly Readonly<Record<string, unknown>>[];
 }
 

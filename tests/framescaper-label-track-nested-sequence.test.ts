@@ -50,7 +50,7 @@ test('nested playback reconciles requirements after dropping an unreachable effe
 		nestedProject(true),
 	);
 	const requirements = (playback.featureRequirements as {
-		readonly requirements: readonly Readonly<{ readonly id: string }>[];
+		readonly requirements: readonly { readonly id: string }[];
 	}).requirements;
 
 	assert.equal(playback.tracks.some(({ id }) => id === 'unreachable-effects-track'), false);

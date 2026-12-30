@@ -18,10 +18,10 @@ import { assertFramescaperProjectRuntimeProfile } from './editor-project-runtime
 
 export function createFramescaperNativeRenderInputStreamProducer(
 	profile: unknown,
-	authority: Readonly<{
+	authority: {
 		readonly authority: ProductNativeRenderInputAuthorityBinding;
 		readonly store: NativeRenderInputStoreNativeMedia;
-	}>,
+	},
 	dependencies: FramescaperNativeRenderInputProducerDependenciesNativeMedia =
 		FRAMESCAPER_NATIVE_RENDER_INPUT_PRODUCER_DEPENDENCIES_NATIVE_MEDIA,
 ): (request: FramescaperNativeRenderInputRequestNativeMedia) => Promise<FramescaperNativeRenderInputStreamNativeMedia> {

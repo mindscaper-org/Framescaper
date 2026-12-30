@@ -16,35 +16,35 @@ import type {
 interface MotionFrameStoreFinishing {
 	loadMediaAsset(
 		storageKey: string,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<BlobLike | null>;
 	resolveLinkedVideoOriginal?(
 		projectId: string,
 		source: Readonly<Record<string, unknown>>,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
-	): PromiseLike<Readonly<{ readonly blob: BlobLike }> | null>;
+		options?: { readonly signal?: AbortSignal },
+	): PromiseLike<{ readonly blob: BlobLike } | null>;
 }
 
 interface MotionFrameExtractorFinishing {
 	capture(
 		timestampSeconds: number,
-		options?: Readonly<{
+		options?: {
 			readonly maximumWidth?: number;
 			readonly maximumHeight?: number;
 			readonly mimeType?: string;
 			readonly signal?: AbortSignal;
-		}>,
-	): PromiseLike<Readonly<{ readonly blob: Blob }>>;
+		},
+	): PromiseLike<{ readonly blob: Blob }>;
 	capturePixels?(
 		timestampSeconds: number,
-		options?: Readonly<{ readonly maximumWidth?: number; readonly maximumHeight?: number; readonly signal?: AbortSignal }>,
-	): PromiseLike<Readonly<{ readonly width: number; readonly height: number; readonly pixels: Uint8Array }>>;
+		options?: { readonly maximumWidth?: number; readonly maximumHeight?: number; readonly signal?: AbortSignal },
+	): PromiseLike<{ readonly width: number; readonly height: number; readonly pixels: Uint8Array }>;
 	dispose(): unknown;
 }
 
 type MotionFrameExtractorFactoryFinishing = (
 	body: Blob,
-	options?: Readonly<{ readonly signal?: AbortSignal }>,
+	options?: { readonly signal?: AbortSignal },
 ) => PromiseLike<MotionFrameExtractorFinishing> | MotionFrameExtractorFinishing;
 
 type MotionGrayDecoderFinishing = (
@@ -217,8 +217,8 @@ async function sourceTimestampResolver(
 }
 
 function midpointSeconds(
-	start: Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>,
-	end: Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>,
+	start: { readonly numerator: bigint; readonly denominator: bigint },
+	end: { readonly numerator: bigint; readonly denominator: bigint },
 ) {
 	return exactVideoMidpointSeconds(start, end,
 		'The selected finishing motion-analysis presentation timestamp is unsupported.');
@@ -226,7 +226,7 @@ function midpointSeconds(
 
 async function defaultExtractor(
 	body: Blob,
-	options: Readonly<{ readonly signal?: AbortSignal }> = {},
+	options: { readonly signal?: AbortSignal } = {},
 ): Promise<MotionFrameExtractorFinishing> {
 	const module = await import('../common/editor/video-media.js');
 	return module.createAudioEditorVideoFrameExtractor(body, options) as Promise<MotionFrameExtractorFinishing>;
@@ -299,7 +299,7 @@ function sourceRecord(value: unknown) {
 	return source;
 }
 
-function rationalRate(value: unknown): Readonly<{ readonly num: number; readonly den: number }> {
+function rationalRate(value: unknown): { readonly num: number; readonly den: number } {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('The finishing motion source frame rate is unavailable.');
 	}

@@ -35,15 +35,15 @@ interface WatchImportProject extends Readonly<Record<string, unknown>> {
 	readonly id: string;
 	readonly revision: number;
 	readonly sources: readonly Readonly<Record<string, unknown>>[];
-	readonly projectBin: Readonly<{ readonly clips: readonly Readonly<Record<string, unknown>>[] }>;
+	readonly projectBin: { readonly clips: readonly Readonly<Record<string, unknown>>[] };
 }
 
 export interface FramescaperNativeWatchImportController {
 	readonly project: unknown;
-	readonly actions: Readonly<{ readonly project: Readonly<{
+	readonly actions: { readonly project: Readonly<{
 		importFiles(files: readonly Blob[], options: Readonly<Record<string, unknown>>): Promise<unknown>;
 		flush(options?: Readonly<Record<string, unknown>>): Promise<unknown> | unknown;
-	}> }>;
+	}> };
 }
 
 export interface FramescaperNativeWatchImportClientOptions {

@@ -18,7 +18,7 @@ test('visual inspector edits retain every stacked mask after the selected first 
 		maskId: model.maskId,
 		maskWidth: model.maskWidth,
 		presetId: null,
-	}) as { readonly presentation?: Readonly<{ readonly maskMatteIds: readonly string[] }> };
+	}) as { readonly presentation?: { readonly maskMatteIds: readonly string[] } };
 
 	assert.deepEqual(command.presentation?.maskMatteIds, ['mask-primary', 'mask-secondary']);
 });
@@ -33,7 +33,7 @@ test('resizing an inspector mask changes only its width and retains its authored
 		maskId: model.maskId,
 		maskWidth: 0.4,
 		presetId: null,
-	}) as { readonly maskMatte?: Readonly<{ readonly nodes: readonly Readonly<Record<string, unknown>>[] }> };
+	}) as { readonly maskMatte?: { readonly nodes: readonly Readonly<Record<string, unknown>>[] } };
 	const output = command.maskMatte?.nodes.find(({ id }) => id === 'shape');
 
 	assert.equal(output?.x, 0.25);
@@ -62,7 +62,7 @@ test('the visual inspector edits test image patterns and noise settings', () => 
 		generator: { kind: 'test-image', pattern: 'alignment-grid' },
 		opacity: imageModel.opacity, blendMode: imageModel.blendMode,
 		maskId: imageModel.maskId, maskWidth: imageModel.maskWidth, presetId: null,
-	}) as { readonly source: Readonly<{ readonly generator: unknown }> };
+	}) as { readonly source: { readonly generator: unknown } };
 	assert.deepEqual(imageCommand.source.generator, { kind: 'test-image', pattern: 'alignment-grid' });
 
 	const noise = generatorProject({ kind: 'noise', mode: 'monochrome', grainSize: 4, seed: 1 });
@@ -74,7 +74,7 @@ test('the visual inspector edits test image patterns and noise settings', () => 
 		generator: { kind: 'noise', mode: 'color', grainSize: 16, seed: 42 },
 		opacity: noiseModel.opacity, blendMode: noiseModel.blendMode,
 		maskId: noiseModel.maskId, maskWidth: noiseModel.maskWidth, presetId: null,
-	}) as { readonly source: Readonly<{ readonly generator: unknown }> };
+	}) as { readonly source: { readonly generator: unknown } };
 	assert.deepEqual(noiseCommand.source.generator, {
 		kind: 'noise', mode: 'color', grainSize: 16, seed: 42,
 	});

@@ -29,20 +29,20 @@ export interface FramescaperCubeLutTargetFinishing {
 
 export interface FramescaperCubeLutActionsFinishing {
 	targets(): readonly FramescaperCubeLutTargetFinishing[];
-	importCubeLut(request: Readonly<{
-		readonly target: Readonly<{ readonly kind: FramescaperCubeLutTargetKindFinishing; readonly id: string }>;
+	importCubeLut(request: {
+		readonly target: { readonly kind: FramescaperCubeLutTargetKindFinishing; readonly id: string };
 		readonly file: Blob;
 		readonly signal?: AbortSignal;
-	}>): Promise<VideoCubeLutReferenceV1>;
+	}): Promise<VideoCubeLutReferenceV1>;
 }
 
 interface CubeLutOwnerFinishing {
 	readonly project: unknown;
 	readonly captureProjectGeneration?: () => EditorProjectToken;
 	readonly assertProjectGeneration?: (token: EditorProjectToken) => void;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): PromiseLike<unknown> | unknown }>;
-	}>;
+	};
 }
 
 interface CubeLutStoreFinishing {
@@ -51,7 +51,7 @@ interface CubeLutStoreFinishing {
 		key: string,
 		body: Blob,
 		metadata: Readonly<Record<string, unknown>>,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<unknown>;
 	deleteMediaAsset(key: string): PromiseLike<unknown>;
 }
@@ -64,10 +64,10 @@ type TargetSnapshot = Readonly<
 const RUNTIMES = new WeakMap<object, FramescaperCubeLutActionsFinishing>();
 const UTF8 = new TextDecoder('utf-8', { fatal: true });
 
-export function createFramescaperCubeLutActionsFinishing(options: Readonly<{
+export function createFramescaperCubeLutActionsFinishing(options: {
 	readonly owner: CubeLutOwnerFinishing;
 	readonly store: CubeLutStoreFinishing;
-}>): FramescaperCubeLutActionsFinishing {
+}): FramescaperCubeLutActionsFinishing {
 	assertOptions(options);
 	let active = false;
 	return Object.freeze({
@@ -95,7 +95,7 @@ export function framescaperCubeLutActionsFinishingFor(owner: unknown) {
 }
 
 async function importCubeLut(
-	options: Readonly<{ readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing }>,
+	options: { readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing },
 	request: Parameters<FramescaperCubeLutActionsFinishing['importCubeLut']>[0],
 ): Promise<VideoCubeLutReferenceV1> {
 	throwIfAborted(request.signal);
@@ -202,7 +202,7 @@ function attachReference(
 
 function targetSnapshot(
 	projectValue: unknown,
-	target: Readonly<{ readonly kind: FramescaperCubeLutTargetKindFinishing; readonly id: string }>,
+	target: { readonly kind: FramescaperCubeLutTargetKindFinishing; readonly id: string },
 ): TargetSnapshot {
 	const project = projectRecord(projectValue);
 	const id = stableId(target?.id, 'cube LUT target ID');
@@ -343,7 +343,7 @@ function same(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function assertOptions(options: Readonly<{ readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing }>) {
+function assertOptions(options: { readonly owner: CubeLutOwnerFinishing; readonly store: CubeLutStoreFinishing }) {
 	if (!options.owner || typeof options.owner !== 'object'
 		|| typeof options.owner.actions?.edit?.commit !== 'function') {
 		throw new TypeError('Selected finishing cube LUT import requires a controller owner.');

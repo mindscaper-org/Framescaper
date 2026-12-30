@@ -32,7 +32,7 @@ type SchedulerFactory = () => FramescaperCapturedVideoProxyScheduler;
 type ExistingSchedulerFactory = (candidate: Blob) => FramescaperCapturedVideoProxyScheduler;
 
 export interface FramescaperVideoProxyActionOwnerRetime extends VideoProxyProjectOwner {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): unknown; undo(): unknown }>;
 		readonly video: Readonly<{
 			reloadSourceVisual(sourceId: string): unknown;
@@ -46,17 +46,17 @@ export interface FramescaperVideoProxyActionOwnerRetime extends VideoProxyProjec
 			relinkLinkedVideo(
 				clipId: string,
 				file: File,
-				locator: Readonly<{ readonly locatorId: string; readonly locatorRevision: string }>,
-				options?: Readonly<{
+				locator: { readonly locatorId: string; readonly locatorRevision: string },
+				options?: {
 					readonly allowChangedContent?: boolean;
 					readonly changedContentProxyInvalidation?: Readonly<{
 						commit(): void;
 						confirmBindingPublished(): void;
 					}>;
-				}>,
+				},
 			): unknown;
 		}>;
-	}>;
+	};
 }
 
 export interface FramescaperVideoProxyActionsRetimeOptions {

@@ -55,9 +55,9 @@ export interface FramescaperSelectedFreezeCaptureRequestFinishing {
 }
 
 export interface FramescaperSelectedFreezeCaptureFinishing {
-	readonly capture: (request: FramescaperSelectedFreezeCaptureRequestFinishing) => Promise<Readonly<{
+	readonly capture: (request: FramescaperSelectedFreezeCaptureRequestFinishing) => Promise<{
 		readonly blob: Blob; readonly width: number; readonly height: number;
-	}>>;
+	}>;
 }
 
 export interface FramescaperSelectedPreparedVisualAuthoringFinishing {
@@ -87,7 +87,7 @@ export interface FramescaperSelectedVisualAuthoringRequestFinishing {
 }
 
 /** Prepare one exact selected-state mutation; the caller must recheck the fence before commit. */
-export async function prepareFramescaperSelectedVisualAuthoringFinishing(input: Readonly<{
+export async function prepareFramescaperSelectedVisualAuthoringFinishing(input: {
 	readonly surface: FramescaperSelectedVisualAuthoringSurfaceFinishing;
 	readonly project: unknown;
 	readonly store: AudioEditorProjectStore;
@@ -95,7 +95,7 @@ export async function prepareFramescaperSelectedVisualAuthoringFinishing(input: 
 	readonly capture?: FramescaperSelectedFreezeCaptureFinishing | null;
 	readonly freezeRuntimeProject?: unknown;
 	readonly assertCurrent?: () => void;
-}>): Promise<Readonly<FramescaperSelectedPreparedVisualAuthoringFinishing>> {
+}): Promise<Readonly<FramescaperSelectedPreparedVisualAuthoringFinishing>> {
 	assertFramescaperProjectIdentity(input.project);
 	const project = record(input.project, 'selected visual authoring project');
 	const request = record(input.request, 'selected visual authoring request');

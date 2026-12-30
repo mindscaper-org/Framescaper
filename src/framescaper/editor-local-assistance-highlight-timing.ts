@@ -31,14 +31,14 @@ interface Fraction { readonly numerator: bigint; readonly denominator: bigint }
  * Revalidate proposal edges against the live authenticated timing mapper. A retimed subclip is
  * emitted only when both cut boundaries are exactly representable in the persisted source domain.
  */
-export function bindFramescaperAssistanceHighlightVideoTiming(options: Readonly<{
+export function bindFramescaperAssistanceHighlightVideoTiming(options: {
 	readonly selection: LocalAssistanceSelectedVideoAuthority;
 	readonly sequenceStartFrame: number;
 	readonly sequenceEndFrame: number;
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
 	readonly cropSourceFrames: readonly number[];
-}>): FramescaperAssistanceHighlightVideoTiming {
+}): FramescaperAssistanceHighlightVideoTiming {
 	const sequenceStartFrame = integer(options?.sequenceStartFrame, 0, 'highlight sequence start');
 	const sequenceEndFrame = integer(options?.sequenceEndFrame, 1, 'highlight sequence end');
 	const sourceStartFrame = integer(options?.sourceStartFrame, 0, 'highlight source start');

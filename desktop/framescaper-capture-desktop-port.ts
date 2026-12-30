@@ -59,7 +59,7 @@ export interface FramescaperCaptureDesktopDisplayRequest {
 }
 
 export interface FramescaperCaptureDesktopGrantedStreams {
-	readonly video: Readonly<{ readonly id: string; readonly name: string }>;
+	readonly video: { readonly id: string; readonly name: string };
 	readonly audio?: 'loopback';
 }
 
@@ -92,7 +92,7 @@ export interface FramescaperCaptureDesktopPortV1 {
 interface SourceAuthority {
 	readonly token: string;
 	readonly publicSource: Readonly<FramescaperCaptureDesktopSourceV1>;
-	readonly nativeSource: Readonly<{ readonly id: string; readonly name: string }>;
+	readonly nativeSource: { readonly id: string; readonly name: string };
 }
 
 interface SourceInventory {
@@ -106,7 +106,7 @@ interface CaptureGrant {
 	readonly generation: number;
 	readonly expiresAtMs: number;
 	readonly roles: readonly FramescaperCaptureDesktopRole[];
-	readonly nativeSource: Readonly<{ readonly id: string; readonly name: string }> | null;
+	readonly nativeSource: { readonly id: string; readonly name: string } | null;
 	readonly consumedMedia: Set<'audio' | 'video'>;
 	displayConsumed: boolean;
 }
@@ -186,7 +186,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		if (request.roles.includes('system-audio') && platformStatus.systemAudio !== 'windows-loopback') {
 			throw new Error('Framescaper desktop system audio is unavailable on this platform.');
 		}
-		let nativeSource: Readonly<{ readonly id: string; readonly name: string }> | null = null;
+		let nativeSource: { readonly id: string; readonly name: string } | null = null;
 		if (needsDisplay && platformStatus.selectionMode === 'source-list') {
 			const inventory = currentInventory(state, dependencies.now());
 			if (!inventory || inventory.generation !== request.generation) {

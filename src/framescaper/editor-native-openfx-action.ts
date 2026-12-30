@@ -60,13 +60,13 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 interface OpenFxControllerNativeMedia {
 	readonly project: unknown;
 	readonly captureProjectGeneration?: () => EditorProjectToken;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{
 			commit(command: unknown): PromiseLike<unknown> | unknown;
 			undo(): PromiseLike<unknown> | unknown;
 		}>;
 		readonly project: Readonly<{ save(): PromiseLike<unknown> | unknown }>;
-	}>;
+	};
 }
 
 export interface BindFramescaperNativeOpenFxActionNativeMediaOptions {
@@ -87,12 +87,12 @@ export interface FramescaperNativeOpenFxAuthoringRuntimeNativeMedia {
 }
 
 export interface FramescaperOpenFxInteractInstanceNativeMedia {
-	readonly project: Readonly<{
+	readonly project: {
 		readonly schemaFamily: 'framescaper';
 		readonly schemaVersion: 1;
 		readonly id: string;
 		readonly revision: number;
-	}>;
+	};
 	readonly pluginHandle: string;
 	readonly effect: OfxEffectStateV26;
 	readonly label: string;
@@ -438,9 +438,9 @@ function selectDefaultPlugin(
 	return eligible[0];
 }
 
-function selectedVideoClip(project: FramescaperProjectNativeMedia): Readonly<{
+function selectedVideoClip(project: FramescaperProjectNativeMedia): {
 	readonly clipId: string; readonly sourceId: string; readonly source: unknown;
-}> {
+} {
 	const selection = record(project.selection, 'selected nativeMedia selection');
 	const clipIds = selection.clipIds;
 	if (!Array.isArray(clipIds) || clipIds.length !== 1) {

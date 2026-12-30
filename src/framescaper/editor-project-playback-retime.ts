@@ -57,7 +57,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
-		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+		prepareOptions: { readonly signal?: AbortSignal } = {},
 	): Promise<PreparedPlaybackActivation | void> {
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectRetime(profile, project);
@@ -156,9 +156,9 @@ function frozenSourceIds(...groups: readonly (readonly string[])[]) {
 }
 
 function multicameraMemberSourceIds(project: FramescaperProjectRetime) {
-	const groups = project.multicameraGroups as readonly Readonly<{
-		readonly members: readonly Readonly<{ readonly sourceId: string }>[];
-	}>[];
+	const groups = project.multicameraGroups as readonly {
+		readonly members: readonly { readonly sourceId: string }[];
+	}[];
 	return Object.freeze([...new Set(groups.flatMap((group) => (
 		group.members.map(({ sourceId }) => sourceId)
 	)))].sort(compareCodeUnits));

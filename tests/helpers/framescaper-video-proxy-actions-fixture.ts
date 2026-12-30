@@ -4,10 +4,10 @@ import type { FramescaperCapturedVideoProxyRequest } from '../../src/common/edit
 import { createFramescaperVideoProxyActions } from '../../src/framescaper/editor-video-proxy-actions-retime.ts';
 import { FramescaperVideoProxyCleanupCoordinatorRetime } from '../../src/framescaper/editor-video-proxy-cleanup-retime.ts';
 
-export type RelinkCallOptions = Readonly<{
+export type RelinkCallOptions = {
 	readonly allowChangedContent?: boolean;
 	readonly changedContentProxyInvalidation?: Readonly<{ commit(): void; confirmBindingPublished(): void }>;
-}>;
+};
 
 export function build(owner: ReturnType<typeof ownerFixture>, overrides: Readonly<Record<string, unknown>> = {}) {
 	return createFramescaperVideoProxyActions(optionsFixture(owner, overrides) as never);

@@ -282,7 +282,7 @@ test('a retimed video occurrence is re-sliced onto the root grid instead of bein
 		subsequences: [TRIMMED_CHILD],
 	}));
 	const requirements = (playback.featureRequirements as {
-		readonly requirements: readonly Readonly<{ readonly id: string }>[];
+		readonly requirements: readonly { readonly id: string }[];
 	}).requirements;
 
 	assert.deepEqual(video(playback).retimeMap, {
@@ -485,7 +485,7 @@ function pick(value: Record17, keys: readonly string[]): Data {
 
 function requirementIds(playback: FramescaperNestedPlaybackFoundationV17) {
 	const manifest = playback.featureRequirements as {
-		readonly requirements: readonly Readonly<{ readonly id: string }>[];
+		readonly requirements: readonly { readonly id: string }[];
 	};
 	return manifest.requirements.map(({ id }) => id);
 }

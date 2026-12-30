@@ -49,7 +49,7 @@ export function createFramescaperPlaybackProjectServiceAssistance(
 
 	async function prepareProjectForActivation<Project extends object>(
 		project: Project,
-		prepareOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+		prepareOptions: { readonly signal?: AbortSignal } = {},
 	): Promise<PreparedPlaybackActivation | void> {
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectAssistance(profile, project);

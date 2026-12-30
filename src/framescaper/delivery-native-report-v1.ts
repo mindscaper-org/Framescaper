@@ -96,14 +96,14 @@ const CAPTION_DISPOSITIONS = Object.freeze([
 	'mux-and-sidecar', 'burn-in-and-sidecar', 'mux-and-burn-in-and-sidecar',
 ] as const);
 
-export function createFramescaperNativeDeliveryReportSeedV1(input: Readonly<{
+export function createFramescaperNativeDeliveryReportSeedV1(input: {
 	readonly jobId: string;
 	readonly targetId: string;
 	readonly envelope: unknown;
 	readonly timingSidecars?: UnifiedExactRenderTimingSidecars;
 	readonly deliveryBundle?: unknown;
 	readonly plannedReport: DeliveryReport;
-}>): FramescaperNativeDeliveryReportSeedV1 {
+}): FramescaperNativeDeliveryReportSeedV1 {
 	const row = exactRecord(input, [
 		'jobId', 'targetId', 'envelope', 'timingSidecars', 'deliveryBundle', 'plannedReport',
 	], 'native delivery report seed input', ['timingSidecars', 'deliveryBundle']);
@@ -127,7 +127,7 @@ export function createFramescaperNativeDeliveryReportSeedV1(input: Readonly<{
 	return seed;
 }
 
-function createSeed(input: Readonly<{
+function createSeed(input: {
 	readonly jobId: unknown;
 	readonly planFingerprint: unknown;
 	readonly targetId: unknown;
@@ -136,7 +136,7 @@ function createSeed(input: Readonly<{
 	readonly requiredArtifactManifest: unknown;
 	readonly requiredConformanceCheckIds: unknown;
 	readonly plannedReport: unknown;
-}>): FramescaperNativeDeliveryReportSeedV1 {
+}): FramescaperNativeDeliveryReportSeedV1 {
 	const profileId = text(input.profileId, ID, 'native delivery report profile ID');
 	nativeMediaV14EncodeDispatch(profileId as NativeMediaV14EncodeProfileId);
 	const targetId = text(input.targetId, ID, 'native delivery report target ID');

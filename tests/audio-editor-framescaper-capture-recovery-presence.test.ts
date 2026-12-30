@@ -10,10 +10,10 @@ import {
 import { findFramescaperCaptureRecovery } from
 	'../src/common/editor/controller/capture/internal/framescaper-capture-recovery-admission.ts';
 
-function repository(options: Readonly<{
+function repository(options: {
 	readonly creations?: number;
 	readonly manifests?: Readonly<Record<string, number>>;
-}>) {
+}) {
 	const reads: string[] = [];
 	const port: FramescaperCaptureRecoveryPresencePort = {
 		async listCreations() {

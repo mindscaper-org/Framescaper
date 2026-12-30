@@ -13,13 +13,13 @@ interface ShadowRepository {
 	load(projectId: string, options?: Readonly<{ revision?: number; signal?: AbortSignal }> | unknown):
 		PromiseLike<unknown> | unknown;
 	listRevisions(projectId: string): PromiseLike<readonly ProjectRevision[]> | readonly ProjectRevision[];
-	restore(projectId: string, snapshot: Readonly<{
+	restore(projectId: string, snapshot: {
 		readonly current: ProjectDocument | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: ProjectDocument;
-		}>[];
-	}>): PromiseLike<void> | void;
+		}[];
+	}): PromiseLike<void> | void;
 	delete(projectId: string): PromiseLike<void> | void;
 }
 

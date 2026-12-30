@@ -48,7 +48,7 @@ export interface FramescaperSelectedRenderSessionNativeMedia {
 	createClipPreviewConsumer(
 		clipId: string,
 		port: VideoRetimePreviewMediaPort,
-		options: Readonly<{ readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void }>,
+		options: { readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void },
 	): VideoRetimeExactPreviewConsumer;
 	createTransitionPreviewResolver(transitionId: string): UnifiedExactRenderTransitionResolver;
 	createTransitionExportResolver(transitionId: string): UnifiedExactRenderTransitionResolver;
@@ -86,9 +86,9 @@ export function createFramescaperSelectedRenderSessionNativeMedia(
 		createClipPreviewConsumer: (
 			clipId: string,
 			port: VideoRetimePreviewMediaPort,
-			consumerOptions: Readonly<{
+			consumerOptions: {
 				readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void;
-			}>,
+			},
 		) => createUnifiedExactRenderClipPreviewConsumer(
 			plan, clipId, timingBySourceId, port, consumerOptions,
 		),
@@ -120,7 +120,7 @@ export function createFramescaperSelectedRenderSessionNativeMedia(
 /** Bind a factory to the selected controller without exposing a visible control. */
 export function bindFramescaperSelectedRenderSessionRuntimeNativeMedia(
 	profile: unknown,
-	controller: Readonly<{ readonly project: unknown }>,
+	controller: { readonly project: unknown },
 ) {
 	if (!controller || typeof controller !== 'object') {
 		throw new TypeError('The selected nativeMedia render-session owner must be a controller.');

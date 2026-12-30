@@ -15,43 +15,43 @@ import {
 import type { VideoTimingIndex } from '../common/editor/video-timing-asset.ts';
 
 interface FrameDecoderFinishing {
-	capture(request: Readonly<{
+	capture(request: {
 		readonly timestampSeconds: number;
 		readonly width: number;
 		readonly height: number;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<UnifiedExactRenderRgbaFrameV13> | UnifiedExactRenderRgbaFrameV13;
+	}): PromiseLike<UnifiedExactRenderRgbaFrameV13> | UnifiedExactRenderRgbaFrameV13;
 	dispose(): PromiseLike<void> | void;
 }
 
 type FrameDecoderFactoryFinishing = (
 	body: Blob,
-	options: Readonly<{ readonly signal: AbortSignal }>,
+	options: { readonly signal: AbortSignal },
 ) => PromiseLike<FrameDecoderFinishing> | FrameDecoderFinishing;
 
 type CaptureResolution = 'preview' | 'render';
 
 export interface FramescaperVideoFrameAddressFinishing {
-	resolve(request: Readonly<{
+	resolve(request: {
 		readonly sourceId: string;
 		readonly sourceFrame: number;
 		readonly width: number;
 		readonly height: number;
 		readonly signal: AbortSignal;
-	}>): Promise<UnifiedExactRenderRgbaFrameV13>;
+	}): Promise<UnifiedExactRenderRgbaFrameV13>;
 	dispose(): Promise<void>;
 }
 
 const DEFAULT_MAXIMUM_CACHE_BYTES = 128 * 1024 * 1024;
 
 /** Cache only successful decodes; exact timing and ordinals remain the authority after eviction. */
-export function createFramescaperVideoFrameAddressFinishing(options: Readonly<{
+export function createFramescaperVideoFrameAddressFinishing(options: {
 	readonly sources: ReadonlyMap<string, Blob>;
 	readonly timingViewsBySourceId: ReadonlyMap<string, VideoSourceTimingView>;
 	readonly createDecoder?: FrameDecoderFactoryFinishing;
 	readonly maximumCacheBytes?: number;
 	readonly resolution?: CaptureResolution;
-}>): FramescaperVideoFrameAddressFinishing {
+}): FramescaperVideoFrameAddressFinishing {
 	if (!(options?.sources instanceof Map) || !(options.timingViewsBySourceId instanceof Map)) {
 		throw new TypeError('Selected finishing frame addressing requires source and timing maps.');
 	}
@@ -174,7 +174,7 @@ export function createFramescaperVideoFrameAddressFinishing(options: Readonly<{
 
 async function defaultDecoder(
 	body: Blob,
-	options: Readonly<{ readonly signal: AbortSignal; readonly timing?: VideoTimingIndex }>,
+	options: { readonly signal: AbortSignal; readonly timing?: VideoTimingIndex },
 	resolution: CaptureResolution,
 ): Promise<FrameDecoderFinishing> {
 	const module = await import('../common/editor/video-media.js');

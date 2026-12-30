@@ -37,16 +37,16 @@ export type FramescaperNativeMediaImageSequenceEncodeProfile =
 	| 'encode-png-sequence' | 'encode-tiff-sequence' | 'encode-openexr-sequence';
 
 export type FramescaperNativeRenderDeliveryRequestNativeMedia =
-	| Readonly<{ readonly kind: 'encoded-mov' }>
-	| Readonly<{ readonly kind: 'encoded-legacy-video'; readonly format: NativeLegacyVideoFormat['id'] }>
-	| Readonly<{ readonly kind: 'encoded-webm'; readonly codec: FramescaperNativeWebmCodec;
-		readonly quality: VideoDeliveryQuality }>
-	| Readonly<{
+	| { readonly kind: 'encoded-mov' }
+	| { readonly kind: 'encoded-legacy-video'; readonly format: NativeLegacyVideoFormat['id'] }
+	| { readonly kind: 'encoded-webm'; readonly codec: FramescaperNativeWebmCodec;
+		readonly quality: VideoDeliveryQuality }
+	| {
 		readonly kind: 'image-sequence';
 		readonly format: FramescaperNativeMediaImageSequenceExportFormat;
 		readonly frameRate: NativeMediaImageSequenceRateV1;
 		readonly preserveAlpha: true;
-	}>;
+	};
 
 export interface FramescaperNativeMediaImageSequenceDeliveryDescriptor {
 	readonly format: FramescaperNativeMediaImageSequenceExportFormat;

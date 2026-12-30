@@ -34,11 +34,11 @@ export interface FramescaperSelectedAuthoringController {
 	readonly project: unknown;
 	readonly captureProjectGeneration?: () => EditorProjectToken;
 	readonly assertProjectGeneration?: (token: EditorProjectToken) => void;
-	readonly getSnapshot: () => Readonly<{ readonly selectedClipId?: unknown }>;
-	readonly getTelemetrySnapshot: () => Readonly<{ readonly positionFrame?: unknown }>;
-	readonly actions: Readonly<{
+	readonly getSnapshot: () => { readonly selectedClipId?: unknown };
+	readonly getTelemetrySnapshot: () => { readonly positionFrame?: unknown };
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): Awaitable<unknown> }>;
-	}>;
+	};
 }
 
 export interface FramescaperSelectedVisualAuthoringRuntime {
@@ -71,11 +71,11 @@ export function adoptFramescaperSelectedVisualAuthoringRuntime(from: object, to:
 }
 
 /** Bind dialog discovery and the directly executed generator surfaces. */
-export function bindFramescaperSelectedAuthoringController(options: Readonly<{
+export function bindFramescaperSelectedAuthoringController(options: {
 	readonly controller: FramescaperSelectedAuthoringController;
 	readonly store: AudioEditorProjectStore;
 	readonly projectForRuntimeConsumers?: (project: unknown) => unknown;
-}>): void {
+}): void {
 	const { controller, store } = options;
 	if (!controller || typeof controller !== 'object') {
 		throw new TypeError('Selected visual authoring requires its controller owner.');
@@ -168,7 +168,7 @@ export function bindFramescaperSelectedAuthoringController(options: Readonly<{
 
 async function commitWithRollback(
 	controller: FramescaperSelectedAuthoringController,
-	prepared: Readonly<{ readonly command: unknown; readonly rollback?: () => Promise<void> }>,
+	prepared: { readonly command: unknown; readonly rollback?: () => Promise<void> },
 	beforeCommit?: () => void,
 ) {
 	try {

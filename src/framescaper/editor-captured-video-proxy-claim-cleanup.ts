@@ -8,23 +8,23 @@ export interface CapturedVideoProxyCleanupOperation {
 }
 
 export interface CapturedVideoProxyClaimCleanup {
-	cleanupOperation(operation: CapturedVideoProxyCleanupOperation, scope: Readonly<{
+	cleanupOperation(operation: CapturedVideoProxyCleanupOperation, scope: {
 		readonly sessionProjects: readonly unknown[];
 		readonly histories: readonly unknown[];
 		readonly pendingSaveSnapshots: readonly unknown[];
-	}>): PromiseLike<Readonly<{ readonly status: 'settled' | 'indeterminate' }>>;
+	}): PromiseLike<{ readonly status: 'settled' | 'indeterminate' }>;
 }
 
 export async function cleanupCapturedVideoProxyClaims(
 	cleanup: CapturedVideoProxyClaimCleanup,
 	operation: CapturedVideoProxyCleanupOperation | null,
-	snapshot: Readonly<{ readonly tabs: readonly Readonly<{ readonly history: unknown }>[] }>,
+	snapshot: { readonly tabs: readonly { readonly history: unknown }[] },
 ): Promise<unknown[]> {
 	if (!operation) return [];
 	try {
 		const result = await cleanup.cleanupOperation(operation, {
 			sessionProjects: snapshot.tabs.map(({ history }) => (
-				(history as Readonly<{ readonly present: unknown }>).present
+				(history as { readonly present: unknown }).present
 			)),
 			histories: snapshot.tabs.map(({ history }) => history),
 			pendingSaveSnapshots: [],

@@ -165,10 +165,10 @@ function projectAuthority(
 
 function currentAuthority(
 	profile: unknown,
-	request: Readonly<{
+	request: {
 		readonly canonicalProject: Readonly<Record<string, unknown>>;
 		readonly exportProject: Readonly<Record<string, unknown>>;
-	}>,
+	},
 	exports: WeakMap<object, ExportAuthorityNativeMedia>,
 ): ExportAuthorityNativeMedia {
 	const authority = exports.get(request.exportProject);
@@ -215,7 +215,7 @@ function assertBrowserFoundationOnly(project: Readonly<Record<string, unknown>>,
 	}
 }
 
-function projectKey(value: Readonly<{ readonly id?: unknown; readonly revision?: unknown }>) {
+function projectKey(value: { readonly id?: unknown; readonly revision?: unknown }) {
 	if (typeof value.id !== 'string' || !Number.isSafeInteger(value.revision)) {
 		throw new TypeError('Selected nativeMedia OpenFX export project identity is invalid.');
 	}

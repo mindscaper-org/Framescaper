@@ -39,9 +39,9 @@ const DEFINITION = Object.freeze({
 const IMAGE_PROJECT_CODEC: FramescaperTimelineImageProjectCodecTimelineImage = Object.freeze({
 	authenticate: assertFramescaperProjectRuntimeProfile,
 	clone: (profile: unknown, project: unknown) => cloneFramescaperProject(profile, project) as never,
-	apply: (profile: unknown, project: unknown, command: unknown, options: Readonly<{
+	apply: (profile: unknown, project: unknown, command: unknown, options: {
 		readonly now?: Date | string;
-	}>) => applyFramescaperProjectCommand(profile, project, command, options) as never,
+	}) => applyFramescaperProjectCommand(profile, project, command, options) as never,
 });
 
 export interface FramescaperProjectStoreAuthority extends FramescaperProjectStoreFoundationAuthority {

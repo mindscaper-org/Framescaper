@@ -2,11 +2,11 @@
 
 type Data = Readonly<Record<string, unknown>>;
 
-export type FramescaperSupplementalVisualIdentityFinishing = Readonly<{
+export type FramescaperSupplementalVisualIdentityFinishing = {
 	readonly trackId: string;
 	readonly sourceId: string;
 	readonly clipId: string;
-}>;
+};
 
 export function validatedFramescaperSupplementalPictureIdsFinishing(
 	values: readonly unknown[],

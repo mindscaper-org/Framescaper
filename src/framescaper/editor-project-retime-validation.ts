@@ -41,12 +41,12 @@ export interface FramescaperProjectRetime extends Record<string, unknown> {
 	readonly sources: readonly Readonly<Record<string, unknown>>[];
 	readonly clips: readonly (FramescaperVideoClipRetime | Readonly<Record<string, unknown>>)[];
 	readonly tracks: readonly Readonly<Record<string, unknown>>[];
-	readonly projectBin: Readonly<{
+	readonly projectBin: {
 		readonly clips: readonly (FramescaperVideoClipRetime | Readonly<Record<string, unknown>>)[];
-	}>;
+	};
 	readonly sequences: readonly (Readonly<Record<string, unknown>> & {
 		readonly id: string;
-		readonly rate: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly rate: { readonly num: number; readonly den: number };
 		readonly trackIds: readonly string[];
 	})[];
 	readonly primarySequenceId: string;

@@ -89,7 +89,7 @@ import { framescaperNativeRenderCarrierProjectNativeMedia } from './editor-nativ
 
 interface OfflineCanvas extends HTMLCanvasElement { width: number; height: number }
 export interface NativeRenderInputStoreNativeMedia extends FramescaperVideoExportVisualAssetStoreFinishing {
-	loadMediaAsset(storageKey: string, options?: Readonly<{ readonly signal?: AbortSignal }>): PromiseLike<BlobLike | null>;
+	loadMediaAsset(storageKey: string, options?: { readonly signal?: AbortSignal }): PromiseLike<BlobLike | null>;
 }
 
 export interface FramescaperNativeRenderInputProducerAuthorityNativeMedia {
@@ -405,13 +405,13 @@ function exactCarrierCanvas(plan: UnifiedExactRenderPlanV14) {
 	});
 }
 
-export function createFramescaperNativeCarrierFrameSourceNativeMedia(input: Readonly<{
+export function createFramescaperNativeCarrierFrameSourceNativeMedia(input: {
 	readonly plan: UnifiedExactRenderPlanV14;
 	readonly exportProject: Readonly<Record<string, unknown>>;
 	readonly startFrame: number;
 	readonly endFrame: number;
 	readonly resolvePresentationDescriptor?: VideoKeyframeExportPresentationResolver;
-}>) {
+}) {
 	return createVideoKeyframeExportFrameSource({
 		project: input.exportProject, canvas: exactCarrierCanvas(input.plan),
 		startFrame: input.startFrame, endFrame: input.endFrame,

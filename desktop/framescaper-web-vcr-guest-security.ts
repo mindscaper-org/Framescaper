@@ -24,10 +24,10 @@ type DownloadListener = (
 	item: Readonly<{ cancel(): void }>,
 ) => void;
 type CertificateVerify = (
-	request: Readonly<{
+	request: {
 		readonly hostname?: string;
-		readonly certificate?: Readonly<{ readonly data?: string; readonly fingerprint?: string }>;
-	}>,
+		readonly certificate?: { readonly data?: string; readonly fingerprint?: string };
+	},
 	callback: (result: number) => void,
 ) => void;
 
@@ -123,10 +123,10 @@ function guestSession(value: FramescaperWebVcrGuestSecuritySession) {
 	return value;
 }
 
-function smokeCertificate(value: FramescaperWebVcrSmokeCertificateV1): Readonly<{
+function smokeCertificate(value: FramescaperWebVcrSmokeCertificateV1): {
 	readonly hostname: string;
 	readonly fingerprint: string;
-}> {
+} {
 	if (!value || typeof value !== 'object' || value.enabled !== true
 		|| typeof value.origin !== 'string' || typeof value.fingerprint !== 'string'
 		|| !/^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/u.test(value.fingerprint)) {

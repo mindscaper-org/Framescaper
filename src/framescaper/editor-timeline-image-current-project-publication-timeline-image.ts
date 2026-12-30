@@ -22,7 +22,7 @@ export interface FramescaperTimelineImagePublicationSessionTimelineImage {
 	updateProjectHistory(
 		projectId: string,
 		history: FramescaperProjectHistoryTimelineImage,
-		options: Readonly<{ readonly dirty: false }>,
+		options: { readonly dirty: false },
 	): unknown;
 	markProjectSaved(projectId: string): unknown;
 	getProjectHistory(projectId: string): FramescaperProjectHistoryTimelineImage;
@@ -30,14 +30,14 @@ export interface FramescaperTimelineImagePublicationSessionTimelineImage {
 
 export interface FramescaperTimelineImagePublicationControllerTimelineImage {
 	readonly project: FramescaperProjectTimelineImage | null;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly project: Readonly<{
 			flush(): PromiseLike<unknown> | unknown;
-			openById(projectId: string, options?: Readonly<{
+			openById(projectId: string, options?: {
 				readonly adoptSessionRevision?: boolean;
-			}>): PromiseLike<unknown> | unknown;
+			}): PromiseLike<unknown> | unknown;
 		}>;
-	}>;
+	};
 }
 
 export interface FramescaperTimelineImageCurrentProjectPublicationDependenciesTimelineImage {
@@ -46,14 +46,14 @@ export interface FramescaperTimelineImageCurrentProjectPublicationDependenciesTi
 	readonly executeCommand: (
 		history: FramescaperProjectHistoryTimelineImage,
 		command: FramescaperProjectCommandTimelineImage,
-		options: Readonly<{ readonly now: Date | string }>,
+		options: { readonly now: Date | string },
 	) => FramescaperProjectHistoryTimelineImage;
-	readonly publishIfCurrent: (request: Readonly<{
+	readonly publishIfCurrent: (request: {
 		readonly expected: FramescaperProjectTimelineImage;
 		readonly project: FramescaperProjectTimelineImage;
 		readonly bytes: Uint8Array;
 		readonly signal?: AbortSignal;
-	}>) => Promise<FramescaperProjectTimelineImage | null>;
+	}) => Promise<FramescaperProjectTimelineImage | null>;
 	readonly now?: () => Date | string;
 }
 
@@ -161,10 +161,10 @@ export interface FramescaperTimelineImageHdrAdoptionCurrentV1 {
 export interface FramescaperTimelineImageHdrCurrentProjectPublicationDependenciesV1 extends Omit<
 	FramescaperTimelineImageCurrentProjectPublicationDependenciesTimelineImage, 'controller'
 > {
-	readonly controller: Readonly<{
+	readonly controller: {
 		readonly project: FramescaperTimelineImagePublicationControllerTimelineImage['project'];
-		readonly actions: Readonly<{ readonly project: Pick<FramescaperTimelineImagePublicationControllerTimelineImage['actions']['project'], 'openById'> }>;
-	}>;
+		readonly actions: { readonly project: Pick<FramescaperTimelineImagePublicationControllerTimelineImage['actions']['project'], 'openById'> };
+	};
 }
 
 /** Current HDR adoption keeps the exact native CAS acknowledgement even when

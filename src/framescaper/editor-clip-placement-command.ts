@@ -3,8 +3,8 @@
 import { readClosedDomainRecord } from '../common/foundation/closed-domain-value.ts';
 
 export type FramescaperClipCommandPlacement =
-	| Readonly<{ readonly scope: 'timeline'; readonly trackId: string }>
-	| Readonly<{ readonly scope: 'project-bin' }>;
+	| { readonly scope: 'timeline'; readonly trackId: string }
+	| { readonly scope: 'project-bin' };
 
 interface PlacementAdmission {
 	readonly placement: string;

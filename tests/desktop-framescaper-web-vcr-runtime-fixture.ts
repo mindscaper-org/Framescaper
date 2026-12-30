@@ -124,7 +124,7 @@ export function targetIdentity(
 function fakeWindow(name: string, events: string[], failLoad = false) {
 	const windowListeners = new Map<string, Set<(...args: unknown[]) => void>>();
 	const contentListeners = new Map<string, Set<(...args: unknown[]) => void>>();
-	let openHandler: ((value: Readonly<{ readonly url: string }>) => Readonly<Record<string, unknown>>) | null = null;
+	let openHandler: ((value: { readonly url: string }) => Readonly<Record<string, unknown>>) | null = null;
 	const value = {
 		name,
 		destroyed: false,

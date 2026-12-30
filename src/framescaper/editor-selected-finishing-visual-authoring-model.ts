@@ -110,23 +110,23 @@ export interface FramescaperSelectedVisualAuthoringModelFinishing {
 	readonly attachedMaskIds: readonly string[];
 	readonly selectedMaskId: string | null;
 	readonly maskDrafts: readonly FramescaperSelectedMaskDraftFinishing[];
-	readonly visualPresets: readonly Readonly<{
+	readonly visualPresets: readonly {
 		readonly id: string; readonly name: string; readonly modelKind: string;
-	}>[];
-	readonly finishingPresets: readonly Readonly<{ readonly id: string; readonly name: string }>[];
+	}[];
+	readonly finishingPresets: readonly { readonly id: string; readonly name: string }[];
 	readonly selectedFreezeSourceId: string | null;
 }
 
 import { SELECTED_VISUAL_AUTHORING_SURFACE_COPY } from '../common/i18n/editor-selected-visual-authoring-copy.ts';
 import { resolveEditorCopyScope } from '../common/i18n/editor-copy-scope.ts';
 
-export function createFramescaperSelectedVisualAuthoringModelFinishing(input: Readonly<{
+export function createFramescaperSelectedVisualAuthoringModelFinishing(input: {
 	readonly copy?: Readonly<Record<string, string>>;
 	readonly surface: FramescaperSelectedVisualAuthoringSurfaceFinishing;
 	readonly project: unknown;
 	readonly selectedClipId?: unknown;
 	readonly playheadSample: unknown;
-}>): FramescaperSelectedVisualAuthoringModelFinishing {
+}): FramescaperSelectedVisualAuthoringModelFinishing {
 	const surface = authoringSurface(input?.surface);
 	const copy = resolveEditorCopyScope(`selectedVisualAuthoring.surfaces.${surface}`, SELECTED_VISUAL_AUTHORING_SURFACE_COPY[surface], input.copy);
 	assertFramescaperProjectIdentity(input?.project);
@@ -198,11 +198,11 @@ export function withFramescaperSelectedVisualAuthoringPlayhead(
 	});
 }
 
-export function createFramescaperSelectedVisualAuthoringFenceFinishing(input: Readonly<{
+export function createFramescaperSelectedVisualAuthoringFenceFinishing(input: {
 	readonly project: unknown;
 	readonly selectedClipId: string | null;
 	readonly playheadSample: number;
-}>): FramescaperSelectedVisualAuthoringFenceFinishing {
+}): FramescaperSelectedVisualAuthoringFenceFinishing {
 	assertFramescaperProjectIdentity(input.project);
 	const project = record(input.project, 'selected finishing authoring project');
 	const selectedClipIds = input.selectedClipId === null ? [] : [stableId(
@@ -243,13 +243,13 @@ export function assertFramescaperSelectedVisualAuthoringFenceFinishing(
 	nonNegativeInteger(fence.playheadSample, 'fenced authoring playhead sample');
 }
 
-export function assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing(input: Readonly<{
+export function assertFramescaperSelectedVisualAuthoringRuntimeFenceFinishing(input: {
 	readonly project: unknown;
 	readonly fence: unknown;
 	readonly selectedClipId: unknown;
 	readonly playheadSample: unknown;
 	readonly requiresPlayhead: boolean;
-}>) {
+}) {
 	const selectedClipId = input.selectedClipId === null ? null
 		: stableId(input.selectedClipId, 'runtime selected clip ID');
 	assertFramescaperSelectedVisualAuthoringFenceFinishing(input.project, input.fence, selectedClipId);

@@ -100,10 +100,10 @@ export function createFramescaperCapturedVideoProxyScheduler(dependencies: Captu
 		dependencies.profile,
 		{ port: dependencies.port, claims },
 	);
-	const lineage = new CapturedVideoProxyBoundedState<Readonly<{
+	const lineage = new CapturedVideoProxyBoundedState<{
 		readonly expectedRevision: number;
 		readonly fingerprint: string;
-	}>>(dependencies.policy.maximumLineageEntries, true);
+	}>(dependencies.policy.maximumLineageEntries, true);
 	const landed = new CapturedVideoProxyBoundedState<LandedCapturedVideoProxy>(
 		dependencies.policy.maximumLandedEntries,
 	);
@@ -480,10 +480,10 @@ async function reconcileLandedProject(
 
 async function loadAdmittedBase(
 	dependencies: CapturedVideoProxySchedulerDependencies,
-	lineage: CapturedVideoProxyBoundedState<Readonly<{
+	lineage: CapturedVideoProxyBoundedState<{
 		readonly expectedRevision: number;
 		readonly fingerprint: string;
-	}>>,
+	}>,
 	request: FramescaperCapturedVideoProxyRequest,
 	signal: AbortSignal,
 	pending?: LandedCapturedVideoProxy | null,

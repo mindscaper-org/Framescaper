@@ -164,7 +164,7 @@ function outputChannelCount(project: Readonly<Record<string, unknown>>, layout: 
 
 function exactPcmChunk(
 	channels: readonly Float32Array[],
-	metadata: Readonly<{ readonly frameOffset?: number; readonly sampleRate: number; readonly frames?: number }>,
+	metadata: { readonly frameOffset?: number; readonly sampleRate: number; readonly frames?: number },
 	expectedOffset: number,
 	expectedSampleRate: number,
 ): number {

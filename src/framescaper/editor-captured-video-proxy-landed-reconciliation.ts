@@ -26,7 +26,7 @@ export interface LandedCapturedVideoProxy {
 }
 
 export async function reconcileLandedCapturedVideoProxyProject(
-	dependencies: Readonly<{
+	dependencies: {
 		readonly session: CapturedVideoProxySessionController;
 		readonly claimCleanup: CapturedVideoProxyClaimCleanup;
 		readonly recordPersistedSnapshot?: ((
@@ -36,7 +36,7 @@ export async function reconcileLandedCapturedVideoProxyProject(
 			update: FramescaperCapturedVideoProxyActiveUpdate,
 		) => PromiseLike<unknown> | unknown) | null;
 		readonly sameProject: (left: unknown, right: unknown) => boolean;
-	}>,
+	},
 	reconciliation: LandedCapturedVideoProxy,
 	sourceId: string,
 	signal: AbortSignal,

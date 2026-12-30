@@ -28,7 +28,7 @@ export function resolveSelectedFinishingMediaEntry(index: MediaIndex, entry: Dat
 }
 
 /** Bind raw video inputs before any graph executes; reuse each captured occurrence. */
-export async function captureSelectedFinishingVideoMaskInputs(options: MediaIndex & Readonly<{
+export async function captureSelectedFinishingVideoMaskInputs(options: MediaIndex & {
 	readonly layers: readonly unknown[];
 	readonly visualMasks: readonly VideoMaskMatteGraphV1[];
 	readonly masks: ReadonlyMap<string, VideoMaskMatteGraphV1>;
@@ -37,7 +37,7 @@ export async function captureSelectedFinishingVideoMaskInputs(options: MediaInde
 	readonly capture: (entry: Data, signal: AbortSignal) => UnifiedExactRenderRgbaFrameV13 | PromiseLike<UnifiedExactRenderRgbaFrameV13>;
 	readonly retainFrame?: (frame: UnifiedExactRenderRgbaFrameV13) => void;
 	readonly signal: AbortSignal;
-}>): Promise<ReadonlyMap<Data, UnifiedExactRenderRgbaFrameV13>> {
+}): Promise<ReadonlyMap<Data, UnifiedExactRenderRgbaFrameV13>> {
 	const required = new Set<string>();
 	const inspected = new Set<VideoMaskMatteGraphV1>();
 	const includeGraph = (graph: VideoMaskMatteGraphV1) => {

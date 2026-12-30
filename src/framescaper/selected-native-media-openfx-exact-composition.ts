@@ -41,13 +41,13 @@ export interface FramescaperSelectedOpenFxCompositionNativeMedia {
 	applyTransitions(
 		tracks: Map<string, UnifiedExactLinearCompositionEntryV13[]>,
 	): Promise<void>;
-	disposition(): Readonly<{
+	disposition(): {
 		readonly effects: readonly FramescaperOpenFxFrameDispositionNativeMedia[];
 		readonly reportsDegradation: boolean;
-	}>;
+	};
 }
 
-export function createFramescaperSelectedOpenFxCompositionNativeMedia(options: Readonly<{
+export function createFramescaperSelectedOpenFxCompositionNativeMedia(options: {
 	readonly planes: FramescaperSelectedOpenFxExactPlanesNativeMedia;
 	readonly plan: ExactConsumerPlanCore;
 	readonly outputOrdinal: number;
@@ -58,7 +58,7 @@ export function createFramescaperSelectedOpenFxCompositionNativeMedia(options: R
 	readonly width: number;
 	readonly height: number;
 	readonly signal: AbortSignal;
-}>): FramescaperSelectedOpenFxCompositionNativeMedia {
+}): FramescaperSelectedOpenFxCompositionNativeMedia {
 	const registry = new Map<string, UnifiedExactLinearPremultipliedFrameV13>();
 	const dispositions: FramescaperOpenFxFrameDispositionNativeMedia[] = [];
 	const initial = new Map([...options.initialPlanes].map(([identity, frame]) => (
@@ -158,11 +158,11 @@ export function createFramescaperSelectedOpenFxCompositionNativeMedia(options: R
 	});
 }
 
-function transitionEntries(options: Readonly<{
+function transitionEntries(options: {
 	readonly planes: FramescaperSelectedOpenFxExactPlanesNativeMedia;
 	readonly plan: ExactConsumerPlanCore;
 	readonly transitionWeights: readonly TransitionWeight[];
-}>) {
+}) {
 	const active = new Set(options.transitionWeights.map(({ transitionId }) => transitionId));
 	return Object.freeze(options.plan.nodes.flatMap((node) => node.kind === 'transition'
 		&& active.has(node.transition.id) && options.planes.has('transition', node.transition.id)

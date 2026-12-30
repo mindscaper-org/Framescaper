@@ -42,7 +42,7 @@ export function createDefaultFramescaperAudioFinishingFinishing(
 
 export function normalizeFramescaperAudioFinishingFinishing(
 	project: Readonly<Record<string, unknown>>,
-	value: Readonly<{ readonly automationLanes: unknown; readonly mixer: unknown }>,
+	value: { readonly automationLanes: unknown; readonly mixer: unknown },
 ): FramescaperAudioFinishingFinishing {
 	if (!Array.isArray(value?.automationLanes) || value.automationLanes.length > 4_096) {
 		throw new RangeError('Framescaper finishing automationLanes must contain at most 4096 lanes.');

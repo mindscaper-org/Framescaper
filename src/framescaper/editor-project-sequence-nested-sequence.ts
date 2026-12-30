@@ -70,7 +70,7 @@ interface AffineTransform {
 
 interface SequenceBinding {
 	readonly id: string;
-	readonly rate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly rate: { readonly num: number; readonly den: number };
 	readonly trackIds: readonly string[];
 }
 
@@ -276,7 +276,7 @@ function clipFrameRange(
 	project: FramescaperProjectSequence,
 	sequence: SequenceBinding,
 	clip: Readonly<Record<string, unknown>>,
-): Readonly<{ readonly start: Fraction; readonly end: Fraction }> {
+): { readonly start: Fraction; readonly end: Fraction } {
 	if (clip.kind !== 'audio') {
 		const start = integer(Number(clip.sequenceStartFrame));
 		return { start, end: add(start, integer(Number(clip.sequenceFrameCount))) };

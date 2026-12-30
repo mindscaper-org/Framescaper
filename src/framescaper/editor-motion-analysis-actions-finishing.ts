@@ -62,9 +62,9 @@ export type FramescaperMotionAnalysisFrameProviderFinishing = (
 
 interface MotionAnalysisOwnerFinishing {
 	readonly project: unknown;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): PromiseLike<unknown> | unknown }>;
-	}>;
+	};
 }
 
 interface MotionAnalysisStoreFinishing {
@@ -72,11 +72,11 @@ interface MotionAnalysisStoreFinishing {
 	beginMediaAssetWrite(
 		key: string,
 		metadata: Readonly<Record<string, unknown>>,
-		options: Readonly<{
+		options: {
 			readonly expectedBytes: number;
 			readonly expectedSha256: string;
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): PromiseLike<MotionAnalysisWriterFinishing>;
 }
 
@@ -85,9 +85,9 @@ interface MotionAnalysisWriterFinishing {
 	readonly bytesWritten: number;
 	write(
 		bytes: Uint8Array,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<void>;
-	commitOwned(options?: Readonly<{ readonly signal?: AbortSignal }>): PromiseLike<MotionAnalysisPublicationFinishing>;
+	commitOwned(options?: { readonly signal?: AbortSignal }): PromiseLike<MotionAnalysisPublicationFinishing>;
 	abort(): PromiseLike<void>;
 }
 
@@ -99,23 +99,23 @@ interface MotionAnalysisPublicationFinishing {
 export interface FramescaperMotionAnalysisActionsFinishing {
 	targets(): readonly FramescaperMotionAnalysisTargetFinishing[];
 	checkBody(reference: VideoMotionAnalysisReferenceV1): Promise<'available' | 'missing' | 'invalid'>;
-	analyze(request: Readonly<{
+	analyze(request: {
 		readonly processorStackId: string;
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly signal?: AbortSignal;
 		readonly onProgress?: (progress: FramescaperMotionAnalysisProgressFinishing) => void;
-	}>): Promise<VideoMotionAnalysisReferenceV1>;
+	}): Promise<VideoMotionAnalysisReferenceV1>;
 }
 
 export const MAXIMUM_FRAMESCAPER_MOTION_ANALYSIS_FRAMES = 4_096;
 const RUNTIMES = new WeakMap<object, FramescaperMotionAnalysisActionsFinishing>();
 
-export function createFramescaperMotionAnalysisActionsFinishing(options: Readonly<{
+export function createFramescaperMotionAnalysisActionsFinishing(options: {
 	readonly owner: MotionAnalysisOwnerFinishing;
 	readonly store: MotionAnalysisStoreFinishing;
 	readonly frameProvider: FramescaperMotionAnalysisFrameProviderFinishing;
-}>): FramescaperMotionAnalysisActionsFinishing {
+}): FramescaperMotionAnalysisActionsFinishing {
 	if (!options.owner || typeof options.owner !== 'object'
 		|| typeof options.owner.actions?.edit?.commit !== 'function') {
 		throw new TypeError('Selected finishing motion analysis requires a controller owner.');
@@ -167,18 +167,18 @@ export function framescaperMotionAnalysisActionsFinishingFor(
 }
 
 async function executeAnalysis(
-	options: Readonly<{
+	options: {
 		readonly owner: MotionAnalysisOwnerFinishing;
 		readonly store: MotionAnalysisStoreFinishing;
 		readonly frameProvider: FramescaperMotionAnalysisFrameProviderFinishing;
-	}>,
-	request: Readonly<{
+	},
+	request: {
 		readonly processorStackId: string;
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly signal?: AbortSignal;
 		readonly onProgress?: (progress: FramescaperMotionAnalysisProgressFinishing) => void;
-	}>,
+	},
 ): Promise<VideoMotionAnalysisReferenceV1> {
 	throwIfAborted(request.signal);
 	const initial = projectRecord(options.owner.project);
@@ -219,7 +219,7 @@ async function executeAnalysis(
 }
 
 async function publishAnalysis(
-	options: Readonly<{ readonly owner: MotionAnalysisOwnerFinishing; readonly store: MotionAnalysisStoreFinishing }>,
+	options: { readonly owner: MotionAnalysisOwnerFinishing; readonly store: MotionAnalysisStoreFinishing },
 	result: VideoMotionAnalysisResultV1,
 	existing: VideoMotionAnalysisReferenceV1 | null,
 	expectedSource: Readonly<Record<string, unknown>>,

@@ -151,10 +151,10 @@ test('system-picker delivery keeps an enabled Web VCR unavailable and partition-
 });
 
 function registration(
-	options: Readonly<{
+	options: {
 		readonly enabled: boolean;
 		readonly smokeTrust?: Parameters<typeof registerFramescaperWebVcrDesktopV1>[0]['smokeTrust'];
-	}>,
+	},
 	displaySelectionMode: 'owned-callback' | 'system-picker' = 'owned-callback',
 ) {
 	const handlers = new Map<string, (event: never, value?: unknown) => unknown>();

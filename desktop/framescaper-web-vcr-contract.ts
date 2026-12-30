@@ -63,21 +63,21 @@ export type WebVcrCaptureStateRequestV1 =
 	}>;
 
 export type WebVcrDispatchResultV1 =
-	| Readonly<{ readonly version: 1; readonly kind: 'snapshot'; readonly snapshot: Readonly<WebVcrSnapshot> }>
-	| Readonly<{
+	| { readonly version: 1; readonly kind: 'snapshot'; readonly snapshot: Readonly<WebVcrSnapshot> }
+	| {
 		readonly version: 1;
 		readonly kind: 'data-clear-superseded';
 		readonly snapshot: Readonly<WebVcrSnapshot>;
 		readonly storageCleared: boolean;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly version: 1;
 		readonly kind: 'data-clear-confirmation';
 		readonly sessionId: string;
 		readonly generation: number;
 		readonly nonce: string;
 		readonly expiresAtMs: number;
-	}>;
+	};
 
 export function validateWebVcrHandshakeV1(value: unknown): Readonly<WebVcrHandshakeV1> {
 	const record = closedRecord(
@@ -133,7 +133,7 @@ export function validateWebVcrCommandV1(value: unknown): Readonly<WebVcrCommandV
 
 export function validateWebVcrOpenRequestV1(
 	value: unknown,
-): Readonly<{ readonly resolution: WebVcrResolution }> {
+): { readonly resolution: WebVcrResolution } {
 	const record = closedRecord(value, ['resolution'], 'Web VCR open request');
 	return Object.freeze({ resolution: normalizeWebVcrResolution(record.resolution) });
 }
@@ -240,7 +240,7 @@ export function validateWebVcrDispatchResultV1(value: unknown): Readonly<WebVcrD
 }
 
 function validateSurface(
-	value: Readonly<{ readonly width: number; readonly height: number }>,
+	value: { readonly width: number; readonly height: number },
 	resolution: WebVcrResolution,
 ) {
 	const expected = resolution === '720p'

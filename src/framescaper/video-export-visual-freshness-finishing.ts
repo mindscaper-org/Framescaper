@@ -8,16 +8,16 @@ import type { FramescaperProjectFinishing } from './editor-project-finishing.ts'
 /** Derive exact freshness for every V13 visual node intersecting one export range. */
 export function createFramescaperVideoExportVisualFreshnessFinishing(
 	project: FramescaperProjectFinishing,
-	range: Readonly<{ readonly startFrame: number; readonly durationFrames: number }>,
+	range: { readonly startFrame: number; readonly durationFrames: number },
 ): ReadonlyMap<string, VideoFreezeFreshnessInputV1> {
 	const sampleRate = positiveInteger(project.sampleRate, 'finishing visual freshness sample rate');
 	const sequenceId = stableId(project.primarySequenceId, 'finishing visual freshness sequence');
 	const sequence = records(project.sequences, 'finishing visual freshness sequences')
 		.find(({ id }) => id === sequenceId);
 	if (!sequence) throw new ReferenceError('finishing visual freshness primary sequence is unavailable.');
-	const sequenceRate = record(sequence.rate, 'finishing visual freshness sequence rate') as Readonly<{
+	const sequenceRate = record(sequence.rate, 'finishing visual freshness sequence rate') as {
 		readonly num: number; readonly den: number;
-	}>;
+	};
 	const start = nonNegativeInteger(range.startFrame, 'finishing visual freshness start');
 	const end = safeAdd(start, positiveInteger(range.durationFrames, 'finishing visual freshness duration'));
 	const sourceById = new Map(records(project.sources, 'finishing visual freshness sources')
@@ -90,7 +90,7 @@ function intersects(
 	start: number,
 	end: number,
 	sampleRate: number,
-	sequenceRate: Readonly<{ readonly num: number; readonly den: number }>,
+	sequenceRate: { readonly num: number; readonly den: number },
 ) {
 	const first = sequenceFrameBoundarySample(
 		nonNegativeInteger(value.sequenceStartFrame, 'finishing visual start'), sequenceRate, sampleRate,

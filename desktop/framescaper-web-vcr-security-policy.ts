@@ -11,27 +11,27 @@ const POINTER_BUTTONS = ['none', 'left', 'middle', 'right'] as const;
 
 export type FramescaperWebVcrKeyModifier = typeof KEY_MODIFIERS[number];
 export type FramescaperWebVcrInput =
-	| Readonly<{
+	| {
 		readonly kind: 'pointer';
 		readonly event: typeof POINTER_EVENTS[number];
 		readonly x: number;
 		readonly y: number;
 		readonly button: typeof POINTER_BUTTONS[number];
 		readonly clickCount: number;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly kind: 'wheel';
 		readonly x: number;
 		readonly y: number;
 		readonly deltaX: number;
 		readonly deltaY: number;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly kind: 'key';
 		readonly event: 'down' | 'up';
 		readonly keyCode: string;
 		readonly modifiers: readonly FramescaperWebVcrKeyModifier[];
-	}>;
+	};
 
 export interface FramescaperWebVcrAdmittedUrl {
 	readonly url: string;
@@ -80,11 +80,11 @@ export function cancelFramescaperWebVcrDownload(
 	item.cancel();
 }
 
-export function webVcrPopupAllowed(value: Readonly<{
+export function webVcrPopupAllowed(value: {
 	readonly url: string;
 	readonly phase: string;
 	readonly openPopupCount: number;
-}>) {
+}) {
 	if (!value || typeof value !== 'object' || value.phase !== 'ready'
 		|| !Number.isSafeInteger(value.openPopupCount) || value.openPopupCount < 0
 		|| value.openPopupCount >= FRAMESCAPER_WEB_VCR_POPUP_LIMIT) return false;

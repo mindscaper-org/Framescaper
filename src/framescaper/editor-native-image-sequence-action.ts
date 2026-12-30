@@ -42,13 +42,13 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 interface ImageSequenceControllerNativeMedia {
 	readonly project: unknown;
 	readonly captureProjectGeneration?: () => Readonly<{ generation: number; projectId: string }>;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{
 			commit(command: unknown): unknown;
 			undo(): unknown;
 		}>;
 		readonly project: Readonly<{ save(): unknown }>;
-	}>;
+	};
 }
 
 interface ImageSequenceBodyStoreNativeMedia {

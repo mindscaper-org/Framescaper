@@ -39,9 +39,9 @@ export interface FramescaperDialogueEffectFinishing {
 	readonly type: DialogueEffectTypeFinishing;
 	readonly enabled: true;
 	readonly params: Readonly<Record<string, unknown>>;
-	readonly context?: Readonly<{
+	readonly context?: {
 		readonly noiseProfile: FramescaperNoiseProfileFinishing;
-	}>;
+	};
 }
 
 export interface FramescaperNoiseProfileFinishing extends Readonly<Record<string, unknown>> {
@@ -70,10 +70,10 @@ export interface FramescaperDialogueChainOptionsFinishing {
 		DialogueCoreEffectTypeFinishing,
 		Readonly<Record<string, unknown>>
 	>>>;
-	readonly noiseReduction?: Readonly<{
+	readonly noiseReduction?: {
 		readonly profile: Readonly<Record<string, unknown>>;
 		readonly params?: Readonly<Record<string, unknown>>;
-	}>;
+	};
 }
 
 export interface FramescaperDialogueChainAddCommandFinishing {
@@ -253,7 +253,7 @@ function rawNoiseEffect(
 	);
 	const context = normalizeNoiseReductionContext({
 		noiseProfile: field(options, 'profile', 'Framescaper profiled noise reduction'),
-	}) as Readonly<{ readonly noiseProfile: FramescaperNoiseProfileFinishing }>;
+	}) as { readonly noiseProfile: FramescaperNoiseProfileFinishing };
 	if (context.noiseProfile.sampleRate !== sampleRate) {
 		throw new RangeError('The profiled noise-reduction sample rate must match the dialogue chain sample rate.');
 	}
@@ -298,9 +298,9 @@ function normalizeDialogueEffect(
 		params: inertParams(field(effect, 'params', name), name),
 	};
 	if (expectedType === 'audacity-noise-reduction') {
-		const context = normalizeNoiseReductionContext(field(effect, 'context', name)) as Readonly<{
+		const context = normalizeNoiseReductionContext(field(effect, 'context', name)) as {
 			readonly noiseProfile: FramescaperNoiseProfileFinishing;
-		}>;
+		};
 		if (context.noiseProfile.sampleRate !== sampleRate) {
 			throw new RangeError('The profiled noise-reduction sample rate must match the dialogue chain sample rate.');
 		}

@@ -21,7 +21,7 @@ export interface FramescaperVideoProxyUseRequestRetime {
 	readonly pressure: FramescaperVideoProxyPressureRetime | null;
 }
 
-export type FramescaperVideoProxyUseRetime = Readonly<{
+export type FramescaperVideoProxyUseRetime = {
 	readonly kind: 'original' | 'proxy' | 'unavailable';
 	readonly reason:
 		| 'delivery-original'
@@ -34,7 +34,7 @@ export type FramescaperVideoProxyUseRetime = Readonly<{
 		| 'auto-original'
 		| 'auto-unavailable';
 	readonly offline: boolean;
-}>;
+};
 
 /** Select source-domain pictures before any occurrence retime is evaluated. */
 export function resolveFramescaperVideoProxyUseRetime(

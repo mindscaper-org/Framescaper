@@ -9,23 +9,23 @@ import type { FramescaperSelectedOpenFxExecutionNativeMedia } from './selected-n
 import { createFramescaperVideoExportVisualFreshnessFinishing } from './video-export-visual-freshness-finishing.ts';
 
 /** Rebuild V14 for the exact preview/export plane instead of reusing a differently sized queue plan. */
-export function createFramescaperOpenFxPlanForFoundationNativeMedia(options: Readonly<{
+export function createFramescaperOpenFxPlanForFoundationNativeMedia(options: {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectNativeMedia;
 	readonly foundationPlan: UnifiedExactRenderPlanV13;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
-}>) {
+}) {
 	return createFramescaperOpenFxPlanForSourceProjectionNativeMedia(options);
 }
 
 /** Internal geometry-only projection. Named current companions authenticate
  * complete resources before using it; the named legacy factory remains13. */
-export function createFramescaperOpenFxPlanForSourceProjectionNativeMedia(options: Readonly<{
+export function createFramescaperOpenFxPlanForSourceProjectionNativeMedia(options: {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectNativeMedia;
 	readonly foundationPlan: Pick<UnifiedExactRenderPlanV13, 'timebase' | 'output'>;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
-}>): UnifiedExactRenderPlanV14 {
+}): UnifiedExactRenderPlanV14 {
 	const plan = options.foundationPlan;
 	const project = framescaperProjectFinishingFoundationShapeNativeMedia(options.project);
 	return createFramescaperProjectUnifiedExactRenderPlanNativeMedia(options.profile, options.project, Object.freeze({
@@ -48,14 +48,14 @@ export function createFramescaperOpenFxPlanForSourceProjectionNativeMedia(option
 	}));
 }
 
-export function createFramescaperOpenFxExecutionForFoundationNativeMedia(options: Readonly<{
+export function createFramescaperOpenFxExecutionForFoundationNativeMedia(options: {
 	readonly profile: unknown;
 	readonly project: FramescaperProjectNativeMedia;
 	readonly foundationPlan: UnifiedExactRenderPlanV13;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
 	readonly execute: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
 	readonly resolveFrozenFrame?: FramescaperSelectedOpenFxExecutionNativeMedia['resolveFrozenFrame'];
-}>): FramescaperSelectedOpenFxExecutionNativeMedia {
+}): FramescaperSelectedOpenFxExecutionNativeMedia {
 	return Object.freeze({
 		plan: createFramescaperOpenFxPlanForFoundationNativeMedia(options),
 		execute: options.execute,

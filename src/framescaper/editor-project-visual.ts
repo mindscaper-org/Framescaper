@@ -30,9 +30,9 @@ export interface FramescaperVisualModelInputVisual {
 	readonly freezeFallbacks?: readonly unknown[];
 }
 
-export type FramescaperProjectVisualOptions = FramescaperProjectTransitionsOptions & Readonly<{
+export type FramescaperProjectVisualOptions = FramescaperProjectTransitionsOptions & {
 	readonly visualModel?: FramescaperVisualModelInputVisual;
-}>;
+};
 
 export function createFramescaperProjectVisual(
 	profile: unknown,

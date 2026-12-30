@@ -16,7 +16,7 @@ function deferred() {
 	return { promise, resolve };
 }
 
-function fixture(options: Readonly<{
+function fixture(options: {
 	readonly holdWrite?: Promise<void>;
 	readonly writeStarted?: () => void;
 	readonly failWrite?: boolean;
@@ -25,7 +25,7 @@ function fixture(options: Readonly<{
 	readonly onWritableCreated?: () => void;
 	readonly failFirstRemoval?: boolean;
 	readonly holdRemoval?: Promise<void>;
-}> = {}) {
+} = {}) {
 	const parts: Uint8Array[] = [];
 	const removed: string[] = [];
 	let writes = 0;

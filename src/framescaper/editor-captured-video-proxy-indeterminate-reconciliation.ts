@@ -21,7 +21,7 @@ import type {
 const NO_FAILURE = Symbol('no indeterminate proxy reconciliation failure');
 
 /** Settle a proved predecessor without ever deleting may-be-main-owned bodies before that proof. */
-export async function settleIndeterminateCapturedVideoProxyPredecessor(options: Readonly<{
+export async function settleIndeterminateCapturedVideoProxyPredecessor(options: {
 	readonly pending: LandedCapturedVideoProxy;
 	readonly current: FramescaperCapturedVideoProxyProject;
 	readonly projectId: string;
@@ -35,7 +35,7 @@ export async function settleIndeterminateCapturedVideoProxyPredecessor(options: 
 	readonly cloneProject: (project: unknown) => FramescaperCapturedVideoProxyProject;
 	readonly fingerprint: (project: unknown) => string;
 	readonly signal: AbortSignal;
-}>): Promise<void> {
+}): Promise<void> {
 	if (options.fingerprint(options.current) !== options.fingerprint(options.pending.base)) {
 		throw abortError('The indeterminate captured proxy authority moved beyond its predecessor.');
 	}

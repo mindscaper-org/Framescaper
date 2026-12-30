@@ -3,7 +3,7 @@
 import { isAbsolute } from 'node:path';
 
 interface TrustedAppSession {
-	registerPreloadScript(value: Readonly<{ readonly type: 'frame'; readonly filePath: string }>): string;
+	registerPreloadScript(value: { readonly type: 'frame'; readonly filePath: string }): string;
 	unregisterPreloadScript(id: string): void;
 }
 

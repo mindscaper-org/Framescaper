@@ -31,11 +31,11 @@ import { framescaperProjectFinishingFoundationShapeNativeMedia } from './editor-
 export interface FramescaperNativeRenderInputStreamNativeMedia {
 	readonly carrierByteLength: number;
 	readonly audio: FramescaperNativeRenderAudioInputStreamNativeMedia | null;
-	readonly stream: (sink: FramescaperNativeRgbaFramePackV1Sink) => Promise<Readonly<{
+	readonly stream: (sink: FramescaperNativeRgbaFramePackV1Sink) => Promise<{
 		readonly byteLength: number;
 		readonly sha256: string;
 		readonly chunkCount: number;
-	}>>;
+	}>;
 }
 
 export interface FramescaperNativeRenderAudioInputStreamNativeMedia {
