@@ -423,8 +423,7 @@ function analysisRange(startValue: number, endValue: number, source: Readonly<Re
 export function analysisRangeIssue(startFrame: number, endFrame: number, sourceEnd: number): 'short' | 'long' | 'outside' | null {
 	if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame) || startFrame < 0 || endFrame > sourceEnd) return 'outside';
 	if (endFrame - startFrame < 2) return 'short';
-	if (endFrame - startFrame > MAXIMUM_FRAMESCAPER_MOTION_ANALYSIS_FRAMES) return 'long';
-	return null;
+	return endFrame - startFrame > MAXIMUM_FRAMESCAPER_MOTION_ANALYSIS_FRAMES ? 'long' : null;
 }
 
 function assertExistingBody(
@@ -442,14 +441,12 @@ function enabledTrackers(stack: VideoProcessorStackV1) {
 }
 
 function newAnalysisId(stackId: string) {
-	if (stackId.length <= 119) return `analysis:${stackId}`;
-	return `analysis-hash:${bytesToHex(sha256(new TextEncoder().encode(stackId)))}`;
+	return stackId.length <= 119 ? `analysis:${stackId}` : `analysis-hash:${bytesToHex(sha256(new TextEncoder().encode(stackId)))}`;
 }
 
 function projectRecord(value: unknown) {
 	assertFramescaperProjectIdentity(value);
-	const project = record(value, 'Selected finishing motion-analysis project');
-	return project;
+	return record(value, 'Selected finishing motion-analysis project');
 }
 
 function records(value: unknown, name: string) {

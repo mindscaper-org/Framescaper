@@ -63,8 +63,7 @@ export async function runFramescaperCorridorKey(controller: CorridorKeyControlle
 		loadOriginal: async (run, signal) => loadVideoExportOriginal({
 			store: { loadMediaAsset: async (key, options) => {
 				const loaded = await store.loadMediaAsset(key, options);
-				if (loaded === null || loaded instanceof Blob) return loaded;
-				return new Blob([await loaded.arrayBuffer()], { type: loaded.type });
+				return loaded === null || loaded instanceof Blob ? loaded : new Blob([await loaded.arrayBuffer()], { type: loaded.type });
 			}, resolveLinkedVideoOriginal: async (projectId, source, options) => {
 				const resolved = await store.resolveLinkedVideoOriginal(projectId, source as never, options);
 				if (!resolved) return null;

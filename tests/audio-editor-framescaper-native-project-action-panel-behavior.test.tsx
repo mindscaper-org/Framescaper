@@ -382,7 +382,7 @@ class TestDocument extends TestNode {
 	createElement(tagName: string) { return new TestElement(this, tagName); }
 	createElementNS(_namespace: string, tagName: string) { return this.createElement(tagName); }
 	createTextNode(value: string) { return new TestText(this, value); }
-	createComment(value: string): TestText { const node = new TestText(this, value); return node; }
+	createComment(value: string): TestText { return new TestText(this, value); }
 }
 
 function descendants(root: TestNode): TestElement[] {

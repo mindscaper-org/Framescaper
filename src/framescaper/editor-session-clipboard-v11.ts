@@ -401,8 +401,7 @@ function snapshotMaps(options: FramescaperFinishingClipboardPasteOptionsV11): Cl
 function ownerMaps(kind: VideoVisualPresentationV1['owner']['kind'], maps: ClipboardMaps) {
 	if (kind === 'source' || kind === 'generator') return [maps.visualSources];
 	if (kind === 'clip') return [maps.visualClips];
-	if (kind === 'adjustment-layer') return [maps.visualAdjustments];
-	return [maps.visualMasks];
+	return kind === 'adjustment-layer' ? [maps.visualAdjustments] : [maps.visualMasks];
 }
 
 function assertFreshAllocations(maps: ClipboardMaps) {

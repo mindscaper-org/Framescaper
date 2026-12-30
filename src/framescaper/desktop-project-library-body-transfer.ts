@@ -399,8 +399,7 @@ function storageKind(kind: FramescaperDesktopBodyDescriptor['kind']): string {
 	if (kind === 'framescaper-still') return 'still';
 	if (kind === 'framescaper-freeze-render') return 'freeze-render';
 	if (kind === 'framescaper-cube-lut') return 'cube-lut';
-	if (kind === 'framescaper-motion-analysis') return 'motion-analysis';
-	return kind;
+	return kind === 'framescaper-motion-analysis' ? 'motion-analysis' : kind;
 }
 
 function storageEncoding(descriptor: Readonly<FramescaperDesktopBodyDescriptor>) {

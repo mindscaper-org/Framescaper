@@ -193,8 +193,7 @@ async function sourceTimestampResolver(
 		const loaded = await loadVideoTimingAsset({
 			loadMediaAsset: async (storageKey, options) => {
 				const value = await store.loadMediaAsset(storageKey, options);
-				if (value === null || value instanceof Blob) return value;
-				return new Blob([await value.arrayBuffer()], { type: value.type });
+				return value === null || value instanceof Blob ? value : new Blob([await value.arrayBuffer()], { type: value.type });
 			},
 		}, source.timingAsset as VideoTimingAssetReference, {
 			...(signal ? { signal } : {}), sourceSha256: contentSha256,

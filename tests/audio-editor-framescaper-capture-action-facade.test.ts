@@ -17,8 +17,7 @@ test('controller action facade forwards optional Framescaper capture actions', (
 	const runtime = new Proxy(createActionFacadeRuntime(), {
 		get(target, name, receiver) {
 			if (name === 'framescaperCaptureActions') return captureActions;
-			if (name === 'product') return { name: 'Framescaper' };
-			return Reflect.get(target, name, receiver);
+			return name === 'product' ? { name: 'Framescaper' } : Reflect.get(target, name, receiver);
 		},
 	});
 	const capture = createGroupedEditorActions(runtime).capture;

@@ -42,8 +42,7 @@ export function prepareFramescaperVideoTransitionAllocationsFinishing(
 	const project = projectValue as FramescaperProjectFinishing;
 	const command = snapshotFramescaperProjectCommandFinishing(commandValue);
 	if (isBatch(command)) return prepareBatch(profile, project, command, createId);
-	if (!isRetimeCommandTree(command)) return command;
-	return prepareRetimeCommandTree(profile, project, command, createId);
+	return !isRetimeCommandTree(command) ? command : prepareRetimeCommandTree(profile, project, command, createId);
 }
 
 function prepareBatch(
@@ -120,8 +119,7 @@ function prepareRetimeCommandTree(
 		additions.push(allocation);
 		suppliedPairs.add(key);
 	}
-	if (additions.length === 0) return command;
-	return snapshotFramescaperProjectCommandFinishing(appendAllocations(command, additions));
+	return additions.length === 0 ? command : snapshotFramescaperProjectCommandFinishing(appendAllocations(command, additions));
 }
 
 function isRetimeCommandTree(command: FramescaperProjectCommandFinishing) {

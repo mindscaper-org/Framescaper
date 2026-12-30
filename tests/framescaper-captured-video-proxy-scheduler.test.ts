@@ -129,8 +129,7 @@ function harness(options: HarnessOptions = {}): Harness {
 		loadAuthoritativeProject: (projectId: string, signal?: AbortSignal): Promise<unknown> => {
 			steps.push(`load:${projectId}`);
 			signals.push(signal);
-			if (options.load) return options.load(projectId, signal);
-			return Promise.resolve(sequence[Math.min(loads++, sequence.length - 1)]);
+			return options.load ? options.load(projectId, signal) : Promise.resolve(sequence[Math.min(loads++, sequence.length - 1)]);
 		},
 		claimCleanup: {
 			cleanupOperation: async () => {

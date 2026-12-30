@@ -132,8 +132,7 @@ export function createFramescaperWebVcrCaptureAuthorityV1(
 		const state = owners.get(owner);
 		const grant = currentGrant(state, options.now());
 		if (!grant) return undefined;
-		if (!request.userGesture || !request.videoRequested || !request.audioRequested) return null;
-		return consumeGrant(owner, state!, grant);
+		return !request.userGesture || !request.videoRequested || !request.audioRequested ? null : consumeGrant(owner, state!, grant);
 	}
 
 	function teardown(ownerValue: object, generationValue: number): boolean {

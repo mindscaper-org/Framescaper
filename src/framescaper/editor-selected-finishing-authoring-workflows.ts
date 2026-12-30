@@ -137,8 +137,7 @@ function surfaceName(surface: FramescaperSelectedGeneratorAuthoringSurface): str
 	if (surface === 'video-shape') return 'Shape';
 	if (surface === 'video-test-image') return 'Test Image';
 	if (surface === 'video-noise') return 'Noise';
-	if (surface === 'video-sound-visualizer') return 'Sound Visualizer';
-	return 'Solid';
+	return surface === 'video-sound-visualizer' ? 'Sound Visualizer' : 'Solid';
 }
 
 function records(value: unknown, name: string) {

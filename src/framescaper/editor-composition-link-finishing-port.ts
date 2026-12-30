@@ -13,8 +13,7 @@ export function framescaperCompositionFrameAddress(compositions: FramescaperComp
 	return Object.freeze({
 		resolve: (request: Parameters<FramescaperVideoFrameAddressFinishing['resolve']>[0]) => {
 			if (compositions.ownsSource(request.sourceId)) return compositions.resolve(request);
-			if (!encoded) return Promise.reject(new ReferenceError('Encoded source frame is unavailable.'));
-			return encoded.resolve(request);
+			return !encoded ? Promise.reject(new ReferenceError('Encoded source frame is unavailable.')) : encoded.resolve(request);
 		},
 		async dispose() { await encoded?.dispose(); },
 	});

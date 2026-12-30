@@ -56,8 +56,7 @@ class FakeReader {
 
 	read(): Promise<ReadResult> {
 		const queued = this.queued.shift();
-		if (queued) return Promise.resolve(queued);
-		return new Promise((resolve) => { this.waiting.push(resolve); });
+		return queued ? Promise.resolve(queued) : new Promise((resolve) => { this.waiting.push(resolve); });
 	}
 
 	push(value: FakeAudioData) {

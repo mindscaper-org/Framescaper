@@ -85,8 +85,7 @@ function ownerExists(
 	if (owner.kind === 'source') return refs.sourceById.has(id);
 	if (owner.kind === 'generator') return refs.sourceById.get(id)?.kind === 'generator';
 	if (owner.kind === 'clip') return refs.clipIds.has(id);
-	if (owner.kind === 'adjustment-layer') return refs.adjustmentIds.has(id);
-	return owner.kind === 'mask-matte' && refs.maskIds.has(id);
+	return owner.kind === 'adjustment-layer' ? refs.adjustmentIds.has(id) : owner.kind === 'mask-matte' && refs.maskIds.has(id);
 }
 
 function byKey(items: Record<string, unknown>[], key: string): Map<string, Record<string, unknown>> {

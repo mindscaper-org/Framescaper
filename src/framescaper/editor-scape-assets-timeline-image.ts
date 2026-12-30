@@ -77,8 +77,7 @@ export function createFramescaperScapeProjectAssetExtensionTimelineImage(
 		stageImportAssets: stageFramescaperScapeImportAssetsTimelineImage,
 		validateReboundProject: (project) => { codec.validate(profile, project); },
 		sourceStorageRole(source) {
-			if (source.kind === 'image') return 'media';
-			return foundation.sourceStorageRole(source);
+			return source.kind === 'image' ? 'media' : foundation.sourceStorageRole(source);
 		},
 	};
 	return Object.freeze(extension);

@@ -75,8 +75,7 @@ test('a pressure snapshot keeps the data values it validated', () => {
 	let ratioReads = 0;
 	const checked = snapshotFramescaperVideoProxyPressureRetime(new Proxy(sample, {
 		get(target, key, receiver) {
-			if (key === 'droppedFrameRatio' && ++ratioReads > 1) return Number.NaN;
-			return Reflect.get(target, key, receiver);
+			return key === 'droppedFrameRatio' && ++ratioReads > 1 ? Number.NaN : Reflect.get(target, key, receiver);
 		},
 	}));
 	assert.deepEqual(checked, sample);

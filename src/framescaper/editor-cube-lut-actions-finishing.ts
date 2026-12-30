@@ -319,8 +319,7 @@ function defaultGrade(): VideoColorGradeV1 {
 
 function projectRecord(value: unknown) {
 	assertFramescaperProjectIdentity(value);
-	const project = record(value, 'Selected finishing cube LUT project');
-	return project;
+	return record(value, 'Selected finishing cube LUT project');
 }
 
 function records(value: unknown, name: string) {

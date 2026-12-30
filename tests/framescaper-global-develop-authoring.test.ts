@@ -116,7 +116,7 @@ test('mixed old/new Frame stacks execute every authored GPU pass through the mai
 		},
 	};
 	const gl = new Proxy(calls, { get(target, key) { if (typeof key !== 'string') return undefined;
-		if (Object.hasOwn(target, key)) return target[key]; if (/^[A-Z][A-Z0-9_]*$/u.test(key)) return constant(key); return () => undefined; } });
+		if (Object.hasOwn(target, key)) return target[key]; return /^[A-Z][A-Z0-9_]*$/u.test(key) ? constant(key) : () => undefined; } });
 	const canvas = () => ({ width: 2, height: 1, remove() {}, addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => ({ width: 2, height: 1 }),
 		getContext: (kind: string) => kind === '2d' ? { putImageData() {} } : gl });
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement() {

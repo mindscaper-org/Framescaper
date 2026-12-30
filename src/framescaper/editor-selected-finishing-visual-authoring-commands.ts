@@ -429,8 +429,7 @@ function linkedAudioPeer(project: Data, video: Data): Data | null {
 	if (!audio) return null;
 	const videoOwner = clipOwner(project, stableId(video.id, 'video clip ID'));
 	const audioOwner = clipOwner(project, stableId(audio.id, 'audio clip ID'));
-	if (videoOwner.laneGroupId !== audioOwner.laneGroupId) return null;
-	return audio;
+	return videoOwner.laneGroupId !== audioOwner.laneGroupId ? null : audio;
 }
 
 function clipOwner(project: Data, clipId: string): Data {

@@ -70,8 +70,7 @@ export function candidateTransitionProject(generation: 22 | 24 | 25 | 26): unkno
 export function candidateProfile(generation: 22 | 24 | 25 | 26): unknown {
 	if (generation === 22) return FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE;
 	if (generation === 24) return FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE;
-	if (generation === 25) return FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE;
-	return FRAMESCAPER_OPENFX_PROJECT_CANDIDATE_PROFILE;
+	return generation === 25 ? FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE : FRAMESCAPER_OPENFX_PROJECT_CANDIDATE_PROFILE;
 }
 
 export function visualProject(

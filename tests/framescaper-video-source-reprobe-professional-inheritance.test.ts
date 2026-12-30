@@ -223,8 +223,7 @@ function firstSource(project: unknown) {
 
 function commandLeaves(command: unknown): Readonly<Record<string, unknown>>[] {
 	const candidate = record(command, 'command');
-	if (candidate.type !== 'batch') return [candidate];
-	return records(candidate, 'commands').flatMap(commandLeaves);
+	return candidate.type !== 'batch' ? [candidate] : records(candidate, 'commands').flatMap(commandLeaves);
 }
 
 function records(value: unknown, field: string) {

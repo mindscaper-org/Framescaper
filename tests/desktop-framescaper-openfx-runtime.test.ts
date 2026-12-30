@@ -46,8 +46,7 @@ function location() {
 function ports(value: unknown) {
 	return Object.freeze({
 		readFile: async (path: string) => {
-			if (path.endsWith('manifest.json')) return Buffer.from(JSON.stringify(value));
-			return payloadBytes(path);
+			return path.endsWith('manifest.json') ? Buffer.from(JSON.stringify(value)) : payloadBytes(path);
 		},
 		stat: async (path: string) => {
 			const bytes = payloadBytes(path);

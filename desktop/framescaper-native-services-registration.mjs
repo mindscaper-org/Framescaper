@@ -509,8 +509,7 @@ export function framescaperNativeExecutionPolicy() { return NATIVE_EXECUTION_POL
 export function framescaperNativeQueueOperationExecutionEnabled(policy, record) {
 	if (record?.taskKind === 'encoded-export') return policy.selectedRenderCodecExecutionEnabled === true;
 	if (record?.taskKind === 'proxy-generation') return policy.proxyCodecExecutionEnabled === true;
-	if (record?.taskKind === 'image-sequence-export') return policy.imageSequencesExecutionEnabled === true;
-	return false;
+	return record?.taskKind === 'image-sequence-export' ? policy.imageSequencesExecutionEnabled === true : false;
 }
 function mediaExecutable(mediaRuntime) {
 	const payload = mediaRuntime.payloadAvailability;

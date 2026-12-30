@@ -184,13 +184,11 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 
 	async deleteIfCurrent(projectValue: ProjectDocument): Promise<boolean> {
 		if (this.#scapeImages?.owns(projectValue)) return this.#scapeImages.deleteIfCurrent(projectValue);
-		if (typeof this.#delegate.deleteIfCurrent !== 'function') return false;
-		return this.#delegate.deleteIfCurrent(this.#exact(projectValue));
+		return typeof this.#delegate.deleteIfCurrent !== 'function' ? false : this.#delegate.deleteIfCurrent(this.#exact(projectValue));
 	}
 
 	async deleteExact(projectValue: ProjectDocument): Promise<boolean> {
-		if (typeof this.#delegate.deleteExact !== 'function') return false;
-		return this.#delegate.deleteExact(this.#exact(projectValue));
+		return typeof this.#delegate.deleteExact !== 'function' ? false : this.#delegate.deleteExact(this.#exact(projectValue));
 	}
 
 	deleteSnapshot(project: ProjectDocument) {

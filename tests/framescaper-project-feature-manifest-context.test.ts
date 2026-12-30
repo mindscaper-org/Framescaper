@@ -15,12 +15,8 @@ test('manifest normalization retains project context through the owner accessors
 		sampleRate: 48_000, sequences: [], primarySequenceId: null,
 	};
 	const accessors = {
-		data: (value: Record<string, unknown>, key: string) => {
-			return value[key];
-		},
-		records: (value: Record<string, unknown>, key: string) => {
-			return value[key] as Record<string, unknown>[];
-		},
+		data: (value: Record<string, unknown>, key: string) => value[key],
+		records: (value: Record<string, unknown>, key: string) => value[key] as Record<string, unknown>[],
 	};
 	assert.deepEqual(framescaperProjectFeatureManifestContext(project, accessors), {
 		sources: [], clips: [], tracks: [], schemaVersion: 1,

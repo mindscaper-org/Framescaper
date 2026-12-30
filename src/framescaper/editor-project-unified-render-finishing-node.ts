@@ -43,8 +43,7 @@ export function createFramescaperUnifiedFinishingNode(
 		sourceInterpretations: [...project.videoSourceColorInterpretations].sort(compareSourceIds),
 		visualPresentations: project.videoVisualPresentations.filter(({ owner }) => {
 			if (owner.kind === 'source' || owner.kind === 'generator') return sourceIds.has(owner.id);
-			if (owner.kind === 'clip') return clipIds.has(owner.id);
-			return modelIds.has(owner.id);
+			return owner.kind === 'clip' ? clipIds.has(owner.id) : modelIds.has(owner.id);
 		}).sort(compareIds),
 		processorStacks: [...project.videoProcessorStacks].sort(compareIds),
 		motionAnalyses: [...project.videoMotionAnalyses].sort(compareIds),

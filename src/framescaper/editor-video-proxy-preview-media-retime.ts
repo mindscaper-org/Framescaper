@@ -106,22 +106,19 @@ export function createFramescaperVideoProxyPreviewMediaResolverRetime(
 		const attachmentValue = request.source.proxyAttachment;
 		if (attachmentValue == null) {
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
-			if (mode === 'original') return null;
-			return unavailable(mode, 'attachment-unavailable');
+			return mode === 'original' ? null : unavailable(mode, 'attachment-unavailable');
 		}
 		let attachment: Readonly<VideoProxyAttachmentV18>;
 		try {
 			attachment = normalizeVideoProxyAttachmentV18(attachmentValue);
 		} catch (error) {
 			reportTrust(options, sourceId, attachmentValue, 'unavailable');
-			if (mode === 'original') return null;
-			return unavailable(mode, 'attachment-unavailable', error);
+			return mode === 'original' ? null : unavailable(mode, 'attachment-unavailable', error);
 		}
 		reportTrust(options, sourceId, attachmentValue, 'unverified');
 		if (attachment.originalSha256 !== request.source.contentSha256) {
 			reportTrust(options, sourceId, attachmentValue, 'stale');
-			if (mode === 'original') return null;
-			return unavailable(mode, 'attachment-stale');
+			return mode === 'original' ? null : unavailable(mode, 'attachment-stale');
 		}
 		if (mode === 'original') return null;
 		throwIfAborted(request.signal);

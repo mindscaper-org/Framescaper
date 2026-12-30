@@ -174,8 +174,7 @@ function applyBatch(
 }
 
 function containsImageCommand(command: FramescaperProjectCommandTimelineImage): boolean {
-	if (isImageCommand(command)) return true;
-	return isBatch(command) && command.commands.some(containsImageCommand);
+	return isImageCommand(command) ? true : isBatch(command) && command.commands.some(containsImageCommand);
 }
 
 function applyInherited(

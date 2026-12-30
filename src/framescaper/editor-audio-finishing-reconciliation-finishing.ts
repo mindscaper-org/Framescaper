@@ -87,8 +87,7 @@ function endpointExists(
 ) {
 	if (endpoint.kind === 'master') return true;
 	if (endpoint.kind === 'track') return refs.tracks.has(endpoint.id);
-	if (endpoint.kind === 'mixer-node') return refs.nodes.has(endpoint.id);
-	return refs.outputs.has(endpoint.id);
+	return endpoint.kind === 'mixer-node' ? refs.nodes.has(endpoint.id) : refs.outputs.has(endpoint.id);
 }
 
 function stripExists(strip: StripRef, refs: ProjectAudioReferencesFinishing) {

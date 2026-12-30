@@ -115,8 +115,7 @@ function defaultSourceInterpretations(
 	project: Record<string, unknown>,
 ): readonly VideoSourceColorInterpretationV1[] {
 	return records(project.sources, 'sources').flatMap((source) => {
-		if (source.kind !== 'video' && source.kind !== 'still') return [];
-		return [deriveVideoSourceColorInterpretationV1(source)];
+		return source.kind !== 'video' && source.kind !== 'still' ? [] : [deriveVideoSourceColorInterpretationV1(source)];
 	});
 }
 

@@ -128,8 +128,7 @@ test('orphan retry fails closed when an inventoried spool has changed ownership'
 		rawPcmSpools: {
 			...rawPcmPort(fixture.rawPcmSpools),
 			async remove(record) {
-				if (refuseRawCleanup) return false;
-				return fixture.rawPcmSpools.remove(record);
+				return refuseRawCleanup ? false : fixture.rawPcmSpools.remove(record);
 			},
 		},
 		manifests: {

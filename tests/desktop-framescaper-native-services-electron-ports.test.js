@@ -44,14 +44,10 @@ export const screen = {
 
 registerHooks({
 	resolve(specifier, _context, nextResolve) {
-		if (specifier === 'electron/main') return { url: ELECTRON_STUB, shortCircuit: true };
-		return nextResolve(specifier);
+		return specifier === 'electron/main' ? { url: ELECTRON_STUB, shortCircuit: true } : nextResolve(specifier);
 	},
 	load(url, context, nextLoad) {
-		if (url === ELECTRON_STUB) {
-			return { format: 'module', source: ELECTRON_STUB_SOURCE, shortCircuit: true };
-		}
-		return nextLoad(url, context);
+		return url === ELECTRON_STUB ? { format: 'module', source: ELECTRON_STUB_SOURCE, shortCircuit: true } : nextLoad(url, context);
 	},
 });
 

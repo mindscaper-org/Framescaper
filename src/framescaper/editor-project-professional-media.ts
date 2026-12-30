@@ -119,8 +119,7 @@ function captureProfessionalState(value: unknown): ReadonlyMap<string, Professio
 }
 
 function recordsOrEmpty(value: unknown) {
-	if (value === undefined) return [];
-	return records(value, 'sources');
+	return value === undefined ? [] : records(value, 'sources');
 }
 
 function records(value: unknown, name: string) {

@@ -37,8 +37,7 @@ async function exposedBridges(publicationInvoke = (_channel, value) => Promise.r
 			invoke: (channel, value) => {
 				invocations.push({ channel, value });
 				if (channel === HANDSHAKE_CHANNEL) return Promise.resolve(structuredClone(value));
-				if (channel === CLAIM_CHANNEL) return Promise.resolve(WRITE_FENCE);
-				return publicationInvoke(channel, value);
+				return channel === CLAIM_CHANNEL ? Promise.resolve(WRITE_FENCE) : publicationInvoke(channel, value);
 			},
 		},
 	};
@@ -102,8 +101,7 @@ test('a Framescaper publication with no bodies is still admitted', async () => {
 
 test('Framescaper preload validates the main-owned claim and retires refused publications', async () => {
 	const { library, invocations } = await exposedBridges((channel, value) => {
-		if (channel === BEGIN_CHANNEL || channel.endsWith(':publication:finish')) return Promise.resolve(null);
-		return Promise.resolve(value);
+		return channel === BEGIN_CHANNEL || channel.endsWith(':publication:finish') ? Promise.resolve(null) : Promise.resolve(value);
 	});
 	assert.equal(await library.claimProjectWriteFence('project-id'), WRITE_FENCE);
 	assert.deepEqual(invocations.at(-1), { channel: CLAIM_CHANNEL, value: 'project-id' });

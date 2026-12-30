@@ -281,8 +281,7 @@ function assertExactSequenceTrackOwnership(
 }
 
 function stripKey(strip: DataRecord | Readonly<{ kind: string; id?: string }>) {
-	if (strip.kind === 'master') return 'master';
-	return `${String(strip.kind)}:${idValue(strip.id, 'mixer strip ID')}`;
+	return strip.kind === 'master' ? 'master' : `${String(strip.kind)}:${idValue(strip.id, 'mixer strip ID')}`;
 }
 
 function clipOwnerIds(tracks: readonly DataRecord[]): ReadonlyMap<string, readonly string[]> {

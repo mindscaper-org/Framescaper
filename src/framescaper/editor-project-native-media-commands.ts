@@ -174,8 +174,7 @@ function applyInherited(
 	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	applied.sources = records(applied.sources, 'sources').map((source) => {
-		if (source.kind !== 'video') return source;
-		return restoreNativeSourceNativeMedia(source, nativeState.get(String(source.id)));
+		return source.kind !== 'video' ? source : restoreNativeSourceNativeMedia(source, nativeState.get(String(source.id)));
 	});
 	applied.ofxEffects = structuredClone(project.ofxEffects);
 	normalizeFramescaperProjectNativeStateNativeMedia(profile, applied);

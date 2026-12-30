@@ -232,8 +232,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		const mediaTypes = captureMediaTypes(mediaTypesValue);
 		if (!owner || !mediaTypes) return false;
 		const captureGrant = currentGrant(owner, dependencies.now());
-		if (!captureGrant) return false;
-		return mediaGrantAllows(captureGrant, mediaTypes);
+		return !captureGrant ? false : mediaGrantAllows(captureGrant, mediaTypes);
 	}
 
 	function consumeMediaGrant(ownerValue: object, mediaTypesValue: readonly string[]): boolean {

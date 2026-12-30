@@ -261,8 +261,7 @@ class FakeProjectRepository implements ProjectRepositoryPort {
 		project: ProjectDocument,
 		writeFence: string,
 	): Promise<ProjectDocument | null> {
-		if (writeFence !== 'write-fence') return Promise.reject(new Error('stale fence'));
-		return this.saveIfCurrent(expected, project);
+		return writeFence !== 'write-fence' ? Promise.reject(new Error('stale fence')) : this.saveIfCurrent(expected, project);
 	}
 
 	load(projectId: string, _options?: ProjectLoadOptions) {
