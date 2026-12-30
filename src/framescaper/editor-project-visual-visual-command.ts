@@ -319,7 +319,7 @@ function assertIdentity(
 	id: string, before: unknown, after: unknown, label: string, key = 'id',
 ) {
 	for (const value of [before, after]) {
-		if (value !== null && (value as unknown as Readonly<Record<string, unknown>>)[key] !== id) {
+		if (value !== null && (value as Readonly<Record<string, unknown>>)[key] !== id) {
 			throw new RangeError(`A visual ${label} command cannot change identity.`);
 		}
 	}

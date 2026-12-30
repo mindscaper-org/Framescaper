@@ -73,7 +73,7 @@ export function framescaperProjectVisualFoundationProfessionalMedia(
 		profile,
 		project,
 	);
-	return foundation as unknown as FramescaperProjectVisual;
+	return foundation as FramescaperProjectVisual;
 }
 
 export function normalizeFramescaperProjectProfessionalMediaProfessionalMedia(

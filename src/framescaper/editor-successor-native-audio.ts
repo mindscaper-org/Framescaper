@@ -9,7 +9,7 @@ export async function streamFramescaperSuccessorNativeAudio(options: {
 	readonly operation: ProductNativeRenderInputOperation; readonly project: Readonly<Record<string, unknown>>;
 	readonly plan: FramescaperSuccessorNativePlan; readonly audio: NonNullable<MotionDesktopDeliverySink['audio']>;
 	readonly signal: AbortSignal; readonly assertCurrent: () => void;
-}): Promise<void> {
+}) {
 	const { operation, audio, signal, assertCurrent } = options;
 	if (!operation.renderAudioToSink) throw new Error('This controller cannot stream its exact Frame audio mix.');
 	const pcm = motionNativePcmPlan(framescaperSuccessorNativeCarrierPlan(options.plan), { sampleRate: audio.sampleRate, channels: audio.channels });

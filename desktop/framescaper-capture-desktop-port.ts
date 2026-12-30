@@ -273,8 +273,7 @@ export function createFramescaperCaptureDesktopPortV1(
 		const owner = optionalReference(ownerValue);
 		if (!owner) return null;
 		const captureGrant = currentGrant(owner, dependencies.now());
-		if (!captureGrant || captureGrant.displayConsumed || !captureGrant.roles.includes('display')) return null;
-		if (platformStatus.selectionMode !== 'source-list' || !captureGrant.nativeSource) return null;
+		if (!captureGrant || captureGrant.displayConsumed || !captureGrant.roles.includes('display') || platformStatus.selectionMode !== 'source-list' || !captureGrant.nativeSource) return null;
 		captureGrant.displayConsumed = true;
 		const video = captureGrant.nativeSource;
 		return Object.freeze({

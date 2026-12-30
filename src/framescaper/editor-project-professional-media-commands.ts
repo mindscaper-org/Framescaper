@@ -145,13 +145,13 @@ function applyNormalized(
 	if (!isStateCommand(command) && !isCollectionCommand(command)) {
 		return applyInheritedFramescaperProjectCommandProfessionalMedia(profile, project, command, options);
 	}
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	if (isStateCommand(command)) applyState(project, draft, command);
 	else applyFramescaperProfessionalSourceCollectionCommandProfessionalMedia(draft, command);
 	advanceBookkeeping(draft, project, options);
 	normalizeFramescaperProjectProfessionalMediaProfessionalMedia(profile, draft);
 	validateFramescaperProjectProfessionalMedia(profile, draft);
-	return draft as unknown as FramescaperProjectProfessionalMedia;
+	return draft as FramescaperProjectProfessionalMedia;
 }
 
 function isBatch(command: FramescaperProjectCommandProfessionalMedia): command is FramescaperProjectCommandBatchProfessionalMedia {
@@ -179,11 +179,11 @@ function applyBatch(
 ) {
 	let current = project;
 	for (const child of command.commands) current = applyNormalized(profile, current, child, options);
-	const draft = structuredClone(current) as unknown as Record<string, unknown>;
+	const draft = structuredClone(current) as Record<string, unknown>;
 	advanceBookkeeping(draft, project, options);
 	normalizeFramescaperProjectProfessionalMediaProfessionalMedia(profile, draft);
 	validateFramescaperProjectProfessionalMedia(profile, draft);
-	return draft as unknown as FramescaperProjectProfessionalMedia;
+	return draft as FramescaperProjectProfessionalMedia;
 }
 
 function snapshotStateCommand(value: unknown): FramescaperProfessionalSourceStateSetCommandProfessionalMedia {

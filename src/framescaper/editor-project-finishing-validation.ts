@@ -99,7 +99,7 @@ export function framescaperProjectVisualFoundationFinishing(
 		profile,
 		candidate,
 	);
-	return result as unknown as FramescaperProjectVisual;
+	return result as FramescaperProjectVisual;
 }
 
 export function normalizeFramescaperProjectFinishingStateFinishing(

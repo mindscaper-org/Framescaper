@@ -62,7 +62,7 @@ export function prepareImageClipboardCollisions(project: FramescaperProjectTimel
 	}> {
 	const clips = new Map(project.clips.filter(clip => clip.kind === 'image')
 		.map(clip => [clip.id, normalizeFramescaperImageClipV1(clip)]));
-	const current = project as unknown as CollisionGeometry;
+	const current = project as CollisionGeometry;
 	const prepared = prepareCollisions(current, command, clips, (clip, start, end, id, placementStart) => {
 		const sequence = project.sequences.find(item => item.id === clip.sequenceId);
 		const source = project.sources.find(item => item.id === clip.sourceId && item.kind === 'image');

@@ -147,7 +147,7 @@ export function applyFramescaperProjectCommandComposition(
 		throw new RangeError(`Video clip ${normalized.clipId} has a stale expected composition.`);
 	}
 
-	const draft = cloneFramescaperProjectComposition(profile, persisted) as unknown as Record<string, unknown>;
+	const draft = cloneFramescaperProjectComposition(profile, persisted) as Record<string, unknown>;
 	const target = findClip(draft, normalized.clipId);
 	target.videoComposition = cloneVideoClipComposition(
 		normalized.composition,

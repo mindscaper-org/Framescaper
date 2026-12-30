@@ -44,7 +44,7 @@ export function createFramescaperProjectRetime(
 	const foundation = createFramescaperProjectComposition(
 		FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	foundation.schemaVersion = FRAMESCAPER_PROJECT_RETIME_SCHEMA_VERSION;
 	addDefaultFramescaperProjectClipKeyframesForRetimeUpgrade(foundation);
 	normalizeFramescaperProjectClipKeyframesRetime(foundation);
@@ -66,7 +66,7 @@ export function cloneFramescaperProjectRetime(
 	const clone = cloneFramescaperProjectComposition(
 		FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE,
 		foundation,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	clone.schemaVersion = FRAMESCAPER_PROJECT_RETIME_SCHEMA_VERSION;
 	clone.featureRequirements = structuredClone(canonical.featureRequirements);
 	restoreFramescaperProjectClipKeyframesRetime(clone, keyframes);
@@ -121,7 +121,7 @@ type KeyframeSnapshots = ReadonlyMap<string, VideoKeyframeCurves>;
 
 function snapshotFramescaperProjectClipKeyframesRetime(project: FramescaperProjectRetime): KeyframeSnapshots {
 	const snapshots = new Map<string, VideoKeyframeCurves>();
-	visitClipCollections(project as unknown as Record<string, unknown>, (clip, name, scope) => {
+	visitClipCollections(project as Record<string, unknown>, (clip, name, scope) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
 		const key = occurrenceKey(scope, dataProperty(clip, 'id', name));
 		if (snapshots.has(key)) throw new RangeError(`${name} has a duplicate occurrence identity.`);

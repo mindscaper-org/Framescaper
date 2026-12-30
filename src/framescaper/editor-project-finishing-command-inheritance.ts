@@ -34,7 +34,7 @@ export function applyInheritedFramescaperProjectCommandFinishing(
 		throw new RangeError(`Sequence ${command.sequenceId} contains caption tracks and cannot be deleted.`);
 	}
 	const foundation = framescaperProjectVisualFoundationFinishing(profile, project);
-	const finishing = project as unknown as Readonly<Record<string, unknown>>;
+	const finishing = project as Readonly<Record<string, unknown>>;
 	// Compatible inherited strip commands must start from the accepted curves.
 	restoreFramescaperProjectFinishingEnvelopes(foundation, finishing);
 	const applied = applyFramescaperProjectCommandVisual(
@@ -42,7 +42,7 @@ export function applyInheritedFramescaperProjectCommandFinishing(
 		foundation,
 		command,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	for (const field of FRAMESCAPER_FINISHING_STATE_FIELDS) {
 		applied[field] = structuredClone(finishing[field]);
@@ -51,5 +51,5 @@ export function applyInheritedFramescaperProjectCommandFinishing(
 	normalizeFramescaperProjectFinishingStateFinishing(applied);
 	applied.featureRequirements = reconcileFramescaperProjectFeatureRequirementsFinishing(profile, applied);
 	validateFramescaperProjectFinishing(profile, applied);
-	return applied as unknown as FramescaperProjectFinishing;
+	return applied as FramescaperProjectFinishing;
 }

@@ -5,6 +5,6 @@ import type { ImageDevelopFrameOptionsV3 } from '../common/editor/imaging/image-
 
 /** Source3 retains the exact authenticated Original pack and full editable recipe. */
 export function withFramescaperImageDevelopFrameV3<Result>(value: unknown,
-	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options: ImageDevelopFrameOptionsV3 = {}): Promise<Result> {
+	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options: ImageDevelopFrameOptionsV3 = {}) {
 	return withFramescaperImageDevelopFrameForProfileV1('current3', value, consume, options);
 }

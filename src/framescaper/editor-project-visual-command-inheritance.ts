@@ -25,7 +25,7 @@ export function applyInheritedFramescaperProjectCommandVisual(
 	options: FramescaperProjectCommandOptionsTransitions,
 ): FramescaperProjectVisual {
 	const visualTimelineClipIds = ownedIds(
-		(project as unknown as Readonly<Record<string, unknown>>).clips, isVisual,
+		(project as Readonly<Record<string, unknown>>).clips, isVisual,
 	);
 	const currentSelection = record(project.selection, 'selection');
 	const selectedVisualClipIds = new Set(Array.isArray(currentSelection.clipIds)
@@ -37,8 +37,8 @@ export function applyInheritedFramescaperProjectCommandVisual(
 		foundation,
 		visualSelection.command as never,
 		options,
-	) as unknown as Record<string, unknown>;
-	const original = structuredClone(project) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
+	const original = structuredClone(project) as Record<string, unknown>;
 	const visualSourceIds = ownedIds(original.sources, isVisual);
 	const originalBin = record(original.projectBin, 'projectBin');
 	original.clips = conformRestoredSequenceVisualClips(original, applied, records(original.clips, 'clips'));
@@ -86,7 +86,7 @@ export function applyInheritedFramescaperProjectCommandVisual(
 	normalizeFramescaperProjectVisualModelsVisual(applied);
 	applied.featureRequirements = reconcileFramescaperProjectFeatureRequirementsVisual(profile, applied);
 	validateFramescaperProjectVisual(profile, applied);
-	return applied as unknown as FramescaperProjectVisual;
+	return applied as FramescaperProjectVisual;
 }
 
 function trackByClipId(

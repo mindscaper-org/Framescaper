@@ -76,7 +76,7 @@ export async function planFramescaperSuccessorPortableStorageBindings(closure: C
 			if (['sampleRate', 'channelCount', 'frameCount', 'chunkFrames'].some(key => existing[key] !== source[key])) { ids.push(source.id); continue; }
 			const digest = sha256.create(); let size = 0;
 			try {
-				await scapeAudioSourceStream(media, source as unknown as ScapeAudioSource, digest, count => { size += count; }, signal, new ScapeAudioChunkBudget()).pipeTo(new WritableStream({ write() {} }), { signal });
+				await scapeAudioSourceStream(media, source as ScapeAudioSource, digest, count => { size += count; }, signal, new ScapeAudioChunkBudget()).pipeTo(new WritableStream({ write() {} }), { signal });
 				if (size !== asset.size || bytesToHex(digest.digest()) !== asset.sha256) ids.push(source.id);
 			} catch { signal?.throwIfAborted(); ids.push(source.id); }
 		}

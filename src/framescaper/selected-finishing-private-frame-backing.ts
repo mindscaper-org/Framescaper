@@ -12,7 +12,7 @@ export function createSelectedFinishingPrivateFrameBacking() {
 	const pixels = new Set<Uint8Array<ArrayBuffer> | Float32Array<ArrayBuffer>>();
 	return Object.freeze({
 		retain<Value extends Frame | UnifiedExactLinearSourceFrame>(frame: Value): Value { pixels.add(frame.pixels); return frame; },
-		retire(): void {
+		retire() {
 			for (const view of pixels) if (Reflect.apply(BUFFER_SIZE, view.buffer, []) !== 0) Reflect.apply(FILL, view, [0]);
 			pixels.clear();
 		},

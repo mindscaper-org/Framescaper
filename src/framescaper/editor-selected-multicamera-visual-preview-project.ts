@@ -21,7 +21,7 @@ export function materializeFramescaperSelectedMulticameraVisualPreviewProject(
 	const playback = framescaperProjectForRuntimeConsumersTimelineImage(profile, project);
 	const activeClips = new Map((playback.clips as readonly Data[]).map((clip) => [String(clip.id), clip]));
 	const outputIds = new Set(groups.map((group) => group.outputClipId));
-	const draft = structuredClone(project) as unknown as Data;
+	const draft = structuredClone(project) as Data;
 	draft.clips = (draft.clips as Data[]).map((clip) => {
 		if (!outputIds.has(String(clip.id))) return clip;
 		const active = activeClips.get(String(clip.id));
@@ -40,5 +40,5 @@ export function materializeFramescaperSelectedMulticameraVisualPreviewProject(
 	draft.multicameraGroups = [];
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsTimelineImage(profile, draft);
 	validateFramescaperProjectTimelineImage(profile, draft);
-	return draft as unknown as FramescaperProjectTimelineImage;
+	return draft as FramescaperProjectTimelineImage;
 }

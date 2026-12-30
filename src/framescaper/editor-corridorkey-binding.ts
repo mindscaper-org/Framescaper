@@ -6,7 +6,7 @@ import type { CorridorKeyController } from './editor-corridorkey-workflow.ts';
 
 /** Keep all frame decoding, model custody and source publication behind the menu action. */
 export function bindFramescaperCorridorKeyController(controller: CorridorKeyController,
-	store: AudioEditorProjectStore): void {
+	store: AudioEditorProjectStore) {
 	let active = false;
 	bindFramescaperCorridorKeyRuntime(controller, { async run(request) {
 		if (active) throw new Error('CorridorKey is already processing a video.');

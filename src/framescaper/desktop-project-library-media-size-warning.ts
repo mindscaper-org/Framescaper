@@ -40,7 +40,7 @@ export function framescaperDesktopMediaPublicationWarningOptions(
 	});
 }
 
-export function assertFramescaperDesktopMediaPublicationCurrent(options: FileSizeWarningOptions): void {
+export function assertFramescaperDesktopMediaPublicationCurrent(options: FileSizeWarningOptions) {
 	options.signal?.throwIfAborted();
 	options.assertCurrent?.();
 }

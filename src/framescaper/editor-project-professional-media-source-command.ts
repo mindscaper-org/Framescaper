@@ -79,7 +79,7 @@ export function applyFramescaperProfessionalSourceCollectionCommandProfessionalM
 		if (sources.some(({ id }) => id === command.source.id)) {
 			throw new Error(`The professionalMedia professional source ${command.source.id} already exists or is stale.`);
 		}
-		sources.push(structuredClone(command.source) as unknown as Record<string, unknown>);
+		sources.push(structuredClone(command.source) as Record<string, unknown>);
 	} else {
 		const index = sources.findIndex(({ id, kind }) => id === command.sourceId && kind === 'video');
 		const current = index < 0 ? null : sources[index];

@@ -40,7 +40,7 @@ export function createFramescaperProjectTransitions(
 	const project = createFramescaperProjectRetime(
 		FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE,
 		foundationOptions,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_TRANSITIONS_SCHEMA_VERSION;
 	for (const track of records(project.tracks, 'tracks')) {
 		if (track.type !== 'video') continue;
@@ -63,7 +63,7 @@ export function cloneFramescaperProjectTransitions(
 	const foundation = cloneFramescaperProjectRetime(
 		FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE,
 		framescaperProjectRetimeFoundationTransitions(profile, source),
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	foundation.schemaVersion =  1;
 	foundation.featureRequirements = structuredClone(source.featureRequirements);
 	const transitions = new Map(source.tracks.filter((track) => track.type === 'video').map((track) => [

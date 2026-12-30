@@ -226,7 +226,7 @@ function assertExactAttachmentTransition(
 		|| project.updatedAt === expected.updatedAt) {
 		throw new Error('sequence pointer publication requires one fresh canonical updatedAt.');
 	}
-	const candidate = structuredClone(expected) as unknown as Record<string, unknown>;
+	const candidate = structuredClone(expected) as Record<string, unknown>;
 	candidate.revision = project.revision;
 	candidate.updatedAt = project.updatedAt;
 	const sources = candidate.sources as Record<string, unknown>[];

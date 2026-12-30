@@ -27,7 +27,7 @@ export function snapshotFramescaperVideoRetimeMapsRetime(
 	project: FramescaperProjectRetime,
 ): readonly FramescaperVideoRetimeSnapshotRetime[] {
 	const result: FramescaperVideoRetimeSnapshotRetime[] = [];
-	visitClipCollections(project as unknown as DataRecord, (clip, name) => {
+	visitClipCollections(project as DataRecord, (clip, name) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
 		const retimeMap = normalizeFramescaperVideoRetimeCurveRetime(
 			dataProperty(clip, 'retimeMap', name), framescaperVideoRetimeBindingRetime(clip, name),
@@ -116,8 +116,7 @@ function conformReprobedSource(
 	const rateDenominator = BigInt(newRate.den) * BigInt(oldRate.num);
 	const bindings = new Map<string, Readonly<{ start: number; end: number }>>();
 	visitClipCollections(commanded, (clip, name) => {
-		if (dataProperty(clip, 'kind', name) !== 'video') return;
-		if (dataProperty(clip, 'sourceId', name) !== sourceId) return;
+		if (dataProperty(clip, 'kind', name) !== 'video' || dataProperty(clip, 'sourceId', name) !== sourceId) return;
 		const start = dataProperty(clip, 'sourceInFrame', name) as number;
 		const count = dataProperty(clip, 'sourceFrameCount', name) as number;
 		bindings.set(identifier(dataProperty(clip, 'id', name), `${name}.id`), Object.freeze({

@@ -6,7 +6,7 @@ import { configureDesktopDatabaseJournal } from './desktop-database.ts';
 /** Add Framescaper 1.0 writer, publication, and recovery state. */
 export function initializeFramescaperDesktopProjectLibraryLifecycleDatabase(
 	database: DatabaseSync,
-): void {
+) {
 	configureDesktopDatabaseJournal(database);
 	try {
 		database.exec(`

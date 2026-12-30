@@ -28,7 +28,7 @@ interface CapturedVideoProxyFinalTicketOptions extends CapturedVideoProxyCurrent
 
 export async function assertCapturedVideoProxyProjectCurrent(
 	options: CapturedVideoProxyCurrentAssertionOptions,
-): Promise<void> {
+) {
 	throwIfAborted(options.signal);
 	const current = options.cloneProject(await options.loadCurrent(options.signal));
 	if (options.fingerprint(current) !== options.fingerprint(options.expected)) {
@@ -68,7 +68,7 @@ export function captureCapturedVideoProxyLandedControllerTicket(
 	base: FramescaperCapturedVideoProxyProject,
 	target: FramescaperCapturedVideoProxyProject,
 	fingerprint: Fingerprint,
-): CapturedVideoProxyControllerTicket | null {
+) {
 	return captureLandedCapturedVideoProxyControllerTicket(
 		session,
 		base,

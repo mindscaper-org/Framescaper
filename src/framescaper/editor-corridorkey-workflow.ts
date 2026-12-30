@@ -47,7 +47,7 @@ export async function runFramescaperCorridorKey(controller: CorridorKeyControlle
 		isReadOnly: () => selectAudioEditorEditBlock(controller.getSnapshot()).blocked,
 		captureProject: () => controller.captureProjectGeneration(), assertProject: (token) => controller.assertProjectGeneration(token),
 		createId: createStableId, preflightStorage: (bytes) => capacity.preflightStorage(bytes, 'effect'),
-		store: store as unknown as VideoTimingMediaStore,
+		store: store as VideoTimingMediaStore,
 		publishContent: async ({ storageKey, body, metadata, signal }) => (
 			(await publishImportedVideo(store, storageKey, body, metadata, signal)).publication
 		),

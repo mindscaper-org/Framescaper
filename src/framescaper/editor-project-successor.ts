@@ -80,6 +80,6 @@ function isFrozenDataTree(root: object): boolean {
 	}
 	return true;
 }
-export function assertFramescaperSuccessorLine(line: unknown): void {
+export function assertFramescaperSuccessorLine(line: unknown) {
 	if (line !== 'successor') throw new RangeError('Framescaper v2 migration requires the explicit 1.1 successor development line.');
 }

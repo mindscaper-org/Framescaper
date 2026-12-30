@@ -43,7 +43,7 @@ function assertExactV13CarrierFoundation(
 		carrierRenderAuthority(project, delivery, framescaperNativeCarrierPlanningRateNativeMedia(plan.output.frameRate),
 			plan.timebase.sampleDuration, plan.timebase.pictureCadence),
 	);
-	const projected = structuredClone(plan) as unknown as Record<string, unknown>;
+	const projected = structuredClone(plan) as Record<string, unknown>;
 	projected.version = 13;
 	delete projected.deliveryProfile;
 	projected.format = expected.format;
@@ -162,7 +162,7 @@ export function assertFramescaperNativeCarrierDispositionNativeMedia(
 export function assertFramescaperNativeCarrierPlanParityNativeMedia(
 	v14: UnifiedExactRenderPlanV14,
 	inherited: ProductVideoExportPlan,
-): void {
+) {
 	const canvas = framescaperNativeCarrierPictureCanvasNativeMedia(inherited);
 	const visual = isFramescaperVideoVisualPlanFinishing(inherited);
 	const codecs = visual ? null : record(inherited.codecs, 'selected nativeMedia inherited picture codecs');

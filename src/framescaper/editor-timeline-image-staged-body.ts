@@ -27,7 +27,7 @@ export function requireStagedTimelineImageBody(value: unknown, source: Pick<Fram
 	return row;
 }
 
-export function canonicalTimestamp(value: unknown, name: string): string {
+export function canonicalTimestamp(value: unknown, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`timelineImage image ${name} must be a timestamp.`);
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {

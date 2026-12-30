@@ -14,7 +14,7 @@ interface DesktopPublicationBodyIdentity {
 export function matchesFramescaperDesktopPublicationIdentity(
 	publication: OwnedMediaAssetPublication,
 	body: DesktopPublicationBodyIdentity,
-): boolean {
+) {
 	return Boolean(publication && typeof publication === 'object'
 		&& typeof publication.discardIfCurrent === 'function'
 		&& publication.metadata.sourceId === body.storageKey

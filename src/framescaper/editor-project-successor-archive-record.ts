@@ -8,7 +8,7 @@ export interface FramescaperArchiveReference {
 	readonly kind: 'framescaper-archive-chunks-v1'; readonly token: string; readonly size: number;
 	readonly sha256: string; readonly chunkCount: number; readonly chunkBytes: number;
 }
-export function framescaperArchiveToken(value: unknown): string {
+export function framescaperArchiveToken(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(value)) throw new TypeError('Successor archive custody token is invalid.');
 	return value;
 }
@@ -22,6 +22,6 @@ export function normalizeFramescaperArchiveReference(value: unknown, expectedDig
 	return Object.freeze({ kind: 'framescaper-archive-chunks-v1', token: framescaperArchiveToken(record.token), size, sha256, chunkCount, chunkBytes: FRAMESCAPER_ARCHIVE_CHUNK_BYTES });
 }
 /** Legacy Blob records remain readable without rewriting their exact source bytes. */
-export function assertFramescaperArchiveCustody(value: unknown, expectedDigest: string): void {
+export function assertFramescaperArchiveCustody(value: unknown, expectedDigest: string) {
 	motionDigest(expectedDigest); if (!(value instanceof Blob)) normalizeFramescaperArchiveReference(value, expectedDigest);
 }

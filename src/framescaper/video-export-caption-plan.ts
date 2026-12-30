@@ -7,7 +7,7 @@ import { resolveFramescaperCaptionBurnInStage, snapshotFramescaperCaptionDeliver
 
 export function planFramescaperVideoExportCaptions(
 	project: FramescaperProjectFinishing, plan: ProductVideoExportPlan, value: unknown,
-): void {
+) {
 	if (value == null) return;
 	const request = snapshotFramescaperCaptionDeliveryRequest(value);
 	if (!request.burnIn || request.mux || request.sidecar !== null) {

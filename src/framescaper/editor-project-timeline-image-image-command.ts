@@ -97,7 +97,7 @@ function applySource(project: Record<string, unknown>, command: FramescaperImage
 	project.sources = sources;
 }
 
-function applyClip(project: Record<string, unknown>, command: FramescaperImageClipSetCommandTimelineImage): void {
+function applyClip(project: Record<string, unknown>, command: FramescaperImageClipSetCommandTimelineImage) {
 	const timeline = records(project.clips, 'clips');
 	const bin = record(project.projectBin, 'projectBin');
 	const binClips = records(bin.clips, 'projectBin.clips');

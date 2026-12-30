@@ -89,7 +89,7 @@ export function framescaperProjectRetimeFoundationTransitions(
 		candidate,
 	);
 	for (const track of records(result.tracks, 'tracks')) delete track.videoTransitions;
-	return result as unknown as FramescaperProjectRetime;
+	return result as FramescaperProjectRetime;
 }
 
 /** Return every canonical proper overlap, independent of persisted transition objects. */

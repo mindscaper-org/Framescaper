@@ -58,12 +58,12 @@ export function applyFramescaperProjectCommandAssistance(
 		framescaperProjectTimelineImageFoundationShapeAssistance(project),
 		command,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	applied.assistanceAssets = structuredClone(project.assistanceAssets);
 	applied.featureRequirements = reconcileFramescaperProjectFeatureRequirementsAssistance(profile, applied);
 	validateFramescaperProjectAssistance(profile, applied);
-	return applied as unknown as FramescaperProjectAssistance;
+	return applied as FramescaperProjectAssistance;
 }
 
 function applyAssistanceCommand(
@@ -82,14 +82,14 @@ function applyAssistanceCommand(
 			framescaperProjectTimelineImageFoundationShapeAssistance(project),
 			childCommand,
 			options,
-		) as unknown as Record<string, unknown>;
+		) as Record<string, unknown>;
 		applied.schemaVersion =  1;
 		applied.assistanceAssets = structuredClone(assistanceAssets);
 		applied.featureRequirements = reconcileFramescaperProjectFeatureRequirementsAssistance(profile, applied);
 		validateFramescaperProjectAssistance(profile, applied);
-		return applied as unknown as FramescaperProjectAssistance;
+		return applied as FramescaperProjectAssistance;
 	}
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	draft.assistanceAssets = assistanceAssets;
 	const revision = Number(project.revision) + 1;
 	if (!Number.isSafeInteger(revision)) throw new RangeError('Framescaper assistance revision overflowed.');
@@ -97,7 +97,7 @@ function applyAssistanceCommand(
 	draft.updatedAt = timestamp(options.now);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsAssistance(profile, draft);
 	validateFramescaperProjectAssistance(profile, draft);
-	return draft as unknown as FramescaperProjectAssistance;
+	return draft as FramescaperProjectAssistance;
 }
 
 function timestamp(value: Date | string | undefined) {

@@ -55,7 +55,7 @@ export function createFramescaperPlaybackProjectServiceFinishing(
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectFinishing(profile, project);
 		return retime.prepareProjectForActivation?.(
-			framescaperProjectRetimeFoundationFinishing(profile, project as unknown as FramescaperProjectFinishing),
+			framescaperProjectRetimeFoundationFinishing(profile, project as FramescaperProjectFinishing),
 			prepareOptions,
 		);
 	}
@@ -64,7 +64,7 @@ export function createFramescaperPlaybackProjectServiceFinishing(
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectFinishing(profile, project);
 		const foundation = framescaperProjectRetimeFoundationFinishing(
-			profile, project as unknown as FramescaperProjectFinishing);
+			profile, project as FramescaperProjectFinishing);
 		return inheritFramescaperPlaybackAdmission(
 			framescaperFeaturePlaybackProjection(project, compatibility.evaluate(project)),
 			retime.projectForActivationAdmission!(foundation),
@@ -74,7 +74,7 @@ export function createFramescaperPlaybackProjectServiceFinishing(
 	function projectForPlayback<Project extends object>(project: Project) {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectFinishing(profile, project);
-		const runtime = framescaperProjectForRuntimeConsumersFinishing(profile, project) as unknown as Project;
+		const runtime = framescaperProjectForRuntimeConsumersFinishing(profile, project) as Project;
 		return framescaperFeaturePlaybackProjection(runtime, compatibility.evaluate(project));
 	}
 

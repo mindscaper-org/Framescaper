@@ -8,7 +8,7 @@ interface LeaveWork { readonly kind: 'leave'; readonly value: object }
 type Work = VisitWork | LeaveWork;
 
 /** Bound the complete history graph once before per-entry semantic validation. */
-export function admitFramescaperProjectHistoryRetimeStructure(value: unknown): void {
+export function admitFramescaperProjectHistoryRetimeStructure(value: unknown) {
 	const active = new Set<object>();
 	const stack: Work[] = [{ kind: 'visit', value, depth: 0 }];
 	let nodes = 0;

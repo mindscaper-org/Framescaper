@@ -8,7 +8,7 @@ import {
 } from '../common/editor/project-schema-identity.ts';
 
 /** Admit only the family-qualified Framescaper 1.0 project domain. */
-export function assertFramescaperProjectIdentity(value: unknown): void {
+export function assertFramescaperProjectIdentity(value: unknown) {
 	const classification = classifyProjectSchemaIdentity(
 		value,
 		FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
@@ -20,6 +20,6 @@ export function assertFramescaperProjectIdentity(value: unknown): void {
 	}
 }
 
-export function hasFramescaperProjectIdentity(value: unknown): boolean {
+export function hasFramescaperProjectIdentity(value: unknown) {
 	return isCurrentProjectSchemaIdentity(value, FRAMESCAPER_PROJECT_SCHEMA_FAMILY);
 }

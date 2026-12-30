@@ -39,7 +39,7 @@ export function framescaperProjectForRuntimeConsumersFinishing(
 		framescaperProjectRetimeFoundationFinishing(profile, project),
 		visuals?.origins,
 		visuals,
-	) as unknown as DataRecord;
+	) as DataRecord;
 	const result = mergeSelectedState(base, project, true, visuals);
 	return brandRuntimeProjectProjection(Object.freeze(result) as RuntimeClipProject) as Readonly<DataRecord>;
 }
@@ -54,7 +54,7 @@ export function framescaperProjectForCommandConsumersFinishing(
 	const base = framescaperProjectForCommandConsumersRetime(
 		FRAMESCAPER_RETIME_PROJECT_RUNTIME_PROFILE,
 		framescaperProjectRetimeFoundationFinishing(profile, project),
-	) as unknown as DataRecord;
+	) as DataRecord;
 	const result = Object.freeze(mergeSelectedState(base, project, false)) as RuntimeClipProject;
 	return brandRuntimeProjectProjection(result) as Readonly<DataRecord>;
 }
@@ -117,7 +117,7 @@ function mergeSelectedState(
 ): DataRecord {
 	const base = structuredClone(baseValue);
 	if (runtime) base.schemaVersion =  1;
-	const canonical = project as unknown as Readonly<DataRecord>;
+	const canonical = project as Readonly<DataRecord>;
 	const visualSources = records(canonical.sources, 'finishing sources').filter(isVisual);
 	const visualClips = visuals?.placedClips ?? records(canonical.clips, 'finishing clips').filter(isVisual);
 	const canonicalBin = record(canonical.projectBin, 'finishing project bin');
@@ -184,7 +184,7 @@ function runtimeClip(project: FramescaperProjectFinishing, clip: DataRecord): Da
 		throw new RangeError('Selected finishing visual runtime clips must be stills or generators.');
 	}
 	const projection = resolveRuntimeClipProjection(
-		project as unknown as RuntimeClipProject,
+		project as RuntimeClipProject,
 		{
 			...clip,
 			kind: 'video',
@@ -193,9 +193,9 @@ function runtimeClip(project: FramescaperProjectFinishing, clip: DataRecord): Da
 				sourceFrameCount: clip.sequenceFrameCount,
 			} : {}),
 		},
-	) as unknown as DataRecord;
+	) as DataRecord;
 	const source = records(
-		(project as unknown as Readonly<DataRecord>).sources, 'finishing visual runtime sources',
+		(project as Readonly<DataRecord>).sources, 'finishing visual runtime sources',
 	).find(({ id }) => id === clip.sourceId);
 	if (!source || typeof source.name !== 'string' || !source.name) {
 		throw new ReferenceError('Selected finishing visual runtime clip source name is unavailable.');

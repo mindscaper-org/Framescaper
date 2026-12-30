@@ -38,7 +38,7 @@ export function createFramescaperProjectSequence(
 	assertFramescaperProjectSequenceProfile(profile);
 	const subsequences = collectionInput(options, 'subsequences');
 	const multicameraGroups = collectionInput(options, 'multicameraGroups');
-	const foundation = createFrameResourceProjectFoundationV2(options) as unknown as Record<string, unknown>;
+	const foundation = createFrameResourceProjectFoundationV2(options) as Record<string, unknown>;
 	const sources = (foundation.sources as readonly Record<string, unknown>[]).map((source) => {
 		const result = { ...source };
 		if (source.kind === 'video') result.proxyAttachment = null;
@@ -55,7 +55,7 @@ export function createFramescaperProjectSequence(
 	};
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirementsSequence(profile, project);
 	validateFramescaperProjectSequence(profile, project);
-	return project as unknown as FramescaperProjectSequence;
+	return project as FramescaperProjectSequence;
 }
 
 function collectionInput(

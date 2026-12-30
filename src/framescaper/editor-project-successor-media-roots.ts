@@ -23,7 +23,7 @@ export function framescaperSuccessorMediaRootDocument(history: FramescaperSucces
 		cacheKind: 'framescaper-successor-media-roots', title: 'Successor media retention',
 		sources: [...keys].sort().map(key => ({ id: key, storageKey: key })), clips: [], tracks: [] };
 }
-export async function retainFramescaperSuccessorMediaHistory(media: AudioEditorProjectStore, history: FramescaperSuccessorHistory): Promise<void> {
+export async function retainFramescaperSuccessorMediaHistory(media: AudioEditorProjectStore, history: FramescaperSuccessorHistory) {
 	const root = framescaperSuccessorMediaRootDocument(history);
 	for (const { storageKey: key } of root.sources) {
 		if (!await media.getSourceMetadata(key) && !await media.getMediaAssetMetadata(key)) throw new Error(`Successor media closure is unavailable: ${key}. Restore the retained archive before saving.`);

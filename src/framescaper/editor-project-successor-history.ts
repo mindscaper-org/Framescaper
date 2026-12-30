@@ -20,7 +20,7 @@ const REVISION: EditorProjectHistoryRevision<FramescaperSuccessorCommand, Frames
 	applyCommand: (project, command, options) => applyFramescaperSuccessorCommand(project, command, options),
 };
 function result(value: EditorProjectHistoryState<FramescaperSuccessorCommand>) {
-	return freezeMotionValue(value) as unknown as FramescaperSuccessorHistory;
+	return freezeMotionValue(value) as FramescaperSuccessorHistory;
 }
 /** Closed bounded JSON intent, suitable for the atomic owner/link repository. */
 export function normalizeFramescaperSuccessorHistory(value: unknown) { return result(cloneEditorProjectHistory(value, REVISION)); }

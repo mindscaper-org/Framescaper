@@ -213,10 +213,10 @@ function assertExactTransition(
 		|| project.updatedAt === expected.updatedAt) {
 		throw new Error('Captured proxy preservation requires one fresh canonical timestamp.');
 	}
-	const candidate = structuredClone(expected) as unknown as Record<string, unknown>;
+	const candidate = structuredClone(expected) as Record<string, unknown>;
 	candidate.revision = project.revision;
 	candidate.updatedAt = project.updatedAt;
-	const source = exactSource(candidate as unknown as FramescaperCapturedVideoProxyProject, sourceId);
+	const source = exactSource(candidate as FramescaperCapturedVideoProxyProject, sourceId);
 	source.proxyAttachment = attachment;
 	candidate.featureRequirements = reconcileRequirements(schemaVersion, profile, candidate);
 	const normalized = cloneProject(schemaVersion, profile, candidate);
@@ -392,7 +392,7 @@ function exactSource(
 	project: FramescaperCapturedVideoProxyProject,
 	sourceId: string,
 ) {
-	const sources = (project as unknown as { sources: readonly Record<string, unknown>[] }).sources;
+	const sources = (project as { sources: readonly Record<string, unknown>[] }).sources;
 	const matches = sources.filter((source) => source.id === sourceId);
 	if (matches.length !== 1) throw new Error('The captured proxy source is missing or ambiguous.');
 	return matches[0] as Record<string, unknown> & {

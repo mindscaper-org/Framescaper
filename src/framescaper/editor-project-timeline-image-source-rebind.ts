@@ -22,7 +22,7 @@ export function rebindFramescaperSourceIdentitiesTimelineImage(
 			...source,
 			id: after,
 			storageKey: after,
-		}) as unknown as Record<string, unknown>;
+		}) as Record<string, unknown>;
 	});
 	assertUniqueIds(sources, 'timelineImage rebound sources');
 	project.sources = sources;

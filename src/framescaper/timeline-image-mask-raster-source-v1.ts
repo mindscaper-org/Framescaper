@@ -24,7 +24,7 @@ export function createFramescaperMaskRasterSourceTimelineImageV1(store: unknown)
 		},
 		close() { sealed = true; return closing ??= drain ?? Promise.resolve(); },
 	});
-	async function read<Result>(value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, optionsValue: unknown): Promise<Result> {
+	async function read<Result>(value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, optionsValue: unknown) {
 		const options = record(optionsValue ?? {}, 'Frame brush options', ['signal'], []), signal = Object.hasOwn(options, 'signal') ? field(options, 'signal', 'Frame brush options') : undefined;
 		if (signal !== undefined) { Reflect.apply(CHECK, signal, []); if (Object.getPrototypeOf(signal) !== AbortSignal.prototype || ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal as object, key))) throw new TypeError('Frame brushes require an unmodified native signal.'); }
 		const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }; check();

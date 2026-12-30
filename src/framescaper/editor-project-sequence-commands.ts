@@ -63,12 +63,12 @@ export function applyFramescaperProjectCommandSequence(
 	// attachments, so they are lifted out first and carried back afterwards —
 	// each one only if the edit left what it claims about its source true.
 	const attachments = framescaperVideoProxyAttachmentsSequence(persisted);
-	const v17Project = structuredClone(persisted) as unknown as Record<string, unknown>;
+	const v17Project = structuredClone(persisted) as Record<string, unknown>;
 	delete v17Project.schemaFamily;
 	v17Project.schemaVersion = 17;
 	for (const source of v17Project.sources as Record<string, unknown>[]) delete source.proxyAttachment;
 	const commanded = applyEditorCommand(
-		v17Project as unknown as AudioEditorProjectV17,
+		v17Project as AudioEditorProjectV17,
 		command,
 		options,
 	) as unknown as Record<string, unknown>;
@@ -89,7 +89,7 @@ function applySequenceCommand(
 	command: FramescaperSequenceCommandSequence,
 	options: FramescaperProjectCommandOptionsSequence,
 ) {
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	const sequences = draft.sequences as Record<string, unknown>[];
 	if (command.type === 'sequence/create') {
 		const sequence = snapshotFramescaperSequenceSequence(command.sequence);
@@ -113,7 +113,7 @@ function applySubsequenceCommand(
 	command: FramescaperSubsequenceCommandSequence,
 	options: FramescaperProjectCommandOptionsSequence,
 ) {
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	const subsequences = (draft.subsequences ??= []) as Record<string, unknown>[];
 	if (command.type === 'subsequence/add') {
 		subsequences.push(snapshotSubsequence(command.subsequence));
@@ -142,7 +142,7 @@ function applyMulticameraCommand(
 		project.multicameraGroups,
 		command,
 	);
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	draft.multicameraGroups = structuredClone(plan.after);
 	return finalizeDraft(profile, project, draft, options);
 }

@@ -22,9 +22,9 @@ export function nextCapturedVideoProxyAttachmentProject(
 	if (base.revision === Number.MAX_SAFE_INTEGER) {
 		throw new RangeError('The captured proxy revision cannot advance.');
 	}
-	const draft = structuredClone(base) as unknown as Record<string, unknown>;
+	const draft = structuredClone(base) as Record<string, unknown>;
 	const source = capturedVideoProxySource(
-		draft as unknown as FramescaperCapturedVideoProxyProject,
+		draft as FramescaperCapturedVideoProxyProject,
 		sourceId,
 	);
 	if (expectedAttachment

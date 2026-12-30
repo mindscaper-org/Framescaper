@@ -115,7 +115,7 @@ function sanitizeFoundationCommand(
 		}
 		return command;
 	};
-	return sanitize(commandValue) as unknown as FramescaperProjectCommandFinishing;
+	return sanitize(commandValue) as FramescaperProjectCommandFinishing;
 }
 
 interface AllocationMaps {
@@ -428,7 +428,7 @@ function sequenceRecordForTrack(
 	trackId: string,
 ): Readonly<{ id: string; rate: RationalRate }> {
 	for (const sequenceValue of records(project.sequences, 'V11 destination sequences')) {
-		const sequence = sequenceValue as unknown as DataRecord;
+		const sequence = sequenceValue as DataRecord;
 		if ((Array.isArray(sequence.trackIds) && sequence.trackIds.includes(trackId))
 			|| (Array.isArray(sequence.trackNodes) && sequence.trackNodes.some((node) => (
 				record(node, 'V11 sequence track node').id === trackId

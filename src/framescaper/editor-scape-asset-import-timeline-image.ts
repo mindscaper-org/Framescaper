@@ -40,7 +40,7 @@ export async function stageFramescaperScapeImportAssetsTimelineImage(
 	request: Readonly<ScapeProjectAssetExtensionImportRequest>,
 ): Promise<void> {
 	const supplied = importValidation(request.validation);
-	const archiveProject = request.archiveProject as unknown as FramescaperProjectTimelineImage;
+	const archiveProject = request.archiveProject as FramescaperProjectTimelineImage;
 	const images = validateFramescaperScapeImageImportAssetsTimelineImage(archiveProject, request.manifest);
 	assertImageValidation(supplied.images, images);
 	await stageFramescaperScapeImportAssetsFinishing({ ...request, validation: supplied.foundation });

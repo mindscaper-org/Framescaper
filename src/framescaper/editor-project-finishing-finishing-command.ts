@@ -193,7 +193,7 @@ export function snapshotFramescaperOwnedFinishingCommandFinishing(
 	assertIdentity(identity, expected, replacement, commandSpec);
 	return Object.freeze({ type, [commandSpec.idField]: identity,
 		[commandSpec.expectedField]: expected, [commandSpec.valueField]: replacement,
-	}) as unknown as FramescaperOwnedFinishingCommandFinishing;
+	}) as FramescaperOwnedFinishingCommandFinishing;
 }
 
 export function applyFramescaperOwnedFinishingCommandFinishing(
@@ -214,7 +214,7 @@ export function applyFramescaperOwnedFinishingCommandFinishing(
 	}
 	const commandSpec = COLLECTION_SPECS[command.type];
 	const values = records(project[commandSpec.projectField], commandSpec.projectField);
-	const item = command as unknown as Readonly<Record<string, unknown>>;
+	const item = command as Readonly<Record<string, unknown>>;
 	const identity = String(item[commandSpec.idField]);
 	const index = values.findIndex((value) => value[commandSpec.identityField] === identity);
 	const current = index < 0 ? null : values[index];

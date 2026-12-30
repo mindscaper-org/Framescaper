@@ -115,8 +115,7 @@ export function createFramescaperNativeWatchImportClient(
 
 	async function poll(): Promise<boolean> {
 		const before = exactProject(controller.project);
-		if (!before) return false;
-		if (!await watchImportsAuthorized() || disposal || !sameProject(controller.project, before)) return false;
+		if (!before || !await watchImportsAuthorized() || disposal || !sameProject(controller.project, before)) return false;
 		const claimValue = await bridge!.claimWatchImport!({
 			schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: before.id, projectRevision: before.revision,

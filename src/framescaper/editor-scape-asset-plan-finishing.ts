@@ -35,7 +35,7 @@ export async function planFramescaperScapeExportAssetsFinishing(
 	store: FramescaperDurableScapeMetadataStore,
 	signal?: AbortSignal,
 	warningOptions: FileSizeWarningOptions = {},
-): Promise<readonly PlannedScapeExportAsset[]> {
+) {
 	return planFramescaperDurableScapeExportAssets(
 		collectFramescaperScapeAssetReferencesFinishing(project), store, 'finishing', signal, warningOptions,
 	);
@@ -44,7 +44,7 @@ export async function planFramescaperScapeExportAssetsFinishing(
 export function validateFramescaperScapeImportAssetsFinishing(
 	project: FramescaperProjectFinishing,
 	manifest: ScapeManifest,
-): Readonly<FramescaperScapeImportValidationFinishing> {
+) {
 	return validateFramescaperDurableScapeImportAssets(
 		collectFramescaperScapeAssetReferencesFinishing(project), manifest, 'finishing',
 	) as Readonly<FramescaperScapeImportValidationFinishing>;
@@ -54,14 +54,14 @@ export async function validateFramescaperScapeExportAssetBodyFinishing(
 	asset: PlannedScapeExportAsset,
 	body: Blob,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	return validateFramescaperDurableScapeExportAssetBody(asset, body, 'finishing', signal);
 }
 
 export function validateFramescaperScapeAssetReferenceBytesFinishing(
 	reference: FramescaperScapeAssetReferenceFinishing,
 	bytes: Uint8Array,
-): void {
+) {
 	validateFramescaperDurableScapeAssetReferenceBytes(reference, bytes, 'finishing');
 }
 
@@ -70,7 +70,7 @@ export function collectFramescaperScapeAssetReferencesFinishing(
 ): readonly FramescaperScapeAssetReferenceFinishing[] {
 	const freezeFallbacks = project.videoFreezeFallbacks as readonly Readonly<{ renderedSourceId: string }>[];
 	return collectFramescaperDurableScapeAssetReferences({
-		sources: project.sources as unknown as readonly Readonly<Record<string, unknown>>[],
+		sources: project.sources as readonly Readonly<Record<string, unknown>>[],
 		freezeRenderedSourceIds: new Set(freezeFallbacks.map(({ renderedSourceId }) => renderedSourceId)),
 		luts: () => projectLuts(project),
 		processorStacks: () => project.videoProcessorStacks,

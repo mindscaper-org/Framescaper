@@ -61,7 +61,7 @@ export function createFramescaperNativeProResProxyCandidateObserver(
 		profile: options.profile,
 		getProject: () => framescaperProjectNativeMediaFoundationShapeAssistance(options.getProject()),
 		bridge,
-		...((options.confirmFileSizeWarning ?? options.composition.confirmFileSizeWarning) ?
+		...(options.confirmFileSizeWarning ?? options.composition.confirmFileSizeWarning ?
 			{ confirmFileSizeWarning: options.confirmFileSizeWarning ?? options.composition.confirmFileSizeWarning } : {}),
 		...(options.waitForPoll ? { waitForPoll: options.waitForPoll } : {}),
 	});

@@ -72,7 +72,7 @@ export function createFramescaperPlaybackProjectServiceAssistance(
 	function projectForPlayback<Project extends object>(project: Project): PlaybackProjectProjection<Project> {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectAssistance(profile, project);
-		const runtime = framescaperProjectForRuntimeConsumersAssistance(profile, project) as unknown as Project;
+		const runtime = framescaperProjectForRuntimeConsumersAssistance(profile, project) as Project;
 		return framescaperFeaturePlaybackProjection(runtime, compatibility.evaluate(project));
 	}
 

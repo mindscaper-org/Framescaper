@@ -47,12 +47,12 @@ export interface FramescaperProjectHistory {
 type Mechanics = EditorProjectHistoryRevision<FramescaperProjectCommand, FramescaperProjectCommandOptions>;
 
 const document = (project: FramescaperProject) => (
-	project as unknown as EditorHistoryDocument
+	project as EditorHistoryDocument
 );
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommand>,
-) => state as unknown as FramescaperProjectHistory;
+) => state as FramescaperProjectHistory;
 
 function revisionFor(profile: unknown): Mechanics {
 	return {

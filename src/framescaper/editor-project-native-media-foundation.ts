@@ -31,7 +31,7 @@ export function framescaperProjectFinishingFoundationShapeNativeMedia(project: u
 		FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE,
 		foundation,
 	);
-	return foundation as unknown as FramescaperProjectFinishing;
+	return foundation as FramescaperProjectFinishing;
 }
 
 function record(value: unknown, name: string) {

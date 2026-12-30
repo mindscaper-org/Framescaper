@@ -5,6 +5,6 @@ import type { ImageDevelopFrameOptionsV2 } from '../common/editor/imaging/image-
 
 /** Permanently strict Source2 frontdoor over the fixed shared pack/render owner. */
 export function withFramescaperImageDevelopFrameV2<Result>(value: unknown,
-	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options: ImageDevelopFrameOptionsV2 = {}): Promise<Result> {
+	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options: ImageDevelopFrameOptionsV2 = {}) {
 	return withFramescaperImageDevelopFrameForProfileV1('legacy2', value, consume, options);
 }

@@ -124,7 +124,7 @@ function restorePreparedAllocationsNativeMedia(
 			))),
 		});
 	}
-	const restored = structuredClone(authoritative) as unknown as Record<string, unknown>;
+	const restored = structuredClone(authoritative) as Record<string, unknown>;
 	const allocations = Object.getOwnPropertyDescriptor(prepared, 'videoTransitionAllocations');
 	if (allocations !== undefined) {
 		restored.videoTransitionAllocations = structuredClone(allocations.value);

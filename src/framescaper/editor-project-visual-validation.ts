@@ -76,7 +76,7 @@ export function framescaperProjectTransitionsFoundationVisual(
 		selection.clipIds = selection.clipIds.filter((id) => !visualClipIds.has(String(id)));
 	}
 	result.featureRequirements = framescaperProjectFeatureRequirementsForTransitionsFoundationVisual(profile, candidate);
-	return result as unknown as FramescaperProjectTransitions;
+	return result as FramescaperProjectTransitions;
 }
 
 export function normalizeFramescaperProjectVisualModelsVisual(project: Record<string, unknown>): void {

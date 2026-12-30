@@ -196,7 +196,7 @@ async function createDefaultInheritedFilmstrip(
 	request: ProductVideoTimelineFilmstripRequest,
 	store: AudioEditorProjectStore,
 	execute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'],
-): Promise<readonly ProductVideoTimelineFilmstripFrame[] | null> {
+) {
 	const native = framescaperProjectNativeMediaFoundationShapeTimelineImage(request.project);
 	const project = framescaperProjectFinishingFoundationShapeNativeMedia(native);
 	const companions = createTimelineImageNativePreviewCompanions(native, execute);

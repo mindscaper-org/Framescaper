@@ -14,7 +14,7 @@ export function createFramescaperOpenFxPlanForFoundationNativeMedia(options: Rea
 	readonly project: FramescaperProjectNativeMedia;
 	readonly foundationPlan: UnifiedExactRenderPlanV13;
 	readonly timingViews: ReadonlyMap<string, VideoSourceTimingView>;
-}>): UnifiedExactRenderPlanV14 {
+}>) {
 	return createFramescaperOpenFxPlanForSourceProjectionNativeMedia(options);
 }
 

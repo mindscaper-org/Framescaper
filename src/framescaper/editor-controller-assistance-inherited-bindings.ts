@@ -210,11 +210,11 @@ export function bindFramescaperInheritedProductRuntimesAssistance(options: Reado
 		request: FramescaperNativeRenderInputRequestNativeMedia,
 	) => Promise<FramescaperNativeRenderInputStreamNativeMedia>;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>): void {
+}>) {
 	const { controller, environment } = options;
 	const view = createFramescaperControllerFoundationViewAssistance(
 		controller,
-		options.prepareNativeRenderInputStreamAssistance as unknown as (request: unknown) => Promise<unknown>,
+		options.prepareNativeRenderInputStreamAssistance as (request: unknown) => Promise<unknown>,
 	);
 	bindFramescaperSelectedAuthoringController({
 		controller: controller as never,

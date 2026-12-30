@@ -119,7 +119,7 @@ function applyNormalized(
 		return applyProfessionalState(profile, project, command, options);
 	}
 	if (isFramescaperProfessionalSourceCollectionCommandTypeProfessionalMedia(command.type)) {
-		const draft = structuredClone(project) as unknown as Record<string, unknown>;
+		const draft = structuredClone(project) as Record<string, unknown>;
 		applyFramescaperProfessionalSourceCollectionCommandProfessionalMedia(
 			draft, command as FramescaperProfessionalSourceCollectionCommandProfessionalMedia,
 		);
@@ -171,7 +171,7 @@ function applyInherited(
 	const applied = applyFramescaperProjectCommandFinishing(
 		FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE,
 		framescaperProjectFinishingFoundationShapeNativeMedia(project), projectedCommand.command, options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	applied.sources = records(applied.sources, 'sources').map((source) => {
 		if (source.kind !== 'video') return source;
@@ -180,7 +180,7 @@ function applyInherited(
 	applied.ofxEffects = structuredClone(project.ofxEffects);
 	normalizeFramescaperProjectNativeStateNativeMedia(profile, applied);
 	validateFramescaperProjectNativeMedia(profile, applied);
-	return applied as unknown as FramescaperProjectNativeMedia;
+	return applied as FramescaperProjectNativeMedia;
 }
 
 /** Project an authoritative inherited command only for the closed finishing preflight boundary. */
@@ -209,10 +209,10 @@ function projectInheritedCommandNativeMedia(
 	command: FramescaperProjectCommandFinishing;
 	nativeState: ReadonlyMap<string, NativeSourceAuthorityNativeMedia>;
 }> {
-	const projected = structuredClone(command) as unknown as Record<string, unknown>;
+	const projected = structuredClone(command) as Record<string, unknown>;
 	const nativeState = new Map<string, NativeSourceAuthorityNativeMedia>();
 	projectInheritedCommandNodeNativeMedia(projected, nativeState, inheritedNativeState);
-	return Object.freeze({ command: projected as unknown as FramescaperProjectCommandFinishing, nativeState });
+	return Object.freeze({ command: projected as FramescaperProjectCommandFinishing, nativeState });
 }
 
 function projectInheritedCommandNodeNativeMedia(
@@ -343,7 +343,7 @@ function applyOpenFx(
 	if (JSON.stringify(current) !== JSON.stringify(command.expectedEffect)) {
 		throw new Error('The expected nativeMedia OpenFX effect is stale.');
 	}
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	const effects = draft.ofxEffects as OfxEffectStateV26[];
 	const index = effects.findIndex(({ instanceId }) => instanceId === command.instanceId);
 	if (command.effect === null) {
@@ -359,7 +359,7 @@ function applyProfessionalState(
 	profile: unknown, project: FramescaperProjectNativeMedia,
 	command: FramescaperProfessionalSourceStateSetCommandProfessionalMedia, options: FramescaperProjectCommandOptionsNativeMedia,
 ) {
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	const source = records(draft.sources, 'sources').find(({ id, kind }) => (
 		id === command.sourceId && kind === 'video'
 	));
@@ -388,7 +388,7 @@ function finalize(
 	draft.updatedAt = date.toISOString();
 	normalizeFramescaperProjectNativeStateNativeMedia(profile, draft);
 	validateFramescaperProjectNativeMedia(profile, draft);
-	return draft as unknown as FramescaperProjectNativeMedia;
+	return draft as FramescaperProjectNativeMedia;
 }
 
 function isBatch(command: FramescaperProjectCommandNativeMedia): command is FramescaperProjectCommandBatchNativeMedia {

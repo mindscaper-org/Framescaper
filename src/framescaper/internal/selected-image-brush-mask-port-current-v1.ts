@@ -84,7 +84,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 	const check = (signal: AbortSignal) => { checkFramescaperNativeImageSignalCurrentV1(signal); Reflect.apply(current, host, []); checkFramescaperNativeImageSignalCurrentV1(signal); if (sealed) throw new Error('The Frame brush child is closed.'); };
 	const port = Object.freeze<ImageBrushMaskResourcePortV1<FramescaperImageBrushMaskAcknowledgementCurrentV1> & { readonly projectId: string }>({
 		schemaVersion: 1, projectId: project.id,
-		source: Object.freeze({ withBytes<Result>(value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
+		source: Object.freeze({ withBytes<Result>(value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
 			return Reflect.apply(operation, host, [async (signal) => {
 				check(signal); let reference: Readonly<BrushMaskResourceReferenceV1>;
 				try { reference = admitReference(value); if (typeof consume !== 'function') throw new TypeError('Frame brush borrowing requires a consumer.');
@@ -94,7 +94,7 @@ export function createFramescaperImageBrushMaskPortCurrentV1(host: FramescaperIm
 				return native.withBytes(reference, async bytes => { check(signal); const result = await consume(bytes); check(signal); return result; }, { signal });
 			}, options]) as Promise<Result>;
 		} }),
-		install(referenceValue: unknown, bytesValue: unknown, options?: Readonly<{ signal?: AbortSignal }>): Promise<Readonly<FramescaperImageBrushMaskAcknowledgementCurrentV1>> {
+		install(referenceValue: unknown, bytesValue: unknown, options?: Readonly<{ signal?: AbortSignal }>) {
 			return Reflect.apply(operation, host, [async (signal) => {
 				check(signal); let body: Readonly<FramescaperImageBrushBodyCurrentV1>;
 				try { body = prepareFramescaperImageBrushBodyCurrentV1(referenceValue, bytesValue); } catch (error) { check(signal); throw error; }

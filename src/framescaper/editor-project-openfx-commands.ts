@@ -110,7 +110,7 @@ function applyNormalized(
 	if (!isEffectCommand(command)) return applyInherited(profile, project, command, options);
 	const current = project.ofxEffects.find(({ instanceId }) => instanceId === command.instanceId) ?? null;
 	if (!same(current, command.expectedEffect)) throw new Error('The expected openFx OpenFX effect is stale.');
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	const effects = draft.ofxEffects as OfxEffectStateV26[];
 	const index = effects.findIndex(({ instanceId }) => instanceId === command.instanceId);
 	if (command.effect === null) {
@@ -122,7 +122,7 @@ function applyNormalized(
 	advanceBookkeeping(draft, project, options);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsOpenFx(profile, draft);
 	validateFramescaperProjectOpenFx(profile, draft);
-	return draft as unknown as FramescaperProjectOpenFx;
+	return draft as FramescaperProjectOpenFx;
 }
 
 function isBatch(command: FramescaperProjectCommandOpenFx): command is FramescaperProjectCommandBatchOpenFx {
@@ -143,11 +143,11 @@ function applyBatch(
 ) {
 	let current = project;
 	for (const child of command.commands) current = applyNormalized(profile, current, child, options);
-	const draft = structuredClone(current) as unknown as Record<string, unknown>;
+	const draft = structuredClone(current) as Record<string, unknown>;
 	advanceBookkeeping(draft, project, options);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsOpenFx(profile, draft);
 	validateFramescaperProjectOpenFx(profile, draft);
-	return draft as unknown as FramescaperProjectOpenFx;
+	return draft as FramescaperProjectOpenFx;
 }
 
 function applyInherited(
@@ -159,12 +159,12 @@ function applyInherited(
 	const foundation = framescaperProjectProfessionalMediaFoundationOpenFx(profile, project);
 	const applied = applyFramescaperProjectCommandProfessionalMedia(
 		FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE, foundation, command, options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	applied.ofxEffects = structuredClone(project.ofxEffects);
 	applied.featureRequirements = reconcileFramescaperProjectFeatureRequirementsOpenFx(profile, applied);
 	validateFramescaperProjectOpenFx(profile, applied);
-	return applied as unknown as FramescaperProjectOpenFx;
+	return applied as FramescaperProjectOpenFx;
 }
 
 function optionalEffect(value: unknown) {

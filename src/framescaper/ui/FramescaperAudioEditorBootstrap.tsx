@@ -134,7 +134,7 @@ const BOOTSTRAP_CONFIGURATION: AudioEditorWebBootstrapConfiguration<
 				assistanceSearchSource={RUNTIME_LIFECYCLE.assistanceSearchSource(runtime)}
 				monoConversionConfirmation={runtimeMonoConversionConfirmation(runtime)}
 				fileSizeWarningConfirmation={RUNTIME_LIFECYCLE.fileSizeWarningConfirmation(runtime)}
-				crossProductHandoffAvailable={true}
+				crossProductHandoffAvailable
 			/>
 		</Suspense>
 	),

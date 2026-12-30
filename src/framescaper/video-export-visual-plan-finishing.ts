@@ -287,7 +287,7 @@ function primarySequence(project: FramescaperProjectFinishing) {
 	const sequence = records(project.sequences, 'finishing visual sequences')
 		.find(({ id }) => id === project.primarySequenceId);
 	if (!sequence) throw new ReferenceError('finishing visual export primary sequence is unavailable.');
-	return sequence as unknown as Readonly<Record<string, unknown>>;
+	return sequence as Readonly<Record<string, unknown>>;
 }
 
 function positiveRate(value: unknown, name: string) {

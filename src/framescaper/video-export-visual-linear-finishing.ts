@@ -54,7 +54,7 @@ export function applyVideoPresentationLinear(
 	canvas: unknown,
 	outputSpace: VideoColorOutputSpaceV1,
 	executed: Set<string>,
-): void {
+) {
 	if (clipIds.length !== 1) return;
 	const clipId = clipIds[0];
 	const sourceId = sourceIdByClipId.get(clipId);
@@ -138,7 +138,7 @@ export function applyAdjustment(
 	luts: ReadonlyMap<string, ParsedCubeLutV1>,
 	maskInputs: ReadonlyMap<string, UnifiedExactRenderVisualRgbaV13>,
 	signal: AbortSignal,
-): void {
+) {
 	if (adjustment.effectIds.length > 0) {
 		throw new Error('finishing browser export refuses an adjustment layer with unexecutable legacy effect IDs.');
 	}

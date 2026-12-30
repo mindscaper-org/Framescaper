@@ -35,7 +35,7 @@ export function createFramescaperProjectOpenFx(
 	const project = createFramescaperProjectProfessionalMedia(
 		FRAMESCAPER_PROFESSIONAL_MEDIA_PROJECT_RUNTIME_PROFILE,
 		v25Options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_OPENFX_SCHEMA_VERSION;
 	project.ofxEffects = structuredClone(ofxEffects);
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirementsOpenFx(profile, project);

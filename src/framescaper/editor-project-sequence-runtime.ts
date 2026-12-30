@@ -127,7 +127,7 @@ export function prepareFramescaperPersistedProjectCommandDraftSequence(
 	profile: EditorProjectRuntimeProfile | unknown,
 	draft: DataRecord,
 	persistedBase: FramescaperProjectSequence | unknown,
-): void {
+) {
 	assertFramescaperProjectSequenceProfile(profile);
 	validateFramescaperProjectSequence(profile, persistedBase);
 	if (!draft || typeof draft !== 'object' || Array.isArray(draft)) {

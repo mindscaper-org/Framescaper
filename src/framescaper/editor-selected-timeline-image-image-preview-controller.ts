@@ -21,7 +21,7 @@ export function bindFramescaperSelectedImagePreviewControllerTimelineImage(optio
 	readonly store: AudioEditorProjectStore;
 	readonly cloneProject?: (profile: unknown, project: unknown) => never;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>): void {
+}>) {
 	if (!options?.controller || typeof options.controller !== 'object') {
 		throw new TypeError('Selected timelineImage image preview requires a controller owner.');
 	}

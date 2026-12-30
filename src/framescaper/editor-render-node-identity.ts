@@ -3,7 +3,7 @@
 import { fingerprintNativeMediaPlan } from '../common/editor/native-media-plan-canonical-form.ts';
 
 /** Native logical IDs stay intact; derived render artifact IDs use a safe spelling. */
-export function generatedNodeId(family: string, ownerId: string, projectIdentities: ReadonlySet<string>): string {
+export function generatedNodeId(family: string, ownerId: string, projectIdentities: ReadonlySet<string>) {
 	const readable = `render:${family}:${ownerId}`;
 	const result = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,4095}$/u.test(readable) ? readable
 		: `render-sha256:${family}:${fingerprintNativeMediaPlan({ family, ownerId }).sha256}`;

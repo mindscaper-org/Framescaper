@@ -8,7 +8,7 @@ import { rebindFramescaperMulticameraSourceIdentitiesSequence } from './editor-m
 export function rebindFramescaperVisualSourceIdentitiesVisual(
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	rebindFramescaperMulticameraSourceIdentitiesSequence(project, sourceIdMap);
 	if (![...sourceIdMap].some(([before, after]) => before !== after)) return;
 	const presets = records(project.videoVisualPresets);

@@ -71,7 +71,7 @@ export function validateFramescaperProjectTimelineImage(
 	return true;
 }
 
-function validateImageModels(project: Record<string, unknown>): void {
+function validateImageModels(project: Record<string, unknown>) {
 	const sources = records(project.sources, 'sources');
 	const timelineClips = records(project.clips, 'clips');
 	const bin = record(project.projectBin, 'projectBin');

@@ -136,7 +136,7 @@ function applyBody(
 		return applyBatch(profile, project, command, options);
 	}
 	if (isImageCommand(command)) {
-		const draft = structuredClone(project) as unknown as Record<string, unknown>;
+		const draft = structuredClone(project) as Record<string, unknown>;
 		applyFramescaperImageCommandTimelineImage(draft, command);
 		return draft;
 	}
@@ -150,13 +150,13 @@ function applyBatch(
 	options: FramescaperProjectCommandOptionsTimelineImage,
 ) {
 	if (!containsImageCommand(command)) {
-		return applyInherited(project, command as unknown as FramescaperProjectCommandNativeMedia, options);
+		return applyInherited(project, command as FramescaperProjectCommandNativeMedia, options);
 	}
-	let current = structuredClone(project) as unknown as Record<string, unknown>;
+	let current = structuredClone(project) as Record<string, unknown>;
 	let inherited: FramescaperProjectCommandNativeMedia[] = [];
 	const flushInherited = () => {
 		if (inherited.length === 0) return;
-		current = applyInherited(current as unknown as FramescaperProjectTimelineImage, {
+		current = applyInherited(current as FramescaperProjectTimelineImage, {
 			type: 'batch', commands: inherited,
 		}, options);
 		inherited = [];
@@ -167,7 +167,7 @@ function applyBatch(
 			continue;
 		}
 		flushInherited();
-		current = applyBody(profile, current as unknown as FramescaperProjectTimelineImage, child, options);
+		current = applyBody(profile, current as FramescaperProjectTimelineImage, child, options);
 	}
 	flushInherited();
 	return current;
@@ -193,7 +193,7 @@ function applyInherited(
 		framescaperProjectNativeMediaFoundationShapeTimelineImage(project),
 		selection.command,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	return restoreImages(
 		applied,
 		{ ...images,
@@ -221,7 +221,7 @@ function projectInheritedImageSelection(
 			return { type: 'batch', commands: batch.commands.map(visit) };
 		}
 		if (value.type !== 'selection/set') return value;
-		const selection = value as unknown as Readonly<Record<string, unknown>>;
+		const selection = value as Readonly<Record<string, unknown>>;
 		if (!Array.isArray(selection.clipIds)) return value;
 		const clipIds = selection.clipIds.map(String);
 		selectedClipIds = new Set(clipIds.filter((id) => imageClipIds.has(id)));
@@ -313,7 +313,7 @@ function finalize(
 	draft.updatedAt = date.toISOString();
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsTimelineImage(profile, draft);
 	validateFramescaperProjectTimelineImage(profile, draft);
-	return draft as unknown as FramescaperProjectTimelineImage;
+	return draft as FramescaperProjectTimelineImage;
 }
 
 function isBatch(command: FramescaperProjectCommandTimelineImage): command is FramescaperProjectCommandBatchTimelineImage {

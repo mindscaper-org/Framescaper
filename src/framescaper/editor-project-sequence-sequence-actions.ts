@@ -64,7 +64,7 @@ function subsequence(value: unknown) {
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
 	], false, 'nested subsequence');
 	validateFields(result, 'nested subsequence');
-	return result as unknown as FramescaperSubsequenceSequence;
+	return result as FramescaperSubsequenceSequence;
 }
 
 function changes(value: unknown) {

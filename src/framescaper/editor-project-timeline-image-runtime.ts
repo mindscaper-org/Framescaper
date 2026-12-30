@@ -79,7 +79,7 @@ function mergeImageState(
 	project: FramescaperProjectTimelineImage,
 	kind: 'runtime' | 'command',
 ): DataRecord {
-	const canonical = project as unknown as Readonly<DataRecord>;
+	const canonical = project as Readonly<DataRecord>;
 	const imageSources = records(canonical.sources, 'timelineImage sources').filter(isImage);
 	const imageSourceById = new Map(imageSources.map((source) => [stableId(source), source]));
 	const imageClips = records(canonical.clips, 'timelineImage clips').filter(isImage);
@@ -112,14 +112,14 @@ function runtimeImageClip(
 		throw new ReferenceError('A timelineImage runtime image clip requires its exact source.');
 	}
 	const projection = resolveRuntimeClipProjection(
-		project as unknown as RuntimeClipProject,
+		project as RuntimeClipProject,
 		{
 			...clip,
 			kind: 'video',
 			sourceInFrame: 0,
 			sourceFrameCount: clip.sequenceFrameCount,
 		},
-	) as unknown as DataRecord;
+	) as DataRecord;
 	return Object.freeze({
 		...projection,
 		kind: 'image',

@@ -31,13 +31,13 @@ export function executableFoundation(profile: unknown, projectValue: unknown): D
 	const project = projectValue as FramescaperProjectFinishing;
 	for (const interpretation of project.videoSourceColorInterpretations) assertManagedVideoColorRenderAdmissionV1(interpretation);
 	const foundation = framescaperProjectRetimeFoundationFinishing(profile, project);
-	if (!hasFramescaperCubeEnvelopesV16(project)) return foundation as unknown as Data;
+	if (!hasFramescaperCubeEnvelopesV16(project)) return foundation as Data;
 	const snapshot = structuredClone(foundation);
 	const projectClip = (clip: Data) => clip.kind === 'video'
 		? { ...clip, videoEffects: normalizeVideoEffectsV2(clip.videoEffects).filter(effect => effect.type !== 'cube-lut-profile-v1') } : clip;
 	const carrier = { ...snapshot, clips: rows(snapshot.clips).map(projectClip),
 		projectBin: { ...snapshot.projectBin, clips: rows(snapshot.projectBin.clips).map(projectClip) } };
-	return carrier as unknown as Data;
+	return carrier as Data;
 }
 
 export function currentAuthority(profile: unknown, request: Readonly<{ canonicalProject: Data; exportProject: Data }>,

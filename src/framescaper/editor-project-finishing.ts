@@ -64,7 +64,7 @@ export function cloneFramescaperProjectFinishing(
 	const clone = structuredClone(project) as Record<string, unknown>;
 	normalizeFramescaperProjectFinishingStateFinishing(clone);
 	validateFramescaperProjectFinishing(profile, clone);
-	return clone as unknown as FramescaperProjectFinishing;
+	return clone as FramescaperProjectFinishing;
 }
 
 function upgradeFoundation(
@@ -90,7 +90,7 @@ function upgradeFoundation(
 	normalizeFramescaperProjectFinishingStateFinishing(project);
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirementsFinishing(profile, project);
 	validateFramescaperProjectFinishing(profile, project);
-	return project as unknown as FramescaperProjectFinishing;
+	return project as FramescaperProjectFinishing;
 }
 
 function stripLegacyEnvelopeAuthority(project: Record<string, unknown>) {

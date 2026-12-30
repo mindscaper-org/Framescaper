@@ -76,7 +76,7 @@ export function createFramescaperNativeCarrierSourceResolverNativeMedia(
 			if (!selected) throw new ReferenceError(`Carrier source ${descriptor.value} has no resolver.`);
 			return selected.resolveSource(entry, request);
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			const results = await Promise.allSettled([
 				Promise.resolve().then(() => html?.dispose()),
 				Promise.resolve().then(() => sequence?.dispose()),

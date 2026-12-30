@@ -260,8 +260,7 @@ class Renderer implements FramescaperDesktopProjectLibraryRenderer {
 				this.#bridge.readProjectBundle(projectId),
 			]);
 			const current = currentRaw === null ? null : validateBundle(this.#profile, currentRaw, projectId);
-			if (requireAbsent && current) return null;
-			if (expected && (!current || !sameFramescaperDesktopProject(current.project, expected))) return null;
+			if (requireAbsent && current || expected && (!current || !sameFramescaperDesktopProject(current.project, expected))) return null;
 			if (writeFence && expected && sameFramescaperDesktopProject(project, expected)) {
 				const accepted = await this.#bridge.checkProjectWriteFence({ projectId, writeFence, expectedDocument: expected });
 				if (typeof accepted !== 'boolean') throw new TypeError('Framescaper desktop write fence check is invalid.');
@@ -543,5 +542,5 @@ function durableStore(profile: EditorProjectRuntimeProfile, value: unknown) {
 		databaseName,
 		...methods,
 		shadow: createFramescaperDesktopProjectLibraryShadow(profile, value),
-	}) as unknown as Store;
+	}) as Store;
 }

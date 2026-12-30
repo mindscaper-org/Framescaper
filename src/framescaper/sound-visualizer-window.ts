@@ -395,7 +395,7 @@ function binding(project: Data, clip: Data, sourceValue: Data): AudioBinding {
 		* (clip.inverted === true ? -1 : 1);
 	const envelope = Array.isArray(clip.envelope) ? clip.envelope : [];
 	const warp = clip.warpMap == null ? null : createAudioWarpRuntimeEvaluator(
-		project as unknown as AudioWarpRuntimeProject, resolved as unknown as AudioWarpRuntimeClip,
+		project as unknown as AudioWarpRuntimeProject, resolved as AudioWarpRuntimeClip,
 	);
 	return Object.freeze({
 		id: id(clip.id, 'audio clip ID'),

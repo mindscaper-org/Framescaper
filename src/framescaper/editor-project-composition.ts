@@ -39,7 +39,7 @@ export function createFramescaperProjectComposition(
 	const foundation = createFramescaperProjectSequence(
 		FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	foundation.schemaVersion = FRAMESCAPER_PROJECT_COMPOSITION_SCHEMA_VERSION;
 	normalizeFramescaperProjectClipCompositionsComposition(foundation);
 	foundation.featureRequirements = reconcileFramescaperProjectFeatureRequirementsComposition(profile, foundation);
@@ -61,7 +61,7 @@ export function cloneFramescaperProjectComposition(
 	const clone = cloneFramescaperProjectSequence(
 		FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE,
 		foundation,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	clone.schemaVersion = FRAMESCAPER_PROJECT_COMPOSITION_SCHEMA_VERSION;
 	clone.featureRequirements = structuredClone(canonical.featureRequirements);
 	normalizeFramescaperProjectClipCompositionsComposition(clone);

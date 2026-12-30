@@ -17,7 +17,7 @@ export function createFramescaperNativeDeliverySession() {
 		subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
 		canClose: () => pending === null && !state.cleanupRequired && !closing,
 		cancel,
-		async run(operation: (signal: AbortSignal) => Promise<FramescaperSuccessorNativeReceipt | null>): Promise<void> {
+		async run(operation: (signal: AbortSignal) => Promise<FramescaperSuccessorNativeReceipt | null>) {
 			if (disposed || closing) throw new Error('Frame native delivery session is closed.');
 			if (pending || state.cleanupRequired) throw new Error('Complete the active Frame native output and its cleanup before starting another export.');
 			const controller = new AbortController(); abort = controller; primaryFailure = null;
@@ -38,7 +38,7 @@ export function createFramescaperNativeDeliverySession() {
 			publish({ working: true, cleanupRequired: false, cancelled: false, failure: null, receipt: null });
 			await execution;
 		},
-		async retryCleanup(): Promise<void> {
+		async retryCleanup() {
 			if (pending) { await pending; return; }
 			const capabilities = pendingMotionDeliveryCleanup(primaryFailure);
 			if (!capabilities.length) return;
@@ -55,7 +55,7 @@ export function createFramescaperNativeDeliverySession() {
 			publish({ ...state, working: true });
 			await execution;
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			closing = true;
 			try {
 				cancel(); await pending;

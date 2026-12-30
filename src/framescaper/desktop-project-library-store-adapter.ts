@@ -101,7 +101,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 		saveProject: async (projectValue: unknown, optionsValue: unknown = {}) => {
 			const options = allowedRecord(optionsValue, SAVE_FIELDS, `${LABEL} save options`);
 			const project = cloneFramescaperProject(profile, projectValue);
-			await admitProjectPublication(localStore, project as unknown as ProjectDocument, options);
+			await admitProjectPublication(localStore, project as ProjectDocument, options);
 			return renderer.publishProject({ project, ...projectPublicationWarningOptions(options) });
 		},
 		saveProjectIfCurrent: async (
@@ -110,7 +110,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 			const options = allowedRecord(optionsValue, SAVE_FIELDS, `${LABEL} save options`);
 			const expected = cloneFramescaperProject(profile, expectedValue);
 			const project = cloneFramescaperProject(profile, projectValue);
-			await admitProjectPublication(localStore, project as unknown as ProjectDocument, options);
+			await admitProjectPublication(localStore, project as ProjectDocument, options);
 			return renderer.publishProjectIfCurrent(expected, project, projectPublicationWarningOptions(options));
 		},
 		claimProjectWriteFence: (projectId: string) => renderer.claimProjectWriteFence(projectId),
@@ -120,7 +120,7 @@ function proxyHandler<Store extends FramescaperDesktopProjectStoreLocal>(
 			const options = allowedRecord(optionsValue, SAVE_FIELDS, `${LABEL} save options`);
 			const expected = cloneFramescaperProject(profile, expectedValue);
 			const project = cloneFramescaperProject(profile, projectValue);
-			await admitProjectPublication(localStore, project as unknown as ProjectDocument, options);
+			await admitProjectPublication(localStore, project as ProjectDocument, options);
 			return renderer.publishProjectIfCurrentWithWriteFence(expected, project, token, projectPublicationWarningOptions(options));
 		},
 		// Desktop main cannot be rewound through its shadow-only repository,

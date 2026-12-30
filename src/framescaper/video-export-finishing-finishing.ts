@@ -156,7 +156,7 @@ export async function createFramescaperVideoExportFinishingFinishing(
 
 function renderAuthority(request: FramescaperVideoExportFinishingRequestFinishing) {
 	const plan = request.plan;
-	const project = request.project as unknown as Readonly<Record<string, unknown>>;
+	const project = request.project as Readonly<Record<string, unknown>>;
 	return Object.freeze({
 		sequenceId: stableId(project.primarySequenceId, 'Selected finishing primary sequence'),
 		sampleStart: plan.range.startFrame,
@@ -227,7 +227,7 @@ export async function loadFramescaperVideoExportFinishingAssetsFinishing(
 		luts.set(reference.sha256, parsed);
 	}
 	const analyses = new Map<string, VideoMotionAnalysisBodyV1>();
-	const sourceValues = (request.project as unknown as Readonly<Record<string, unknown>>).sources;
+	const sourceValues = (request.project as Readonly<Record<string, unknown>>).sources;
 	if (!Array.isArray(sourceValues)) throw new TypeError('Selected finishing finishing sources are unavailable.');
 	const sourceById = new Map(sourceValues.map((sourceValue) => {
 		const source = record(sourceValue, 'Selected finishing finishing source');

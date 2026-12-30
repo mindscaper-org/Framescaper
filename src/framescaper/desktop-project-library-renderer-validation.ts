@@ -30,38 +30,38 @@ export function inheritedData(
 	return undefined;
 }
 
-export function throwIfAborted(signal?: AbortSignal): void {
+export function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
 }
 
-export function projectIdValue_(value: unknown): string {
+export function projectIdValue_(value: unknown) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError('A bounded printable Framescaper desktop project id is required.');
 	}
 	return value;
 }
 
-export function instant(value: unknown): string {
+export function instant(value: unknown) {
 	const result = text(value, 'project timestamp');
 	if (!Number.isFinite(Date.parse(result))) throw new TypeError('The Framescaper project timestamp is invalid.');
 	return result;
 }
 
-export function text(value: unknown, label: string): string {
+export function text(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
 		throw new TypeError(`The Framescaper ${label} is invalid.`);
 	}
 	return value;
 }
 
-export function nonNegative(value: unknown, label: string): number {
+export function nonNegative(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`The Framescaper ${label} is invalid.`);
 	}
 	return value;
 }
 
-export function positive(value: unknown, label: string): number {
+export function positive(value: unknown, label: string) {
 	const result = nonNegative(value, label);
 	if (result < 1) throw new RangeError(`The Framescaper ${label} must be positive.`);
 	return result;
@@ -100,7 +100,7 @@ const HANDSHAKE_FIELDS = [
 
 export function validateFramescaperDesktopHandshake(value: unknown, databaseName: string,
 	identity: Readonly<{ schemaFamily: string; schemaVersion: number; librarySchemaVersion: number;
-		databaseUserVersion: number; scope: readonly string[] }>): void {
+		databaseUserVersion: number; scope: readonly string[] }>) {
 	const handshake = exactRecord(value, HANDSHAKE_FIELDS, 'Framescaper desktop handshake');
 	if (handshake.kind !== 'framescaper-project-library-handshake' || handshake.version !== 1
 		|| handshake.owner !== 'framescaper' || handshake.schemaFamily !== identity.schemaFamily

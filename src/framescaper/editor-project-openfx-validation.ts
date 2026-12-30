@@ -52,7 +52,7 @@ export function framescaperProjectProfessionalMediaFoundationOpenFx(
 	foundation.featureRequirements = framescaperProjectFeatureRequirementsForProfessionalMediaFoundationOpenFx(
 		profile, candidate,
 	);
-	return foundation as unknown as FramescaperProjectProfessionalMedia;
+	return foundation as FramescaperProjectProfessionalMedia;
 }
 
 function validateOpenFxOwnership(project: Record<string, unknown>): void {

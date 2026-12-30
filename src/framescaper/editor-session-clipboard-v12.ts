@@ -107,8 +107,7 @@ function effectBelongsToSelection(
 	clipIds: ReadonlySet<string>,
 ) {
 	const selected = (id: string) => sourceIds.has(id) || clipIds.has(id);
-	if (!selected(effect.attachment.targetId)) return false;
-	if (effect.inputs.some(({ sourceRef }) => !selected(sourceRef))) return false;
+	if (!selected(effect.attachment.targetId) || effect.inputs.some(({ sourceRef }) => !selected(sourceRef))) return false;
 	return effect.frozenFallback === null || selected(effect.frozenFallback.externalMediaSourceId);
 }
 

@@ -34,7 +34,7 @@ export function prepareTimelineNativeRangeCommand(project: FramescaperProjectTim
 	let selection = project.selection;
 	return visit(command);
 
-	function observe(value: FramescaperProjectCommandTimelineImage): void {
+	function observe(value: FramescaperProjectCommandTimelineImage) {
 		if (value.type === 'batch') {
 			for (const child of (value as FramescaperProjectCommandBatchTimelineImage).commands) observe(child);
 		} else if (value.type === 'image-clip/set' || value.type === 'video-visual-clip/set') {
@@ -130,7 +130,7 @@ export function prepareTimelineNativeRangeCommand(project: FramescaperProjectTim
 			return prepareTimelineGeneratorTrim(project, original, { frameCount: source.frameCount }, changes);
 		}
 		if (source?.kind !== 'image' || !source.canonical) throw new ReferenceError('Native overwrite requires its exact image source.');
-		return prepareTimelineImageTrim(project, original, source as unknown as Readonly<{ canonical: Readonly<{ durationTicks: string }> }>, changes);
+		return prepareTimelineImageTrim(project, original, source as Readonly<{ canonical: Readonly<{ durationTicks: string }> }>, changes);
 	}
 }
 

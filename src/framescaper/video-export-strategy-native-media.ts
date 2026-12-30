@@ -60,7 +60,7 @@ export function createFramescaperVideoExportStrategyNativeMedia(
 			const authority = authorities.get(projectKey(foundationPlan.project))?.deref();
 			if (!authority) throw new Error('Selected nativeMedia OpenFX export lost its exact project authority.');
 			return createFramescaperOpenFxExecutionForFoundationNativeMedia({
-				profile, project: authority.canonicalProject as unknown as FramescaperProjectNativeMedia,
+				profile, project: authority.canonicalProject as FramescaperProjectNativeMedia,
 				foundationPlan, timingViews, execute: openFxExecute,
 			});
 		};
@@ -78,7 +78,7 @@ export function createFramescaperVideoExportStrategyNativeMedia(
 			const authority = authorities.get(projectKey(foundationPlan.project))?.deref();
 			if (!authority) throw new Error('Selected current OpenFX export lost its native project authority.');
 			return createFramescaperOpenFxExecutionForResourceFoundationV16({ profile,
-				project: authority.canonicalProject as unknown as FramescaperProjectNativeMedia,
+				project: authority.canonicalProject as FramescaperProjectNativeMedia,
 				foundationPlan, timingViews, execute: openFxExecute });
 		};
 	const supplementalV16: CreateFramescaperSupplementalPictureExecutionV16 | undefined = createSupplementalPictureExecutionV16 === undefined ? undefined

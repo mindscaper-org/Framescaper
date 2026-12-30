@@ -74,7 +74,7 @@ function assertInventory(descriptors: readonly ScapeAssetDescriptor[], assets: r
 		if (!actual || Object.keys(actual).length !== Object.keys(expected).length || Object.entries(expected).some(([key, value]) => actual[key] !== value)) throw new RangeError('Linked archive dependency descriptor differs from its immutable snapshot.');
 	}
 }
-async function retainBaseline(envelope: ScapeArchiveEnvelope, project: FramescaperSuccessorProject, maximumBytes?: number, signal?: AbortSignal): Promise<Blob> {
+async function retainBaseline(envelope: ScapeArchiveEnvelope, project: FramescaperSuccessorProject, maximumBytes?: number, signal?: AbortSignal) {
 	const { compositionLinks: _links, ...baseline } = project; const text = JSON.stringify({ ...baseline, schemaVersion: 1 }); const bytes = new TextEncoder().encode(text);
 	const manifest = { ...envelope.manifest, project: { ...envelope.manifest.project, schemaVersion: 1, size: bytes.length, sha256: digestScapeBytes(bytes) }, assets: envelope.manifest.assets.filter(({ kind }) => kind !== MOTION_LINKED_ARCHIVE_ASSET_KIND) };
 	const manifestText = JSON.stringify(manifest); const estimate = maximumScapeStoreArchiveBytes([{ filename: 'project.json', payloadBytes: bytes.length }, { filename: 'manifest.json', payloadBytes: new TextEncoder().encode(manifestText).length }, ...manifest.assets.map(({ entry, size }) => ({ filename: entry, payloadBytes: size }))]);

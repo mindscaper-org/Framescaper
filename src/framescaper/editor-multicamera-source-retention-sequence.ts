@@ -6,7 +6,7 @@ import type { FramescaperProjectSequence } from './editor-project-sequence-valid
 export function retainFramescaperMulticameraSourcesSequence(
 	project: FramescaperProjectSequence,
 	draft: Record<string, unknown>,
-): void {
+) {
 	const sources = draft.sources as Record<string, unknown>[];
 	const presentIds = new Set(sources.map(source => source.id));
 	const priorSourceById = new Map(project.sources.map(source => [source.id, source]));

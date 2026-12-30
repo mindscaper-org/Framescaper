@@ -4,7 +4,7 @@ import { deriveVideoSourceColorInterpretationV1 } from '../common/editor/video-s
 import { reconcileFramescaperAudioFinishingFinishing } from './editor-audio-finishing-reconciliation-finishing.ts';
 
 /** Reconcile references affected by inherited source/clip/track/sequence commands. */
-export function reconcileInheritedFramescaperProjectStateFinishing(project: Record<string, unknown>): void {
+export function reconcileInheritedFramescaperProjectStateFinishing(project: Record<string, unknown>) {
 	const sequences = records(project.sequences, 'sequences');
 	const sequenceIds = new Set(sequences.map(stableId));
 	const contexts = byKey(records(project.videoColorContexts, 'videoColorContexts'), 'sequenceId');
@@ -98,17 +98,17 @@ function stableId(value: Record<string, unknown>): string {
 	return value.id;
 }
 
-function ids(value: unknown): string[] {
+function ids(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('finishing inherited IDs must be an array.');
 	return value.map(String);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }

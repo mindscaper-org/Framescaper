@@ -11,7 +11,7 @@
 export function rebindFramescaperSourceIdentitiesOpenFx(
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	if (!Array.isArray(project.ofxEffects)) return;
 	project.ofxEffects = (project.ofxEffects as Record<string, unknown>[]).map((effect) => ({
 		...effect,

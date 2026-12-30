@@ -34,9 +34,7 @@ export function createFramescaperCubeLutEffectActionsFinishing(options: Readonly
 	const actions = Object.freeze({
 		capture(clipId: string, effectId: string, expectedEffects?: readonly unknown[]) {
 			if (sealed || typeof clipId !== 'string' || typeof effectId !== 'string') return null;
-			const target = readTarget(clipId, effectId); if (!target) return null;
-			if (expectedEffects !== undefined && target.effects !== JSON.stringify(normalizeVideoEffectsV2(expectedEffects))) return null;
-			if (sealed) return null;
+			const target = readTarget(clipId, effectId); if (!target || expectedEffects !== undefined && target.effects !== JSON.stringify(normalizeVideoEffectsV2(expectedEffects)) || sealed) return null;
 			const binding = Object.freeze({ clipId, effectId }); bindings.set(binding, target); return binding;
 		},
 		isCurrent(binding: Readonly<CubeLutEffectBindingV1>) {

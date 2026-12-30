@@ -48,7 +48,7 @@ export function materializeFramescaperMulticameraPlaybackProjectSequence(
 	const sourceById = uniqueById(canonical.sources, 'multicamera source');
 	const sequenceById = uniqueById(canonical.sequences, 'multicamera sequence');
 	const timingViews = resolveVideoSourceTimingViews(canonical);
-	const draft = structuredClone(canonical) as unknown as DataRecord;
+	const draft = structuredClone(canonical) as DataRecord;
 	const clips = recordArray(draft.clips, 'multicamera project.clips');
 	const clipIndex = new Map(clips.map((clip, index) => [nonEmptyString(clip.id, 'multicamera clip.id'), index]));
 	for (const group of groups) {
@@ -99,7 +99,7 @@ export function materializeFramescaperMulticameraPlaybackProjectSequence(
 	});
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsSequence(profile, draft);
 	validateFramescaperProjectSequence(profile, draft);
-	return deepFreeze(draft) as unknown as FramescaperProjectSequence;
+	return deepFreeze(draft) as FramescaperProjectSequence;
 }
 
 function activeMember(group: FramescaperMulticameraGroupSequence) {

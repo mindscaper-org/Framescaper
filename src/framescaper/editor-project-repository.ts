@@ -158,10 +158,10 @@ export class FramescaperProjectRepository implements ProjectRepositoryPort {
 			if (project.id !== projectId || project.revision !== entry.revision) {
 				throw new Error('The Framescaper restore revision changed its document identity.');
 			}
-			return Object.freeze({ revision: entry.revision, project: project });
+			return Object.freeze({ revision: entry.revision, project });
 		});
 		await this.#delegate.restore!(projectId, Object.freeze({
-			current: current,
+			current,
 			revisions: Object.freeze(revisions),
 		}));
 	}

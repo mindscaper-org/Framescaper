@@ -23,7 +23,7 @@ export function bindFramescaperSelectedVisualPreviewControllerAssistance(options
 	readonly profile: unknown;
 	readonly store: AudioEditorProjectStore;
 	readonly openFxExecute?: FramescaperSelectedOpenFxExecutionNativeMedia['execute'];
-}>): void {
+}>) {
 	assertFramescaperProjectAssistanceProfile(options.profile);
 	if (!options.controller || typeof options.controller !== 'object') {
 		throw new TypeError('Selected assistance visual preview requires a controller owner.');

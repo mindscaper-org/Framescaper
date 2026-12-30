@@ -45,9 +45,9 @@ export function cloneFramescaperProjectTimelineImage(profile: unknown, project: 
 }
 
 function upgradeNativeMedia(profile: unknown, foundation: FramescaperProjectNativeMedia) {
-	const project = structuredClone(foundation) as unknown as Record<string, unknown>;
+	const project = structuredClone(foundation) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_TIMELINE_IMAGE_SCHEMA_VERSION;
 	project.featureRequirements = reconcileFramescaperProjectFeatureRequirementsTimelineImage(profile, project);
 	validateFramescaperProjectTimelineImage(profile, project);
-	return project as unknown as FramescaperProjectTimelineImage;
+	return project as FramescaperProjectTimelineImage;
 }

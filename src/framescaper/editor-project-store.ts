@@ -51,7 +51,7 @@ export interface FramescaperProjectStoreAuthority extends FramescaperProjectStor
 
 const AUTHORITIES = new WeakMap<AudioEditorProjectStore, FramescaperProjectStoreAuthority>();
 
-export function bindFramescaperDesktopProjectStoreAuthority(profile: unknown, localStore: unknown, adapter: AudioEditorProjectStore): void {
+export function bindFramescaperDesktopProjectStoreAuthority(profile: unknown, localStore: unknown, adapter: AudioEditorProjectStore) {
 	assertFramescaperProjectRuntimeProfile(profile);
 	inheritFramescaperProjectStoreFoundationAuthority({ ...DEFINITION, profile }, localStore, adapter);
 }
@@ -76,7 +76,7 @@ export function framescaperProjectStoreAuthority(profile: unknown, store: unknow
 		hdrImages: new FramescaperTimelineImageHdrPublisherCurrentV1(profile, { port: base.port, store: exactStore }),
 		timelineImages: new FramescaperTimelineImagePublisherTimelineImage(profile, {
 			port: base.port,
-			store: exactStore as unknown as FramescaperTimelineImagePublicationStoreTimelineImage,
+			store: exactStore as FramescaperTimelineImagePublicationStoreTimelineImage,
 			projectCodec: IMAGE_PROJECT_CODEC,
 		}),
 	});

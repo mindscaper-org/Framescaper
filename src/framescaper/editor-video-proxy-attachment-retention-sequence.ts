@@ -98,8 +98,7 @@ function stillTrue(
 	source: SourceRecord,
 	occurrences: readonly ClipRecord[],
 ) {
-	if (attachment.originalSha256 !== source.contentSha256) return false;
-	if (attachment.frameCount !== source.sourceFrameCount) return false;
+	if (attachment.originalSha256 !== source.contentSha256 || attachment.frameCount !== source.sourceFrameCount) return false;
 	return occurrences.length > 0;
 }
 

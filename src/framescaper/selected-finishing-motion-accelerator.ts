@@ -11,7 +11,7 @@ export interface FramescaperSelectedMotionAcceleratorAdmissionFinishing {
 	readonly fallbackReason: VideoMotionWebGl2FallbackReasonV1 | null;
 }
 
-export function finishingNeedsMotionAccelerator(finishing: UnifiedExactRenderFinishingNode): boolean {
+export function finishingNeedsMotionAccelerator(finishing: UnifiedExactRenderFinishingNode) {
 	const assignedStackIds = new Set(finishing.visualPresentations.flatMap(({ enabled, processorStackId }) => (
 		enabled && processorStackId !== null ? [processorStackId] : []
 	)));

@@ -61,7 +61,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 	): Promise<PreparedPlaybackActivation | void> {
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectRetime(profile, project);
-		const canonical = project as unknown as FramescaperProjectRetime;
+		const canonical = project as FramescaperProjectRetime;
 		const sourceById = new Map(canonical.sources.map((source) => [source.id, source]));
 		const members = multicameraMemberSourceIds(canonical).map((id) => ({ id, source: sourceById.get(id) }));
 		const timingStore = shareFramescaperActivationTimingReads(options.timingStore!, members.map(({ source }) => source?.timingAsset));
@@ -100,7 +100,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 			return opaqueFramescaperPlaybackProjection(project);
 		}
 		validateFramescaperProjectRetime(profile, project);
-		const canonical = project as unknown as FramescaperProjectRetime;
+		const canonical = project as FramescaperProjectRetime;
 		const projected = framescaperFeaturePlaybackProjection(
 			canonical,
 			compatibility.evaluate(canonical),
@@ -126,7 +126,7 @@ export function createFramescaperPlaybackProjectServiceRetime(
 		if (!hasFramescaperProjectIdentity(project)) {
 			return opaqueFramescaperPlaybackProjection(project);
 		}
-		const canonical = project as unknown as FramescaperProjectRetime;
+		const canonical = project as FramescaperProjectRetime;
 		const featureRequirementsReport = compatibility.evaluate(canonical);
 		const runtimeProject = framescaperProjectForPlaybackFoundationRetime(profile, canonical);
 		const projected = framescaperFeaturePlaybackProjection(
@@ -156,7 +156,7 @@ function frozenSourceIds(...groups: readonly (readonly string[])[]) {
 }
 
 function multicameraMemberSourceIds(project: FramescaperProjectRetime) {
-	const groups = project.multicameraGroups as unknown as readonly Readonly<{
+	const groups = project.multicameraGroups as readonly Readonly<{
 		readonly members: readonly Readonly<{ readonly sourceId: string }>[];
 	}>[];
 	return Object.freeze([...new Set(groups.flatMap((group) => (

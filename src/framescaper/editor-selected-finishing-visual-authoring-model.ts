@@ -286,8 +286,7 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 		for (let index = 1; index < ordered.length; index += 1) {
 			const outgoing = ordered[index - 1];
 			const incoming = ordered[index];
-			if (typeof incoming.avLinkId === 'string' && lockedAudioLinks.has(incoming.avLinkId)) continue;
-			if (outgoing.sequenceId !== incoming.sequenceId) continue;
+			if (typeof incoming.avLinkId === 'string' && lockedAudioLinks.has(incoming.avLinkId) || outgoing.sequenceId !== incoming.sequenceId) continue;
 			const sequence = sequences.find(({ id }) => id === outgoing.sequenceId);
 			if (!sequence) continue;
 			const outgoingCount = positiveInteger(outgoing.sequenceFrameCount, 'outgoing duration');
@@ -296,8 +295,7 @@ function createTransitionPairs(project: Data, clips: readonly Data[]): readonly 
 			nonNegativeInteger(incoming.sequenceStartFrame, 'incoming start');
 			const prior = transitionsByOutgoing.get(outgoing.id);
 			const existing = prior?.incomingClipId === incoming.id ? prior : undefined;
-			if (existing && existing.type !== 'dissolve') continue;
-			if (!existing && picturePositions.get(incoming)! - picturePositions.get(outgoing)! !== 1) continue;
+			if (existing && existing.type !== 'dissolve' || !existing && picturePositions.get(incoming)! - picturePositions.get(outgoing)! !== 1) continue;
 			const existingDuration = existing ? positiveInteger(existing.durationFrames, 'transition duration') : 0;
 			const preceding = ordered[index - 2];
 			const precedingEnd = preceding && preceding.sequenceId === outgoing.sequenceId

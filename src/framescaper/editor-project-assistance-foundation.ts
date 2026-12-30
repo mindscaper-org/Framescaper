@@ -28,7 +28,7 @@ export function framescaperProjectTimelineImageFoundationShapeAssistance(project
 		FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,
 		foundation,
 	);
-	return foundation as unknown as FramescaperProjectTimelineImage;
+	return foundation as FramescaperProjectTimelineImage;
 }
 
 /** Detach both assistance assistance and timelineImage image authority for immutable nativeMedia consumers. */

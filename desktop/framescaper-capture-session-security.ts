@@ -199,8 +199,7 @@ export function configureFramescaperCaptureSessionSecurityV1(
 			}));
 			return allowed;
 		}
-		if (!owner) return false;
-		if (permission !== 'media') return false;
+		if (!owner || permission !== 'media') return false;
 		const mediaTypes = details.mediaTypes
 			?? (details.mediaType === 'audio' || details.mediaType === 'video'
 				? [details.mediaType] : []);

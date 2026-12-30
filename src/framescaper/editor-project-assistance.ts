@@ -36,7 +36,7 @@ export function createFramescaperProjectAssistance(
 	const foundation = createFramescaperProjectTimelineImage(
 		FRAMESCAPER_TIMELINE_IMAGE_PROJECT_RUNTIME_PROFILE,
 		v32Options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	foundation.schemaVersion = PROJECT_SCHEMA_VERSION;
 	foundation.assistanceAssets = normalizeAssistanceAssetReferencesV1(assetValues);
 	return reconcile(profile, foundation);
@@ -55,5 +55,5 @@ export function cloneFramescaperProjectAssistance(
 function reconcile(profile: unknown, draft: Record<string, unknown>) {
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsAssistance(profile, draft);
 	validateFramescaperProjectAssistance(profile, draft);
-	return draft as unknown as FramescaperProjectAssistance;
+	return draft as FramescaperProjectAssistance;
 }

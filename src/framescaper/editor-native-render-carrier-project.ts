@@ -17,7 +17,7 @@ export function framescaperNativeRenderCarrierProjectNativeMedia(
 	const foundation = framescaperProjectFinishingFoundationShapeNativeMedia(project);
 	if (sequenceSourceIds.size === 0) return foundation;
 	const remaining = new Set(sequenceSourceIds);
-	const sources = (foundation.sources as unknown as readonly Readonly<Record<string, unknown>>[])
+	const sources = (foundation.sources as readonly Readonly<Record<string, unknown>>[])
 		.map((source) => {
 			const sourceId = String(source.id);
 			if (!sequenceSourceIds.has(sourceId)) return source;
@@ -30,5 +30,5 @@ export function framescaperNativeRenderCarrierProjectNativeMedia(
 	if (remaining.size !== 0) {
 		throw new ReferenceError(`Native sequence carrier source ${[...remaining][0]!} has no V13 foundation.`);
 	}
-	return { ...foundation, sources } as unknown as FramescaperProjectFinishing;
+	return { ...foundation, sources } as FramescaperProjectFinishing;
 }

@@ -7,9 +7,9 @@ import { request } from '../common/media/indexeddb.ts';
 import type { MotionAssetRepository } from '../common/editor/storage/motion-asset-repository.ts';
 
 export type FramescaperLinkStores = Readonly<Record<string, IDBObjectStore>>;
-export function framescaperLinkStateKey(ownerProjectId: string, sourceId: string): string { return JSON.stringify([motionId(ownerProjectId), motionId(sourceId)]); }
-export function framescaperLinkRevisionKey(projectId: string, digest: string): string { return JSON.stringify([motionId(projectId), motionDigest(digest)]); }
-export async function assertFramescaperLinkClosure(stores: FramescaperLinkStores, assets: MotionAssetRepository, offer: MotionCompositionOffer): Promise<void> {
+export function framescaperLinkStateKey(ownerProjectId: string, sourceId: string) { return JSON.stringify([motionId(ownerProjectId), motionId(sourceId)]); }
+export function framescaperLinkRevisionKey(projectId: string, digest: string) { return JSON.stringify([motionId(projectId), motionDigest(digest)]); }
+export async function assertFramescaperLinkClosure(stores: FramescaperLinkStores, assets: MotionAssetRepository, offer: MotionCompositionOffer) {
 	for (const asset of offer.revision.project.assets) await assets.assertAvailable(stores, asset);
 }
 export async function loadFramescaperLinkState(stores: FramescaperLinkStores, assets: MotionAssetRepository, ownerProjectId: string, sourceId: string): Promise<MotionCompositionLinkState | null> {

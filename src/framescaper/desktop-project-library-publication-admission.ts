@@ -14,7 +14,7 @@ export interface FramescaperDesktopPublicationAdmission {
 	readonly requiredBodyIndexes: readonly number[];
 }
 
-export function createFramescaperDesktopPublicationId(): string {
+export function createFramescaperDesktopPublicationId() {
 	const bytes = new Uint8Array(24);
 	if (!globalThis.crypto?.getRandomValues) {
 		throw new Error('Web Crypto is required for Framescaper publication identities.');
@@ -64,7 +64,7 @@ export function validateFramescaperDesktopPublicationAdmission(
 export function assertFramescaperDesktopPublicationBodyInventory(
 	admitted: readonly Readonly<{ descriptor: unknown }>[],
 	prepared: readonly Readonly<{ descriptor: unknown }>[],
-): void {
+) {
 	if (!samePublicationBodyInventory(admitted, prepared)) {
 		throw new Error('Framescaper publication body inventory changed after admission.');
 	}

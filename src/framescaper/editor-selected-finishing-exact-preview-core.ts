@@ -133,7 +133,7 @@ async function createPreview(options: SelectedExactPreviewOptions<Plan> & Readon
 			throwIfAborted(options.signal);
 			assertCurrent();
 		}
-		const project = options.project as unknown as Data;
+		const project = options.project as Data;
 		const clips = new Map(records(project.clips, 'Selected finishing preview clips')
 			.filter(({ kind }) => kind === 'video').map((clip) => [String(clip.id), clip]));
 		const sources = new Map(records(project.sources, 'Selected finishing preview sources')
@@ -307,7 +307,7 @@ async function createTemporalSourceFrames(options: Readonly<{
 		}
 	}
 	if (sourceIds.size === 0) return options.compositionFrames ? framescaperCompositionFrameAddress(options.compositionFrames) : undefined;
-	const project = options.project as unknown as Data;
+	const project = options.project as Data;
 	const byId = new Map(records(project.sources, 'Selected finishing preview temporal sources')
 		.map((source) => [String(source.id), source]));
 	const bodies = new Map<string, Blob>();
@@ -350,7 +350,7 @@ function temporalSourceIds(
 	if (!finishing || finishing.kind !== 'finishing') throw new ReferenceError('Selected finishing preview finishing node is unavailable.');
 	const stacks = new Map(finishing.processorStacks.map((stack) => [stack.id, stack]));
 	const clipSources = new Map(records(
-		(project as unknown as Data).clips, 'Selected finishing preview temporal clips',
+		(project as Data).clips, 'Selected finishing preview temporal clips',
 	).map((clip) => [String(clip.id), String(clip.sourceId)]));
 	return new Set(finishing.visualPresentations.flatMap((item) => {
 		if (!item.enabled || item.processorStackId === null) return [];

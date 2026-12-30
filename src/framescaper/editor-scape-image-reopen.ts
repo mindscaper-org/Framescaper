@@ -13,7 +13,7 @@ export async function requireReusedTimelineImageBodies(
 	project: FramescaperProject,
 	store: FramescaperScapeNativeStore,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	for (const candidate of project.sources) {
 		if (candidate.kind !== 'image') continue;
 		const source = normalizeFramescaperImageSourceV1(candidate);

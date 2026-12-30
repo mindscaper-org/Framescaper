@@ -94,7 +94,7 @@ export function prepareFramescaperProfessionalMediaClipboardPasteV9(
 		if (fresh.has(id)) throw new RangeError('V9 paste source allocations must be unique.');
 		fresh.add(id);
 		used.add(source.id);
-		const candidate = structuredClone(source) as unknown as Record<string, unknown>;
+		const candidate = structuredClone(source) as Record<string, unknown>;
 		candidate.id = id;
 		if (candidate.imageSequence !== null) {
 			(candidate.imageSequence as Record<string, unknown>).id = id;

@@ -13,7 +13,7 @@
 export function rebindFramescaperMulticameraSourceIdentitiesSequence(
 	projectValue: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	if (![...sourceIdMap].some(([sourceId, replacement]) => sourceId !== replacement)) return;
 	const groups = projectValue?.multicameraGroups;
 	if (!Array.isArray(groups)) return;

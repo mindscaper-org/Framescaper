@@ -132,7 +132,7 @@ function applyNormalized(
 ) {
 	if (isBatch(command)) return applyBatch(profile, project, command, options);
 	if (isMixerSurfaceCommandV21(command)) {
-		const draft = structuredClone(project) as unknown as Record<string, unknown>;
+		const draft = structuredClone(project) as Record<string, unknown>;
 		const audio = reconcileFramescaperAudioFinishingFinishing(draft, {
 			mixer: applyMixerSurfaceCommandV21(mixerSurfaceProject(project), command),
 			automationLanes: project.automationLanes,
@@ -144,7 +144,7 @@ function applyNormalized(
 	if (!isFramescaperOwnedFinishingCommandTypeFinishing(command.type)) {
 		return applyInheritedFramescaperProjectCommandFinishing(profile, project, command, options);
 	}
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	applyFramescaperOwnedFinishingCommandFinishing(
 		draft,
 		command as FramescaperOwnedFinishingCommandFinishing,
@@ -193,7 +193,7 @@ function applyBatch(
 	};
 	const flushOwnedSegment = () => {
 		if (ownedSegment.length === 0) return;
-		const draft = structuredClone(current) as unknown as Record<string, unknown>;
+		const draft = structuredClone(current) as Record<string, unknown>;
 		for (const owned of ownedSegment) applyFramescaperOwnedFinishingCommandFinishing(draft, owned);
 		current = finalizeDraft(profile, current, draft, options);
 		ownedSegment = [];
@@ -220,7 +220,7 @@ function applyBatch(
 	}
 	flushInheritedSegment();
 	flushOwnedSegment();
-	const draft = structuredClone(current) as unknown as Record<string, unknown>;
+	const draft = structuredClone(current) as Record<string, unknown>;
 	return finalizeDraft(profile, project, draft, options);
 }
 
@@ -234,7 +234,7 @@ function finalizeDraft(
 	normalizeFramescaperProjectFinishingStateFinishing(draft);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsFinishing(profile, draft);
 	validateFramescaperProjectFinishing(profile, draft);
-	return draft as unknown as FramescaperProjectFinishing;
+	return draft as FramescaperProjectFinishing;
 }
 
 function commandType(value: unknown) {

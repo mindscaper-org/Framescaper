@@ -60,7 +60,7 @@ export function createFramescaperProjectVisual(
 	const project = createFramescaperProjectTransitions(
 		FRAMESCAPER_TRANSITIONS_PROJECT_CANDIDATE_PROFILE,
 		baseOptions,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	project.schemaVersion =  1;
 	project.sources = [
 		...recordArray(project.sources),

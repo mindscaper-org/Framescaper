@@ -184,7 +184,7 @@ export function createFramescaperVideoExportStrategyFinishing(
 				})
 				: createFramescaperVideoVisualPlanFinishing(authority.pictureSnapshot, request, currentCompanions.pictureCadenceOverride);
 			if (!plan) throw new Error('Selected finishing browser export requires an exact RGBA route.');
-			planFramescaperVideoExportCaptions(authority.canonicalProject as unknown as FramescaperProjectFinishing, plan, request.captions);
+			planFramescaperVideoExportCaptions(authority.canonicalProject as FramescaperProjectFinishing, plan, request.captions);
 			plans.set(plan, authority);
 			timingSources.set(plan, allVideoSourceIds(authority.canonicalProject));
 			return plan;

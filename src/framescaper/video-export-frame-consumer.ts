@@ -12,7 +12,7 @@ export function bindFramescaperVideoFrameConsumer(strategy: ProductVideoExportSt
 	CONSUMERS.set(strategy, consume); return strategy;
 }
 /** Completion means picture sources and compositor resources have been released, before native publication. */
-export function consumeFramescaperVideoFrames(strategy: ProductVideoExportStrategy, request: ProductVideoExportStrategyEncodeRequest, consumer: FramescaperVideoFrameConsumer): Promise<void> {
+export function consumeFramescaperVideoFrames(strategy: ProductVideoExportStrategy, request: ProductVideoExportStrategyEncodeRequest, consumer: FramescaperVideoFrameConsumer) {
 	const consume = CONSUMERS.get(strategy); if (!consume || typeof consumer !== 'function') throw new Error('This Frame export strategy has no authenticated raw-frame consumer.');
 	return consume(request, consumer);
 }

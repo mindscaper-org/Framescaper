@@ -58,7 +58,7 @@ export function createFramescaperProjectProfessionalMedia(
 	const project = createFramescaperProjectVisual(
 		FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE,
 		input as FramescaperProjectVisualOptions,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_PROFESSIONAL_MEDIA_SCHEMA_VERSION;
 	for (const source of records(project.sources, 'sources')) {
 		if (source.kind !== 'video') continue;
@@ -84,7 +84,7 @@ export function cloneFramescaperProjectProfessionalMedia(profile: unknown, proje
 	const clone = cloneFramescaperProjectVisual(
 		FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE,
 		framescaperProjectVisualFoundationProfessionalMedia(profile, source),
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	clone.schemaVersion = FRAMESCAPER_PROJECT_PROFESSIONAL_MEDIA_SCHEMA_VERSION;
 	clone.featureRequirements = structuredClone(source.featureRequirements);
 	for (const value of records(clone.sources, 'sources')) {

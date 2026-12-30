@@ -116,7 +116,7 @@ export async function createFramescaperEditorProjectEnvironment(
 					return exactProjectRepository(store).createIfAbsent(project);
 				}
 				: (project: ProjectDocument, publicationOptions: FileSizeWarningOptions = {}) => (
-					controllerStore as unknown as Readonly<{
+					controllerStore as Readonly<{
 						createProjectIfAbsent(value: unknown, options?: FileSizeWarningOptions): Promise<ProjectDocument | null>;
 					}>
 				).createProjectIfAbsent(project, publicationOptions),

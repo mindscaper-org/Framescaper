@@ -159,8 +159,7 @@ export function createFramescaperWebVcrTargetObserverV1(
 			);
 			if (parameters.name !== FRAMESCAPER_WEB_VCR_TARGET_BINDING) return;
 			const contextId = positiveInteger(parameters.executionContextId, 'Web VCR binding context');
-			if (contextId !== mainExecutionContextId) return;
-			if (mainExecutionContextNavigationGeneration === null) return;
+			if (contextId !== mainExecutionContextId || mainExecutionContextNavigationGeneration === null) return;
 			if (typeof parameters.payload !== 'string' || parameters.payload.length > MAX_BINDING_PAYLOAD) {
 				throw new TypeError('Web VCR target binding payload exceeds its bound.');
 			}

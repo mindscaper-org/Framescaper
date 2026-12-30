@@ -303,7 +303,7 @@ function applyBatch(
 		restoreOuterBookkeeping(current, project);
 	}
 	flushInherited();
-	const draft = current as unknown as DataRecord;
+	const draft = current as DataRecord;
 	finalizeDraft(profile, project, draft, options, 'retime batch command');
 	return current;
 }
@@ -312,7 +312,7 @@ function restoreOuterBookkeeping(
 	project: FramescaperProjectRetime,
 	outer: FramescaperProjectRetime,
 ) {
-	const draft = project as unknown as DataRecord;
+	const draft = project as DataRecord;
 	draft.revision = outer.revision;
 	draft.updatedAt = outer.updatedAt;
 }
@@ -324,7 +324,7 @@ function applyVideoKeyframes(
 	options: FramescaperProjectCommandOptionsRetime,
 ) {
 	assertClipTrackUnlocked(project, command.clipId);
-	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
+	const draft = snapshotExactProject(profile, project) as DataRecord;
 	VIDEO_KEYFRAME_HANDLERS['video-keyframes/set'](draft, command);
 	finalizeDraft(profile, project, draft, options, 'retime video-keyframes command');
 	return draft as FramescaperProjectRetime;
@@ -337,7 +337,7 @@ function applyVideoRetime(
 	options: FramescaperProjectCommandOptionsRetime,
 ) {
 	if (command.scope === 'timeline') assertClipTrackUnlocked(project, command.clipId);
-	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
+	const draft = snapshotExactProject(profile, project) as DataRecord;
 	const clip = findFramescaperVideoClipRetime(draft, command.scope, command.clipId);
 	const binding = framescaperVideoRetimeBindingRetime(clip);
 	const current = normalizeFramescaperVideoRetimeCurveRetime(
@@ -358,10 +358,10 @@ function applyVideoProxyDetach(
 	command: FramescaperVideoProxyDetachCommandRetime,
 	options: FramescaperProjectCommandOptionsRetime,
 ) {
-	const draft = snapshotExactProject(profile, project) as unknown as DataRecord;
+	const draft = snapshotExactProject(profile, project) as DataRecord;
 	detachFramescaperVideoProxyDraftRetime(draft, command);
 	finalizeDraft(profile, project, draft, options, 'retime video-proxy detach command');
-	return draft as unknown as FramescaperProjectRetime;
+	return draft as FramescaperProjectRetime;
 }
 
 function applyInherited(
@@ -373,7 +373,7 @@ function applyInherited(
 	const keyframes = snapshotClipKeyframes(project);
 	const retimeMaps = snapshotFramescaperVideoRetimeMapsRetime(project);
 	const foundation = framescaperProjectCompositionFoundationRetime(profile, project);
-	clearFramescaperVideoRetimeMapsRetime(foundation as unknown as DataRecord);
+	clearFramescaperVideoRetimeMapsRetime(foundation as DataRecord);
 	const compositionCommand = isFramescaperVideoCompositionCommandComposition(command);
 	const commanded = compositionCommand
 		? applyFramescaperProjectCommandComposition(
@@ -381,11 +381,11 @@ function applyInherited(
 			foundation,
 			command,
 			options,
-		) as unknown as DataRecord
+		) as DataRecord
 		: applyInheritedSequence(foundation, keyframes, command, options);
 	commanded.schemaVersion =  1;
 	normalizeFramescaperProjectClipCompositionsComposition(commanded);
-	restoreFramescaperVideoRetimeMapsAfterCommandRetime(project as unknown as DataRecord, commanded, command as unknown as DataRecord, retimeMaps);
+	restoreFramescaperVideoRetimeMapsAfterCommandRetime(project as DataRecord, commanded, command as DataRecord, retimeMaps);
 	if (compositionCommand) restoreClipKeyframes(commanded, keyframes);
 	completeClipKeyframes(commanded, keyframes, command);
 	commanded.featureRequirements = reconcileFramescaperProjectFeatureRequirementsRetime(profile, commanded);
@@ -410,7 +410,7 @@ function applyInheritedSequence(
 		foundation,
 		command as FramescaperProjectCommandSequence,
 		options,
-	) as unknown as DataRecord;
+	) as DataRecord;
 }
 
 function finalizeDraft(
@@ -428,7 +428,7 @@ function finalizeDraft(
 
 function snapshotClipKeyframes(project: FramescaperProjectRetime) {
 	const result: KeyframeSnapshot[] = [];
-	visitClipCollections(project as unknown as DataRecord, (clip, name, scope) => {
+	visitClipCollections(project as DataRecord, (clip, name, scope) => {
 		if (dataProperty(clip, 'kind', name) !== 'video') return;
 		result.push(Object.freeze({
 			scope,

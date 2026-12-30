@@ -78,7 +78,7 @@ export function framescaperProjectForVideoProxyRelationship(
 	return framescaperProjectForAuthoredFoundationSequence(
 		profile,
 		sequence,
-	) as unknown as Readonly<DataRecord>;
+	) as Readonly<DataRecord>;
 }
 
 function projectForConsumers(

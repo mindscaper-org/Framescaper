@@ -505,7 +505,7 @@ function records(value: unknown, label: string) {
 
 function digest(value: unknown) { return fingerprintNativeMediaPlan(value).sha256; }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

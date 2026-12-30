@@ -182,7 +182,7 @@ function appendAllocations(
 
 function transitionPairs(project: FramescaperProjectFinishing): ReadonlySet<string> {
 	const pairs = new Set<string>();
-	const tracks = project.tracks as unknown as readonly Readonly<{
+	const tracks = project.tracks as readonly Readonly<{
 		readonly id: string;
 		readonly type: string;
 		readonly videoTransitions: readonly Readonly<{
@@ -200,7 +200,7 @@ function transitionPairs(project: FramescaperProjectFinishing): ReadonlySet<stri
 }
 
 function selectedVisualClipIds(project: FramescaperProjectFinishing): ReadonlySet<string> {
-	const clips = project.clips as unknown as readonly Readonly<{
+	const clips = project.clips as readonly Readonly<{
 		readonly id: string;
 		readonly kind: string;
 	}>[];

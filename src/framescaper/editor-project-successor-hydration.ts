@@ -15,7 +15,7 @@ import { ScapeAudioChunkBudget } from '../common/editor/scape-expanded-byte-budg
 import { validateVideoTimingAssetBytes } from '../common/editor/video-timing-asset.ts';
 
 /** Restore authenticated original bytes under their exact identities; canonical project publication stays in the owner repository. */
-export async function hydrateFramescaperSuccessorArchive(record: FramescaperMigrationRecord, media: AudioEditorProjectStore, signal?: AbortSignal): Promise<void> {
+export async function hydrateFramescaperSuccessorArchive(record: FramescaperMigrationRecord, media: AudioEditorProjectStore, signal?: AbortSignal) {
 	const inspected = await inspectFramescaperMigrationArchive(record.originalArchive, signal);
 	if (inspected.archiveDigest !== record.archiveDigest || inspected.project.id !== record.id) throw new RangeError('Successor archive custody digest or identity changed.');
 	const project = inspected.project;

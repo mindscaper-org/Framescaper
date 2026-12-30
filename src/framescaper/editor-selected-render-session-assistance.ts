@@ -12,7 +12,7 @@ import {
 export function bindFramescaperSelectedRenderSessionRuntimeAssistance(
 	profile: unknown,
 	controller: Readonly<{ readonly project: unknown }>,
-): void {
+) {
 	assertFramescaperProjectAssistanceProfile(profile);
 	if (!controller || typeof controller !== 'object') {
 		throw new TypeError('The selected assistance render-session owner must be a controller.');

@@ -52,7 +52,7 @@ export function createFramescaperPlaybackProjectServiceNativeMedia(
 		if (!hasFramescaperProjectIdentity(project)) return;
 		validateFramescaperProjectNativeMedia(profile, project);
 		return finishing.prepareProjectForActivation?.(
-			framescaperProjectFinishingFoundationShapeNativeMedia(project as unknown as FramescaperProjectNativeMedia),
+			framescaperProjectFinishingFoundationShapeNativeMedia(project as FramescaperProjectNativeMedia),
 			prepareOptions,
 		);
 	}
@@ -61,7 +61,7 @@ export function createFramescaperPlaybackProjectServiceNativeMedia(
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectNativeMedia(profile, project);
 		const foundation = framescaperProjectFinishingFoundationShapeNativeMedia(
-			project as unknown as FramescaperProjectNativeMedia);
+			project as FramescaperProjectNativeMedia);
 		return inheritFramescaperPlaybackAdmission(
 			framescaperFeaturePlaybackProjection(project, compatibility.evaluate(project)),
 			finishing.projectForActivationAdmission!(foundation),
@@ -71,7 +71,7 @@ export function createFramescaperPlaybackProjectServiceNativeMedia(
 	function projectForPlayback<Project extends object>(project: Project) {
 		if (!hasFramescaperProjectIdentity(project)) return opaqueFramescaperPlaybackProjection(project);
 		validateFramescaperProjectNativeMedia(profile, project);
-		const runtime = framescaperProjectForRuntimeConsumersNativeMedia(profile, project) as unknown as Project;
+		const runtime = framescaperProjectForRuntimeConsumersNativeMedia(profile, project) as Project;
 		return framescaperFeaturePlaybackProjection(runtime, compatibility.evaluate(project));
 	}
 

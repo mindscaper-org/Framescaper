@@ -23,7 +23,7 @@ export function cloneCapturedVideoProxyProject(
 export function capturedVideoProxyProjectFingerprint(
 	codec: CapturedVideoProxyProjectCodec,
 	project: unknown,
-): string {
+) {
 	return framescaperCapturedVideoProxyProjectFingerprint(
 		codec.schemaVersion,
 		codec.profile,

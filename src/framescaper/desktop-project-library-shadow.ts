@@ -62,13 +62,13 @@ export function createFramescaperDesktopProjectLibraryShadow(
 			}
 			historical.set(targetRevision, project);
 			await repository.restore(projectId, {
-				current: project as unknown as ProjectDocument,
+				current: project as ProjectDocument,
 				revisions: [...historical.entries()]
 					.sort(([left], [right]) => right - left)
 					.slice(0, revisionLimit)
 					.map(([revision, value]) => ({
 						revision,
-						project: value as unknown as ProjectDocument,
+						project: value as ProjectDocument,
 					})),
 			});
 			throwIfAborted(signal);

@@ -18,7 +18,7 @@ export function createFramescaperCapturedVideoProxyScheduler(
 	environment: Readonly<FramescaperEditorProjectEnvironment>,
 	session: Session,
 	composition: FramescaperCapturedVideoProxyRuntimeComposition,
-): FramescaperCapturedVideoProxyScheduler {
+) {
 	return createScheduler(capturedVideoProxySchedulerDependencies(environment, session, composition));
 }
 

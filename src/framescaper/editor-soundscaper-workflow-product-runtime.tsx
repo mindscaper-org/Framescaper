@@ -73,7 +73,7 @@ export const resolveSoundscaperRoutingGraphCopy: ResolveRoutingCopy = (copy = {}
 	routing: copy.routing || 'Routing graph',
 	channelStrips: copy.channelStrips || 'Channel strips',
 }) as ReturnType<ResolveRoutingCopy>;
-export const createParameterAutomationControlRouterV21 = (): ParameterAutomationControlRouterV21 => EMPTY_AUTOMATION_ROUTER;
+export const createParameterAutomationControlRouterV21 = () => EMPTY_AUTOMATION_ROUTER;
 export const parameterAutomationCaptureAvailableV21: CaptureAvailable = () => false;
 export const beginParameterAutomationGestureV21: BeginGesture = () => null;
 export const previewParameterAutomationGestureV21: PreviewGesture = () => undefined;

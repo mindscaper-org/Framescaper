@@ -101,13 +101,13 @@ function applyNormalized(
 	if (!isFramescaperOwnedVisualCommandTypeVisual(command.type)) {
 		return applyInheritedFramescaperProjectCommandVisual(profile, project, command, options);
 	}
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	applyFramescaperOwnedVisualCommandVisual(draft, command as FramescaperOwnedVisualCommandVisual);
 	advanceBookkeeping(draft, project, options);
 	normalizeFramescaperProjectVisualModelsVisual(draft);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsVisual(profile, draft);
 	validateFramescaperProjectVisual(profile, draft);
-	return draft as unknown as FramescaperProjectVisual;
+	return draft as FramescaperProjectVisual;
 }
 
 function isBatch(command: FramescaperProjectCommandVisual): command is FramescaperProjectCommandBatchVisual {
@@ -149,11 +149,11 @@ function applyBatch(
 		current = applyNormalized(profile, current, child, options);
 	}
 	flushInheritedSegment();
-	const draft = structuredClone(current) as unknown as Record<string, unknown>;
+	const draft = structuredClone(current) as Record<string, unknown>;
 	advanceBookkeeping(draft, project, options);
 	draft.featureRequirements = reconcileFramescaperProjectFeatureRequirementsVisual(profile, draft);
 	validateFramescaperProjectVisual(profile, draft);
-	return draft as unknown as FramescaperProjectVisual;
+	return draft as FramescaperProjectVisual;
 }
 
 function canJoinInheritedBatchSegment(command: FramescaperProjectCommandVisual) {

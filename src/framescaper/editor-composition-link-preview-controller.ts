@@ -7,7 +7,7 @@ import { framescaperCompositionPreviewProject } from './editor-composition-link-
 /** Keep the Motion raster/scene closure out of ordinary editor startup. */
 export function bindFramescaperSuccessorCompositionPreview(options: Readonly<{
 	controller: object; store: AudioEditorProjectStore; readAsset: FramescaperCompositionAssetReader;
-}>): void {
+}>) {
 	bindProductVideoVisualPreviewRuntime(options.controller, createProductVideoVisualPreviewRuntime(async request => {
 		const project = framescaperCompositionPreviewProject(request.project); if (!project) return null;
 		const { createFramescaperSuccessorCompositionPreview } = await import('./editor-composition-link-preview.ts');

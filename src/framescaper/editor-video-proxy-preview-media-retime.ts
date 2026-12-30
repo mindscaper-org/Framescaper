@@ -88,7 +88,7 @@ export function createFramescaperProxyPreviewCapability(canPlayNativeProRes: () 
 	};
 }
 
-export function createNativeProResProxyPreviewUnavailableError(): Error {
+export function createNativeProResProxyPreviewUnavailableError() {
 	return createLocalizedError(Error, VIDEO_PROXY_ADDITIONAL_COPY, 'videoProxyDecoderUnavailable');
 }
 
@@ -167,7 +167,7 @@ export const createFramescaperVideoProxyPreviewMediaResolverTimelineImage =
 	createFramescaperVideoProxyPreviewMediaResolverRetime;
 
 /** Published project views detach attachment objects; compare their verified value binding. */
-export function sameFramescaperVideoProxyAttachment(left: unknown, right: unknown): boolean {
+export function sameFramescaperVideoProxyAttachment(left: unknown, right: unknown) {
 	try {
 		return JSON.stringify(normalizeVideoProxyAttachmentV18(left))
 			=== JSON.stringify(normalizeVideoProxyAttachmentV18(right));
@@ -178,7 +178,7 @@ function unavailable(
 	mode: FramescaperVideoProxyModeRetime,
 	reason: FramescaperVideoProxyPreviewUnavailableError['reason'],
 	cause?: unknown,
-): null {
+) {
 	if (mode === 'proxy') throw new FramescaperVideoProxyPreviewUnavailableError(reason, { cause });
 	return null;
 }
@@ -196,7 +196,7 @@ async function verifyProxy(
 	options: FramescaperVideoProxyPreviewMediaOptionsRetime,
 	request: Readonly<ProjectVideoPreviewMediaRequest>,
 	attachment: Readonly<VideoProxyAttachmentV18>,
-): Promise<Blob> {
+) {
 	assertCurrent(request);
 	const acquire = createFramescaperVideoProxyBodySourceSequence({
 		store: options.bodyStore,

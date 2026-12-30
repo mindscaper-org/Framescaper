@@ -47,7 +47,7 @@ export async function openFramescaperHdrImageFrameSourceCurrentV1(store: Framesc
 				} catch (error) { return Promise.reject(error); }
 				return owner.run(admitted => original(consume, admitted), external, true);
 			},
-			readOriginal(external?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+			readOriginal(external?: AbortSignal) {
 				return owner.run(async admitted => {
 					await original(() => undefined, admitted); let staged: Uint8Array<ArrayBuffer> | undefined;
 					try {

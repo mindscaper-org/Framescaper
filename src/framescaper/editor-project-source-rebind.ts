@@ -7,7 +7,7 @@ import { rebindFramescaperSourceIdentitiesOpenFx } from './editor-project-openfx
 export function rebindFramescaperSourceIdentities(
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	rebindFramescaperSourceIdentitiesAssistance(project, sourceIdMap);
 	rebindFramescaperSourceIdentitiesOpenFx(project, sourceIdMap);
 }

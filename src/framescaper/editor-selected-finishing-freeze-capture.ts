@@ -21,6 +21,6 @@ export function bindFramescaperSelectedFreezeCaptureFinishing(
 
 export function framescaperSelectedFreezeCaptureFinishingFor(
 	owner: object,
-): FramescaperSelectedFreezeCaptureFinishing | null {
+) {
 	return CAPTURES.get(owner) ?? null;
 }

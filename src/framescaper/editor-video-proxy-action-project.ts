@@ -73,7 +73,7 @@ export function videoSource(
 	return source as Readonly<Record<string, unknown>> & { readonly proxyAttachment: unknown | null };
 }
 
-export function linkedProjectBinClipId(project: Readonly<Record<string, unknown>>, sourceId: string): string {
+export function linkedProjectBinClipId(project: Readonly<Record<string, unknown>>, sourceId: string) {
 	const projectBin = project.projectBin as Readonly<Record<string, unknown>> | null;
 	const clips = projectBin?.clips;
 	if (!Array.isArray(clips)) throw new Error(`Source ${sourceId} has no Project Bin relink occurrence.`);
@@ -88,7 +88,7 @@ export function linkedProjectBinClipId(project: Readonly<Record<string, unknown>
 	return identifier(String((candidates[0] as Readonly<Record<string, unknown>>).id));
 }
 
-export function identifier(value: unknown): string {
+export function identifier(value: unknown) {
 	if (typeof value !== 'string' || !/^[\x21-\x7e]{1,256}$/u.test(value)) {
 		throw new TypeError('A bounded printable Framescaper video-proxy identifier is required.');
 	}

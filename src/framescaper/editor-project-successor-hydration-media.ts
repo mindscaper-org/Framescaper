@@ -17,7 +17,7 @@ export function successorHydrationStore(media: AudioEditorProjectStore): Success
 	const read = async (id: string, options?: { signal?: AbortSignal }) => { const body = await media.loadMediaAsset(id, options); return body === null ? null : canonicalMediaContentBlob(body); };
 	return new Proxy(media, { get(target, key) { if (key === 'loadMediaAsset') return read; const value: unknown = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value; } }) as SuccessorHydrationStore;
 }
-export async function hydrateFramescaperSuccessorMediaBody(storageKey: string, metadata: Readonly<Record<string, unknown>>, asset: ScapeAssetDescriptor, request: Request): Promise<void> {
+export async function hydrateFramescaperSuccessorMediaBody(storageKey: string, metadata: Readonly<Record<string, unknown>>, asset: ScapeAssetDescriptor, request: Request) {
 	const { store, signal, transaction } = request; signal?.throwIfAborted();
 	const existing = await store.getMediaAssetMetadata(storageKey);
 	if (existing) {
@@ -41,7 +41,7 @@ export async function hydrateFramescaperSuccessorMediaBody(storageKey: string, m
 	}
 }
 
-export async function hydrateFramescaperSuccessorAudioBody(source: Readonly<Record<string, unknown>>, asset: ScapeAssetDescriptor, request: Request, budget: ScapeAudioChunkBudget): Promise<void> {
+export async function hydrateFramescaperSuccessorAudioBody(source: Readonly<Record<string, unknown>>, asset: ScapeAssetDescriptor, request: Request, budget: ScapeAudioChunkBudget) {
 	const { store, signal, transaction } = request; const id = String(source.storageKey); signal?.throwIfAborted();
 	if (asset.encoding !== 'audio-f32le-chunks-v1') throw new RangeError('Successor hydration requires portable PCM custody.');
 	const existing = await store.getSourceMetadata(id);

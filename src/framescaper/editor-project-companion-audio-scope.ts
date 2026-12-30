@@ -75,7 +75,7 @@ export function createFramescaperCompanionAudioProjectScopeV15(
 	const mixer = normalizeMixerGraphV21(project.mixer);
 	const graphScope = selectedMixerGraph(mixer, sequenceAudioTrackIds);
 	assertNoOutOfScopeSoloAuthority(tracks, sequenceAudioTrackIds, mixer, graphScope);
-	const scoped = structuredClone(project) as unknown as DataRecord;
+	const scoped = structuredClone(project) as DataRecord;
 	scoped.tracks = targetTracks.map((track) => structuredClone(track));
 	scoped.clips = renderClips.map((clip) => structuredClone(clip));
 	scoped.sources = [...sourceIds].map((sourceId) => structuredClone(sourceById.get(sourceId)!));
@@ -99,7 +99,7 @@ export function createFramescaperCompanionAudioProjectScopeV15(
 		.filter((lane) => laneSurvivesScope(lane, graphScope));
 
 	return Object.freeze({
-		project: deepFreeze(scoped) as unknown as FramescaperProjectNativeMedia,
+		project: deepFreeze(scoped) as FramescaperProjectNativeMedia,
 		sequenceAudioTrackIds: Object.freeze(sequenceAudioTrackIds),
 		renderDependencyTrackIds: Object.freeze([]),
 	});

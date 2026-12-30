@@ -30,7 +30,7 @@ export function applyInheritedFramescaperProjectCommandProfessionalMedia(
 		foundation,
 		command,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	const oldSources = new Map(records(project.sources, 'sources').map((source) => [String(source.id), source]));
 	applied.schemaVersion =  1;
 	applied.sources = records(applied.sources, 'sources').map((source) => {
@@ -51,7 +51,7 @@ export function applyInheritedFramescaperProjectCommandProfessionalMedia(
 	});
 	normalizeFramescaperProjectProfessionalMediaProfessionalMedia(profile, applied);
 	validateFramescaperProjectProfessionalMedia(profile, applied);
-	return applied as unknown as FramescaperProjectProfessionalMedia;
+	return applied as FramescaperProjectProfessionalMedia;
 }
 
 function imageSequenceAuthorityUnchanged(

@@ -81,8 +81,7 @@ export async function installOrReadLandedCapturedVideoProxyProject(
 	sourceId: string,
 	sameProject: SameProject,
 ): Promise<FramescaperCapturedVideoProxyActiveUpdate | null> {
-	if (!ticket) return null;
-	if (ticket.kind === 'absent') return null;
+	if (!ticket || ticket.kind === 'absent') return null;
 	const projectId = String(target.id);
 	session.assertProjectHistoryToken(projectId, ticket.historyToken);
 	let installedHistory: Readonly<Record<string, unknown>>;

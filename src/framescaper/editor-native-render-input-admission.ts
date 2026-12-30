@@ -62,7 +62,7 @@ export function currentFramescaperNativeRenderPlanNativeMedia(
 
 export function assertFramescaperNativeRenderOperationCurrentNativeMedia(
 	operation: ProductNativeRenderInputOperation,
-): void {
+) {
 	if (operation.signal.aborted) {
 		throw operation.signal.reason
 			?? new DOMException('nativeMedia carrier production was cancelled.', 'AbortError');

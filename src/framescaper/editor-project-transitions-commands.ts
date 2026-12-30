@@ -130,7 +130,7 @@ function applyTransitionSet(
 	project: FramescaperProjectTransitions,
 	command: FramescaperVideoTransitionSetCommandTransitions,
 	options: FramescaperProjectCommandOptionsTransitions,
-): FramescaperProjectTransitions {
+) {
 	const track = project.tracks.find(({ id }) => id === command.trackId);
 	if (!track || track.type !== 'video') throw new ReferenceError(`Video track ${command.trackId} does not exist.`);
 	if (track.locked === true) throw new Error(`Video track ${command.trackId} is locked.`);
@@ -145,7 +145,7 @@ function applyTransitionSet(
 	assertSetIdentity(command, current);
 	requireVideoTransitionTypeRegistrationV1(command.transition.type);
 	videoTransitionGeometryV1(command.transition, command.edges);
-	const draft = structuredClone(project) as unknown as Record<string, unknown>;
+	const draft = structuredClone(project) as Record<string, unknown>;
 	applyClipEdge(draft, command.edges.outgoing);
 	applyClipEdge(draft, command.edges.incoming);
 	const targetTrack = tracks(draft).find((item) => item.id === command.trackId)!;
@@ -173,7 +173,7 @@ function applyInherited(
 		foundation,
 		stripAllocations(command) as never,
 		options,
-	) as unknown as Record<string, unknown>;
+	) as Record<string, unknown>;
 	applied.schemaVersion =  1;
 	for (const track of tracks(applied)) if (track.type === 'video') track.videoTransitions = [];
 	const oldByPair = transitionMap(project);
@@ -232,7 +232,7 @@ function snapshotInheritedCarrier(value: unknown) {
 	}
 	const stripped = structuredClone(record);
 	delete stripped.videoTransitionAllocations;
-	const inherited = snapshotFramescaperProjectCommandRetime(stripped as never) as unknown as Record<string, unknown>;
+	const inherited = snapshotFramescaperProjectCommandRetime(stripped as never) as Record<string, unknown>;
 	if (!allocationDescriptor) return inherited as FramescaperProjectCommandTransitions;
 	return Object.freeze({
 		...inherited,

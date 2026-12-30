@@ -52,12 +52,12 @@ type Mechanics = EditorProjectHistoryRevision<
 >;
 
 const document = (project: FramescaperProjectSequence) => (
-	project as unknown as EditorHistoryDocument
+	project as EditorHistoryDocument
 );
 
 const asHistory = (
 	state: EditorProjectHistoryState<FramescaperProjectCommandSequence>,
-) => state as unknown as FramescaperProjectHistorySequence;
+) => state as FramescaperProjectHistorySequence;
 
 /** A sequence command is inert data, so a structural copy is its whole snapshot. */
 function snapshotCommand(command: unknown) {

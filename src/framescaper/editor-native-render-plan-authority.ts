@@ -107,20 +107,20 @@ function sequenceAudioEnd(project: FramescaperProjectNativeMedia, sequence: Reco
 		)) : end, 0);
 }
 
-function ids(value: unknown, name: string): string[] {
+function ids(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((id) => stableId(id, name));
 }
 
-function rational(value: unknown, name: string): Readonly<{ num: number; den: number }> {
+function rational(value: unknown, name: string) {
 	const row = record(value, name);
 	return Object.freeze({ num: integer(row.num, `${name}.num`, 1), den: integer(row.den, `${name}.den`, 1) });
 }
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -57,7 +57,7 @@ function upgradeFinishing(
 	nativeSources: ReadonlyMap<string, NativeSourceState>,
 	ofxEffects: readonly OfxEffectStateV26[],
 ) {
-	const project = structuredClone(foundation) as unknown as Record<string, unknown>;
+	const project = structuredClone(foundation) as Record<string, unknown>;
 	project.schemaVersion = FRAMESCAPER_PROJECT_NATIVE_MEDIA_SCHEMA_VERSION;
 	project.sources = records(project.sources, 'sources').map((source) => {
 		if (source.kind !== 'video') return source;
@@ -71,7 +71,7 @@ function upgradeFinishing(
 	project.ofxEffects = structuredClone(ofxEffects);
 	normalizeFramescaperProjectNativeStateNativeMedia(profile, project);
 	validateFramescaperProjectNativeMedia(profile, project);
-	return project as unknown as FramescaperProjectNativeMedia;
+	return project as FramescaperProjectNativeMedia;
 }
 
 interface NativeSourceState { readonly characteristics: unknown; readonly imageSequence: unknown }

@@ -38,7 +38,7 @@ type ExactRangeResolver = (
 ) => Readonly<FramescaperVideoExportRangeRetime>;
 // The JavaScript implementation accepts exact records, but inference sees its
 // default string argument as string-only.
-const resolveExactRange = resolveVideoExportRange as unknown as ExactRangeResolver;
+const resolveExactRange = resolveVideoExportRange as ExactRangeResolver;
 
 export interface FramescaperVideoExportDispatchDecisionRetime {
 	readonly strategy: FramescaperVideoExportDispatchStrategyRetime;

@@ -94,7 +94,7 @@ export function framescaperSelectedOpenFxFrozenFrameResolverNativeMedia(
 ): NonNullable<FramescaperSelectedOpenFxExecutionNativeMedia['resolveFrozenFrame']> {
 	return async (fallback, _effect, outputOrdinal, signal) => {
 		const source = plan.sources.find(({ sourceId }) => sourceId === fallback.externalMediaSourceId);
-		const timing = source?.timing as unknown as Readonly<{ readonly frameCount?: unknown }> | undefined;
+		const timing = source?.timing as Readonly<{ readonly frameCount?: unknown }> | undefined;
 		if (!source || source.contentSha256 !== fallback.renderedAssetSha256
 			|| timing?.frameCount !== fallback.frameCount || outputOrdinal >= fallback.frameCount) return null;
 		try {

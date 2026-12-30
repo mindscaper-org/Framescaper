@@ -444,5 +444,5 @@ function acknowledgementRecord(value: unknown): Readonly<{
 		|| !Number.isSafeInteger(record.nextOffset) || typeof record.complete !== 'boolean') {
 		throw new TypeError('Framescaper desktop baseline body acknowledgement changed shape.');
 	}
-	return record as unknown as Readonly<{ bodyIndex: number; nextOffset: number; complete: boolean }>;
+	return record as Readonly<{ bodyIndex: number; nextOffset: number; complete: boolean }>;
 }

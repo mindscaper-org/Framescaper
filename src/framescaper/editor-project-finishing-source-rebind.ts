@@ -6,7 +6,7 @@ import { rebindFramescaperVisualSourceIdentitiesVisual } from './editor-project-
 export function rebindFramescaperSourceIdentitiesFinishing(
 	project: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	rebindFramescaperVisualSourceIdentitiesVisual(project, sourceIdMap);
 	if (![...sourceIdMap].some(([before, after]) => before !== after)) return;
 	for (const field of ['videoSourceColorInterpretations', 'videoProcessorStacks', 'videoMotionAnalyses']) {

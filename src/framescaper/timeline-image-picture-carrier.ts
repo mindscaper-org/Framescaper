@@ -9,11 +9,11 @@ import { validateFramescaperProjectNativeMedia, type FramescaperProjectNativeMed
 
 /** Retain image timing/range authority as transparent nativeMedia visual nodes. */
 export function createTimelineImagePictureCarrier(project: Readonly<Record<string, unknown>>): FramescaperProjectNativeMedia {
-	const foundation = framescaperProjectNativeMediaFoundationShapeTimelineImage(project) as unknown as Record<string, unknown>;
+	const foundation = framescaperProjectNativeMediaFoundationShapeTimelineImage(project) as Record<string, unknown>;
 	const imageClips = records(project.clips, 'timelineImage export clips')
 		.filter(({ kind }) => kind === 'image')
 		.map((clip) => normalizeFramescaperImageClipV1(clip));
-	if (imageClips.length === 0) return foundation as unknown as FramescaperProjectNativeMedia;
+	if (imageClips.length === 0) return foundation as FramescaperProjectNativeMedia;
 	const imagesBySourceId = new Map(records(project.sources, 'timelineImage export sources')
 		.filter(({ kind }) => kind === 'image')
 		.map((source) => {
@@ -79,7 +79,7 @@ export function createTimelineImagePictureCarrier(project: Readonly<Record<strin
 		FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, foundation,
 	);
 	validateFramescaperProjectNativeMedia(FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, foundation);
-	return foundation as unknown as FramescaperProjectNativeMedia;
+	return foundation as FramescaperProjectNativeMedia;
 }
 
 function rational(value: unknown, name: string): Readonly<{ readonly num: number; readonly den: number }> {

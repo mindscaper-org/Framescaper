@@ -330,7 +330,7 @@ function expectedArtifactPaths(target, runtimeNames) {
 async function runtimeInputs(value, target) {
 	if (!Array.isArray(value)) throw new TypeError('OpenFX runtime-library paths must be an array.');
 	const paths = [];
-	for (const path of value) paths.push((await canonicalPath(path, 'runtime library')));
+	for (const path of value) paths.push(await canonicalPath(path, 'runtime library'));
 	paths.sort((left, right) => compare(basename(left), basename(right)));
 	expectedArtifactPaths(target, paths.map((path) => basename(path)));
 	return paths;
@@ -492,8 +492,7 @@ function canonicalJson(value) { return Buffer.from(`${JSON.stringify(value, null
 function sha256(value) { return createHash('sha256').update(value).digest('hex'); }
 function compare(left, right) { return left < right ? -1 : left > right ? 1 : 0; }
 function deepFreeze(value) {
-	if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
-	if (ArrayBuffer.isView(value)) return value;
+	if (!value || typeof value !== 'object' || Object.isFrozen(value) || ArrayBuffer.isView(value)) return value;
 	for (const child of Object.values(value)) deepFreeze(child);
 	return Object.freeze(value);
 }
