@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBundledVideoWorkerClient, type BundledVideoWorkerPort } from '../src/common/editor/wmv/wmv-worker-client.ts';
 import { createLegacyVideoEditingFile } from '../src/common/editor/wmv/legacy-video-import.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 class TestWorker extends EventTarget implements BundledVideoWorkerPort {
 	terminated = 0;
@@ -110,8 +111,7 @@ test('import releases the codec worker before verifying the returned editing vid
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: IngestWorker });
 	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'Worker', descriptor);
-		else Reflect.deleteProperty(globalThis, 'Worker');
+		restoreTestProperty(globalThis, 'Worker', descriptor);
 	});
 	await assert.rejects(createLegacyVideoEditingFile(
 		new File([Uint8Array.of(1)], 'original.mpg'), new AbortController().signal, true,

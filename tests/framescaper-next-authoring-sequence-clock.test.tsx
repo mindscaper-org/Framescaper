@@ -12,6 +12,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
 import { bindFramescaperSelectedAuthoringController } from '../src/framescaper/editor-selected-finishing-authoring-controller.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const entry of ['seconds', 'samples'] as const) test(`dissolve ${entry} entry uses its owning clocks`, async () => {
 	const sampleRate = entry === 'samples' ? 44_100 : 48_000;
@@ -66,7 +67,6 @@ for (const entry of ['seconds', 'samples'] as const) test(`dissolve ${entry} ent
 	} finally {
 		await act(async () => root.unmount()); dom.restore();
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreTestProperty(globalThis, 'MutationObserver', previousObserver);
 	}
 });

@@ -12,6 +12,7 @@ import { MediaAssetChunkRecords } from '../src/common/editor/storage/media-asset
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('fresh fallback storage resumes an encoded tail intent before a shorter reappend', async () => {
 	const memory = getMemoryDatabase(uniqueName());
@@ -81,8 +82,7 @@ test('ordinary raw PCM operations never enter the Framescaper cross-context lock
 		assert.equal(await repository.remove(record), true);
 		assert.equal(requests, 0);
 	} finally {
-		if (descriptor) Object.defineProperty(navigatorValue, 'locks', descriptor);
-		else Reflect.deleteProperty(navigatorValue, 'locks');
+		restoreTestProperty(navigatorValue, 'locks', descriptor);
 	}
 });
 

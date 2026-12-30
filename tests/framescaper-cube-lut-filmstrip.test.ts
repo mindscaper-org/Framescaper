@@ -8,6 +8,7 @@ import { createFramescaperProjectFinishing } from '../src/framescaper/editor-pro
 import { createFramescaperSelectedTimelineFilmstripFinishing as filmstrip } from '../src/framescaper/editor-selected-finishing-timeline-filmstrip.ts';
 import { parseCubeLutV1 } from '../src/common/imaging/cube-lut-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const TEXT = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const parsed = parseCubeLutV1(TEXT), body = new TextEncoder().encode(TEXT);
@@ -50,7 +51,7 @@ function surfaces(t: TestContext, clearFailure?: unknown) {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	} });
 	t.after(() => { for (const [key, descriptor] of previous) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	return { writes, outputs, readbacks, armCleanupFailure() { armed = true; }, get clears() { return clears; } };
 }

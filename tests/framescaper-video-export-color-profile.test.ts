@@ -9,6 +9,7 @@ import { createFramescaperVideoExportStrategyFinishing } from '../src/framescape
 import type { CreateFramescaperVideoExportSupplementalPictureExecutionFinishing } from '../src/framescaper/video-export-exact-execution-finishing.ts';
 import type { ProductVideoExportStrategyEncodeRequest } from '../src/common/editor/controller/export/product-video-export-strategy.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Record<string, unknown>;
 
@@ -29,10 +30,8 @@ for (const space of ['srgb', 'rec709'] as const) for (const keyed of [false, tru
 			assert.equal(decision.bitrate, 737, 'color propagation does not rewrite quality');
 			assert.equal(decision.codec, 'avc1.4d001e');
 		} finally {
-			if (previousEncoder) Object.defineProperty(globalThis, 'VideoEncoder', previousEncoder);
-			else Reflect.deleteProperty(globalThis, 'VideoEncoder');
-			if (previousFrame) Object.defineProperty(globalThis, 'VideoFrame', previousFrame);
-			else Reflect.deleteProperty(globalThis, 'VideoFrame');
+			restoreTestProperty(globalThis, 'VideoEncoder', previousEncoder);
+			restoreTestProperty(globalThis, 'VideoFrame', previousFrame);
 		}
 	});
 }
@@ -149,8 +148,8 @@ async function withEncoderGlobals(consume: () => Promise<void>) {
 		Object.defineProperty(globalThis, value2, { configurable: true, value: class {} });
 	}
 	try { await consume(); } finally {
-		if (encoder) Object.defineProperty(globalThis, 'VideoEncoder', encoder); else Reflect.deleteProperty(globalThis, 'VideoEncoder');
-		if (frame) Object.defineProperty(globalThis, 'VideoFrame', frame); else Reflect.deleteProperty(globalThis, 'VideoFrame');
+		restoreTestProperty(globalThis, 'VideoEncoder', encoder);
+		restoreTestProperty(globalThis, 'VideoFrame', frame);
 	}
 }
 

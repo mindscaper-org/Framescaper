@@ -9,6 +9,7 @@ import {
 	createFramescaperNativeImageSequenceSourceResolver,
 	type FramescaperNativeImageSequenceSourceAsset,
 } from '../src/common/editor/ui/framescaper-native-image-sequence-source-resolver.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const SOURCE_ID = 'sequence-source';
 const CLIP_ID = 'sequence-clip';
@@ -242,8 +243,7 @@ test('default native sequence presentation passes the assembled RGBA frame to th
 		assert.equal(copied, 2 * frameBytes);
 	} finally {
 		await resolver.dispose();
-		if (prior) Object.defineProperty(globalThis, 'ImageData', prior);
-		else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreTestProperty(globalThis, 'ImageData', prior);
 	}
 });
 

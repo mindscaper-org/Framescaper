@@ -19,6 +19,7 @@ import { createFramescaperNativeProjectActionSubsetRuntime } from '../src/common
 import type { FramescaperNativeOpenFxAuthoringRuntimeNativeMedia } from '../src/framescaper/editor-native-openfx-action.ts';
 import type { FramescaperOpenFxAuthoringModelNativeMedia } from '../src/framescaper/editor-native-openfx-authoring-model.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('mounted delivery form defaults to the sequence cadence and retains exact overrides and required alpha', async () => {
 	const dom = installTestDom();
@@ -289,8 +290,7 @@ function installTestDom(): TestDom {
 		},
 		restore() {
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		},
 	});

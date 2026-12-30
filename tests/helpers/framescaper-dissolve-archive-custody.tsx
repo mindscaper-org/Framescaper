@@ -16,6 +16,7 @@ import { videoPreviewBenchmarkMedia } from '../browser/fixtures/video-preview-be
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './react-test-dom.ts';
 import { currentReviewedVideoProject, reviewedVideoProjectCustody } from './reviewed-video-project-custody.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 type Editor = Awaited<ReturnType<typeof reviewedVideoProjectCustody>>;
 
@@ -107,8 +108,7 @@ export async function mountDissolveCustody(context: TestContext, f: Editor, clip
 		try { await act(async () => { await pending; root.unmount(); }); }
 		finally {
 			dom.restore(); globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-			else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreTestProperty(globalThis, 'MutationObserver', previousObserver);
 		}
 	});
 	const render = async () => {

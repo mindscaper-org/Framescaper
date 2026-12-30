@@ -6,6 +6,7 @@ import { registerHooks } from 'node:module';
 import { resolveVideoBurnInStage, videoBurnInCueBoxHeight } from '../src/common/editor/video-caption-burn-in.ts';
 import { normalizeVideoCaptionTrackV1 } from '../src/common/editor/video-caption-track-v27.ts';
 import { resolveFramescaperCaptionBurnInStage } from '../src/framescaper/video-caption-delivery.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const sampleRate = 48_000;
 const canvas = { width: 1280, height: 720 };
@@ -72,7 +73,7 @@ test('caption raster reuses the active layout height between boundaries and on r
 	for (const [name, value] of Object.entries(overrides)) {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
-		context.after(() => { if (previous) Object.defineProperty(globalThis, name, previous); else Reflect.deleteProperty(globalThis, name); });
+		context.after(() => { restoreTestProperty(globalThis, name, previous); });
 	}
 	const raster = await createFramescaperCaptionRaster(stage, canvas.width, canvas.height, new AbortController().signal);
 	const reduce = Array.prototype.reduce;

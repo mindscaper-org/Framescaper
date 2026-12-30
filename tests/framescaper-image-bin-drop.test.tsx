@@ -13,6 +13,7 @@ import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-p
 import { createFramescaperBaselineImageFixture } from './helpers/framescaper-baseline-image-fixture.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function dropImage(context: TestContext, trackId: string | null, locked = false, timelineStartFrame = 48_000) {
 	const dom = installReactTestDom();
@@ -80,7 +81,7 @@ async function dropImage(context: TestContext, trackId: string | null, locked = 
 		await act(async () => root.unmount());
 		for (const [index, key] of listeners.entries()) {
 			const descriptor = former[index];
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		restoreActEnvironment();
 	}

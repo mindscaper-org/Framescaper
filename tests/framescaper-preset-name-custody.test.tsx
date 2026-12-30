@@ -17,6 +17,7 @@ import { createFramescaperScapeNativeRuntime } from '../src/framescaper/editor-s
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const firstName of ['Café', 'Cafe\u0301']) test(`preset ${JSON.stringify(firstName)} crosses the production dialog, controller, history and Scape model custody`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -43,7 +44,7 @@ for (const firstName of ['Café', 'Cafe\u0301']) test(`preset ${JSON.stringify(f
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React }); globals.IS_REACT_ACT_ENVIRONMENT = true;
 	cleanupView = async () => {
 		unsubscribe(); await act(async () => { root.unmount(); });
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', priorReact);
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
 	};
 	const pending: Promise<unknown>[] = [];

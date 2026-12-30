@@ -11,6 +11,7 @@ import { snapshotFramescaperNativeImageSequenceImportRequestNativeMedia as impor
 	snapshotFramescaperNativeRenderDeliveryRequestNativeMedia as deliveryRequest } from '../src/framescaper/editor-native-project-action-requests.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const surface of ['image-sequence-import', 'render-queue-enqueue'] as const) {
 	for (const [num, den, expected] of [[48, 2, { num: 24, den: 1 }],
@@ -51,7 +52,7 @@ for (const surface of ['image-sequence-import', 'render-queue-enqueue'] as const
 				else assert.doesNotMatch(dom.container.textContent, /exact reduced rational/u);
 			} finally {
 				await act(async () => root.unmount()); restoreActEnvironment();
-				if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+				restoreTestProperty(globalThis, 'React', previousReact);
 				dom.restore();
 			}
 		});

@@ -24,6 +24,7 @@ import {
 	type FramescaperProject,
 } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PROJECT_ID = 'framescaper-desktop-conditional-publication';
 
@@ -139,8 +140,7 @@ test('Framescaper desktop conditional saves publish and compare against main aut
 				&& error.operation === 'delete' && error.projectId === PROJECT_ID);
 		assert.equal(await session.readProjectBundle(PROJECT_ID), null);
 	} finally {
-		if (priorDesktop) Object.defineProperty(globalThis, 'framescaperDesktop', priorDesktop);
-		else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreTestProperty(globalThis, 'framescaperDesktop', priorDesktop);
 		await store.close();
 		await session.close();
 		await main.close();

@@ -22,6 +22,7 @@ import { framescaperProjectFinishingFoundationShapeNativeMedia } from '../src/fr
 import { createFramescaperProjectUnifiedExactRenderPlanV16 } from '../src/framescaper/editor-project-unified-render-plan-v16.ts';
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from '../src/framescaper/video-export-visual-freshness-finishing.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const text = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const lut = parseCubeLutV1(text), lutBytes = new TextEncoder().encode(text);
@@ -77,7 +78,7 @@ function dom(t: TestContext) {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	} });
 	t.after(() => { for (const [key, descriptor] of descriptors) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	return writes;
 }

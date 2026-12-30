@@ -25,6 +25,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
 import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PUBLICATION_ID = 'ab'.repeat(24);
 
@@ -204,8 +205,7 @@ test('renderer neither reloads nor uploads a body retained by main', async (cont
 		value: Object.freeze({ v1: Object.freeze({ projectLibrary: bridge }) }),
 	});
 	context.after(() => {
-		if (priorDesktop) Object.defineProperty(globalThis, 'framescaperDesktop', priorDesktop);
-		else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreTestProperty(globalThis, 'framescaperDesktop', priorDesktop);
 	});
 	const renderer = await connectFramescaperDesktopProjectLibraryRenderer(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE, store,

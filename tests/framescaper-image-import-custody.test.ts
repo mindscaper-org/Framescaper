@@ -19,6 +19,7 @@ import { ordinaryImageResourceFixture } from './helpers/ordinary-image-resource-
 import { singleFramePosterApng, twoFramePosterApng } from './helpers/single-frame-poster-apng.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createPngFixture } from './helpers/png-fixture.mjs';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const fixtures = [
 	...(['png', 'jpeg', 'gif', 'webp', 'bmp'] as const).map(format => ({ name: `ordinary.${format}`, format,
@@ -142,7 +143,7 @@ for (const occupied of [false, true]) test(`Generate > Add Images stays in the s
 function installDecodedFrames(context: TestContext, fixture: Fixture) {
 	const saved = ['ImageDecoder', 'OffscreenCanvas'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	context.after(() => { for (const [key, descriptor] of saved) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	let opened = 0, closed = 0, framesClosed = 0;
 	class Decoder {

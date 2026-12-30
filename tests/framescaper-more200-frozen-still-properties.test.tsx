@@ -11,6 +11,7 @@ import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-p
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const duration of [24_000, 192_000]) test(`frozen Properties commits ${duration} samples through native still timing`, async () => {
 	const project = createFramescaperProject(PROFILE, { id: 'frozen-properties', primarySequenceId: 'main',
@@ -46,6 +47,6 @@ for (const duration of [24_000, 192_000]) test(`frozen Properties commits ${dura
 		assert.equal(dom.container.querySelector('[data-clip-properties-drawer="fading"]'), null);
 	} finally {
 		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 	}
 });

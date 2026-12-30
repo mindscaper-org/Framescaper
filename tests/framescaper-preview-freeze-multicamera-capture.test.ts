@@ -8,6 +8,7 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { planFramescaperMulticameraCommandSequence } from '../src/framescaper/editor-project-sequence-multicam.ts';
 import { framescaperSelectedFreezeCaptureFinishingFor } from '../src/framescaper/editor-selected-finishing-freeze-capture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const mode of ['ordinary', 'initial', 'switched'] as const) {
 	void test(`preview Freeze captures the ${mode} camera without changing the authored clip source`, async context => {
@@ -23,8 +24,8 @@ for (const mode of ['ordinary', 'initial', 'switched'] as const) {
 			constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 		} });
 		context.after(() => {
-			if (priorDocument) Object.defineProperty(globalThis, 'document', priorDocument); else Reflect.deleteProperty(globalThis, 'document');
-			if (priorImageData) Object.defineProperty(globalThis, 'ImageData', priorImageData); else Reflect.deleteProperty(globalThis, 'ImageData');
+			restoreTestProperty(globalThis, 'document', priorDocument);
+			restoreTestProperty(globalThis, 'ImageData', priorImageData);
 		});
 		const { capture, renders } = await boundCapture(project, cleanup => context.after(cleanup));
 		const result = await capture.capture({ projectId: project.id, projectRevision: project.revision,

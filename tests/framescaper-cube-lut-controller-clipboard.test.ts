@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createClipboardEditService, type ClipboardEditProject, type ClipboardEditState } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
 import { bindControllerEditClipboardRuntime, resolveControllerProjectRuntime } from '../src/common/editor/controller/document/project-runtime.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-project-runtime-selection.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
@@ -18,6 +17,7 @@ import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from
 import { parseCubeLutV1 } from '../src/common/imaging/cube-lut-v1.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 type ControllerOptions = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -55,7 +55,7 @@ test('the current controller clipboard copies, switches tabs, closes its origin 
 	let active = origin, ids = 0;
 	const session = selected.createSessionController();
 	session.openProject(origin); session.openProject(destination);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const state: ClipboardEditState = { selectedTrackId: 'video-track', selectedClipId: 'video-clip', clipboard: null };
 	const service = createClipboardEditService({ lifetime, state, copy: { noSilencesFound: 'None', track: 'Track' }, session,
 		getProject: () => selected.projectForCommandConsumers(active) as ClipboardEditProject,

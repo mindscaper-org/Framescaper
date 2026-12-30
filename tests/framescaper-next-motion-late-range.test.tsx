@@ -13,11 +13,11 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { bindFramescaperMotionAnalysisActionsFinishing, createFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the Motion Tracking menu can analyze a short window after the first4096source frames', async context => {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let project = createFramescaperProject(PROFILE, { id: 'long-motion', sources: [createVideoSource({
 		id: 'camera', storageKey: 'camera.mp4', contentSha256: 'ab'.repeat(32),

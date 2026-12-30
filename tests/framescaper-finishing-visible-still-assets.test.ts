@@ -6,6 +6,7 @@ import { createVideoTrack } from '../src/common/editor/project-media-factory.ts'
 import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectFinishing } from '../src/framescaper/editor-project-finishing.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function timeline(visibility: 'visible' | 'hidden' | 'unsoloed') {
 	const rate = { num: 30, den: 1 };
@@ -39,7 +40,7 @@ function browserSurfaces(t: TestContext) {
 	Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: () => assert.fail('offline media cannot be decoded') });
 	t.after(() => {
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 }

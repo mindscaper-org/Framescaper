@@ -12,6 +12,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../../src/frames
 import { createFramescaperProjectStore } from '../../src/framescaper/editor-project-store.ts';
 import { createFramescaperProject, type FramescaperProject } from '../../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
+import { restoreTestProperty } from './test-property-override.ts';
 
 type Store = ReturnType<typeof createFramescaperProjectStore>;
 export type Method = (...args: readonly unknown[]) => unknown;
@@ -197,8 +198,7 @@ export function installGlobal(context: TestContext, descriptor: PropertyDescript
 		RESTORED.add(context);
 		const prior = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');
 		context.after(() => {
-			if (prior) Object.defineProperty(globalThis, 'framescaperDesktop', prior);
-			else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+			restoreTestProperty(globalThis, 'framescaperDesktop', prior);
 		});
 	}
 	Object.defineProperty(globalThis, 'framescaperDesktop', descriptor);

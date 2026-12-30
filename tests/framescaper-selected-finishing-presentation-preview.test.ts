@@ -13,6 +13,7 @@ import { applyFramescaperProjectCommandTimelineImage } from '../src/framescaper/
 import { createFramescaperSelectedVisualPreviewSessionFinishing as createSession } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
 import { createFramescaperSelectedVisualPreviewSessionTimelineImage as createImageSession } from '../src/framescaper/editor-selected-timeline-image-image-preview.ts';
 import { assetStore, imageClip, imageFixture } from './helpers/framescaper-timeline-image-preview-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -33,8 +34,7 @@ function useDom(context: TestContext, still?: Readonly<{
 		const previous = Object.getOwnPropertyDescriptor(root, key);
 		Object.defineProperty(root, key, { configurable: true, writable: true, value });
 		context.after(() => {
-			if (previous) Object.defineProperty(root, key, previous);
-			else Reflect.deleteProperty(root, key);
+			restoreTestProperty(root, key, previous);
 		});
 	}
 	return painted;

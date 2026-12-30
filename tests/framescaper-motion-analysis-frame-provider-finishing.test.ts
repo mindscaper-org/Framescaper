@@ -16,6 +16,7 @@ import type {
 import {
 	createFramescaperMotionAnalysisFrameProviderFinishing as createFrameProvider,
 } from '../src/framescaper/editor-motion-analysis-frame-provider-finishing.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Record<string, unknown>;
 type Request = FramescaperMotionAnalysisFrameRequestFinishing;
@@ -523,8 +524,7 @@ async function withBrowserImageGlobals<T>(fixture: Readonly<{
 		return await body();
 	} finally {
 		for (const [name, descriptor] of originals) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	}
 }

@@ -12,8 +12,9 @@ import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/fr
 import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { framescaperNativeRendererSnapshot, framescaperNativeQueueRow,
 	createFramescaperNativeServicesBridgeFixture } from './helpers/framescaper-native-services-surface-fixture.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const noop = () => undefined;
 
@@ -57,7 +58,7 @@ test('native queue displays localized state while retaining the state-owned acti
 });
 
 test('OpenFX registry state labels translate in both table and filter, preserving plugin identities', async () => {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const actEnvironment = captureReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React }); actEnvironment.enable();
@@ -73,6 +74,6 @@ test('OpenFX registry state labels translate in both table and filter, preservin
 		assert.match(dom.container.textContent, /Authored.PluginAuthored VendorGefunden/u);
 	} finally {
 		await act(async () => root.unmount()); actEnvironment.restore();
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore();
+		restoreTestProperty(globalThis, 'React', priorReact); dom.restore();
 	}
 });

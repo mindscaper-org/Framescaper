@@ -8,6 +8,7 @@ import { FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src
 import { createFramescaperProjectFinishing } from '../src/framescaper/editor-project-finishing.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing as createSession } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
 import { materializeDrawables } from '../src/framescaper/selected-finishing-preview-drawables.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const rate = { num: 25, den: 1 };
 
@@ -39,8 +40,7 @@ function installCanvas(t: TestContext) {
 	} });
 	t.after(() => {
 		for (const [key, descriptor] of Object.entries(previous)) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	return canvases;

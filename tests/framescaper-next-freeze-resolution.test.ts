@@ -5,6 +5,7 @@ import { bindFramescaperPreviewFreezeCapture } from '../src/common/editor/ui/wor
 import { framescaperSelectedFreezeCaptureFinishingFor } from '../src/framescaper/editor-selected-finishing-freeze-capture.ts';
 import { captureVideoPreviewProgramFreezeFrame } from '../src/common/editor/ui/workspace/video-preview-freeze-program.ts';
 import { uploadVideoTexture } from '../src/common/editor/ui/video-preview-video-textures.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('the real freeze capture binding renders programme dimensions and restores preview quality', async () => {
 	const priorDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -40,8 +41,8 @@ test('the real freeze capture binding renders programme dimensions and restores 
 		assert.deepEqual(rendered[1], { referenceWidth: 4, referenceHeight: 2, previewResolution: 'quarter', reusePresentedMedia: true });
 	} finally {
 		release();
-		if (priorDocument) Object.defineProperty(globalThis, 'document', priorDocument); else Reflect.deleteProperty(globalThis, 'document');
-		if (priorImageData) Object.defineProperty(globalThis, 'ImageData', priorImageData); else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreTestProperty(globalThis, 'document', priorDocument);
+		restoreTestProperty(globalThis, 'ImageData', priorImageData);
 	}
 });
 

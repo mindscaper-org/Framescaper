@@ -16,6 +16,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-external-display-native-fixture.ts';
 import { waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const TELEMETRY = Object.freeze({ positionFrame: 0, transportState: 'stopped', playbackRate: 1 });
 
@@ -109,11 +110,9 @@ async function mountPreview(
 			try { await act(async () => root.unmount()); }
 			finally {
 				canvasPrototype.getBoundingClientRect = bounds;
-				if (previousContext) Object.defineProperty(canvasPrototype, 'getContext', previousContext);
-				else Reflect.deleteProperty(canvasPrototype, 'getContext');
+				restoreTestProperty(canvasPrototype, 'getContext', previousContext);
 				for (const [key, descriptor] of originals) {
-					if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-					else Reflect.deleteProperty(globalThis, key);
+					restoreTestProperty(globalThis, key, descriptor);
 				}
 				dom.restore();
 				await native.dispose();

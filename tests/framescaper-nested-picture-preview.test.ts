@@ -16,6 +16,7 @@ import { applyFramescaperProjectCommandFinishing } from '../src/framescaper/edit
 import { framescaperProjectForRuntimeConsumersFinishing } from '../src/framescaper/editor-project-finishing-runtime.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperSelectedVisualPreviewSessionFinishing as createSession } from '../src/framescaper/editor-selected-finishing-visual-preview.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const rate = { num: 25, den: 1 };
 const childStart = 48_000;
@@ -88,8 +89,7 @@ async function openPicture(t: TestContext, project: FramescaperProjectFinishing)
 	} } });
 	t.after(() => {
 		for (const [key, descriptor] of canvasGlobals) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	const written: number[][] = [];

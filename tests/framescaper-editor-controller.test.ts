@@ -23,6 +23,7 @@ import {
 } from '../src/framescaper/editor-project-environment.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Record<string, unknown>;
 type Sequences = Record<string, (...args: never[]) => unknown>;
@@ -169,8 +170,7 @@ test('controller teardown retires its native OpenFX window listener', async (con
 	const remove = context.mock.method(scope, 'removeEventListener');
 	Object.defineProperty(globalThis, 'window', { configurable: true, value: scope });
 	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'window', previous);
-		else Reflect.deleteProperty(globalThis, 'window');
+		restoreTestProperty(globalThis, 'window', previous);
 	});
 	installBridge(context, { ...desktopBridge(), openOpenFxFrameSession: async () => null });
 	const controller = createFramescaperAudioEditorController(owningEnvironment) as unknown as Data;

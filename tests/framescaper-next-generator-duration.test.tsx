@@ -11,7 +11,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-p
 import GeneratorClipPropertiesBody from '../src/common/editor/ui/inspector/GeneratorClipPropertiesBody.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('NP021: generated title duration cannot display or commit beyond its authored source end', async context => {
@@ -26,7 +26,7 @@ test('NP021: generated title duration cannot display or commit beyond its author
 	await authoring.run('video-title');
 	const original = controller.project; assert.ok(original); const clip = original.clips.at(-1); assert.ok(clip);
 	const runtime = createEditorProjectRuntimeSelection(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async () => {
 		assert.ok(controller.project);

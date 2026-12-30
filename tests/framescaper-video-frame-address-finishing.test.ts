@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createFramescaperVideoFrameAddressFinishing } from
 	'../src/framescaper/video-frame-address-finishing.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('concurrent frame resolves share decoder creation and account for one cache entry', async () => {
 	let releaseDecoder!: () => void;
@@ -210,8 +211,7 @@ for (const [resolution, timingKind] of [
 	} finally {
 		await addressing.dispose();
 		for (const [name, descriptor] of originals) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	}
 });

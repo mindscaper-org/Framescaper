@@ -12,6 +12,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
 import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Record<string, unknown>;
 const THRESHOLD = SCAPE_ARCHIVE_LIMITS.maximumExpandedBytes;
@@ -179,8 +180,7 @@ async function library(context: TestContext) {
 	Object.defineProperty(globalThis, 'framescaperDesktop', { configurable: true, enumerable: true,
 		value: Object.freeze({ v1: Object.freeze({ projectLibrary: api }) }) });
 	context.after(() => {
-		if (prior) Object.defineProperty(globalThis, 'framescaperDesktop', prior);
-		else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreTestProperty(globalThis, 'framescaperDesktop', prior);
 	});
 	const reconnect = async () => {
 		const renderer = await connectFramescaperDesktopProjectLibraryRenderer(PROFILE, store);

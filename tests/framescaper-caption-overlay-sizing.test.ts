@@ -10,6 +10,7 @@ import { createFramescaperPlaybackProjectService } from '../src/framescaper/edit
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { resolveFramescaperCaptionBurnInStage } from '../src/framescaper/video-caption-delivery.ts';
 import { createFramescaperVideoExportStrategy } from '../src/framescaper/video-export-strategy.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const sampleRate = 48_000;
 const canvas = { width: 640, height: 360 };
@@ -50,8 +51,7 @@ void test('browser burn-in admits an overlapping subtitle stack only if its line
 		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, { configurable: true, value });
 		context.after(() => {
-			if (previous) Object.defineProperty(globalThis, name, previous);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, previous);
 		});
 	}
 	const stage = resolveFramescaperCaptionBurnInStage(track, range, canvas, sampleRate);

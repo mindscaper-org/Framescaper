@@ -15,6 +15,7 @@ import { deferred } from './helpers/async-test-control.ts';
 import { createFixture, encodedOnlySessionRequest, encodedPacket, rawOnlySessionRequest, rawPacket, restartedCoordinator } from './helpers/framescaper-capture-creation-recovery-fixture.ts';
 import { captureStore, incompleteCaptureStore } from './helpers/framescaper-capture-composition-store-fixture.ts';
 import { testStartAdmission, webVcrBridge } from './helpers/framescaper-capture-composition-web-vcr-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const SHA = 'ab'.repeat(32);
 
@@ -495,8 +496,7 @@ function installPreviewAudioContext() {
 	}
 	Object.defineProperty(globalThis, 'AudioContext', { configurable: true, value: PreviewAudioContext });
 	return () => {
-		if (descriptor) Object.defineProperty(globalThis, 'AudioContext', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioContext');
+		restoreTestProperty(globalThis, 'AudioContext', descriptor);
 	};
 }
 

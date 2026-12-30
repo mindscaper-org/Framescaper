@@ -8,6 +8,7 @@ import { planImageGeometryV1 } from '../src/common/editor/imaging/image-geometry
 import { imageDevelopHandoffRecipeSha256V1 } from '../src/common/editor/image-develop-handoff-provenance-v1.ts';
 import { openFramescaperCurrentImageFrameSource } from '../src/framescaper/timeline-image-current-frame-source.ts';
 import { editableImageFixture, PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const cube of [undefined, false, true]) test(`real selected bin and filmstrip evaluate saved natural crop with Cube ${String(cube)}`, async () => {
 	const f = editableImageFixture({ cube }), signal = new AbortController().signal;
@@ -59,7 +60,7 @@ function dom(t: TestContext) {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	} });
 	t.after(() => { for (const [key, descriptor] of descriptors) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	return writes;
 }

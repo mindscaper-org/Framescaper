@@ -5,6 +5,7 @@ import test from 'node:test';
 import type { UnifiedExactRenderRgbaFrameV13 } from '../src/common/editor/unified-exact-render-finishing-consumers-v13.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const LIVE = new AbortController().signal;
 const modes = [[], [createVideoEffect('white-balance-v1', { enabled: false })],
@@ -23,7 +24,7 @@ test('empty and disabled Frame routes admit closed bounded source state before c
 				await assert.rejects(applyVideoExactBrowserEffectsFinishing(value as UnifiedExactRenderRgbaFrameV13, effects, LIVE));
 			}
 		}
-	} finally { if (previous) Object.defineProperty(globalThis, 'document', previous); else Reflect.deleteProperty(globalThis, 'document'); }
+	} finally { restoreTestProperty(globalThis, 'document', previous); }
 	assert.equal(reads, 0); assert.equal(resources, 0);
 });
 

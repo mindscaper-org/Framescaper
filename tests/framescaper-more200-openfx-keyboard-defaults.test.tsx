@@ -12,6 +12,7 @@ import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/fr
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of [' ', 'Home', 'End', 'PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Escape', 'Enter', 'a']) test(`OpenFX owns ${JSON.stringify(key)} without stealing external navigation`, async () => {
 	const dom = installReactTestDom();
@@ -60,7 +61,7 @@ for (const key of [' ', 'Home', 'End', 'PageUp', 'PageDown', 'ArrowLeft', 'Arrow
 	} finally {
 		await act(async () => root.unmount());
 		restoreActEnvironment();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 		dom.restore();
 	}
 });

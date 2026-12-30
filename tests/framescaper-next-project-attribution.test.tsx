@@ -13,6 +13,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Warm the existing lazy panel before the mounted metadata tab selects it.
 await import('../src/common/editor/ui/workspace/ProjectAttributionTab.tsx');
@@ -39,7 +40,7 @@ test('NP024: the native generated-title project opens its Attribution tab with r
 		assert.equal(dom.container.textContent.includes('invalid source data'), false, 'a valid native generator must not invalidate all attribution');
 		assert.ok(dom.container.textContent.includes('No imported sources are currently used'), 'an authored title is generated media, not a legacy imported source');
 	} finally { await act(async () => root.unmount()); actEnvironment.restore();
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore(); }
+		restoreTestProperty(globalThis, 'React', priorReact); dom.restore(); }
 });
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

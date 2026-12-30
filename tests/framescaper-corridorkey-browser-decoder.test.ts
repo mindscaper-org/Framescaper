@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { createFullRasterKeyingVideoDecoder, KeyingBrowserVideoDecodeError } from '../src/common/editor/controller/assistance/internal/video/local-assistance-video-keying-decoder.ts';
 import type { LocalAssistanceVideoKeyingRun } from '../src/common/editor/controller/assistance/internal/video/local-assistance-video-keying-publication.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const run = { width: 2, height: 2, frameRate: { num: 25, den: 1 } } as LocalAssistanceVideoKeyingRun;
 const body = new Blob(['source'], { type: 'video/webm' });
@@ -69,8 +70,7 @@ function fixture(context: TestContext, options: { parent?: 'body' | 'documentEle
 		createElement: (name: string) => name === 'video' ? video : canvas,
 	} });
 	context.after(() => {
-		if (priorDocument) Object.defineProperty(globalThis, 'document', priorDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', priorDocument);
 	});
 	const revoked: string[] = [];
 	const revoke = URL.revokeObjectURL;

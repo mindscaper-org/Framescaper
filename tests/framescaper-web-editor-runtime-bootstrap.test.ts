@@ -15,6 +15,7 @@ import { loadTranslationCatalog } from '../src/common/i18n/translation-catalog.j
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface StorageLog {
 	opens: number;
@@ -97,8 +98,7 @@ function installBrowser(extra: Readonly<Record<string, unknown>> = {}): () => vo
 	}
 	return () => {
 		for (const [key, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	};
 }

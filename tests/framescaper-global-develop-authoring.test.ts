@@ -10,6 +10,7 @@ import { createFramescaperProjectFinishing, cloneFramescaperProjectFinishing } f
 import { applyFramescaperProjectCommandFinishing } from '../src/framescaper/editor-project-finishing-commands.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const SOURCE = [64, 128, 192, 127, 255, 224, 16, 255];
 function frame() { return { width: 2, height: 1, pixels: new Uint8Array(SOURCE) }; }
@@ -61,7 +62,7 @@ test('actual Frame dispatch refuses accessor and future global state without cal
 	try { for (const effects of [[input], [future], [{ ...createVideoEffect('tone-ladder-v1'), params }]]) {
 		await assert.rejects(applyVideoExactBrowserEffectsFinishing(frame(), effects, LIVE));
 	} } finally {
-		if (document) Object.defineProperty(globalThis, 'document', document); else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', document);
 	}
 	assert.equal(reads, 0); assert.equal(documentReads, 0);
 });
@@ -153,8 +154,8 @@ test('mixed old/new Frame stacks execute every authored GPU pass through the mai
 		assert.ok(final.error instanceof AggregateError); assert.deepEqual(final.error.errors, [null, cleanup]);
 		assert.equal(final.error.name, 'AbortError'); assert.equal((retainedOutput as Uint8Array | null)?.every(byte => byte === 0), true);
 	} finally {
-		if (nativeDocument) Object.defineProperty(globalThis, 'document', nativeDocument); else Reflect.deleteProperty(globalThis, 'document');
-		if (nativeImage) Object.defineProperty(globalThis, 'ImageData', nativeImage); else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreTestProperty(globalThis, 'document', nativeDocument);
+		restoreTestProperty(globalThis, 'ImageData', nativeImage);
 	}
 });
 

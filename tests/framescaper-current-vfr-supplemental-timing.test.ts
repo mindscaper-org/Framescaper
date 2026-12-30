@@ -23,6 +23,7 @@ import { createTimelineImagePictureCarrier } from '../src/framescaper/timeline-i
 import { createFramescaperVideoExportImageExecutionTimelineImageV16 } from '../src/framescaper/video-export-image-execution-timeline-image-v16.ts';
 import { createFramescaperVideoExportStrategyTimelineImage } from '../src/framescaper/video-export-strategy-timeline-image.ts';
 import { createFramescaperVideoExportVisualFreshnessFinishing } from '../src/framescaper/video-export-visual-freshness-finishing.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const RATE = Object.freeze({ num: 4, den: 1 });
 const BLUE = new Uint8Array([0,0,255,255,0,0,255,255,0,0,255,255,0,0,255,255]);
@@ -157,7 +158,7 @@ function canvas(t: TestContext) {
 	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: class {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	} });
-	t.after(() => { for (const [key, descriptor] of old) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } });
+	t.after(() => { for (const [key, descriptor] of old) { restoreTestProperty(globalThis, key, descriptor); } });
 	return writes;
 }
 

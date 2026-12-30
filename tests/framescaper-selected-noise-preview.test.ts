@@ -7,6 +7,7 @@ import test from 'node:test';
 import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
 import { renderVideoNoiseRgba } from '../src/common/editor/video-test-image-noise-rgba.ts';
 import { createSelectedFinishingNoisePreview } from '../src/framescaper/selected-finishing-noise-preview.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 	nodeId: 'visual:noise', modelId: 'noise-clip', modelKind: 'noise',
@@ -78,8 +79,7 @@ test('1080p noise paints complete seeded frames without another RGBA allocation'
 	} });
 	t.after(() => {
 		globalThis.Uint8ClampedArray = NativeClampedArray;
-		if (originalImageData) Object.defineProperty(globalThis, 'ImageData', originalImageData);
-		else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreTestProperty(globalThis, 'ImageData', originalImageData);
 	});
 	const digest = (pixels: Uint8Array | Uint8ClampedArray) => createHash('sha256').update(pixels).digest('hex');
 	const painted: string[] = [];

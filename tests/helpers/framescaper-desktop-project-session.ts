@@ -5,6 +5,7 @@ import { FramescaperDesktopProjectLibraryMain } from '../../desktop/framescaper-
 import { createFramescaperAudioEditorController, type FramescaperAudioEditorControllerPresentation } from '../../src/framescaper/editor-controller.ts';
 import type { FramescaperEditorProjectEnvironment } from '../../src/framescaper/editor-project-environment.ts';
 import { openFramescaperImageFixtureLibrary } from './framescaper-portable-timeline-image.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 interface SessionOptions {
 	readonly openEnvironment?: () => Promise<FramescaperEditorProjectEnvironment>;
@@ -42,8 +43,7 @@ export async function startFramescaperDesktopProjectSession(
 		value: Object.freeze({ v1: Object.freeze({ projectLibrary: bridge }) }),
 	});
 	const release = async () => {
-		if (previous) Object.defineProperty(globalThis, 'framescaperDesktop', previous);
-		else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreTestProperty(globalThis, 'framescaperDesktop', previous);
 		try { await session.close(); } finally { await main.close(); }
 	};
 	try {

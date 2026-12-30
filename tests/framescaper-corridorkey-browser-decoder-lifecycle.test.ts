@@ -7,6 +7,7 @@ import type { LocalAssistanceVideoKeyingRun } from '../src/common/editor/control
 import { createDesktopSelectedRangeBlob, retireDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
 import { DESKTOP_READ_PROFILE_SELECTED_RANGE } from '../src/common/editor/desktop-read-profile.ts';
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION } from '../src/common/editor/project-schema-identity.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PIXELS = [13, 27, 39, 255, 180, 210, 5, 255];
 const HASH = 'a'.repeat(64);
@@ -83,8 +84,7 @@ function fixture(context: TestContext, options: FixtureOptions = {}) {
 	const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: document });
 	context.after(() => {
-		if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', previousDocument);
 	});
 	context.mock.method(URL, 'createObjectURL', () => { events.push('create-url'); return OWNED_URL; });
 	context.mock.method(URL, 'revokeObjectURL', (url: string) => { events.push(`revoke:${url}`); });

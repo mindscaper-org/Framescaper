@@ -21,6 +21,7 @@ import { createFramescaperVideoExportVisualFreshnessFinishing } from '../src/fra
 import { createFramescaperSelectedExactFrameExecutionV16 } from '../src/framescaper/selected-finishing-exact-frame-execution-v16.ts';
 import type { SelectedExactFrameExecutionOptions } from '../src/framescaper/selected-finishing-exact-frame-contract.ts';
 import type { UnifiedExactRenderPlanV16 } from '../src/common/editor/unified-exact-render-plan-v16.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const TEXT = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const parsed = parseCubeLutV1(TEXT), body = new TextEncoder().encode(TEXT);
@@ -197,8 +198,8 @@ for (const legacyGrade of [false, true]) test(`the actual current session opts $
 		Object.assign(frame.mediaLayers[0].entries[0], { video: { drawable: {}, videoWidth: 2, videoHeight: 2, readyState: 4 } });
 		await session.renderExact!(frame); assert.deepEqual(written.at(-1), expected); await session.close!();
 	} finally {
-		if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor); else Reflect.deleteProperty(globalThis, 'document');
-		if (imageDescriptor) Object.defineProperty(globalThis, 'ImageData', imageDescriptor); else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreTestProperty(globalThis, 'document', documentDescriptor);
+		restoreTestProperty(globalThis, 'ImageData', imageDescriptor);
 	}
 });
 
@@ -214,7 +215,7 @@ test('actual current playing Session composes the CPU cube resource with its nam
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	} });
 	t.after(() => { for (const [key, descriptor] of descriptors) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	const original = liveFixture(true).project, clips = original.clips as readonly Readonly<Record<string, unknown>>[];
 	const native = cloneFramescaperProjectNativeMedia(NATIVE, { ...original,

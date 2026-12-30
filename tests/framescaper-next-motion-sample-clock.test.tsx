@@ -5,12 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionAnalysisControls } from '../src/common/editor/ui/dialogs/FramescaperFinishingPanels.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('motion ranges display sample format in the project PCM clock independently of source video fps', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
@@ -31,7 +31,7 @@ test('motion ranges display sample format in the project PCM clock independently
 		assert.equal(end.querySelectorAll('.timecode-digit').map(digit => digit.textContent).join(''), '000000044100');
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreTestProperty(globalThis, 'MutationObserver', observer);
 		dom.restore(); restoreActEnvironment();
 	}
 });

@@ -12,6 +12,7 @@ import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/fr
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const gesture of ['secondary', 'other-device', 'cancel', 'capture-loss'] as const) test(`OpenFX keeps one pen owner through ${gesture}`, async () => {
 	const dom = installReactTestDom();
@@ -76,7 +77,7 @@ for (const gesture of ['secondary', 'other-device', 'cancel', 'capture-loss'] as
 	} finally {
 		await act(async () => root.unmount());
 		restoreActEnvironment();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 		dom.restore();
 	}
 });

@@ -13,6 +13,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Current selection exports the focused clip after a normal timeline import', async context => {
 	const priorAudioContext = globalThis.AudioContext;
@@ -64,10 +65,8 @@ test('Current selection exports the focused clip after a normal timeline import'
 		assert.deepEqual(requests[0]?.range, { startFrame: 4_800, endFrame: 7_200 });
 	} finally {
 		await act(async () => root.unmount());
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-		if (previousAct) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
-		else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+		restoreTestProperty(globalThis, 'React', previousReact);
+		restoreTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
 		dom.restore();
 	}
 });

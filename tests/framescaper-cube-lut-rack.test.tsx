@@ -18,12 +18,13 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { reactProps } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const BODY = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const view = (value: unknown) => value as VideoEffectProject;
 for (const locale of ['en', 'de'] as const) test(`${locale}: the existing opted-in Frame rack authors a resource profile and persists authenticated immutable bytes before exact rendering`, async context => {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	context.after(() => { if (previous) Object.defineProperty(globalThis, 'React', previous); else Reflect.deleteProperty(globalThis, 'React'); });
+	context.after(() => { restoreTestProperty(globalThis, 'React', previous); });
 	let project = createFramescaperProjectFinishing(PROFILE, framescaperV20Options()), error = '', pending: Promise<unknown> | undefined;
 	const generation = new EditorProjectGeneration(); generation.activate(view(project).id);
 	const commit = (command: unknown) => { project = applyFramescaperProjectCommandFinishing(PROFILE, project, command); return view(project); };

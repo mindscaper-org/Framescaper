@@ -8,7 +8,7 @@ import FramescaperFinishingDialog from '../src/common/editor/ui/dialogs/Framesca
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { createFramescaperFinishingCommand } from '../src/common/editor/ui/framescaper-finishing-dialog-model.ts';
 import { createFramescaperMotionAnalysisActionsFinishing, bindFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
@@ -110,7 +110,7 @@ test('a pending outgoing caption file read cannot block or report into the next 
 });
 
 test('retired motion analysis cannot clear a replacement caption file operation', async context => {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let project = createFramescaperProject(PROFILE, { id: 'motion-owner', sources: [createVideoSource({
 		id: 'camera', storageKey: 'camera.mp4', contentSha256: 'ab'.repeat(32), sampleFrameCount: 48_000,

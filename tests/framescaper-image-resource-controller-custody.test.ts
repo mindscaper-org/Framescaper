@@ -10,6 +10,7 @@ import { cloneFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { ordinaryImageResourceFixture } from './helpers/ordinary-image-resource-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const format of ['png', 'jpeg', 'gif', 'webp', 'bmp'] as const) test(`Add Images refuses oversized ${format} before allocation without changing controller/history/store`, async context => {
 	const encoded = ordinaryImageResourceFixture(format === 'png' ? 'png-large' : `${format}-wide`);
@@ -22,8 +23,7 @@ for (const format of ['png', 'jpeg', 'gif', 'webp', 'bmp'] as const) test(`Add I
 	}
 	Object.defineProperty(globalThis, 'ImageDecoder', { configurable: true, value: AllocationSentinel });
 	context.after(() => {
-		if (originalDecoder) Object.defineProperty(globalThis, 'ImageDecoder', originalDecoder);
-		else Reflect.deleteProperty(globalThis, 'ImageDecoder');
+		restoreTestProperty(globalThis, 'ImageDecoder', originalDecoder);
 	});
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,

@@ -7,6 +7,7 @@ import { framescaperCandidateAuthoringActionRuntimeFor } from '../src/common/edi
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function fixture(fileService?: FramescaperSelectedImageFileServiceTimelineImage) {
 	const initial = createFramescaperProject(PROFILE, { id: 'outgoing' }); let project = initial, selected = 0, generation = 0;
@@ -103,8 +104,7 @@ test('project departure detaches an open browser picker before any late selectio
 		body: { append() { attached = true; } },
 	} });
 	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'document', descriptor);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', descriptor);
 	});
 	const current = fixture({ isDesktop: false });
 	const retired = assert.rejects(current.runtime.run('video-still'), { name: 'AbortError' });

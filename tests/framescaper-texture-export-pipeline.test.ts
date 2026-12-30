@@ -13,6 +13,7 @@ import { textureReferenceV1 } from './browser/helpers/lightscaper-texture-refere
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('selected finishing and picture export encode the persisted texture neighborhood with exact pre-encode bytes',async()=>{
 	const original=[64,64,64,255,128,128,128,255,192,192,192,255,128,128,128,255],source=new Uint8Array(original);
@@ -62,7 +63,7 @@ async function createCore(){
 	const require=createRequire(import.meta.url),previous=Object.getOwnPropertyDescriptor(globalThis,'self');
 	Object.defineProperty(globalThis,'self',{configurable:true,value:{location:{href:'file:///ffmpeg-core.js'}}});
 	try{const create=require('@ffmpeg/core')as(options:{wasmBinary:Uint8Array})=>Promise<Core>;return await create({wasmBinary:await readFile(require.resolve('@ffmpeg/core/wasm'))});}
-	finally{if(previous)Object.defineProperty(globalThis,'self',previous);else Reflect.deleteProperty(globalThis,'self');}
+	finally{restoreTestProperty(globalThis, 'self', previous);}
 }
 function execute(core:Core,source:Uint8Array,filters:readonly string[],label:string){
 	const logs:string[]=[];core.FS.writeFile('texture.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});

@@ -12,6 +12,7 @@ import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/fr
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const mode of ['dismiss', 'composing', 'prevented', 'ordinary'] as const) test(`OpenFX completes its focused interaction before Escape dismissal: ${mode}`, async () => {
 	const dom = installReactTestDom();
@@ -60,7 +61,7 @@ for (const mode of ['dismiss', 'composing', 'prevented', 'ordinary'] as const) t
 	} finally {
 		await act(async () => root.unmount());
 		restoreActEnvironment();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 		dom.restore();
 	}
 });

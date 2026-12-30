@@ -8,6 +8,7 @@ import { FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_HANDSHAKE } from
 import { createFramescaperEditorProjectEnvironment } from
 	'../src/framescaper/editor-project-environment.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const GLOBAL_NAME = 'framescaperDesktop';
 
@@ -90,6 +91,5 @@ function storeOptions() {
 }
 
 function restore(previous: PropertyDescriptor | undefined) {
-	if (previous) Object.defineProperty(globalThis, GLOBAL_NAME, previous);
-	else Reflect.deleteProperty(globalThis, GLOBAL_NAME);
+	restoreTestProperty(globalThis, GLOBAL_NAME, previous);
 }

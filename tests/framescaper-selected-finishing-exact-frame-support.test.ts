@@ -34,6 +34,7 @@ import {
 	requiredInterpretation,
 	type TrackOrderBucketFinishing,
 } from '../src/framescaper/selected-finishing-exact-frame-support.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Data = Record<string, unknown>;
 
@@ -112,8 +113,7 @@ function installDocument(value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value });
 	return () => {
-		if (descriptor) Object.defineProperty(globalThis, 'document', descriptor);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', descriptor);
 	};
 }
 

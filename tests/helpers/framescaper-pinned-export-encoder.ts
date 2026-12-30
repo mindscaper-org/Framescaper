@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { createVideoKeyframeEncoderOperationRunner, type VideoKeyframeVideoEditorFfmpeg } from '../../src/common/editor/video-keyframe-ffmpeg-operation.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 interface Core {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
@@ -20,7 +21,7 @@ export async function createPinnedExportEncoderV1() {
 	try {
 		const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 	const logs: string[] = [], created = new Set<string>(), inputCopies: number[][] = [], calls: string[][] = [];
 	core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	let gate = Promise.resolve(), terminated = false, disposedStreams = 0;

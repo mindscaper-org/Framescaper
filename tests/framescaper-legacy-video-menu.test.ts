@@ -5,6 +5,7 @@ import test, { type TestContext } from 'node:test';
 
 import * as legacyMenu from '../src/common/editor/ui/workspace/legacy-video-menu-action.ts';
 import { legacyVideoEditingName } from '../src/common/editor/wmv/legacy-video-format.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('a legacy video editing copy preserves a dot-prefixed source basename', () => {
 	assert.equal(legacyVideoEditingName('.capture'), '.capture.webm');
@@ -64,8 +65,7 @@ function installPicker(context: TestContext) {
 		createElement: () => picker, body: { append() {} },
 	} });
 	context.after(() => {
-		if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreTestProperty(globalThis, 'document', previousDocument);
 	});
 	return picker;
 }
