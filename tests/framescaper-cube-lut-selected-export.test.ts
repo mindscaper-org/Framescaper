@@ -32,17 +32,17 @@ const SOURCE = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 2
 // production LUT kernel or derive its expected pixels from a render result.
 const CUBE_EXPECTED = [0, 0, 255, 255, 0, 255, 0, 255, 255, 0, 0, 255, 255, 255, 255, 255];
 
-function projectFixture(effects: readonly unknown[]) {
+function projectFixture(effects: readonly unknown[], frameCount = 1) {
 	return createFramescaperProjectFinishing(PROFILE, {
 		id: 'cube-selected-export', title: 'Selected cube export', now: '2026-10-09T00:00:00.000Z',
 		sources: [createVideoSource({
 			id: 'source', name: 'Pixels', storageKey: 'original', mimeType: 'video/mp4',
-			contentSha256: '12'.repeat(32), frameCount: 4800, sampleFrameCount: 4800,
-			sourceFrameCount: 1, frameRate: RATE, width: 2, height: 2,
+			contentSha256: '12'.repeat(32), frameCount: frameCount * 4800, sampleFrameCount: frameCount * 4800,
+			sourceFrameCount: frameCount, frameRate: RATE, width: 2, height: 2,
 		})],
 		clips: [{
 			kind: 'video', id: 'clip', sourceId: 'source', title: 'Pixels', sequenceId: 'main',
-			sequenceStartFrame: 0, sequenceFrameCount: 1, sourceInFrame: 0, sourceFrameCount: 1,
+			sequenceStartFrame: 0, sequenceFrameCount: frameCount, sourceInFrame: 0, sourceFrameCount: frameCount,
 			retimeMap: null, videoEffects: effects,
 		}],
 		tracks: [createVideoTrack({ id: 'track', name: 'Video', clipIds: ['clip'], locked: false })],
@@ -86,10 +86,10 @@ test('a visible generator exports through current16 while an inactive bin cube r
 	} finally { encoder.close(); }
 });
 
-function capturedLayers(effects: readonly unknown[]) {
+function capturedLayers(effects: readonly unknown[], frame = 0) {
 	return [{ trackId: 'track', entries: [{
 		clipId: 'clip', sourceId: 'source',
-		presentationDescriptor: { drawableSourceFrame: 0, outerCell: 0 },
+		presentationDescriptor: { drawableSourceFrame: frame, outerCell: frame },
 		displayWidth: 2, displayHeight: 2, effects, intervalProgress: 0,
 		renderDescription: {
 			crop: {
@@ -105,7 +105,7 @@ function capturedLayers(effects: readonly unknown[]) {
 const WHITE = { id: 'white', type: 'white-balance-v1', enabled: true, params: { temperature: 100, tint: 0 } };
 const scenarios = [
 	{ name: 'plain control', effects: [], carrier: [], expected: SOURCE, version: 13, load: false },
-	{ name: 'cube resource', effects: [CUBE], carrier: [], expected: CUBE_EXPECTED, version: 16, load: true },
+	{ name: 'cube resource', effects: [CUBE], carrier: [], expected: CUBE_EXPECTED, version: 16, load: true, frames: 8 },
 	{ name: 'disabled resource custody', effects: [{ ...CUBE, enabled: false }], carrier: [], expected: SOURCE, version: 16, load: false },
 	{ name: 'explicit null bypass', effects: [{ ...CUBE, params: { lut: null } }], carrier: [], expected: SOURCE, version: 16, load: false },
 	// At temperature100 blue linear light is halved: encoded255 becomes188.
@@ -116,14 +116,17 @@ const scenarios = [
 		expected: [0,0,188,255,0,255,0,255,255,0,0,255,255,255,188,255] },
 ];
 for (const scenario of scenarios) {
-	test(`the maintained selected export strategy delivers ${scenario.name} pixels to the pinned encoder`, { timeout: 15_000 }, async () => {
+	test(`the maintained selected export strategy delivers ${scenario.name} pixels to the pinned encoder`, { timeout: 15_000 }, async context => {
 		const expected = scenario.expected;
-		const authoredProject = projectFixture(scenario.effects);
+		const frameCount = scenario.frames ?? 1;
+		const authoredProject = projectFixture(scenario.effects, frameCount);
 		const sampleRate = authoredProject.sampleRate; assert.ok(typeof sampleRate === 'number');
 		const canonicalProject = authoredProject as Readonly<Record<string, unknown>>;
 		const sourcePixels = new Uint8Array(SOURCE);
 		const captures: string[] = [];
 		const loads: string[] = [];
+		const descriptor = Object.getOwnPropertyDescriptor;
+		let planVisitsDuringFrames = 0;
 		let offlineCalls = 0;
 		const encoderOwner: { value?: Awaited<ReturnType<typeof createPinnedExportEncoderV1>> } = {};
 		const dependencies: FramescaperVideoExportStrategyFinishingDependencies = {
@@ -137,7 +140,7 @@ for (const scenario of scenarios) {
 				assert.equal(request.sources[0].sourceId, 'source');
 				assert.ok(request.rgbaCompositor, 'The maintained strategy must supply its own exact compositor.');
 				assert.equal(request.startFrame, 0);
-				assert.equal(request.endFrame, 4800);
+				assert.equal(request.endFrame, 4800 * frameCount);
 				const compositor = request.rgbaCompositor;
 				const clips = request.project.clips as readonly Readonly<{ id: string; videoEffects: readonly unknown[] }>[];
 				const carrierEffects = clips.find(clip => clip.id === 'clip')?.videoEffects; assert.ok(carrierEffects);
@@ -148,7 +151,14 @@ for (const scenario of scenarios) {
 					sampleRate, startFrame: request.startFrame,
 					endFrame: request.endFrame, canvas: request.canvas,
 				});
-				assert.equal(frameSource.frameCount, 1, 'The regression is bounded to one delivery frame.');
+				assert.equal(frameSource.frameCount, frameCount);
+				if (frameCount > 1) {
+					context.mock.method(Object, 'getOwnPropertyDescriptor', (value: object, key: PropertyKey) => {
+						const property = descriptor(value, key);
+						if (key === 'version' && property?.value === 16 && Object.hasOwn(value, 'nodes')) planVisitsDuringFrames++;
+						return property;
+					});
+				}
 				const encoder = await createPinnedExportEncoderV1();
 				encoderOwner.value = encoder;
 				// Inject only the existing offline encoder seam, standing in for DOM
@@ -160,8 +170,8 @@ for (const scenario of scenarios) {
 					producer: {
 						width: 2, height: 2, byteLength: 16,
 						async produce(frame, target) {
-								await compositor({
-								frame, layers: capturedLayers(carrierEffects), width: 2, height: 2,
+							await compositor({
+									frame, layers: capturedLayers(carrierEffects, frame.index), width: 2, height: 2,
 								rgba: target, signal: request.signal,
 							});
 							assert.deepEqual(Array.from(target), expected);
@@ -176,7 +186,7 @@ for (const scenario of scenarios) {
 			async loadMediaAsset(key) {
 				loads.push(key);
 				assert.equal(key, REF.storageKey);
-				assert.deepEqual(captures, ['clip']);
+				assert.equal(captures.at(-1), 'clip');
 				return new Blob([BODY]);
 			},
 		});
@@ -196,25 +206,28 @@ for (const scenario of scenarios) {
 			const request: ProductVideoExportStrategyEncodeRequest = {
 				canonicalProject, exportProject, plan,
 				timingBySourceId: new Map(),
-				timingViewsBySourceId: new Map([['source', { kind: 'cfr', rate: RATE, frameCount: 1 }]]),
+				timingViewsBySourceId: new Map([['source', { kind: 'cfr', rate: RATE, frameCount }]]),
 				videoBlobs: new Map([['source', new Blob(['authenticated-capture-fixture'])]]),
 				audioMix: null, editorFfmpeg: {}, webCodecs: null,
 				signal: new AbortController().signal, assertCurrent() {}, maximumOutputBytes: undefined,
 			};
 			const result = await strategy.encode(request);
 			assert.equal(offlineCalls, 1);
-			assert.deepEqual(captures, ['clip']);
-			assert.deepEqual(loads, scenario.load ? [REF.storageKey] : []);
+			assert.deepEqual(captures, Array.from({ length: frameCount }, () => 'clip'));
+			assert.equal(loads.length > 0, scenario.load);
+			assert.ok(loads.length <= frameCount);
 			assert.deepEqual(Array.from(sourcePixels), SOURCE);
 			assert.equal(framescaperVideoExportDispositionFinishingFor(plan).exactPlanVersion, scenario.version);
 			const encoder = encoderOwner.value;
 			assert.ok(encoder);
-			assert.deepEqual(encoder.inputCopies, [expected]);
+			const expectedFrames = Array.from({ length: frameCount }, () => expected).flat();
+			assert.deepEqual(encoder.inputCopies, [expectedFrames]);
 			assert.ok(encoder.calls[0].includes('libx264'));
 			assert.ok(encoder.calls[0].includes('yuv420p'));
 			// H264/YUV delivery is lossy and drops alpha. Compare the decoded
 			// result with a reference using the observed declared codec arguments.
-			assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expected))));
+			assert.deepEqual(encoder.decode(result.bytes), encoder.decode(encoder.referenceEncode(new Uint8Array(expectedFrames))));
+			assert.equal(planVisitsDuringFrames, 0, 'Only execution setup can re-admit the complete exact plan.');
 		} finally { encoderOwner.value?.close(); }
 	});
 }

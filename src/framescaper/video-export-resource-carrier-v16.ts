@@ -70,11 +70,12 @@ export function currentFramescaperEncodeRequestV16(authority: ExportAuthorityFin
 }
 
 /** Numeric keyframes come from the unchanged strict decoder carrier. Resource
- * envelopes come solely from the authenticated complete picture plan. */
-export function restoreFramescaperResourceCarrierLayersV16(layers: readonly unknown[], plan: UnifiedExactRenderPlanV16, timingSidecars?: UnifiedExactRenderTimingSidecars): readonly unknown[] {
+ * envelopes come solely from the export's immutable picture plan. Validate and
+ * index that plan once, then check the decoder's actual layers for each frame. */
+export function createFramescaperResourceCarrierLayerRestorerV16(plan: UnifiedExactRenderPlanV16, timingSidecars?: UnifiedExactRenderTimingSidecars) {
 	assertUnifiedExactRenderPlanV16(plan, timingSidecars);
 	const clips = new Map(plan.nodes.flatMap(node => node.kind === 'clip' ? [[node.clipId, node] as const] : []));
-	return layers.map(value => {
+	return (layers: readonly unknown[]): readonly unknown[] => layers.map(value => {
 		const layer = value as Data;
 		if (!Array.isArray(layer.entries)) throw new TypeError('Current16 encoder carrier lost its layer entries.');
 		return { ...layer, entries: layer.entries.map((value: unknown) => {

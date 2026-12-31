@@ -83,7 +83,7 @@ export interface ExactExecutionRequestCore<Plan extends PlanCore> {
 interface ExecutionOwners<Plan extends PlanCore> {
 	readonly createVisual: (request: Parameters<typeof import('./video-export-visual-execution-finishing.ts').createFramescaperVideoExportVisualExecutionFinishing>[0]) => Promise<FramescaperVideoExportVisualExecutionCore<Plan>>;
 	readonly createExact: (request: SelectedExactFrameExecutionOptions<Plan>) => Promise<FramescaperSelectedExactFrameExecutionFinishing>;
-	readonly restoreLayers?: (layers: readonly unknown[], plan: Plan, timingSidecars?: UnifiedExactRenderTimingSidecars) => readonly unknown[];
+	readonly createLayerRestorer?: (plan: Plan, timingSidecars?: UnifiedExactRenderTimingSidecars) => (layers: readonly unknown[]) => readonly unknown[];
 }
 /** Fixed named wrappers supply the only admission and effect-restoration owners. */
 export async function createFramescaperVideoExportExactExecutionCore<Plan extends PlanCore>(options: ExactExecutionRequestCore<Plan>,
@@ -98,7 +98,9 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 		sources: options.request.videoBlobs, timingViewsBySourceId,
 	});
 	let exact: FramescaperSelectedExactFrameExecutionFinishing;
+	let restoreLayers: ((layers: readonly unknown[]) => readonly unknown[]) | undefined;
 	try {
+		restoreLayers = owners.createLayerRestorer?.(visual.exactPlan, visual.timingSidecars);
 		if (options.createSourceFrames) sourceFrames = await options.createSourceFrames({
 			canonicalProject: options.request.canonicalProject, encoded: sourceFrames,
 		});
@@ -172,9 +174,7 @@ export async function createFramescaperVideoExportExactExecutionCore<Plan extend
 		if (!Array.isArray(supplementalPictures)) {
 			throw new TypeError('Selected finishing supplemental picture execution must return an array.');
 		}
-		const restoredLayers = owners.restoreLayers ? visual.exactPlan.version === 16
-			? owners.restoreLayers(layers, visual.exactPlan, visual.timingSidecars)
-			: owners.restoreLayers(layers, visual.exactPlan) : layers;
+		const restoredLayers = restoreLayers?.(layers) ?? layers;
 		const result = await exact.render({
 			sequencePosition, timelineSample: frame.timelineSample,
 			outputOrdinal: visual.exactPlan.timebase.pictureCadence === undefined
