@@ -341,8 +341,8 @@ test.describe('Framescaper v1 recoverable capture', () => {
 		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Delete project']);
 		const confirm = page.getByRole('dialog', { name: 'Delete this project?' });
 		await confirm.getByRole('button', { name: 'Delete permanently' }).click();
-		await expect(editor.locator('[data-editor-toast="workspace-error"]'))
-			.toContainText(/capture protects .* from delete until stop or discard/u);
+		await expect(confirm.getByRole('alert'))
+			.toContainText(`Framescaper capture protects ${originId} from delete until stop or discard.`);
 		await expect(confirm).toBeVisible();
 		await expect(editor).toHaveAttribute('data-project-id', originId);
 		await expect.poll(() => storedProjectExists(page, originId)).toBe(true);
